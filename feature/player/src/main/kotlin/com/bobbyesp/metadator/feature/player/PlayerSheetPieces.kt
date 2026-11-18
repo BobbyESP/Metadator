@@ -5,25 +5,20 @@ package com.bobbyesp.metadator.feature.player
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDp
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 
@@ -43,8 +38,7 @@ internal class SheetPieces(
     /** The cover: one picture, so only one of the two is drawn. */
     val artwork: Modifier,
     val artworkShape: Shape,
-    val title: Modifier,
-    val artist: Modifier,
+    /** The play button: laid out again in the changing bounds, so it grows as one button. */
     val playButton: Modifier,
     /** For what is on the bar's surface: laid out as a bar throughout, as it grows. */
     val barContent: Modifier,
@@ -83,7 +77,7 @@ internal fun SharedTransitionScope.rememberSheetPieces(
             if ((it == EnterExitState.Visible) == isBar) BarCorner else 0.dp
         }
     val artworkCorner =
-        scope.transition.animateDp(transitionSpec = { traveller() }, label = "Artwork") {
+        scope.transition.animateDp(transitionSpec = { timeline() }, label = "Artwork") {
             if ((it == EnterExitState.Visible) == isBar) BarArtworkCorner else ScreenArtworkCorner
         }
     val shape = remember(corner) { AnimatedCornerShape(corner) }
@@ -116,7 +110,7 @@ internal fun SharedTransitionScope.rememberSheetPieces(
         Modifier.sharedElement(
                 sharedContentState = rememberSharedContentState(SharedKey.Artwork),
                 animatedVisibilityScope = scope,
-                boundsTransform = { _, _ -> traveller() },
+                boundsTransform = { _, _ -> timeline() },
                 zIndexInOverlay = ABOVE_CONTAINER,
             )
             .graphicsLayer {
@@ -125,24 +119,16 @@ internal fun SharedTransitionScope.rememberSheetPieces(
                 scaleY = scale
             }
 
-    val text =
-        SharedTransitionScope.ResizeMode.scaleToBounds(
-            contentScale = ContentScale.FillHeight,
-            alignment = Alignment.CenterStart,
-        )
-
     return SheetPieces(
         container = container,
         shape = shape,
         artwork = artwork,
         artworkShape = artworkShape,
-        title = travellingText(SharedKey.Title, scope, text),
-        artist = travellingText(SharedKey.Artist, scope, text),
         playButton =
             Modifier.sharedElement(
                 sharedContentState = rememberSharedContentState(SharedKey.PlayButton),
                 animatedVisibilityScope = scope,
-                boundsTransform = { _, _ -> arcTraveller() },
+                boundsTransform = { _, _ -> timeline() },
                 zIndexInOverlay = ABOVE_CONTAINER,
             ),
         barContent = Modifier.skipToLookaheadSize(),
@@ -153,36 +139,8 @@ internal fun SharedTransitionScope.rememberSheetPieces(
     )
 }
 
-/**
- * Ties a line of text the bar and the full player both have. It is a shared element in all but
- * name: only the version the transition is going to is drawn, the other gone from the first frame.
- * `sharedElement` itself lays its content out again in the bounds as they change, which would wrap
- * or cut a text differently at every width; these bounds scale it.
- *
- * The two say the same, so the line travels whole, and it is not clipped to its bounds on the way:
- * they travel on an arc, which moves their corners apart and together again, so they do not keep
- * the shape of the text and would cut into it.
- */
-@Composable
-private fun SharedTransitionScope.travellingText(
-    key: SharedKey,
-    scope: AnimatedVisibilityScope,
-    resizeMode: SharedTransitionScope.ResizeMode,
-): Modifier =
-    Modifier.sharedBounds(
-        sharedContentState = rememberSharedContentState(key),
-        animatedVisibilityScope = scope,
-        enter = EnterTransition.None,
-        exit = fadeOut(snap()),
-        boundsTransform = { _, _ -> arcTraveller() },
-        resizeMode = resizeMode,
-        zIndexInOverlay = ABOVE_CONTAINER,
-    )
-
 private enum class SharedKey {
     Container,
     Artwork,
-    Title,
-    Artist,
     PlayButton,
 }

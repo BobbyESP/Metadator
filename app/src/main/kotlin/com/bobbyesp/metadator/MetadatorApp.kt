@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator
 
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -23,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -103,17 +105,29 @@ fun MetadatorApp(onExit: () -> Unit) {
 
     val behindPlayer =
         remember(playerExpansion) { { playerExpansion.fraction.let { if (it < 1f) it else 0f } } }
+    val surface = MaterialTheme.colorScheme.surface
 
-    Surface(color = MaterialTheme.colorScheme.surface) {
+    Surface(color = surface) {
         Box(Modifier.fillMaxSize()) {
-            Box(Modifier.fillMaxSize().outOfFocus(behindPlayer, MaterialTheme.colorScheme.scrim)) {
+            Box(
+                Modifier.fillMaxSize()
+                    // Dimmed outside the scale, so that the edge it leaves is dimmed too.
+                    .outOfFocus(behindPlayer, MaterialTheme.colorScheme.scrim)
+                    .graphicsLayer {
+                        val scale = 1f - behindPlayer() * RECEDE_BEHIND_PLAYER
+                        scaleX = scale
+                        scaleY = scale
+                    }
+            ) {
                 CompositionLocalProvider(LocalBackdropSource provides backdrop) {
+                    // The window's color is recorded with the screens: where a pane leaves a gap,
+                    // whatever blurs this would otherwise show its own background color there.
                     MetadatorNavDisplay(
                         backStack = backStack,
                         navigator = navigator,
                         sceneStrategies = strategies,
                         entryProvider = entries,
-                        modifier = Modifier.blurSource(backdrop),
+                        modifier = Modifier.blurSource(backdrop).background(surface),
                     )
                 }
                 SnackbarHost(
@@ -135,6 +149,9 @@ fun MetadatorApp(onExit: () -> Unit) {
         }
     }
 }
+
+/** How much smaller the screens get as the player opens over them, which sets them back. */
+private const val RECEDE_BEHIND_PLAYER = 0.06f
 
 /**
  * The window's own directive, but the scaffold does not move the focus to the pane it shows. It

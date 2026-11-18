@@ -68,15 +68,18 @@ import org.koin.compose.koinInject
  * - The bar's surface and the screen's are one `sharedBounds`: the container. Its bounds are what
  *   animates, and what is inside either is laid out once, as it will be at rest, and clipped by it.
  * - The cover is a `sharedElement`: the same picture in both, so only one of them is drawn.
- * - The song's title, its artist and the play button are tied too, each on an arc, and of each only
- *   the version the sheet is going to is ever drawn, from the first frame. The two versions are
- *   made to be the same thing in the same bounds (the same text at another scale, the same button
- *   laid out again), so that swap does not show: it reads as one thing that moves and grows. Never
- *   both at once, one fading into the other: each has a bounds animation of its own, and seeked as
- *   this transition is they are not in step, so the two show apart, as a double image.
- * - What only one of the two has is not shared, and goes through focus instead
+ * - The play button is tied too, and of the two only the one the sheet is going to is ever drawn,
+ *   from the first frame. They are the same button laid out again in the same bounds, so that swap
+ *   does not show: it reads as one button that moves and grows. Never both at once, one fading into
+ *   the other: each has a bounds animation of its own, and seeked as this transition is they are
+ *   not in step, so the two show apart, as a double image.
+ * - Both move at the container's pace ([timeline]): each stays where it is in the surface, in
+ *   proportion, so neither gets ahead of an edge and is cut by it.
+ * - Nothing else is tied. The song's name in particular is beside the cover in the bar and under it
+ *   on the screen, and the growing cover would pass over it on the way.
+ * - What only one of the two has goes through focus instead
  *   ([com.bobbyesp.metadator.core.designsystem.blur.dissolved]): the bar's is gone early on the way
- *   up, the screen's comes in once the surface is its color.
+ *   up, the screen's comes in once the surface covers most of the window.
  *
  * All of it is a function of how far open the sheet is, the same going up as coming down, since a
  * finger can stop it anywhere and turn back. The transition is seekable, which is what lets a drag
@@ -123,21 +126,22 @@ fun PlayerSheet(
 
     val barHeight = remember { mutableIntStateOf(0) }
 
-    MetadatorAccentTheme(accent = nowPlaying.accent?.let(::Color)) {
-        Box(
-            modifier
-                .fillMaxSize()
-                .then(if (playback.isPlaying) Modifier.keepScreenOn() else Modifier)
-                .onSizeChanged { sheet.travel = it.height.toFloat() }
-                .bounce(sheet)
-        ) {
-            BarHalo(
-                sheet = sheet,
-                available = available,
-                backdrop = backdrop,
-                barHeight = barHeight.intValue,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
+    Box(
+        modifier
+            .fillMaxSize()
+            .then(if (playback.isPlaying) Modifier.keepScreenOn() else Modifier)
+            .onSizeChanged { sheet.travel = it.height.toFloat() }
+            .bounce(sheet)
+    ) {
+        // In the colors of what it blurs, the screens under the player, and not the cover's.
+        BarHalo(
+            sheet = sheet,
+            available = available,
+            backdrop = backdrop,
+            barHeight = barHeight.intValue,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+        MetadatorAccentTheme(accent = nowPlaying.accent?.let(::Color)) {
             SharedTransitionLayout(Modifier.fillMaxSize()) {
                 SheetContent(
                     sheet = sheet,
@@ -244,8 +248,6 @@ private fun SharedTransitionScope.SheetContent(
                                 contentModifier =
                                     pieces.barContent.onSizeChanged { onBarHeight(it.height) },
                                 artworkModifier = pieces.artwork,
-                                titleModifier = pieces.title,
-                                artistModifier = pieces.artist,
                                 playButtonModifier = pieces.playButton,
                                 ownContentPresence = barPresence,
                             )
@@ -271,8 +273,6 @@ private fun SharedTransitionScope.SheetContent(
                         topBarModifier = dragToMove,
                         artworkShape = pieces.artworkShape,
                         artworkModifier = pieces.artwork,
-                        titleModifier = pieces.title,
-                        artistModifier = pieces.artist,
                         playButtonModifier = pieces.playButton,
                         ownContentPresence = screenPresence,
                     )
@@ -291,8 +291,6 @@ private fun SharedTransitionScope.SheetContent(
                         topBarModifier = dragToMove,
                         artworkShape = pieces.artworkShape,
                         artworkModifier = pieces.artwork,
-                        titleModifier = pieces.title,
-                        artistModifier = pieces.artist,
                         playButtonModifier = pieces.playButton,
                         ownContentPresence = screenPresence,
                     )

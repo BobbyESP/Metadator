@@ -4,11 +4,9 @@
 package com.bobbyesp.metadator.feature.player
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,10 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -67,7 +62,6 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
-import com.bobbyesp.metadator.core.ui.component.rememberArtworkWash
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -98,8 +92,6 @@ internal fun NowPlayingWideContent(
     topBarModifier: Modifier = Modifier,
     artworkShape: Shape = MaterialTheme.shapes.extraLarge,
     artworkModifier: Modifier = Modifier,
-    titleModifier: Modifier = Modifier,
-    artistModifier: Modifier = Modifier,
     playButtonModifier: Modifier = Modifier,
     ownContentPresence: () -> Float = { 1f },
 ) {
@@ -134,8 +126,6 @@ internal fun NowPlayingWideContent(
                     topBarModifier = topBarModifier,
                     artworkShape = artworkShape,
                     artworkModifier = artworkModifier,
-                    titleModifier = titleModifier,
-                    artistModifier = artistModifier,
                     playButtonModifier = playButtonModifier,
                 )
                 SidePanel(
@@ -170,8 +160,6 @@ private fun SongColumn(
     topBarModifier: Modifier,
     artworkShape: Shape,
     artworkModifier: Modifier,
-    titleModifier: Modifier,
-    artistModifier: Modifier,
     playButtonModifier: Modifier,
 ) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -197,7 +185,7 @@ private fun SongColumn(
                 sharedModifier = artworkModifier,
                 modifier = Modifier.weight(1f, fill = false).aspectRatio(1f),
             )
-            TrackName(track, settled, titleModifier, artistModifier)
+            TrackName(track, settled)
             if (withControls) {
                 SeekBar(playback, positionMs, onSeek = player::seekTo)
                 TransportControls(playback, player, playButtonModifier)
@@ -387,56 +375,11 @@ private fun FloatingControls(
     }
 }
 
-/**
- * What the wide player is drawn on: the cover's colors, under a veil of the surface color, so the
- * screen takes the colors of the song without the text on it losing contrast. A new song's colors
- * fade in over the last one's.
- *
- * The cover is averaged down to a few pixels and smoothed back up ([rememberArtworkWash]), then
- * stretched with a cubic filter, which turns them into a smooth gradient. No blur is involved, so
- * it looks the same at every blur level and below Android 12, and costs the drawing of one small
- * picture.
- */
-@Composable
-private fun PlayerBackdrop(track: Track, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
-    if (track.artworkRef == null) {
-        Box(
-            modifier.background(
-                Brush.verticalGradient(listOf(colors.primaryContainer, colors.surface))
-            )
-        )
-        return
-    }
-    Box(modifier.background(colors.surface)) {
-        Crossfade(
-            targetState = track,
-            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
-            modifier = Modifier.matchParentSize(),
-            label = "Backdrop",
-        ) { shown ->
-            val wash = rememberArtworkWash(shown.artworkRef?.uri, shown.artworkCacheKey)
-            if (wash != null) {
-                Image(
-                    bitmap = wash,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop,
-                    filterQuality = FilterQuality.High,
-                )
-            }
-        }
-        Box(Modifier.matchParentSize().background(colors.surface.copy(alpha = BACKDROP_VEIL)))
-    }
-}
-
 private const val SONG_COLUMN_WEIGHT = 0.42f
 private val SongColumnMaxWidth = 440.dp
 
 /** The room the floating controls take at the bottom of what scrolls beneath them. */
 private val FloatingControlsClearance = 80.dp
-
-private const val BACKDROP_VEIL = 0.72f
 
 /**
  * How much of the controls' container covers what they float over: less than a bar's default, or

@@ -3,11 +3,7 @@
  */
 package com.bobbyesp.metadator.feature.player
 
-import androidx.compose.animation.core.ArcAnimationSpec
-import androidx.compose.animation.core.ArcMode
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.ExperimentalAnimationSpecApi
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
@@ -15,7 +11,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -30,26 +25,17 @@ object PlayerSheetDefaults {
 }
 
 /**
- * The pace of the container inside the transition: linear, so that a drag halfway up is the
- * transition halfway through and the edge stays under the finger. It is a timeline to seek along;
- * its length means nothing, since a finger or [SettleSpring] sets the pace.
+ * The one pace of the transition, for the container and for everything it carries: linear, so that
+ * a drag halfway up is the transition halfway through and the edge stays under the finger. It is a
+ * timeline to seek along; its length means nothing, since a finger or [SettleSpring] sets the pace,
+ * and the spring is what gives the motion its rhythm.
+ *
+ * What the container carries keeps this pace too. Each of them goes from where it is in the bar to
+ * where it is in the screen while the container goes from one to the other, so each stays where it
+ * is in the surface, in proportion: none can get ahead of an edge and be cut by it, and the surface
+ * reads as one thing growing, not as pieces flying over it.
  */
 internal fun <T> timeline(): FiniteAnimationSpec<T> = tween(TIMELINE_MS, easing = LinearEasing)
-
-/** The pace of what the container carries: slow to leave, slow to arrive. */
-internal fun <T> traveller(): FiniteAnimationSpec<T> = tween(TIMELINE_MS, easing = Carried)
-
-/**
- * The pace of what the container carries, on a curve instead of a straight line: sideways first and
- * up late on the way to the screen, down first and sideways late on the way back, which is the same
- * path walked the other way.
- *
- * That way round and not the other because of the container: its top edge rises at a steady pace,
- * and what rose ahead of it would be cut by it. An arc that keeps low stays behind the edge.
- */
-@OptIn(ExperimentalAnimationSpecApi::class)
-internal fun arcTraveller(): FiniteAnimationSpec<Rect> =
-    ArcAnimationSpec(mode = ArcMode.ArcBelow, durationMillis = TIMELINE_MS, easing = Carried)
 
 /**
  * How the sheet finishes once released. Looser than the motion scheme's springs, which are tuned
@@ -64,13 +50,6 @@ internal val SettleSpring = spring<Float>(dampingRatio = 0.68f, stiffness = 240f
  */
 internal val OpenSpring = spring<Float>(dampingRatio = 0.76f, stiffness = 110f)
 
-/**
- * Slow to leave and slow to arrive, but never far ahead of the container's linear pace: what
- * travels is headed for the top of the screen, and anything quicker than the container's edge would
- * be cut by it.
- */
-private val Carried = Easing { t -> t + (t * t * (3f - 2f * t) - t) * 0.85f }
-
 /** The container's corner: round early on the way to the bar, straighten late on the way out. */
 internal val StraightenLate = CubicBezierEasing(0.7f, 0f, 1f, 1f)
 internal val RoundEarly = CubicBezierEasing(0f, 0f, 0.3f, 1f)
@@ -81,11 +60,12 @@ internal const val ABOVE_CONTAINER = 2f
 /**
  * How far open the sheet is when what only the bar has is gone, and between which two points what
  * only the screen has comes into focus. The gap between them is the surface alone, changing color:
- * the two never show through each other.
+ * the two never show through each other. The screen's comes late, once the surface covers most of
+ * the window: before that it would be seen through a window that cuts it at every edge.
  */
 internal const val BAR_GONE_BY = 0.2f
-internal const val SCREEN_FROM = 0.3f
-internal const val SCREEN_BY = 0.8f
+internal const val SCREEN_FROM = 0.45f
+internal const val SCREEN_BY = 0.9f
 
 /** The cover's size in the full player while the music is paused. */
 internal const val PAUSED_COVER_SCALE = 0.86f
