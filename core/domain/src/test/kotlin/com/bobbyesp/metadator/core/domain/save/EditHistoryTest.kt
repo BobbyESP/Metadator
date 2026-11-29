@@ -6,7 +6,9 @@ package com.bobbyesp.metadator.core.domain.save
 import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeIndexer
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
+import com.bobbyesp.metadator.core.domain.FakeWriteAccess
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.PictureType
@@ -39,8 +41,11 @@ class EditHistoryTest {
     private val backups = FakeBackupStore()
     private val indexer = FakeIndexer()
     private var now = 0L
-    private val save = SaveTagChangesUseCase(files, files, backups, indexer, clock = { ++now })
-    private val restore = RestoreBackupUseCase(backups, files, files, indexer, clock = { ++now })
+    private val access = FakeWriteAccess()
+    private val save =
+        SaveTagChangesUseCase(files, files, backups, indexer, access, clock = { ++now })
+    private val restore =
+        RestoreBackupUseCase(backups, files, files, indexer, access, clock = { ++now })
     private val history = LoadEditHistoryUseCase(backups)
 
     private suspend fun saveFields(vararg fields: Pair<String, List<String>>) =
@@ -147,8 +152,28 @@ class EditHistoryTest {
     fun `a restore without write access keeps no extra backup`() = runTest {
         val saved = saveFields("TITLE" to listOf("Halo (Live)"))
         files.writeResult = TagWriteResult.NeedsAccess
+        access.answer = AccessResult.Denied
 
         assertEquals(RestoreOutcome.NeedsAccess, restore(saved.backupId))
+        assertEquals(setOf(saved.backupId), backups.backups.keys)
+    }
+
+    @Test
+    fun `a refused restore asks for access and restores once granted`() = runTest {
+        val saved = saveFields("TITLE" to listOf("Halo (Live)"))
+        files.writeResult = TagWriteResult.NeedsAccess
+        access.onGranted = { files.writeResult = null }
+
+        assertTrue(restore(saved.backupId) is RestoreOutcome.Restored)
+        assertEquals(original, current())
+    }
+
+    @Test
+    fun `a restore refused with access granted is refused and keeps no extra backup`() = runTest {
+        val saved = saveFields("TITLE" to listOf("Halo (Live)"))
+        files.writeResult = TagWriteResult.NeedsAccess
+
+        assertEquals(RestoreOutcome.Refused, restore(saved.backupId))
         assertEquals(setOf(saved.backupId), backups.backups.keys)
     }
 }

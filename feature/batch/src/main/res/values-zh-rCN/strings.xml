@@ -55,6 +55,7 @@
     <string name="batch_finish">完成</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">未获许可</string>
+    <string name="batch_reason_refused">被 Android 拒绝</string>
     <string name="batch_reason_gone">文件已不存在</string>
     <string name="batch_reason_unsupported">不支持的格式</string>
     <string name="batch_reason_failed">写入失败</string>

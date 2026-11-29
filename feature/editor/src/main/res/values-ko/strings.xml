@@ -8,6 +8,8 @@
     <string name="save_failed">저장할 수 없습니다: %1$s</string>
     <string name="save_failed_restored">저장할 수 없어 파일을 그대로 두었습니다(%1$s)</string>
     <string name="write_access_denied">Metadator가 이 파일을 변경할 권한을 받지 못했습니다</string>
+    <string name="write_access_read_only">이 파일은 읽기 전용으로 열렸습니다. 변경하려면 라이브러리에서 여세요.</string>
+    <string name="write_refused">Metadator에 이 파일에 대한 접근 권한이 있지만 Android가 변경을 거부했습니다</string>
     <string name="format_unsupported">이 파일 형식은 편집할 수 없습니다</string>
     <string name="undo">실행취소</string>
     <string name="undone">변경사항을 실행취소했습니다</string>

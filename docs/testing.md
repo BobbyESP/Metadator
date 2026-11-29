@@ -28,7 +28,8 @@ and a tablet, on Android 8, 10 and the latest version:
   another tag editor that every other tag and picture is unchanged. This is the most important
   check and the next automated test to write (instrumented, `tags/taglib/src/androidTest`).
 - Write access: a song from the library on Android 10 and 11+, a batch of 20 songs (one prompt on
-  11+), a file opened from a file manager, a file shared read-only.
+  11+, one per song on 10), a file opened from a file manager, a file picked from the picker's
+  *Audio* section, a file shared read-only, a song on an SD card on Android 9.
 - Undo after a save and after a batch; going back to an older save from the edit history, and
   undoing that.
 - Process death in the editor with unsaved changes ("Don't keep activities").

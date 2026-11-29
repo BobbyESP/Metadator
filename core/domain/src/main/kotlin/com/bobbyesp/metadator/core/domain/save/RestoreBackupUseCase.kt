@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.domain.save
 
 import com.bobbyesp.metadator.library.api.MediaIndexer
+import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.tags.api.BackupId
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagReadResult
@@ -21,9 +22,21 @@ class RestoreBackupUseCase(
     private val reader: TagReader,
     private val writer: TagWriter,
     private val indexer: MediaIndexer,
+    private val access: WriteAccess,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     suspend operator fun invoke(id: BackupId): RestoreOutcome {
+        val ref = backups.load(id)?.ref ?: return RestoreOutcome.BackupGone
+        return access.retryingRefused(
+            ref,
+            needsAccess = RestoreOutcome.NeedsAccess,
+            refused = RestoreOutcome.Refused,
+        ) {
+            restore(id)
+        }
+    }
+
+    private suspend fun restore(id: BackupId): RestoreOutcome {
         val backup = backups.load(id) ?: return RestoreOutcome.BackupGone
         val wanted = backup.snapshot
         val current =
@@ -78,6 +91,9 @@ sealed interface RestoreOutcome {
     data object BackupGone : RestoreOutcome
 
     data object NeedsAccess : RestoreOutcome
+
+    /** As [SaveOutcome.Refused]: access was granted, and the system refused the write anyway. */
+    data object Refused : RestoreOutcome
 
     data object FileGone : RestoreOutcome
 

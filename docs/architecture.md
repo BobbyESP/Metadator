@@ -90,7 +90,8 @@ not supported, offline) is a sealed result the UI can explain.
 
 ViewModels never hold a `Context`. `StringProvider` gives them text; ports give them Android work.
 System prompts (permissions, MediaStore's write request) are shown by `ActivityResultHost`, to
-which each activity lends its launchers in `onCreate`; a use case suspends until the user answers.
+which each activity lends its launchers in `onCreate`; the one on screen shows them, and a use case
+suspends until the user answers.
 
 ## Navigation
 
@@ -123,6 +124,34 @@ was showing equals the one the stack ends on: otherwise the leaving screen is go
 
 "Open with Metadator" runs `ExternalEditorActivity` in its own task with only the editor, so
 closing it returns to the app that opened the file.
+
+## Snackbars
+
+One `SnackbarHost` (`MetadatorSnackbarHost`, `:core:ui`) serves the whole window, so a message
+outlives the screen that raised it. It stays at the bottom, where Material puts it, and gets out of
+the way of what is there instead of the other way round:
+
+- **Controls report themselves.** A destination marks what it keeps at the bottom (the editor's
+  toolbar, the library's selection toolbar, the batch editor's apply bar) with `Modifier.bottomControl()`,
+  after the paddings that position it. The modifier reports the control's top edge in the window to
+  the `BottomControls` registry the shell provides (`LocalBottomControls`), and removes it when the
+  control leaves the composition. Anything new that floats at the bottom of a screen gets the same
+  modifier; nothing else is needed.
+- **The host lifts itself** over the highest control, the navigation bar, the player bar (the shell
+  passes `PlayerSheetDefaults.CollapsedClearance` while it shows) and the keyboard. A top edge in
+  the window already includes the insets, the padding and the slide of an animation, and does not
+  care which pane the control is in: in list-detail, the library's toolbar and the editor's both
+  count, so a message from either pane covers neither. The host cannot tell which pane a message is
+  about, since messages go through one host, and a window-wide lift keeps it clear of both.
+- **No recomposition per frame.** The registry is snapshot state read in a `snapshotFlow`: it feeds
+  an `Animatable` run with the theme's default spatial spring, and the host's `Modifier.offset` reads
+  that while placing. The keyboard's inset is read in the same lambda, so it is followed as it
+  animates and not smoothed twice.
+- **A message can be swiped away**, either way (`SwipeToDismissBox`), or dismissed with the
+  accessibility action every snackbar carries. The action of a message (Undo, Retry) stays a tap,
+  and a message that has one lasts long.
+
+A modal sheet or dialog is a window of its own and covers the host.
 
 ## Theme
 

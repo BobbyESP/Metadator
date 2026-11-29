@@ -133,6 +133,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
+import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 
 @Composable
 internal fun LibraryScreen(
@@ -388,6 +389,7 @@ private fun SelectionToolbar(
     ) {
         FloatingActionToolbar(
             onPrimaryAction = onEdit,
+            modifier = Modifier.bottomControl(),
             primaryAction = {
                 Icon(
                     Icons.Rounded.Edit,

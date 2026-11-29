@@ -8,6 +8,8 @@
     <string name="save_failed">تعذّر الحفظ: %1$s</string>
     <string name="save_failed_restored">تعذّر الحفظ، وبقي الملف كما كان (%1$s)</string>
     <string name="write_access_denied">لم يُسمح لـ Metadator بتغيير هذا الملف</string>
+    <string name="write_access_read_only">فُتح هذا الملف للقراءة فقط. لتغييره، افتحه من المكتبة.</string>
+    <string name="write_refused">رفض Android تغيير هذا الملف رغم أن Metadator لديه إذن الوصول إليه</string>
     <string name="format_unsupported">لا يمكن تعديل تنسيق هذا الملف</string>
     <string name="undo">تراجع</string>
     <string name="undone">تم التراجع عن التغييرات</string>

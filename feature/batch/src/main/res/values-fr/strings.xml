@@ -63,6 +63,7 @@
     <string name="batch_finish">Terminer</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">non autorisé</string>
+    <string name="batch_reason_refused">refusé par Android</string>
     <string name="batch_reason_gone">fichier introuvable</string>
     <string name="batch_reason_unsupported">format non pris en charge</string>
     <string name="batch_reason_failed">échec de l\'écriture</string>
