@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">अज्ञात कलाकार</string>
     <string name="unknown_album">अज्ञात एल्बम</string>
+    <string name="format_not_editable">बदला नहीं जा सकता</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="one">मौजूद नहीं: %1$s</item>

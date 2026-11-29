@@ -524,6 +524,7 @@ private fun LibraryContent(
                                     selection = state.selection,
                                     playingId = state.playingId,
                                     playbackRunning = state.playbackRunning,
+                                    showFileNames = state.showFileNames,
                                     onIntent = onIntent,
                                     onOpenTrack = onOpenTrack,
                                 )
@@ -658,6 +659,7 @@ private fun SongList(
     selection: Set<TrackId>,
     playingId: TrackId?,
     playbackRunning: Boolean,
+    showFileNames: Boolean,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
 ) {
@@ -717,6 +719,7 @@ private fun SongList(
                 selecting = selecting,
                 isPlaying = isPlaying,
                 isPlaybackRunning = isPlaying && playbackRunning,
+                showFileName = showFileNames,
                 shapes = GroupShapes.listItemShapes(index, tracks.size),
                 onClick = {
                     if (selecting) onIntent(LibraryIntent.ToggleSelection(track.id))
@@ -853,6 +856,7 @@ private val TrackSort.label: Int
             TrackSort.Title -> R.string.sort_title
             TrackSort.Artist -> R.string.sort_artist
             TrackSort.Album -> R.string.sort_album
+            TrackSort.FileName -> R.string.sort_file_name
             TrackSort.DateAdded -> R.string.sort_date_added
             TrackSort.DateModified -> R.string.sort_date_modified
             TrackSort.Duration -> R.string.sort_duration

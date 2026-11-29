@@ -12,7 +12,9 @@ import com.bobbyesp.metadator.core.domain.library.albums
 import com.bobbyesp.metadator.core.domain.library.artists
 import com.bobbyesp.metadator.core.domain.library.filtered
 import com.bobbyesp.metadator.core.domain.library.folders
+import com.bobbyesp.metadator.core.domain.library.needsFixing
 import com.bobbyesp.metadator.core.domain.library.sorted
+import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
@@ -26,8 +28,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
@@ -48,6 +52,7 @@ data class LibraryState(
     val tab: LibraryTab = LibraryTab.Songs,
     val filter: LibraryFilter = LibraryFilter(),
     val sort: SortOrder = SortOrder(),
+    val showFileNames: Boolean = false,
     val formats: List<String> = emptyList(),
     val needsAttentionCount: Int = 0,
     val selection: Set<TrackId> = emptySet(),
@@ -97,6 +102,7 @@ sealed interface LibraryIntent {
 
 class LibraryViewModel(
     private val library: AudioLibrary,
+    private val settings: SettingsRepository,
     private val player: PlayerController,
     private val strings: StringProvider,
     private val dispatchers: AppDispatchers,
@@ -109,6 +115,14 @@ class LibraryViewModel(
                     LibraryTab.entries.firstOrNull { it.name == name }
                 } ?: LibraryTab.Songs,
             filter = LibraryFilter(search = savedState[KEY_SEARCH] ?: ""),
+            sort =
+                SortOrder(
+                    sort =
+                        savedState.get<String>(KEY_SORT)?.let { name ->
+                            TrackSort.entries.firstOrNull { it.name == name }
+                        } ?: TrackSort.Title,
+                    ascending = savedState[KEY_ASCENDING] ?: true,
+                ),
         )
     ) {
     private val query = MutableStateFlow(Query(currentState.filter, currentState.sort))
@@ -127,6 +141,11 @@ class LibraryViewModel(
                     )
                 }
             }
+            .launchIn(viewModelScope)
+        settings.settings
+            .map { it.showFileNames }
+            .distinctUntilChanged()
+            .onEach { show -> setState { copy(showFileNames = show) } }
             .launchIn(viewModelScope)
     }
 
@@ -197,6 +216,8 @@ class LibraryViewModel(
 
     private fun updateQuery(transform: Query.() -> Query) {
         query.update(transform)
+        savedState[KEY_SORT] = query.value.sort.sort.name
+        savedState[KEY_ASCENDING] = query.value.sort.ascending
         setState { copy(filter = query.value.filter, sort = query.value.sort) }
     }
 
@@ -220,7 +241,7 @@ class LibraryViewModel(
         val artists = visible.artists()
         val folders = visible.folders()
         val formats = all.map { it.fileExtension }.filter { it.isNotEmpty() }.distinct().sorted()
-        val needsAttention = all.count { it.needsAttention }
+        val needsAttention = all.count { it.needsFixing }
         val visibleIds = visible.mapTo(mutableSetOf()) { it.id }
         return {
             copy(
@@ -251,5 +272,7 @@ class LibraryViewModel(
     private companion object {
         const val KEY_TAB = "tab"
         const val KEY_SEARCH = "search"
+        const val KEY_SORT = "sort"
+        const val KEY_ASCENDING = "ascending"
     }
 }

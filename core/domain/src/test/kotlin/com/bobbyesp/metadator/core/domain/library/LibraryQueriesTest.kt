@@ -21,6 +21,7 @@ class LibraryQueriesTest {
         year: Int? = 2000,
         track: Int? = id.toInt(),
         name: String = "$title.mp3",
+        mime: String = "audio/mpeg",
     ) =
         Track(
             id = TrackId(id),
@@ -35,7 +36,7 @@ class LibraryQueriesTest {
             discNumber = null,
             year = year,
             genre = "Rock",
-            mimeType = "audio/mpeg",
+            mimeType = mime,
             sizeBytes = 1,
             displayName = name,
             folder = "Music/$album/",
@@ -68,6 +69,37 @@ class LibraryQueriesTest {
     }
 
     @Test
+    fun `search finds a song by its file name and extension`() {
+        val files =
+            listOf(
+                track(1, "Track 01", name = "01 - Intro (demo).flac"),
+                track(2, "Other", name = "other.mp3"),
+            )
+
+        fun search(text: String) = files.filtered(LibraryFilter(search = text)).map { it.id.value }
+
+        assertEquals(listOf(1L), search("intro demo"))
+        assertEquals(listOf(1L), search(".flac"))
+        assertEquals(listOf(1L), search("01 - Intro (demo).flac"))
+        assertEquals(listOf(2L), search("other.mp3"))
+    }
+
+    @Test
+    fun `needs attention leaves out files the app cannot edit`() {
+        val files =
+            listOf(
+                track(1, "Tagless", artist = null),
+                track(2, "Melody", artist = null, name = "melody.mid", mime = "audio/midi"),
+            )
+
+        assertEquals(
+            listOf(1L),
+            files.filtered(LibraryFilter(needsAttention = true)).map { it.id.value },
+        )
+        assertEquals(1, files.count { it.needsFixing })
+    }
+
+    @Test
     fun `needs attention finds songs missing essentials`() {
         assertEquals(
             listOf(2L),
@@ -89,6 +121,54 @@ class LibraryQueriesTest {
         assertEquals(listOf("Come Together", "Halo", "Ünder Pressure"), byTitle)
         val byAlbum = tracks.sorted(SortOrder(TrackSort.Album, ascending = false), Locale.ENGLISH)
         assertEquals(2L, byAlbum.last().id.value)
+    }
+
+    @Test
+    fun `file names sort naturally, ignoring case and accents`() {
+        val files =
+            listOf(
+                track(1, "a", name = "10 - Ten.mp3"),
+                track(2, "b", name = "2 - Two.mp3"),
+                track(3, "c", name = "03 - Three.mp3"),
+                track(4, "d", name = "Éclair.mp3"),
+                track(5, "e", name = "apple.mp3"),
+                track(6, "f", name = "Banana.mp3"),
+                track(7, "g", name = "Apple.mp3"),
+            )
+
+        val ascending =
+            files.sorted(SortOrder(TrackSort.FileName), Locale.ENGLISH).map { it.displayName }
+        assertEquals(
+            listOf(
+                "2 - Two.mp3",
+                "03 - Three.mp3",
+                "10 - Ten.mp3",
+                "Apple.mp3",
+                "apple.mp3",
+                "Banana.mp3",
+                "Éclair.mp3",
+            ),
+            ascending,
+        )
+        val descending =
+            files.sorted(SortOrder(TrackSort.FileName, ascending = false), Locale.ENGLISH).map {
+                it.displayName
+            }
+        assertEquals(ascending.reversed(), descending)
+    }
+
+    @Test
+    fun `a long number does not overflow the file name order`() {
+        val files =
+            listOf(
+                track(1, "a", name = "99999999999999999999999.mp3"),
+                track(2, "b", name = "100000000000000000000000.mp3"),
+            )
+
+        assertEquals(
+            listOf(1L, 2L),
+            files.sorted(SortOrder(TrackSort.FileName), Locale.ENGLISH).map { it.id.value },
+        )
     }
 
     @Test

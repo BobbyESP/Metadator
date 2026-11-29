@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">فنان غير معروف</string>
     <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="format_not_editable">لا يمكن تعديله</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="zero">ينقص: %1$s</item>

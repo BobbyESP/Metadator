@@ -9,6 +9,7 @@ import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackSort
+import com.bobbyesp.metadator.tags.api.isEditable
 import java.text.Collator
 import java.util.Locale
 
@@ -23,10 +24,17 @@ data class LibraryFilter(
         get() = search.isNotBlank() || needsAttention || formats.isNotEmpty()
 }
 
+/**
+ * Missing essential tags on a file the app can write to. A file in a format it cannot edit would
+ * stay under "Needs attention" for ever.
+ */
+val Track.needsFixing: Boolean
+    get() = needsAttention && isEditable
+
 fun List<Track>.filtered(filter: LibraryFilter): List<Track> {
     val terms = filter.search.normalizedForComparison().split(' ').filter { it.isNotEmpty() }
     return filter { track ->
-        (!filter.needsAttention || track.needsAttention) &&
+        (!filter.needsAttention || track.needsFixing) &&
             (filter.formats.isEmpty() || track.fileExtension in filter.formats) &&
             (terms.isEmpty() || track.matches(terms))
     }
@@ -67,11 +75,46 @@ fun List<Track>.sorted(order: SortOrder, locale: Locale = Locale.getDefault()): 
                     .thenBy { it.discNumber ?: 0 }
                     .thenBy { it.trackNumber ?: 0 }
 
+            TrackSort.FileName ->
+                Comparator<Track> { a, b ->
+                        naturalCompare(a.displayName, b.displayName, collator)
+                    }
+                    .thenBy { it.displayName }
+                    .thenBy { it.id.value }
+
             TrackSort.DateAdded -> compareBy { it.dateAddedEpochSeconds }
             TrackSort.DateModified -> compareBy { it.dateModifiedEpochSeconds }
             TrackSort.Duration -> compareBy { it.durationMs }
         }
     return sortedWith(if (order.ascending) comparator else comparator.reversed())
+}
+
+/**
+ * Text with the numbers in it read as numbers, so "2 - B.mp3" comes before "10 - A.mp3" and "Track
+ * 02" next to "Track 2", which is how file names are numbered.
+ */
+internal fun naturalCompare(a: String, b: String, collator: Collator): Int {
+    var i = 0
+    var j = 0
+    while (i < a.length && j < b.length) {
+        val startI = i
+        val startJ = j
+        if (a[i].isDigit() && b[j].isDigit()) {
+            while (i < a.length && a[i].isDigit()) i++
+            while (j < b.length && b[j].isDigit()) j++
+            val x = a.substring(startI, i).trimStart('0')
+            val y = b.substring(startJ, j).trimStart('0')
+            // Digit runs have no sign or limit: a longer run without leading zeros is larger.
+            val byValue = if (x.length != y.length) x.length - y.length else x.compareTo(y)
+            if (byValue != 0) return byValue
+        } else {
+            while (i < a.length && !a[i].isDigit()) i++
+            while (j < b.length && !b[j].isDigit()) j++
+            val byText = collator.compare(a.substring(startI, i), b.substring(startJ, j))
+            if (byText != 0) return byText
+        }
+    }
+    return (a.length - i) - (b.length - j)
 }
 
 /**

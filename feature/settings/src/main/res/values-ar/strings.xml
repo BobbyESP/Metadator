@@ -44,6 +44,11 @@
     <!-- Library -->
     <string name="include_non_music">التسجيلات وملفات صوتية أخرى</string>
     <string name="include_non_music_description">أدرِج أيضًا التسجيلات الصوتية والبودكاست والكتب الصوتية. تبقى نغمات الرنين والمنبّهات وأصوات الإشعارات خارج القائمة.</string>
+    <string name="show_unsupported_formats">ملفات لا يستطيع Metadator تعديلها</string>
+    <string name="show_unsupported_formats_description">أدرِج أيضًا الملفات بصيغ لا يستطيع Metadator قراءة وسومها، مثل MIDI. تظهر مع صيغتها ولا يمكن تعديلها.</string>
+    <string name="library_songs">الأغاني</string>
+    <string name="show_file_names">إظهار أسماء الملفات</string>
+    <string name="show_file_names_description">اعرض اسم ملف كل أغنية مع امتداده تحت عنوانها. يساعد على التمييز بين الأغاني التي لا وسوم لها.</string>
     <string name="library_folders">المجلدات</string>
     <string name="library_folders_description">أوقف مجلدًا لاستبعاده هو والمجلدات داخله من المكتبة. لا يُحذف أي شيء ولا يتغيّر على جهازك.</string>
     <string name="library_folders_empty">لا توجد مجلدات تحتوي على ملفات صوتية بعد</string>

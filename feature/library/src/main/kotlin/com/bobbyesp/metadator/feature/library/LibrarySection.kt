@@ -87,6 +87,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             collection = collection.takeUnless { state.loading },
             playingId = state.playingId,
             isPlaybackRunning = state.playbackRunning,
+            showFileNames = state.showFileNames,
             showBack = true,
             onBack = navigator::goBack,
             onOpenTrack = { navigator.goTo(Editor(it.ref.uri)) },
