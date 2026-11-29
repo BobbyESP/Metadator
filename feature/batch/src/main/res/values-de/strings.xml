@@ -69,6 +69,8 @@
     <string name="lyrics_batch_privacy">Nur Titel, Interpret, Album und Länge jedes Songs werden an %1$s gesendet, um nach dem Songtext zu suchen.</string>
     <string name="lyrics_batch_skip_existing">Songs überspringen, die schon einen Songtext haben</string>
     <string name="lyrics_batch_skip_existing_description">Deaktivieren, um auch nach ihnen zu suchen und ihren Songtext zu ersetzen.</string>
+    <string name="lyrics_batch_replace_synced">Synchronisierte Songtexte durch einfache ersetzen</string>
+    <string name="lyrics_batch_replace_synced_description">Ist dies aus, behält ein Song seinen synchronisierten Songtext, wenn nur ein einfacher gefunden wird. Die Option oben muss dafür aus sein.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Songtext wird für %1$d Song gesucht</item>
         <item quantity="other">Songtext wird für %1$d Songs gesucht</item>
@@ -91,6 +93,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Angehalten. Songs, nach denen noch nicht gesucht wurde, bleiben unverändert.</string>
     <string name="lyrics_batch_none_readable">Keiner dieser Songs konnte gelesen werden.</string>
+    <string name="lyrics_batch_discard_title">Gefundene Songtexte verwerfen?</string>
+    <string name="lyrics_batch_discard_description">Die gefundenen Songtexte wurden in keinem Song gespeichert.</string>
+    <string name="lyrics_batch_discard">Verwerfen</string>
+    <string name="lyrics_batch_stay">Hier bleiben</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Wartet</string>
     <string name="lyrics_status_searching">Suche läuft…</string>
@@ -103,5 +109,6 @@
     <string name="lyrics_status_has_lyrics">Hat schon einen Songtext</string>
     <string name="lyrics_status_missing_info">Braucht Titel und Interpret</string>
     <string name="lyrics_status_not_searched">Nicht gesucht</string>
+    <string name="lyrics_status_kept_synced">Nur einfacher Songtext gefunden, der synchronisierte bleibt erhalten</string>
     <string name="lyrics_status_replaces">ersetzt den vorhandenen Songtext</string>
 </resources>

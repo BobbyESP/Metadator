@@ -69,6 +69,8 @@
     <string name="lyrics_batch_privacy">Alleen de titel, artiest, album en lengte van elk nummer worden naar %1$s gestuurd om de songtekst te zoeken.</string>
     <string name="lyrics_batch_skip_existing">Nummers met een songtekst overslaan</string>
     <string name="lyrics_batch_skip_existing_description">Zet dit uit om ook die te zoeken en hun songtekst te vervangen.</string>
+    <string name="lyrics_batch_replace_synced">Gesynchroniseerde songtekst vervangen door gewone</string>
+    <string name="lyrics_batch_replace_synced_description">Uitgeschakeld houdt een nummer zijn gesynchroniseerde songtekst als er alleen een gewone is gevonden. Werkt alleen als de optie hierboven uit staat.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Songtekst wordt gezocht voor %1$d nummer</item>
         <item quantity="other">Songtekst wordt gezocht voor %1$d nummers</item>
@@ -91,6 +93,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Gestopt. Nummers die nog niet zijn gezocht, blijven zoals ze zijn.</string>
     <string name="lyrics_batch_none_readable">Geen van deze nummers kon worden gelezen.</string>
+    <string name="lyrics_batch_discard_title">Gevonden songteksten weggooien?</string>
+    <string name="lyrics_batch_discard_description">De gevonden songteksten zijn bij geen enkel nummer opgeslagen.</string>
+    <string name="lyrics_batch_discard">Weggooien</string>
+    <string name="lyrics_batch_stay">Blijven</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Wacht</string>
     <string name="lyrics_status_searching">Zoeken…</string>
@@ -103,5 +109,6 @@
     <string name="lyrics_status_has_lyrics">Heeft al een songtekst</string>
     <string name="lyrics_status_missing_info">Titel en artiest nodig</string>
     <string name="lyrics_status_not_searched">Niet gezocht</string>
+    <string name="lyrics_status_kept_synced">Alleen gewone songtekst gevonden, de gesynchroniseerde blijft behouden</string>
     <string name="lyrics_status_replaces">vervangt de songtekst</string>
 </resources>

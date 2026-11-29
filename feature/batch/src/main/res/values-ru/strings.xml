@@ -77,6 +77,8 @@
     <string name="lyrics_batch_privacy">Для поиска текста на %1$s отправляются только название, исполнитель, альбом и длительность каждой песни.</string>
     <string name="lyrics_batch_skip_existing">Пропускать песни, у которых уже есть текст</string>
     <string name="lyrics_batch_skip_existing_description">Выключите, чтобы искать текст и для них и заменить имеющийся.</string>
+    <string name="lyrics_batch_replace_synced">Заменять синхронизированный текст обычным</string>
+    <string name="lyrics_batch_replace_synced_description">Если выключено, песня сохраняет синхронизированный текст, когда найден только обычный. Работает, только если выключена опция выше.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Будет выполнен поиск текста для %1$d песни</item>
         <item quantity="few">Будет выполнен поиск текста для %1$d песен</item>
@@ -107,6 +109,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Остановлено. Песни, которые ещё не проверены, остаются как есть.</string>
     <string name="lyrics_batch_none_readable">Не удалось прочитать ни одну из этих песен.</string>
+    <string name="lyrics_batch_discard_title">Отменить найденные тексты?</string>
+    <string name="lyrics_batch_discard_description">Найденные тексты не сохранены ни в одной песне.</string>
+    <string name="lyrics_batch_discard">Не сохранять</string>
+    <string name="lyrics_batch_stay">Остаться</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Ожидает</string>
     <string name="lyrics_status_searching">Поиск…</string>
@@ -119,5 +125,6 @@
     <string name="lyrics_status_has_lyrics">Текст уже есть</string>
     <string name="lyrics_status_missing_info">Нужны название и исполнитель</string>
     <string name="lyrics_status_not_searched">Не проверено</string>
+    <string name="lyrics_status_kept_synced">Найден только обычный текст, синхронизированный сохранён</string>
     <string name="lyrics_status_replaces">заменит текущий текст</string>
 </resources>

@@ -42,6 +42,8 @@ data class LyricsBatchState(
     val provider: String = "",
     val targets: List<LyricsTarget> = emptyList(),
     val skipExisting: Boolean = true,
+    /** Whether plain lyrics may replace synced ones: off, a synced song keeps its lyrics. */
+    val replaceSynced: Boolean = false,
     val search: LyricsSearchProgress = LyricsSearchProgress(emptyList()),
     /** Indices into [LyricsSearchProgress.entries] that will be written. */
     val chosen: Set<Int> = emptySet(),
@@ -53,10 +55,17 @@ data class LyricsBatchState(
 
     val canSave: Boolean
         get() = stage == LyricsStage.Review && chosen.isNotEmpty()
+
+    /** Lyrics found and not written yet: what leaving the screen would throw away. */
+    val hasUnsavedFindings: Boolean
+        get() =
+            (stage == LyricsStage.Searching || stage == LyricsStage.Review) && search.foundCount > 0
 }
 
 sealed interface LyricsBatchIntent {
     data class SetSkipExisting(val skip: Boolean) : LyricsBatchIntent
+
+    data class SetReplaceSynced(val replace: Boolean) : LyricsBatchIntent
 
     data object Start : LyricsBatchIntent
 
@@ -113,6 +122,8 @@ class LyricsBatchViewModel(
     override fun handleIntent(intent: LyricsBatchIntent) {
         when (intent) {
             is LyricsBatchIntent.SetSkipExisting -> setState { copy(skipExisting = intent.skip) }
+            is LyricsBatchIntent.SetReplaceSynced ->
+                setState { copy(replaceSynced = intent.replace) }
             LyricsBatchIntent.Start -> start()
             LyricsBatchIntent.Stop -> stop()
             is LyricsBatchIntent.ToggleChosen ->
@@ -158,7 +169,7 @@ class LyricsBatchViewModel(
         setState { copy(stage = LyricsStage.Searching, search = plan) }
         searching =
             launch(onError = { stopSearching() }) {
-                findLyrics(plan).collect { event ->
+                findLyrics(plan, state.replaceSynced).collect { event ->
                     setState { copy(search = search.apply(event)) }
                 }
                 stopSearching()

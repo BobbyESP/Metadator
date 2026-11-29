@@ -27,7 +27,9 @@ import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -46,6 +48,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +62,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
@@ -77,13 +86,29 @@ internal fun LyricsBatchScreen(
     onIntent: (LyricsBatchIntent) -> Unit,
     onClose: () -> Unit,
 ) {
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    val hasUnsaved = state.hasUnsavedFindings
+    val leave = {
+        if (hasUnsaved) {
+            confirmDiscard = true
+        } else {
+            onClose()
+        }
+    }
+
+    NavigationBackHandler(
+        state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+        isBackEnabled = hasUnsaved,
+        onBackCompleted = { confirmDiscard = true },
+    )
+
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(CoreUiR.string.lyrics_find)) },
                 navigationIcon = {
                     IconButton(
-                        onClick = onClose,
+                        onClick = leave,
                         enabled = state.stage != LyricsStage.Saving,
                         shapes = IconButtonDefaults.shapes(),
                     ) {
@@ -111,6 +136,30 @@ internal fun LyricsBatchScreen(
 
             else -> SongList(state, onIntent, content)
         }
+    }
+
+    if (confirmDiscard) {
+        AlertDialog(
+            onDismissRequest = { confirmDiscard = false },
+            icon = { Icon(Icons.Rounded.Warning, null) },
+            title = { Text(stringResource(R.string.lyrics_batch_discard_title)) },
+            text = { Text(stringResource(R.string.lyrics_batch_discard_description)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmDiscard = false
+                        onClose()
+                    }
+                ) {
+                    Text(stringResource(R.string.lyrics_batch_discard))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDiscard = false }) {
+                    Text(stringResource(R.string.lyrics_batch_stay))
+                }
+            },
+        )
     }
 }
 
@@ -238,13 +287,25 @@ private fun SetupHeader(state: LyricsBatchState, onIntent: (LyricsBatchIntent) -
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    SwitchItem(
-        title = stringResource(R.string.lyrics_batch_skip_existing),
-        supportingText = stringResource(R.string.lyrics_batch_skip_existing_description),
-        icon = Icons.Rounded.Lyrics,
-        checked = state.skipExisting,
-        onCheckedChange = { onIntent(LyricsBatchIntent.SetSkipExisting(it)) },
-    )
+    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+        SwitchItem(
+            title = stringResource(R.string.lyrics_batch_skip_existing),
+            supportingText = stringResource(R.string.lyrics_batch_skip_existing_description),
+            icon = Icons.Rounded.Lyrics,
+            checked = state.skipExisting,
+            onCheckedChange = { onIntent(LyricsBatchIntent.SetSkipExisting(it)) },
+            shapes = GroupShapes.listItemShapes(0, 2),
+        )
+        SwitchItem(
+            title = stringResource(R.string.lyrics_batch_replace_synced),
+            supportingText = stringResource(R.string.lyrics_batch_replace_synced_description),
+            icon = Icons.Rounded.Sync,
+            checked = state.replaceSynced,
+            enabled = !state.skipExisting,
+            onCheckedChange = { onIntent(LyricsBatchIntent.SetReplaceSynced(it)) },
+            shapes = GroupShapes.listItemShapes(1, 2),
+        )
+    }
     Text(
         pluralStringResource(R.plurals.lyrics_batch_to_search, toSearch, toSearch),
         style = MaterialTheme.typography.titleMedium,
@@ -380,6 +441,9 @@ private fun StatusIcon(status: LyricsStatus) {
                 LyricsOutcome.Instrumental ->
                     StatusGlyph(Icons.Rounded.MusicOff, colors.onSurfaceVariant)
 
+                LyricsOutcome.KeptSynced ->
+                    StatusGlyph(Icons.Rounded.Lyrics, colors.onSurfaceVariant)
+
                 LyricsOutcome.NotFound ->
                     StatusGlyph(Icons.Rounded.SearchOff, colors.onSurfaceVariant)
 
@@ -409,6 +473,7 @@ private fun statusText(entry: LyricsEntry): String =
                     is LyricsOutcome.FoundSynced -> R.string.lyrics_status_synced
                     is LyricsOutcome.FoundPlain -> R.string.lyrics_status_plain
                     LyricsOutcome.Instrumental -> R.string.lyrics_status_instrumental
+                    LyricsOutcome.KeptSynced -> R.string.lyrics_status_kept_synced
                     LyricsOutcome.NotFound -> R.string.lyrics_status_not_found
                     LyricsOutcome.Offline -> R.string.lyrics_status_offline
                     is LyricsOutcome.Failed -> R.string.lyrics_status_failed

@@ -17,6 +17,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
+/** What a file already holds in its lyrics tag. */
+enum class ExistingLyrics {
+    None,
+    Plain,
+
+    /** Time-tagged: LRC or TTML, the kind a player follows line by line. */
+    Synced,
+}
+
 /** A song a lyrics search is made for, with what is sent to look it up. */
 data class LyricsTarget(
     val item: BatchItem,
@@ -24,8 +33,11 @@ data class LyricsTarget(
     val artist: String?,
     /** Null when the song has no title or no artist: there is nothing to look up. */
     val query: LyricsQuery?,
-    val hasLyrics: Boolean,
-)
+    val existing: ExistingLyrics,
+) {
+    val hasLyrics: Boolean
+        get() = existing != ExistingLyrics.None
+}
 
 /** What a search for one song ended in. */
 sealed interface LyricsOutcome {
@@ -40,6 +52,12 @@ sealed interface LyricsOutcome {
 
     /** The provider knows the song and says it has no words. */
     data object Instrumental : LyricsOutcome
+
+    /**
+     * Only plain lyrics were found, and the song has synced ones: writing them would lose the
+     * timing, so they are kept.
+     */
+    data object KeptSynced : LyricsOutcome
 
     data object NotFound : LyricsOutcome
 
@@ -171,8 +189,13 @@ class FindBatchLyricsUseCase(
 
     /**
      * Searches the songs of [plan] that are still waiting, reporting each as it starts and ends.
+     * Plain lyrics found for a song that has synced ones are reported as [LyricsOutcome.KeptSynced]
+     * unless [replaceSynced].
      */
-    operator fun invoke(plan: LyricsSearchProgress): Flow<LyricsSearchEvent> = channelFlow {
+    operator fun invoke(
+        plan: LyricsSearchProgress,
+        replaceSynced: Boolean = false,
+    ): Flow<LyricsSearchEvent> = channelFlow {
         val gate = Semaphore(concurrency)
         // Once the provider cannot be reached, asking about the rest only waits for more timeouts.
         val offline = AtomicBoolean(false)
@@ -186,13 +209,27 @@ class FindBatchLyricsUseCase(
                         return@withPermit
                     }
                     send(LyricsSearchEvent.Started(index))
-                    val outcome = lookUp(query)
+                    val outcome = lookUp(query).keepingSynced(entry.target, replaceSynced)
                     if (outcome == LyricsOutcome.Offline) offline.set(true)
                     send(LyricsSearchEvent.Finished(index, outcome))
                 }
             }
         }
     }
+
+    private fun LyricsOutcome.keepingSynced(
+        target: LyricsTarget,
+        replaceSynced: Boolean,
+    ): LyricsOutcome =
+        if (
+            this is LyricsOutcome.FoundPlain &&
+                target.existing == ExistingLyrics.Synced &&
+                !replaceSynced
+        ) {
+            LyricsOutcome.KeptSynced
+        } else {
+            this
+        }
 
     private suspend fun lookUp(query: LyricsQuery): LyricsOutcome =
         try {

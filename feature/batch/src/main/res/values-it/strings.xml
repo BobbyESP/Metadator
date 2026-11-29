@@ -73,6 +73,8 @@
     <string name="lyrics_batch_privacy">Per cercare il testo, a %1$s vengono inviati solo titolo, artista, album e durata di ogni brano.</string>
     <string name="lyrics_batch_skip_existing">Salta i brani che hanno già un testo</string>
     <string name="lyrics_batch_skip_existing_description">Disattiva per cercarli comunque e sostituire il testo che hanno.</string>
+    <string name="lyrics_batch_replace_synced">Sostituisci i testi sincronizzati con testi semplici</string>
+    <string name="lyrics_batch_replace_synced_description">Se disattivato, un brano mantiene il testo sincronizzato quando viene trovato solo un testo semplice. Richiede che l\'opzione sopra sia disattivata.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Verrà cercato il testo di %1$d brano</item>
         <item quantity="many">Verrà cercato il testo di %1$d brani</item>
@@ -99,6 +101,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Interrotto. I brani non ancora cercati restano come sono.</string>
     <string name="lyrics_batch_none_readable">Non è stato possibile leggere nessuno di questi brani.</string>
+    <string name="lyrics_batch_discard_title">Ignorare i testi trovati?</string>
+    <string name="lyrics_batch_discard_description">I testi trovati non sono stati salvati in nessun brano.</string>
+    <string name="lyrics_batch_discard">Ignora</string>
+    <string name="lyrics_batch_stay">Resta qui</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">In attesa</string>
     <string name="lyrics_status_searching">Ricerca…</string>
@@ -111,5 +117,6 @@
     <string name="lyrics_status_has_lyrics">Ha già un testo</string>
     <string name="lyrics_status_missing_info">Servono titolo e artista</string>
     <string name="lyrics_status_not_searched">Non cercato</string>
+    <string name="lyrics_status_kept_synced">Trovato solo testo semplice, il testo sincronizzato resta</string>
     <string name="lyrics_status_replaces">sostituisce il suo testo</string>
 </resources>

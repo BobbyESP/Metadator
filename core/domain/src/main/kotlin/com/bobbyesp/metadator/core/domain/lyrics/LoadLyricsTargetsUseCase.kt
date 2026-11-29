@@ -8,6 +8,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
+import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
@@ -18,9 +19,9 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
 /**
- * Reads the files of a selection to know what to look up for each and whether it already has
- * lyrics. What a query holds is what the editor's "Find lyrics" sends: the file's own title, first
- * artist and album, and its duration.
+ * Reads the files of a selection to know what to look up for each, and whether it already has
+ * lyrics and of which kind. What a query holds is what the editor's "Find lyrics" sends: the file's
+ * own title, first artist and album, and its duration.
  */
 class LoadLyricsTargetsUseCase(
     private val library: AudioLibrary,
@@ -59,9 +60,16 @@ class LoadLyricsTargetsUseCase(
             title = title.ifBlank { track?.title ?: name },
             artist = artist.ifBlank { track?.artist },
             query = query,
-            hasLyrics = !tags.first(TagField.Lyrics.key).isNullOrBlank(),
+            existing = existingLyrics(tags.first(TagField.Lyrics.key)),
         )
     }
+
+    private fun existingLyrics(text: String?): ExistingLyrics =
+        when (text?.let(SongLyrics::parse)) {
+            null -> ExistingLyrics.None
+            is SongLyrics.Plain -> ExistingLyrics.Plain
+            is SongLyrics.Synced -> ExistingLyrics.Synced
+        }
 
     private companion object {
         const val PARALLEL_READS = 4
