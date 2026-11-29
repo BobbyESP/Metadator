@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">Impossible de lire les paroles</string>
     <string name="lyrics_unreadable_description">Le fichier n\'a pas pu être ouvert.</string>
     <string name="back_to_current_line">Revenir à la ligne en cours</string>
+    <string name="enter_fullscreen">Plein écran</string>
+    <string name="hide_lyrics">Masquer les paroles</string>
 </resources>

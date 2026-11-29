@@ -111,13 +111,38 @@ fun PlayerSheet(
 
     val sheet = rememberPlayerSheetState()
     val available = visible && track != null
-    SheetEffects(sheet = sheet, available = available, expansion = expansion)
+    var wideImmersive by remember { mutableStateOf(false) }
+    var immersiveExitSignal by remember { mutableIntStateOf(0) }
+    var showPortraitLyrics by rememberSaveable { mutableStateOf(false) }
+
+    val expanded by remember(sheet) { derivedStateOf { sheet.isExpanded } }
+    LaunchedEffect(expanded) {
+        if (!expanded) {
+            wideImmersive = false
+            showPortraitLyrics = false
+        }
+    }
+    LaunchedEffect(layout) {
+        if (layout == PlayerLayout.Stacked) wideImmersive = false
+    }
+
+    val interceptBack =
+        expanded && (wideImmersive || (layout == PlayerLayout.Stacked && showPortraitLyrics))
+    SheetEffects(
+        sheet = sheet,
+        available = available,
+        expansion = expansion,
+        interceptBack = interceptBack,
+        onInterceptBack = {
+            if (wideImmersive) immersiveExitSignal++
+            else if (showPortraitLyrics) showPortraitLyrics = false
+        },
+    )
 
     val viewModel: NowPlayingViewModel = koinViewModel()
     val nowPlaying by viewModel.state.collectAsStateWithLifecycle()
-    // On every new song, and each time the player is opened: the song's tags may have been edited
-    // since they were read, and the editor is one tap away from here.
-    val expanded by remember(sheet) { derivedStateOf { sheet.isExpanded } }
+    // On every new song, and each time the player is opened. This is because the song's tags may
+    // have been edited since they were read, and the editor is one tap away from here.
     LaunchedEffect(track?.ref, expanded) {
         if (track != null && (expanded || nowPlaying.ref != track.ref)) {
             viewModel.onIntent(NowPlayingIntent.Show(track))
@@ -151,6 +176,10 @@ fun PlayerSheet(
                     haloed = backdrop != null && BlurDefaults.isHaloAvailable,
                     lyrics = nowPlaying.lyrics.takeIf { nowPlaying.ref == track?.ref },
                     layout = layout,
+                    showPortraitLyrics = showPortraitLyrics,
+                    onShowPortraitLyricsChange = { showPortraitLyrics = it },
+                    immersiveExitSignal = immersiveExitSignal,
+                    onWideImmersiveChanged = { wideImmersive = it },
                     onEdit = onEdit,
                     onBarHeight = { barHeight.intValue = it },
                 )
@@ -185,6 +214,10 @@ private fun SharedTransitionScope.SheetContent(
     haloed: Boolean,
     lyrics: TrackLyrics?,
     layout: PlayerLayout,
+    showPortraitLyrics: Boolean,
+    onShowPortraitLyricsChange: (Boolean) -> Unit,
+    immersiveExitSignal: Int,
+    onWideImmersiveChanged: (Boolean) -> Unit,
     onEdit: (String) -> Unit,
     onBarHeight: (Int) -> Unit,
 ) {
@@ -224,7 +257,6 @@ private fun SharedTransitionScope.SheetContent(
                     AnimatedVisibility(
                         visible = available,
                         modifier = Modifier.barPlace(),
-                        // A spring, so the bar lands with a little bounce.
                         enter =
                             slideInVertically(motion.defaultSpatialSpec()) { it * 2 } +
                                 fadeIn(motion.defaultEffectsSpec()),
@@ -243,8 +275,6 @@ private fun SharedTransitionScope.SheetContent(
                                 artworkShape = pieces.artworkShape,
                                 shadowElevation = if (haloed) 0.dp else BarShadow,
                                 modifier = pieces.container.then(dragToMove),
-                                // Laid out as a bar throughout, at the top of the surface as it
-                                // grows. Its size at rest is the halo's.
                                 contentModifier =
                                     pieces.barContent.onSizeChanged { onBarHeight(it.height) },
                                 artworkModifier = pieces.artwork,
@@ -270,6 +300,9 @@ private fun SharedTransitionScope.SheetContent(
                         onClose = sheet::collapse,
                         onEdit = edit,
                         modifier = content,
+                        lyrics = lyrics,
+                        showLyrics = showPortraitLyrics,
+                        onShowLyricsChange = onShowPortraitLyricsChange,
                         topBarModifier = dragToMove,
                         artworkShape = pieces.artworkShape,
                         artworkModifier = pieces.artwork,
@@ -293,6 +326,8 @@ private fun SharedTransitionScope.SheetContent(
                         artworkModifier = pieces.artwork,
                         playButtonModifier = pieces.playButton,
                         ownContentPresence = screenPresence,
+                        immersiveExitSignal = immersiveExitSignal,
+                        onImmersiveChanged = onWideImmersiveChanged,
                     )
                 }
             }
@@ -340,10 +375,12 @@ private fun SheetEffects(
     sheet: PlayerSheetState,
     available: Boolean,
     expansion: PlayerSheetExpansion?,
+    interceptBack: Boolean,
+    onInterceptBack: () -> Unit,
 ) {
     LaunchedEffect(available) { if (!available) sheet.snapToCollapsed() }
     LaunchedEffect(sheet) { sheet.sync() }
-    CollapseOnBack(sheet)
+    CollapseOnBack(sheet, interceptBack = interceptBack, onInterceptBack = onInterceptBack)
     DisposableEffect(sheet, expansion) {
         expansion?.source = { sheet.fraction }
         onDispose { expansion?.source = null }
@@ -372,13 +409,20 @@ private fun rememberPlayerSheetState(): PlayerSheetState {
     return sheet
 }
 
-/** Back closes the full player, and the gesture shows it starting to before it is let go. */
+/**
+ * Back exits fullscreen or portrait lyrics first when active; otherwise it closes the full player,
+ * and the gesture shows it starting to before it is let go.
+ */
 @Composable
-private fun CollapseOnBack(sheet: PlayerSheetState) {
+private fun CollapseOnBack(
+    sheet: PlayerSheetState,
+    interceptBack: Boolean,
+    onInterceptBack: () -> Unit,
+) {
     val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-    // Read as it is when it is delivered, not as a composition saw it: a quick gesture is over
-    // before the frame that would have shown its last step.
-    LaunchedEffect(backState, sheet) {
+
+    LaunchedEffect(backState, sheet, interceptBack) {
+        if (interceptBack) return@LaunchedEffect
         snapshotFlow {
             (backState.transitionState as? NavigationEventTransitionState.InProgress)
                 ?.latestEvent
@@ -390,7 +434,7 @@ private fun CollapseOnBack(sheet: PlayerSheetState) {
     NavigationBackHandler(
         state = backState,
         isBackEnabled = expanded,
-        onBackCancelled = sheet::expand,
-        onBackCompleted = sheet::collapse,
+        onBackCancelled = { if (!interceptBack) sheet.expand() },
+        onBackCompleted = { if (interceptBack) onInterceptBack() else sheet.collapse() },
     )
 }

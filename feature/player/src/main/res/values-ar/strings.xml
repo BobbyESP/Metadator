@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">تعذّرت قراءة الكلمات</string>
     <string name="lyrics_unreadable_description">تعذّر فتح الملف.</string>
     <string name="back_to_current_line">العودة إلى السطر الحالي</string>
+    <string name="enter_fullscreen">ملء الشاشة</string>
+    <string name="hide_lyrics">إخفاء كلمات الأغنية</string>
 </resources>

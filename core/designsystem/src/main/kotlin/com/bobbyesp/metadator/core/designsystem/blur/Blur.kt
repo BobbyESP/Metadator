@@ -11,6 +11,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -103,8 +104,6 @@ fun Modifier.frosted(
         }
     val clipped = if (shape === RectangleShape) this else clip(shape)
     if (LocalBlurLevel.current == BlurLevel.Off) {
-        // Not through Haze: it draws an effect only over the layers a source has recorded, and at
-        // Off nothing records any, so even its fallback color would never show.
         val solid = containerColor.copy(alpha = BlurDefaults.FallbackOpacity)
         return clipped.drawBehind { drawRect(solid, alpha = amount().coerceIn(0f, 1f)) }
     }
@@ -123,7 +122,7 @@ private fun frostStyle(
         containerOpacity?.coerceIn(0f, 1f)
             ?: if (containerColor.luminance() >= 0.5f) BlurDefaults.LightContainerOpacity
             else BlurDefaults.DarkContainerOpacity
-    // Built once here, not in the block: Haze runs it on every frame the amount moves.
+    // Built once here, not in the block because Haze runs it on every frame the amount moves.
     val tint = listOf(HazeColorEffect.tint(containerColor.copy(alpha = opacity)))
     val fallback = HazeColorEffect.tint(containerColor.copy(alpha = BlurDefaults.FallbackOpacity))
     return HazeBlurStyle {
@@ -138,15 +137,27 @@ private fun frostStyle(
 
 /**
  * Takes this content out of focus by [radius], read while drawing, so it can be animated without
- * recomposing. While the radius is zero the content is drawn as it is, with no layer of its own.
+ * recomposing. Whenever [radius] is zero or less—whether [bounded] is `true` or `false`—the blur
+ * modifier is detached completely so the element incurs no offscreen `RenderEffect` graphics layer
+ * overhead, preserves crisp subpixel text rendering, and avoids clipping outer glows (for example
+ * on active lyric lines or while manually browsing).
  *
- * For whole screens and pictures, which cost the most to blur: only at [BlurLevel.Full]. Below it,
- * and below Android 12, the content stays sharp, so pair it with what sets the thing apart without
- * blur (a scrim, a solid surface).
+ * For whole screens, pictures and individual defocused elements: only at [BlurLevel.Full]. Below
+ * it, and below Android 12, the content stays sharp, so pair it with what sets the thing apart
+ * without blur (a scrim, a solid surface, or stepped opacity).
+ *
+ * @param bounded whether the blur stops at the edges of this element (`true` for whole screens or
+ *   cards; `false` for text lines or glows whose blur should spill softly past their bounds)
  */
 @Composable
-fun Modifier.outOfFocus(radius: () -> Dp): Modifier {
+fun Modifier.outOfFocus(bounded: Boolean = true, radius: () -> Dp): Modifier {
     if (LocalBlurLevel.current != BlurLevel.Full) return this
     val blurring by remember(radius) { derivedStateOf { radius() > 0.dp } }
-    return if (blurring) blur { blurRadiusSpec = BlurRadiusSpec.uniform(radius()) } else this
+    if (!blurring) return this
+    val treatment = if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
+    return blur {
+        val r = radius()
+        blurRadiusSpec = BlurRadiusSpec.uniform(if (r > 0.dp) r else 0.dp)
+        edgeTreatment = treatment
+    }
 }

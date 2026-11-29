@@ -55,24 +55,53 @@ internal fun List<LrcLine>.toTimedLines(): List<TimedLine> {
     val ordered = sortedBy { it.timeMs }
     return ordered.mapIndexedNotNull { index, line ->
         if (line.text.isBlank()) return@mapIndexedNotNull null
+        val sortedWords = line.words.sortedBy { it.timeMs }
+        // Some LRC/TTML files timestamp the line slightly after its first word; anchor the line
+        // to the earliest of the two so word 0 is never skipped on line switch.
+        val lineStart =
+            if (sortedWords.isEmpty()) line.timeMs
+            else minOf(line.timeMs, sortedWords.first().timeMs)
         val lineEnd =
-            (line.endMs ?: ordered.getOrNull(index + 1)?.timeMs ?: (line.timeMs + LAST_LINE_MS))
-                .coerceAtLeast(line.timeMs)
+            (line.endMs ?: ordered.getOrNull(index + 1)?.timeMs ?: (lineStart + LAST_LINE_MS))
+                .coerceAtLeast(lineStart)
+        val timedWords =
+            buildList(sortedWords.size + 1) {
+                if (sortedWords.isNotEmpty()) {
+                    val firstStart = sortedWords.first().start.coerceIn(0, line.text.length)
+                    if (firstStart > 0) {
+                        val prefix = line.text.substring(0, firstStart)
+                        val leadTrimStart = prefix.indexOfFirst { !it.isWhitespace() }
+                        val leadTrimEnd = prefix.indexOfLast { !it.isWhitespace() } + 1
+                        if (leadTrimStart in 0 until leadTrimEnd) {
+                            add(
+                                TimedWord(
+                                    startMs = lineStart,
+                                    endMs = sortedWords.first().timeMs.coerceAtLeast(lineStart),
+                                    start = leadTrimStart,
+                                    end = leadTrimEnd,
+                                )
+                            )
+                        }
+                    }
+                }
+                sortedWords.forEachIndexed { wordIndex, word ->
+                    val wordEnd =
+                        word.endMs ?: sortedWords.getOrNull(wordIndex + 1)?.timeMs ?: lineEnd
+                    add(
+                        TimedWord(
+                            word.timeMs,
+                            wordEnd.coerceAtLeast(word.timeMs),
+                            word.start,
+                            word.end,
+                        )
+                    )
+                }
+            }
         TimedLine(
-            startMs = line.timeMs,
+            startMs = lineStart,
             endMs = lineEnd,
             text = line.text,
-            words =
-                line.words.mapIndexed { wordIndex, word ->
-                    val wordEnd =
-                        word.endMs ?: line.words.getOrNull(wordIndex + 1)?.timeMs ?: lineEnd
-                    TimedWord(
-                        word.timeMs,
-                        wordEnd.coerceAtLeast(word.timeMs),
-                        word.start,
-                        word.end,
-                    )
-                },
+            words = timedWords,
         )
     }
 }

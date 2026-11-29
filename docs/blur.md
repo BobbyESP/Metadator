@@ -27,8 +27,14 @@ role, only translucent.
   than above, as Material's light does, and is drawn outside the element without changing its
   layout (`reserveSpace` takes the room inside the layout instead, for a popup, whose window ends
   at its content). The player's bar, the floating toolbars and the menus have one.
-- **`Modifier.outOfFocus { radius }`** blurs content itself: the screen behind a sheet or a
-  dialog. Metadator's `outOfFocus(fraction, scrim)` is the same blur, taking
+- **`Modifier.outOfFocus(bounded = true) { radius }`** blurs content itself: the screen behind
+  a sheet or a dialog (`bounded = true`), or individual defocused items such as inactive lyric lines
+  (`bounded = false`, unbounded so blurred letters and glows never clip at the text box edge). For
+  both bounded and unbounded content, the blur layer is detached completely whenever `radius` is
+  `0.dp` (via `derivedStateOf`), so sharp content—such as active lyric lines or all lines while
+  manually browsing—carries zero `RenderEffect` layer overhead, keeps crisp subpixel rendering, and
+  avoids clipping glows while still animating continuously in the draw phase once `radius > 0.dp`.
+  Metadator's `outOfFocus(fraction, scrim)` is the same blur, taking
   `BlurDefaults.BehindOverlayRadius` by a fraction a gesture can drive, plus a scrim over it: the
   shell does it to everything behind the player as it opens, and `BehindTheGesture` to the screen
   behind a predictive back.

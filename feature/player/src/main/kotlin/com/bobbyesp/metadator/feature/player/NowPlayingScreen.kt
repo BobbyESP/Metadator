@@ -9,10 +9,14 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.RepeatOne
@@ -42,6 +47,7 @@ import androidx.compose.material.icons.rounded.SkipPrevious
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilledTonalIconToggleButton
@@ -50,6 +56,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
@@ -59,8 +66,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,8 +88,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.common.formatDuration
+import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
+import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.defocused
 import com.bobbyesp.metadator.core.designsystem.blur.dissolved
+import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.RolledIn
@@ -89,9 +101,11 @@ import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.designsystem.theme.resizedTo
+import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
+import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 import com.bobbyesp.metadator.player.api.RepeatMode
@@ -119,6 +133,9 @@ internal fun NowPlayingContent(
     onClose: () -> Unit,
     onEdit: (String) -> Unit,
     modifier: Modifier = Modifier,
+    lyrics: TrackLyrics? = null,
+    showLyrics: Boolean = false,
+    onShowLyricsChange: (Boolean) -> Unit = {},
     topBarModifier: Modifier = Modifier,
     artworkShape: Shape = MaterialTheme.shapes.extraLarge,
     artworkModifier: Modifier = Modifier,
@@ -126,33 +143,76 @@ internal fun NowPlayingContent(
     ownContentPresence: () -> Float = { 1f },
 ) {
     val track = playback.current
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
-        // Part of the surface, which is solid from the start: only what is on it comes and goes.
-        PlayerBackdrop(track, Modifier.fillMaxSize())
-        NowPlayingScaffold(
-            playback = playback,
-            positionMs = positionMs,
-            player = player,
-            track = track,
-            settled = settled,
-            onClose = onClose,
-            onEdit = onEdit,
-            modifier = Modifier.dissolved(ownContentPresence),
-            topBarModifier = topBarModifier,
-            artworkShape = artworkShape,
-            artworkModifier = artworkModifier,
-            playButtonModifier = playButtonModifier,
+    val showingLyrics = showLyrics && track != null
+    val source = rememberBlurSource()
+    var lyricsFollowing by remember { mutableStateOf(true) }
+    val hasSyncedLyrics =
+        lyrics is TrackLyrics.Available &&
+            lyrics.lyrics is SongLyrics.Synced &&
+            (lyrics.lyrics as SongLyrics.Synced).lines.isNotEmpty()
+    val portraitImmersive =
+        rememberImmersiveController(
+            eligible =
+                settled && showingLyrics && hasSyncedLyrics && playback.isPlaying && lyricsFollowing
         )
+
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
+        Box(
+            Modifier.fillMaxSize()
+                .wakeOnPointerActivity(
+                    controller = portraitImmersive,
+                    enabled = settled && showingLyrics,
+                )
+        ) {
+            PlayerBackdrop(
+                track = track,
+                isPlaying = playback.isPlaying,
+                immersive = showingLyrics && portraitImmersive.isImmersive,
+                modifier = Modifier.fillMaxSize().blurSource(source, zIndex = 0f),
+            )
+            NowPlayingScaffold(
+                playback = playback,
+                positionMs = positionMs,
+                player = player,
+                track = track,
+                lyrics = lyrics,
+                showLyrics = showingLyrics,
+                onShowLyricsChange = onShowLyricsChange,
+                controlsHidden = portraitImmersive.isImmersive,
+                onWakeControls = portraitImmersive::wake,
+                onFollowingChanged = { following ->
+                    lyricsFollowing = following
+                    if (!following && portraitImmersive.isImmersive) portraitImmersive.wake()
+                },
+                source = source,
+                settled = settled,
+                onClose = onClose,
+                onEdit = onEdit,
+                modifier = Modifier.dissolved(ownContentPresence),
+                topBarModifier = topBarModifier,
+                artworkShape = artworkShape,
+                artworkModifier = artworkModifier,
+                playButtonModifier = playButtonModifier,
+            )
+        }
     }
 }
 
 /** What is on the full player's surface, which is drawn apart so that this can come and go. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun NowPlayingScaffold(
     playback: PlaybackState,
     positionMs: () -> Long,
     player: PlayerController,
     track: Track?,
+    lyrics: TrackLyrics?,
+    showLyrics: Boolean,
+    onShowLyricsChange: (Boolean) -> Unit,
+    controlsHidden: Boolean,
+    onWakeControls: () -> Unit,
+    onFollowingChanged: (Boolean) -> Unit,
+    source: BlurSource,
     settled: Boolean,
     onClose: () -> Unit,
     onEdit: (String) -> Unit,
@@ -162,6 +222,18 @@ private fun NowPlayingScaffold(
     artworkModifier: Modifier,
     playButtonModifier: Modifier,
 ) {
+    val motion = MaterialTheme.motionScheme
+    val hiddenProgress =
+        animateFloatAsState(
+            targetValue = if (showLyrics && controlsHidden) 1f else 0f,
+            animationSpec = motion.slowSpatialSpec(),
+            label = "PortraitLyricsChrome",
+        )
+    val floatingPresence = remember(hiddenProgress) { { 1f - hiddenProgress.value } }
+    val floatingVisible by
+        remember(hiddenProgress) { derivedStateOf { hiddenProgress.value < 0.99f } }
+    val floatingSlidePx = with(LocalDensity.current) { Spacing.huge.toPx() }
+
     Scaffold(
         modifier = modifier,
         containerColor = Color.Transparent,
@@ -173,10 +245,78 @@ private fun NowPlayingScaffold(
                         containerColor = Color.Transparent,
                         scrolledContainerColor = Color.Transparent,
                     ),
-                title = { Text(stringResource(CoreUiR.string.now_playing)) },
+                title = {
+                    AnimatedContent(
+                        targetState = showLyrics && track != null,
+                        transitionSpec = {
+                            fadeIn(motion.defaultEffectsSpec()) togetherWith
+                                fadeOut(motion.fastEffectsSpec())
+                        },
+                        label = "PortraitTopTitle",
+                    ) { inLyrics ->
+                        if (inLyrics && track != null) {
+                            Row(
+                                modifier =
+                                    Modifier.fillMaxWidth()
+                                        .clip(MaterialShapes.Cookie6Sided.toShape())
+                                        .clickable(
+                                            interactionSource = null,
+                                            indication = null,
+                                        ) {
+                                            onShowLyricsChange(false)
+                                        }
+                                        .padding(vertical = Spacing.extraSmall),
+                                horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TrackArtwork(
+                                    track = track,
+                                    shape = artworkShape,
+                                    modifier = Modifier.size(40.dp).then(artworkModifier),
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        track.title,
+                                        style = TrackNameDefaults.barTitleStyle,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        track.artist
+                                            ?: stringResource(CoreUiR.string.unknown_artist),
+                                        style = TrackNameDefaults.barArtistStyle,
+                                        color = TrackNameDefaults.artistColor,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(stringResource(CoreUiR.string.now_playing))
+                        }
+                    }
+                },
                 navigationIcon = {
                     IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
                         Icon(Icons.Rounded.KeyboardArrowDown, stringResource(CoreUiR.string.close))
+                    }
+                },
+                actions = {
+                    if (track != null) {
+                        FilledTonalIconToggleButton(
+                            checked = showLyrics,
+                            onCheckedChange = onShowLyricsChange,
+                            shapes = IconButtonDefaults.toggleableShapes(),
+                            modifier = Modifier.padding(end = Spacing.small),
+                        ) {
+                            Icon(
+                                Icons.Rounded.Lyrics,
+                                contentDescription =
+                                    stringResource(
+                                        if (showLyrics) R.string.hide_lyrics else R.string.lyrics
+                                    ),
+                            )
+                        }
                     }
                 },
             )
@@ -195,47 +335,94 @@ private fun NowPlayingScaffold(
             }
             return@Scaffold
         }
-        // Below the bar, which is see-through over the backdrop: what scrolls would pass under its
-        // title.
-        LazyColumn(
+        AnimatedContent(
+            targetState = showLyrics,
+            transitionSpec = {
+                fadeIn(motion.defaultEffectsSpec()) togetherWith fadeOut(motion.fastEffectsSpec())
+            },
             modifier =
                 Modifier.fillMaxSize()
                     .sidesOf(padding)
                     .padding(top = padding.calculateTopPadding()),
-            contentPadding =
-                PaddingValues(
-                    start = Spacing.extraLarge,
-                    end = Spacing.extraLarge,
-                    bottom = Spacing.huge,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
-        ) {
-            item(key = "player", contentType = "player") {
-                Column(
-                    modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(Spacing.large),
-                ) {
-                    Cover(track, artworkShape, artworkModifier)
-                    TrackName(track, settled)
-                    SeekBar(playback, positionMs, onSeek = player::seekTo)
-                    TransportControls(playback, player, playButtonModifier)
-                    SecondaryControls(playback, player, onEdit = { onEdit(track.ref.uri) })
-                }
-            }
-            if (playback.hasUpNext) {
-                item(key = "up-next", contentType = "up-next") {
-                    Text(
-                        stringResource(R.string.up_next),
-                        style = MaterialTheme.typography.titleMedium,
+            label = "PortraitPlayerView",
+        ) { inLyrics ->
+            if (inLyrics) {
+                Box(Modifier.fillMaxSize()) {
+                    LyricsPane(
+                        lyrics = lyrics,
+                        playback = playback,
+                        positionMs = positionMs,
+                        onSeek = player::seekTo,
+                        onEdit = { onEdit(track.ref.uri) },
+                        displayMode = LyricsDisplayMode.Standard,
+                        bottomClearance =
+                            FloatingControlsClearance + padding.calculateBottomPadding(),
+                        blurSource = source,
+                        settled = settled,
+                        onFollowingChanged = onFollowingChanged,
+                        onBackgroundTap = onWakeControls,
+                        modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.small),
+                    )
+                    FloatingControls(
+                        playback = playback,
+                        positionMs = positionMs,
+                        player = player,
+                        source = source,
+                        frost = settled && floatingVisible,
+                        playButtonModifier = playButtonModifier,
+                        showSecondary = false,
                         modifier =
-                            Modifier.widthIn(max = 480.dp)
-                                .fillMaxWidth()
-                                .padding(top = Spacing.extraLarge, bottom = Spacing.small),
+                            Modifier.align(Alignment.BottomCenter)
+                                .padding(horizontal = Spacing.large, vertical = Spacing.medium)
+                                .padding(bottom = padding.calculateBottomPadding())
+                                .dissolved(floatingPresence)
+                                .graphicsLayer {
+                                    translationY =
+                                        floatingSlidePx * hiddenProgress.value.coerceIn(0f, 1f)
+                                },
                     )
                 }
-                upNextItems(playback, player, Modifier.widthIn(max = 480.dp))
+            } else {
+                // Below the bar, which is see-through over the backdrop: what scrolls would pass
+                // under its title.
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding =
+                        PaddingValues(
+                            start = Spacing.extraLarge,
+                            end = Spacing.extraLarge,
+                            bottom = Spacing.huge + padding.calculateBottomPadding(),
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+                ) {
+                    item(key = "player", contentType = "player") {
+                        Column(
+                            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(Spacing.large),
+                        ) {
+                            Cover(track, artworkShape, artworkModifier)
+                            TrackName(track, settled)
+                            SeekBar(playback, positionMs, onSeek = player::seekTo)
+                            TransportControls(playback, player, playButtonModifier)
+                            SecondaryControls(playback, player, onEdit = { onEdit(track.ref.uri) })
+                        }
+                    }
+                    if (playback.hasUpNext) {
+                        item(key = "up-next", contentType = "up-next") {
+                            Text(
+                                stringResource(R.string.up_next),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier =
+                                    Modifier.widthIn(max = 480.dp)
+                                        .fillMaxWidth()
+                                        .padding(top = Spacing.extraLarge, bottom = Spacing.small),
+                            )
+                        }
+                        upNextItems(playback, player, Modifier.widthIn(max = 480.dp))
+                    }
+                }
             }
         }
     }

@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">Der Songtext konnte nicht gelesen werden</string>
     <string name="lyrics_unreadable_description">Die Datei konnte nicht geöffnet werden.</string>
     <string name="back_to_current_line">Zurück zur aktuellen Zeile</string>
+    <string name="enter_fullscreen">Vollbild</string>
+    <string name="hide_lyrics">Songtext ausblenden</string>
 </resources>

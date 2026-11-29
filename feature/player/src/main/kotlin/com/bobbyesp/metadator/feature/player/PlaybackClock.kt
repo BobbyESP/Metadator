@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalInspectionMode
 import com.bobbyesp.metadator.player.api.PlaybackState
 import kotlin.math.abs
 import kotlin.math.min
@@ -49,15 +50,17 @@ internal class PlaybackClock(initialMs: Long) {
 
     /** A frame came [elapsedMs] after the last one, with the song playing. */
     fun advance(elapsedMs: Double) {
-        val correction = driftMs * min(1.0, elapsedMs / BLEND_MS)
+        val clamped = elapsedMs.coerceIn(0.0, MAX_FRAME_STEP_MS)
+        val correction = driftMs * min(1.0, clamped / BLEND_MS)
         driftMs -= correction
-        exactMs += elapsedMs + correction
+        exactMs += clamped + correction
         positionMs = exactMs.toLong()
     }
 
     private companion object {
         const val SNAP_MS = 400.0
         const val BLEND_MS = 250.0
+        const val MAX_FRAME_STEP_MS = 100.0
     }
 }
 
@@ -73,11 +76,12 @@ internal fun rememberPlaybackClock(
 ): PlaybackClock {
     val clock = remember { PlaybackClock(positionMs()) }
     val running = playback.isPlaying && !playback.isBuffering
+    val inspection = LocalInspectionMode.current
     LaunchedEffect(clock, running, playback.current?.id) {
         snapshotFlow(positionMs).collect { clock.report(it, running) }
     }
-    LaunchedEffect(clock, running) {
-        if (!running) return@LaunchedEffect
+    LaunchedEffect(clock, running, inspection) {
+        if (!running || inspection) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }

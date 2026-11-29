@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">无法读取歌词</string>
     <string name="lyrics_unreadable_description">无法打开文件。</string>
     <string name="back_to_current_line">回到当前行</string>
+    <string name="enter_fullscreen">全屏</string>
+    <string name="hide_lyrics">隐藏歌词</string>
 </resources>

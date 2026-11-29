@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">Не удалось прочитать текст</string>
     <string name="lyrics_unreadable_description">Не удалось открыть файл.</string>
     <string name="back_to_current_line">Вернуться к текущей строке</string>
+    <string name="enter_fullscreen">На весь экран</string>
+    <string name="hide_lyrics">Скрыть текст песни</string>
 </resources>

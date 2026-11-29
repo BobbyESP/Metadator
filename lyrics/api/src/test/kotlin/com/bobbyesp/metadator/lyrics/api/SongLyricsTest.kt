@@ -95,4 +95,23 @@ class SongLyricsTest {
             SongLyrics.parse("<tt><body><p>broken"),
         )
     }
+
+    @Test
+    fun `untimed leading words and early first words are covered so word zero is never delayed`() {
+        val leading =
+            SongLyrics.parse("[00:10.00]Oh <00:10.40>my <00:10.80>love\n[00:12.00]Next")
+                as SongLyrics.Synced
+        assertEquals(
+            listOf(
+                TimedWord(10_000, 10_400, 0, 2),
+                TimedWord(10_400, 10_800, 3, 5),
+                TimedWord(10_800, 12_000, 6, 10),
+            ),
+            leading.lines.first().words,
+        )
+
+        val earlyWord =
+            SongLyrics.parse("[00:10.50]<00:10.10>First <00:10.60>second") as SongLyrics.Synced
+        assertEquals(10_100L, earlyWord.lines.first().startMs)
+    }
 }

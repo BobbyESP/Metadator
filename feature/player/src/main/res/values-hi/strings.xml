@@ -20,4 +20,6 @@
     <string name="lyrics_unreadable">बोल पढ़े नहीं जा सके</string>
     <string name="lyrics_unreadable_description">फ़ाइल खोली नहीं जा सकी।</string>
     <string name="back_to_current_line">मौजूदा लाइन पर वापस जाएं</string>
+    <string name="enter_fullscreen">फ़ुल स्क्रीन</string>
+    <string name="hide_lyrics">बोल छिपाएं</string>
 </resources>
