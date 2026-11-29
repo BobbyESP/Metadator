@@ -3,14 +3,10 @@
  */
 package com.bobbyesp.metadator
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -27,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -35,7 +32,6 @@ import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.navigation.Collection
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.Library
@@ -43,6 +39,9 @@ import com.bobbyesp.metadator.core.navigation.MetadatorNavDisplay
 import com.bobbyesp.metadator.core.navigation.overlay.rememberOverlaySceneStrategy
 import com.bobbyesp.metadator.core.navigation.pane.sharingTheWindow
 import com.bobbyesp.metadator.core.navigation.rememberNavigator
+import com.bobbyesp.metadator.core.ui.snackbar.BottomControls
+import com.bobbyesp.metadator.core.ui.snackbar.LocalBottomControls
+import com.bobbyesp.metadator.core.ui.snackbar.MetadatorSnackbarHost
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.feature.batch.batchSection
 import com.bobbyesp.metadator.feature.editor.editorSection
@@ -86,13 +85,7 @@ fun MetadatorApp(onExit: () -> Unit) {
     val showPlayer = top == Library || top is Collection
     val playback = koinInject<PlayerController>().state.collectAsStateWithLifecycle()
     val playerActive by remember(playback) { derivedStateOf { playback.value.isActive } }
-    val snackbarClearance by
-        animateDpAsState(
-            targetValue =
-                if (showPlayer && playerActive) PlayerSheetDefaults.CollapsedClearance
-                else Spacing.medium,
-            label = "SnackbarClearance",
-        )
+    val bottomControls = remember { BottomControls() }
 
     val window = LocalWindowInfo.current.containerSize
     val playerLayout =
@@ -119,7 +112,10 @@ fun MetadatorApp(onExit: () -> Unit) {
                         scaleY = scale
                     }
             ) {
-                CompositionLocalProvider(LocalBackdropSource provides backdrop) {
+                CompositionLocalProvider(
+                    LocalBackdropSource provides backdrop,
+                    LocalBottomControls provides bottomControls,
+                ) {
                     // The window's color is recorded with the screens: where a pane leaves a gap,
                     // whatever blurs this would otherwise show its own background color there.
                     MetadatorNavDisplay(
@@ -129,14 +125,15 @@ fun MetadatorApp(onExit: () -> Unit) {
                         entryProvider = entries,
                         modifier = Modifier.blurSource(backdrop).background(surface),
                     )
+                    MetadatorSnackbarHost(
+                        snackbarHostState,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        clearance = {
+                            if (showPlayer && playerActive) PlayerSheetDefaults.CollapsedClearance
+                            else 0.dp
+                        },
+                    )
                 }
-                SnackbarHost(
-                    snackbarHostState,
-                    modifier =
-                        Modifier.align(Alignment.BottomCenter)
-                            .navigationBarsPadding()
-                            .padding(bottom = snackbarClearance),
-                )
             }
 
             PlayerSheet(
