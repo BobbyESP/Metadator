@@ -67,4 +67,49 @@
     <string name="batch_reason_gone">il file non c\'è più</string>
     <string name="batch_reason_unsupported">formato non supportato</string>
     <string name="batch_reason_failed">scrittura non riuscita</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Per cercare il testo, a %1$s vengono inviati solo titolo, artista, album e durata di ogni brano.</string>
+    <string name="lyrics_batch_skip_existing">Salta i brani che hanno già un testo</string>
+    <string name="lyrics_batch_skip_existing_description">Disattiva per cercarli comunque e sostituire il testo che hanno.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Verrà cercato il testo di %1$d brano</item>
+        <item quantity="many">Verrà cercato il testo di %1$d brani</item>
+        <item quantity="other">Verrà cercato il testo di %1$d brani</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d brano non può essere cercato: servono un titolo e un artista</item>
+        <item quantity="many">%1$d brani non possono essere cercati: servono un titolo e un artista</item>
+        <item quantity="other">%1$d brani non possono essere cercati: servono un titolo e un artista</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%1$d di %2$d cercati</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Testo trovato per %1$d di %2$d brano</item>
+        <item quantity="many">Testo trovato per %1$d di %2$d brani</item>
+        <item quantity="other">Testo trovato per %1$d di %2$d brani</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Deseleziona tutto</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Salva il testo di %1$d brano</item>
+        <item quantity="many">Salva il testo di %1$d brani</item>
+        <item quantity="other">Salva il testo di %1$d brani</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Interrotto. I brani non ancora cercati restano come sono.</string>
+    <string name="lyrics_batch_none_readable">Non è stato possibile leggere nessuno di questi brani.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">In attesa</string>
+    <string name="lyrics_status_searching">Ricerca…</string>
+    <string name="lyrics_status_synced">Testo sincronizzato trovato</string>
+    <string name="lyrics_status_plain">Testo trovato</string>
+    <string name="lyrics_status_instrumental">Strumentale</string>
+    <string name="lyrics_status_not_found">Nessun testo trovato</string>
+    <string name="lyrics_status_offline">Nessuna connessione</string>
+    <string name="lyrics_status_failed">Ricerca non riuscita</string>
+    <string name="lyrics_status_has_lyrics">Ha già un testo</string>
+    <string name="lyrics_status_missing_info">Servono titolo e artista</string>
+    <string name="lyrics_status_not_searched">Non cercato</string>
+    <string name="lyrics_status_replaces">sostituisce il suo testo</string>
 </resources>

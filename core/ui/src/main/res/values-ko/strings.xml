@@ -57,6 +57,9 @@
     <string name="field_grouping">그룹</string>
     <string name="field_lyrics">가사</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">가사 찾기</string>
+
     <!-- Editing a field -->
     <string name="field_changed">변경됨</string>
     <string name="field_revert">%1$s 변경사항 실행취소</string>

@@ -63,4 +63,45 @@
     <string name="batch_reason_gone">Datei nicht mehr vorhanden</string>
     <string name="batch_reason_unsupported">Format nicht unterstützt</string>
     <string name="batch_reason_failed">Schreiben fehlgeschlagen</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Nur Titel, Interpret, Album und Länge jedes Songs werden an %1$s gesendet, um nach dem Songtext zu suchen.</string>
+    <string name="lyrics_batch_skip_existing">Songs überspringen, die schon einen Songtext haben</string>
+    <string name="lyrics_batch_skip_existing_description">Deaktivieren, um auch nach ihnen zu suchen und ihren Songtext zu ersetzen.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Songtext wird für %1$d Song gesucht</item>
+        <item quantity="other">Songtext wird für %1$d Songs gesucht</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d Song kann nicht gesucht werden: Er braucht einen Titel und einen Interpreten</item>
+        <item quantity="other">%1$d Songs können nicht gesucht werden: Sie brauchen einen Titel und einen Interpreten</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%1$d von %2$d gesucht</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Songtext für %1$d von %2$d Song gefunden</item>
+        <item quantity="other">Songtext für %1$d von %2$d Songs gefunden</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Auswahl aufheben</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Songtext für %1$d Song speichern</item>
+        <item quantity="other">Songtext für %1$d Songs speichern</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Angehalten. Songs, nach denen noch nicht gesucht wurde, bleiben unverändert.</string>
+    <string name="lyrics_batch_none_readable">Keiner dieser Songs konnte gelesen werden.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">Wartet</string>
+    <string name="lyrics_status_searching">Suche läuft…</string>
+    <string name="lyrics_status_synced">Synchronisierter Songtext gefunden</string>
+    <string name="lyrics_status_plain">Songtext gefunden</string>
+    <string name="lyrics_status_instrumental">Instrumental</string>
+    <string name="lyrics_status_not_found">Kein Songtext gefunden</string>
+    <string name="lyrics_status_offline">Keine Verbindung</string>
+    <string name="lyrics_status_failed">Suche fehlgeschlagen</string>
+    <string name="lyrics_status_has_lyrics">Hat schon einen Songtext</string>
+    <string name="lyrics_status_missing_info">Braucht Titel und Interpret</string>
+    <string name="lyrics_status_not_searched">Nicht gesucht</string>
+    <string name="lyrics_status_replaces">ersetzt den vorhandenen Songtext</string>
 </resources>

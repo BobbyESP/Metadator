@@ -38,7 +38,6 @@
     <string name="cover_none">Geen hoes</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Songtekst zoeken</string>
     <string name="lyrics_synced">Gesynchroniseerd</string>
     <string name="lyrics_found_synced">Gesynchroniseerde songtekst toegevoegd</string>
     <string name="lyrics_found_plain">Songtekst toegevoegd</string>

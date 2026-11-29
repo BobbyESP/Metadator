@@ -38,7 +38,6 @@
     <string name="cover_none">Sin portada</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Buscar letra</string>
     <string name="lyrics_synced">Sincronizada</string>
     <string name="lyrics_found_synced">Letra sincronizada añadida</string>
     <string name="lyrics_found_plain">Letra añadida</string>

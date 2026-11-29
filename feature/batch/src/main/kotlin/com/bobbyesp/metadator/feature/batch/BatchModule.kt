@@ -10,4 +10,5 @@ import org.koin.dsl.module
 val batchModule = module {
     single { AndroidCoverReader(get(), get()) } bind CoverReader::class
     viewModelOf(::BatchViewModel)
+    viewModelOf(::LyricsBatchViewModel)
 }

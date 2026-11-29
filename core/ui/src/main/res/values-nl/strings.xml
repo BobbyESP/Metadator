@@ -58,6 +58,9 @@
     <string name="field_grouping">Groepering</string>
     <string name="field_lyrics">Songtekst</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Songtekst zoeken</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Gewijzigd</string>
     <string name="field_revert">Wijziging in ‘%1$s’ ongedaan maken</string>

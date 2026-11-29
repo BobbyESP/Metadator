@@ -38,7 +38,6 @@
     <string name="cover_none">커버 없음</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">가사 찾기</string>
     <string name="lyrics_synced">싱크 가사</string>
     <string name="lyrics_found_synced">싱크 가사를 추가했습니다</string>
     <string name="lyrics_found_plain">가사를 추가했습니다</string>

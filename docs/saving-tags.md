@@ -43,6 +43,15 @@ then dropped. Write access is asked for first, as for a save. Three places resto
   before a save restores that backup, which undoes every later save as well; the dialog says so.
 - Settings only clears the history (*Clear edit history*).
 
+## Batches
+
+`BatchRunner` saves the files of a batch one after another through `SaveTagChangesUseCase`, each
+with its own changes: the same edit for every file (the batch editor), or each file's own (the
+lyrics found for a selection, which change only the `LYRICS` key). It runs in the application's
+scope, so leaving the screen does not stop it. Stopping waits for the file being written, which is
+backed up and recorded like the ones before it, and leaves every later file untouched: no file is
+ever half-written, and *Undo all* restores exactly the ones that were saved.
+
 Multi-value fields are lists from the file to the chips in the editor, and in the batch editor, and
 back. The only place values are joined is the user's choice in Settings ("Join them into one
 value"), applied to the fields they changed, just before writing.

@@ -38,7 +38,6 @@
     <string name="cover_none">Нет обложки</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Найти текст</string>
     <string name="lyrics_synced">Синхронизирован</string>
     <string name="lyrics_found_synced">Добавлен синхронизированный текст</string>
     <string name="lyrics_found_plain">Текст добавлен</string>

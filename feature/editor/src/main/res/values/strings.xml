@@ -39,7 +39,6 @@
     <string name="cover_none">No cover</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Find lyrics</string>
     <string name="lyrics_synced">Synced</string>
     <string name="lyrics_found_synced">Synced lyrics added</string>
     <string name="lyrics_found_plain">Lyrics added</string>

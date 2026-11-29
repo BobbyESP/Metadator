@@ -38,7 +38,6 @@
     <string name="cover_none">بلا غلاف</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">البحث عن الكلمات</string>
     <string name="lyrics_synced">متزامنة</string>
     <string name="lyrics_found_synced">تمت إضافة الكلمات المتزامنة</string>
     <string name="lyrics_found_plain">تمت إضافة الكلمات</string>

@@ -59,6 +59,9 @@
     <string name="field_grouping">Agrupación</string>
     <string name="field_lyrics">Letra</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Buscar letra</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Modificado</string>
     <string name="field_revert">Deshacer el cambio en %1$s</string>

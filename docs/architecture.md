@@ -25,7 +25,7 @@ or on another feature fails the build.
 ## Layers
 
 - **Domain** (`core:domain`): use cases and pure logic. `SaveTagChangesUseCase`,
-  `RestoreBackupUseCase`, `LoadEditHistoryUseCase`, `LoadTrackUseCase`, `LookupService`, `BatchRunner`, `TrackPositions`,
+  `RestoreBackupUseCase`, `LoadEditHistoryUseCase`, `LoadTrackUseCase`, `LookupService`, `BatchRunner`, `FindBatchLyricsUseCase`, `TrackPositions`,
   `FileNamePattern`, library filtering and grouping.
 - **Ports** (`*:api`): `TagReader`, `TagWriter`, `TagBackupStore`, `AudioLibrary`, `TrackTagCache`,
   `AudioFileOpener`, `AudioFileInfo`, `WriteAccess`, `MediaIndexer`, `MetadataProvider`,
@@ -435,7 +435,8 @@ it. In the stacked layout the app bar is see-through over it, and the list is ke
 ### Lyrics
 
 The player shows the lyrics a file has in its `LYRICS` tag and nothing else: `LoadLyricsUseCase`
-reads them, and nothing is looked up online from the player. Looking them up is the editor's.
+reads them, and nothing is looked up online from the player. Looking them up is the editor's, and
+the batch's for a selection of songs (below).
 
 - `SongLyrics.parse` (`:lyrics:api`) reads three things into one model: TTML (`Ttml`), LRC and its
   enhanced form with a mark per word (`Lrc`), and plain text. In `SongLyrics.Synced` every line and
@@ -460,3 +461,32 @@ reads them, and nothing is looked up online from the player. Looking them up is 
   clipped and moved. The glow is the word drawn again with a blurred shadow, which falls behind its
   letters, from a layout of its own: a shadow on the whole line would light every word at once,
   and one cut to a word shows the cut. Left to right is assumed.
+
+### Finding lyrics for a selection
+
+"Find lyrics" is in the library's selection toolbar and in a collection's header (an album, an
+artist or a folder is a whole selection already), and opens `BatchLyrics` in `:feature:batch`. Like
+the batch editor it fills the window it is in. The screen has five stages, and only the last one
+touches a file:
+
+1. **Setup.** `LoadLyricsTargetsUseCase` reads each file for what the editor's "Find lyrics" would
+   send: its own title, first artist, album and duration (a `LyricsTarget`, with whether the file
+   already has lyrics). The screen says what is sent and to whom, and offers *Skip songs that
+   already have lyrics* (on by default). Nothing is asked until the user starts.
+2. **Search.** `FindBatchLyricsUseCase` returns a `Flow` of `LyricsSearchEvent`s that
+   `LyricsSearchProgress` folds into a status per song: waiting, searching, or done with a
+   `LyricsOutcome` (`FoundSynced`, `FoundPlain`, `Instrumental`, `NotFound`, `Offline`, `Failed`,
+   and the ones never asked: `HasLyrics`, `MissingInfo`, `NotSearched`). Songs are asked about two at
+   a time, since LRCLIB is a free public service and a long list would otherwise be a burst of
+   requests. Once the service cannot be reached the rest is not asked, only marked. It runs in the
+   screen's scope: leaving or stopping cancels the flow and writes nothing. Stopping keeps what was
+   found.
+3. **Review.** Every song with lyrics found is a checkbox row, ticked; the others show what
+   happened. A song that already had lyrics and is replaced says so.
+4. **Save.** Write access is asked for the ticked files at once, then `BatchRunner` writes them, so
+   a batch of lyrics is saved, backed up, cancelled and undone like any batch edit (see
+   [saving-tags.md](saving-tags.md)).
+5. **Done.** What was saved and what failed, with *Undo all*.
+
+Found lyrics become tag fields in one place, `Lyrics.tagFields()`, which the editor and the batch
+both use.

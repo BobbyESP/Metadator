@@ -57,6 +57,9 @@
     <string name="field_grouping">分组</string>
     <string name="field_lyrics">歌词</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">查找歌词</string>
+
     <!-- Editing a field -->
     <string name="field_changed">已更改</string>
     <string name="field_revert">撤销对“%1$s”的更改</string>

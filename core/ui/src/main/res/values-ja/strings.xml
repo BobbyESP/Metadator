@@ -57,6 +57,9 @@
     <string name="field_grouping">グループ</string>
     <string name="field_lyrics">歌詞</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">歌詞を検索</string>
+
     <!-- Editing a field -->
     <string name="field_changed">変更あり</string>
     <string name="field_revert">%1$sの変更を元に戻す</string>

@@ -38,7 +38,6 @@
     <string name="cover_none">कोई कवर नहीं</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">बोल खोजें</string>
     <string name="lyrics_synced">सिंक किए गए</string>
     <string name="lyrics_found_synced">सिंक किए गए बोल जोड़े गए</string>
     <string name="lyrics_found_plain">बोल जोड़े गए</string>

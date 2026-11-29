@@ -1,0 +1,280 @@
+/*
+ * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
+ */
+package com.bobbyesp.metadator.core.domain.lyrics
+
+import com.bobbyesp.metadator.core.domain.FakeBackupStore
+import com.bobbyesp.metadator.core.domain.FakeFileInfo
+import com.bobbyesp.metadator.core.domain.FakeIndexer
+import com.bobbyesp.metadator.core.domain.FakeLibrary
+import com.bobbyesp.metadator.core.domain.FakeLyricsProvider
+import com.bobbyesp.metadator.core.domain.FakeTagFiles
+import com.bobbyesp.metadator.core.domain.FakeWriteAccess
+import com.bobbyesp.metadator.core.domain.batch.BatchItem
+import com.bobbyesp.metadator.core.domain.batch.BatchRunner
+import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
+import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
+import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
+import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.lyrics.api.Lyrics
+import com.bobbyesp.metadator.lyrics.api.LyricsQuery
+import com.bobbyesp.metadator.lyrics.api.LyricsResult
+import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.TagSnapshot
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class BatchLyricsTest {
+    private val synced = Lyrics(plain = "words", synced = "[00:01.00]words")
+    private val plain = Lyrics(plain = "words", synced = null)
+
+    private fun target(
+        number: Int,
+        hasLyrics: Boolean = false,
+        query: LyricsQuery? = LyricsQuery("Song $number", "Artist"),
+    ) =
+        LyricsTarget(
+            item = BatchItem(ContentRef("content://media/$number"), "song$number.mp3"),
+            title = "Song $number",
+            artist = "Artist",
+            query = query,
+            hasLyrics = hasLyrics,
+        )
+
+    private fun search(
+        provider: FakeLyricsProvider,
+        plan: LyricsSearchProgress,
+        concurrency: Int = 2,
+    ) = FindBatchLyricsUseCase(FindLyricsUseCase(provider), concurrency)(plan)
+
+    @Test
+    fun `songs with lyrics are skipped when asked, and ones that cannot be looked up always`() {
+        val plan =
+            LyricsSearchProgress.plan(
+                listOf(target(1), target(2, hasLyrics = true), target(3, query = null)),
+                skipExisting = true,
+            )
+
+        assertEquals(
+            listOf(
+                LyricsStatus.Waiting,
+                LyricsStatus.Done(LyricsOutcome.HasLyrics),
+                LyricsStatus.Done(LyricsOutcome.MissingInfo),
+            ),
+            plan.entries.map { it.status },
+        )
+        assertEquals(1, plan.toSearch)
+
+        val replacing =
+            LyricsSearchProgress.plan(listOf(target(2, hasLyrics = true)), skipExisting = false)
+        assertEquals(LyricsStatus.Waiting, replacing.entries.single().status)
+    }
+
+    @Test
+    fun `every outcome is reported, synced lyrics before plain`() = runTest {
+        val provider = FakeLyricsProvider { query ->
+            when (query.title) {
+                "Song 1" -> LyricsResult.Found(synced)
+                "Song 2" -> LyricsResult.Found(plain)
+                "Song 3" -> LyricsResult.NotFound
+                "Song 4" -> LyricsResult.Found(Lyrics(null, null, instrumental = true))
+                else -> LyricsResult.Failed("boom")
+            }
+        }
+        val plan = LyricsSearchProgress.plan((1..5).map { target(it) }, skipExisting = true)
+
+        val progress = search(provider, plan).toList().fold(plan, LyricsSearchProgress::apply)
+
+        assertTrue(progress.isComplete)
+        assertEquals(
+            listOf(
+                LyricsOutcome.FoundSynced(synced),
+                LyricsOutcome.FoundPlain(plain),
+                LyricsOutcome.NotFound,
+                LyricsOutcome.Instrumental,
+                LyricsOutcome.Failed("boom"),
+            ),
+            progress.entries.map { it.outcome },
+        )
+        assertEquals(2, progress.foundCount)
+        assertEquals(1f, progress.fraction, 0f)
+    }
+
+    @Test
+    fun `only the title, artist, album and duration are sent, and only for waiting songs`() =
+        runTest {
+            val query = LyricsQuery("Song 1", "Artist", "Album", 1000)
+            val provider = FakeLyricsProvider { LyricsResult.NotFound }
+            val plan =
+                LyricsSearchProgress.plan(
+                    listOf(target(1, query = query), target(2, hasLyrics = true)),
+                    skipExisting = true,
+                )
+
+            search(provider, plan).toList()
+
+            assertEquals(listOf(query), provider.queries)
+        }
+
+    @Test
+    fun `the provider is asked about a few songs at a time`() = runTest {
+        val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.NotFound }
+        val plan = LyricsSearchProgress.plan((1..6).map { target(it) }, skipExisting = true)
+
+        search(provider, plan, concurrency = 2).toList()
+
+        assertEquals(2, provider.maxInFlight)
+        assertEquals(6, provider.queries.size)
+        // Three rounds of two.
+        assertEquals(300, currentTime)
+    }
+
+    @Test
+    fun `a search is sequential when asked for one at a time`() = runTest {
+        val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.NotFound }
+        val plan = LyricsSearchProgress.plan((1..3).map { target(it) }, skipExisting = true)
+
+        search(provider, plan, concurrency = 1).toList()
+
+        assertEquals(1, provider.maxInFlight)
+    }
+
+    @Test
+    fun `once offline, the rest is not asked`() = runTest {
+        val provider = FakeLyricsProvider { LyricsResult.Offline }
+        val plan = LyricsSearchProgress.plan((1..5).map { target(it) }, skipExisting = true)
+
+        val progress =
+            search(provider, plan, concurrency = 1).toList().fold(plan, LyricsSearchProgress::apply)
+
+        assertEquals(1, provider.queries.size)
+        assertTrue(progress.entries.all { it.outcome == LyricsOutcome.Offline })
+    }
+
+    @Test
+    fun `a provider that throws is a failure, not a crash`() = runTest {
+        val provider = FakeLyricsProvider { error("unexpected") }
+        val plan = LyricsSearchProgress.plan(listOf(target(1)), skipExisting = true)
+
+        val progress = search(provider, plan).toList().fold(plan, LyricsSearchProgress::apply)
+
+        assertEquals(LyricsOutcome.Failed("unexpected"), progress.entries.single().outcome)
+    }
+
+    @Test
+    fun `stopping a search asks for no more and gives up on the rest`() = runTest {
+        val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.Found(synced) }
+        var progress = LyricsSearchProgress.plan((1..4).map { target(it) }, skipExisting = true)
+        val initial = progress
+
+        val job = launch {
+            search(provider, initial, concurrency = 1).collect { progress = progress.apply(it) }
+        }
+        advanceTimeBy(150)
+        job.cancel()
+        advanceUntilIdle()
+        progress = progress.stopped()
+
+        assertEquals(2, provider.queries.size)
+        assertEquals(
+            listOf(
+                LyricsOutcome.FoundSynced(synced),
+                LyricsOutcome.NotSearched,
+                LyricsOutcome.NotSearched,
+                LyricsOutcome.NotSearched,
+            ),
+            progress.entries.map { it.outcome },
+        )
+    }
+
+    @Test
+    fun `targets are read the way the editor reads a song to look its lyrics up`() = runTest {
+        val full = ContentRef("content://media/1")
+        val noArtist = ContentRef("content://media/2")
+        val unreadable = ContentRef("content://media/3")
+        val files =
+            FakeTagFiles(
+                mapOf(
+                    full to
+                        TagSnapshot(
+                            TagMap.of(
+                                "TITLE" to listOf("Halo"),
+                                "ARTIST" to listOf("Beyoncé", "Someone"),
+                                "ALBUM" to listOf("I Am"),
+                                "LYRICS" to listOf("Remember those walls"),
+                            ),
+                            emptyList(),
+                        ),
+                    noArtist to TagSnapshot(TagMap.of("TITLE" to listOf("Intro")), emptyList()),
+                )
+            )
+        val load =
+            LoadLyricsTargetsUseCase(FakeLibrary(), FakeFileInfo(mapOf(full to "halo.flac")), files)
+
+        val targets = load(listOf(full, noArtist, unreadable))
+
+        assertEquals(listOf(full, noArtist), targets.map { it.item.ref })
+        assertEquals("halo.flac", targets[0].item.displayName)
+        assertEquals(LyricsQuery("Halo", "Beyoncé", "I Am", 1000), targets[0].query)
+        assertTrue(targets[0].hasLyrics)
+        assertNull(targets[1].query)
+        assertFalse(targets[1].hasLyrics)
+    }
+
+    @Test
+    fun `lyrics are written alone, backed up, and every file can be undone`() = runTest {
+        val refs = (1..3).map { ContentRef("content://media/$it") }
+        val original = { number: Int ->
+            TagSnapshot(
+                TagMap.of(
+                    "TITLE" to listOf("Song $number"),
+                    "REPLAYGAIN_TRACK_GAIN" to listOf("-6 dB"),
+                ),
+                emptyList(),
+            )
+        }
+        val files = FakeTagFiles(refs.withIndex().associate { (i, ref) -> ref to original(i + 1) })
+        val backups = FakeBackupStore()
+        val indexer = FakeIndexer()
+        val runner =
+            BatchRunner(
+                this,
+                SaveTagChangesUseCase(files, files, backups, indexer, FakeWriteAccess()),
+            )
+        val entries =
+            listOf(
+                LyricsEntry(target(1), LyricsStatus.Done(LyricsOutcome.FoundSynced(synced))),
+                LyricsEntry(target(2), LyricsStatus.Done(LyricsOutcome.NotFound)),
+                LyricsEntry(target(3), LyricsStatus.Done(LyricsOutcome.FoundPlain(plain))),
+            )
+
+        runner.startWritingLyrics(entries)
+        advanceUntilIdle()
+
+        val progress = runner.progress.value!!
+        assertFalse(progress.isRunning)
+        assertEquals(2, progress.saved.size)
+        assertEquals(listOf(refs[0], refs[2]), files.writes)
+        assertEquals(listOf("[00:01.00]words"), files.files.getValue(refs[0]).tags["LYRICS"])
+        assertEquals(listOf("words"), files.files.getValue(refs[2]).tags["LYRICS"])
+        assertEquals(original(2), files.files.getValue(refs[1]))
+        assertEquals(listOf("-6 dB"), files.files.getValue(refs[0]).tags["REPLAYGAIN_TRACK_GAIN"])
+        assertEquals(listOf("Song 1"), files.files.getValue(refs[0]).tags["TITLE"])
+
+        val restore = RestoreBackupUseCase(backups, files, files, indexer, FakeWriteAccess())
+        progress.backups.forEach { assertTrue(restore(it) is RestoreOutcome.Restored) }
+        assertEquals(original(1), files.files.getValue(refs[0]))
+        assertEquals(original(3), files.files.getValue(refs[2]))
+    }
+}

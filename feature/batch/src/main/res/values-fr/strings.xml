@@ -67,4 +67,49 @@
     <string name="batch_reason_gone">fichier introuvable</string>
     <string name="batch_reason_unsupported">format non pris en charge</string>
     <string name="batch_reason_failed">échec de l\'écriture</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Seuls le titre, l\'artiste, l\'album et la durée de chaque morceau sont envoyés à %1$s pour chercher ses paroles.</string>
+    <string name="lyrics_batch_skip_existing">Ignorer les morceaux qui ont déjà des paroles</string>
+    <string name="lyrics_batch_skip_existing_description">Désactivez pour les chercher aussi et remplacer leurs paroles.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Les paroles de %1$d morceau seront cherchées</item>
+        <item quantity="many">Les paroles de %1$d morceaux seront cherchées</item>
+        <item quantity="other">Les paroles de %1$d morceaux seront cherchées</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d morceau ne peut pas être cherché : il lui faut un titre et un artiste</item>
+        <item quantity="many">%1$d morceaux ne peuvent pas être cherchés : il leur faut un titre et un artiste</item>
+        <item quantity="other">%1$d morceaux ne peuvent pas être cherchés : il leur faut un titre et un artiste</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%1$d sur %2$d cherchés</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Paroles trouvées pour %1$d sur %2$d morceau</item>
+        <item quantity="many">Paroles trouvées pour %1$d sur %2$d morceaux</item>
+        <item quantity="other">Paroles trouvées pour %1$d sur %2$d morceaux</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Tout désélectionner</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Enregistrer les paroles de %1$d morceau</item>
+        <item quantity="many">Enregistrer les paroles de %1$d morceaux</item>
+        <item quantity="other">Enregistrer les paroles de %1$d morceaux</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Arrêté. Les morceaux pas encore cherchés restent tels quels.</string>
+    <string name="lyrics_batch_none_readable">Aucun de ces morceaux n\'a pu être lu.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">En attente</string>
+    <string name="lyrics_status_searching">Recherche…</string>
+    <string name="lyrics_status_synced">Paroles synchronisées trouvées</string>
+    <string name="lyrics_status_plain">Paroles trouvées</string>
+    <string name="lyrics_status_instrumental">Instrumental</string>
+    <string name="lyrics_status_not_found">Aucune parole trouvée</string>
+    <string name="lyrics_status_offline">Pas de connexion</string>
+    <string name="lyrics_status_failed">Recherche impossible</string>
+    <string name="lyrics_status_has_lyrics">A déjà des paroles</string>
+    <string name="lyrics_status_missing_info">Il faut un titre et un artiste</string>
+    <string name="lyrics_status_not_searched">Non cherché</string>
+    <string name="lyrics_status_replaces">remplace ses paroles</string>
 </resources>

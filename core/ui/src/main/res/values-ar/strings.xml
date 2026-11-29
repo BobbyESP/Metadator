@@ -62,6 +62,9 @@
     <string name="field_grouping">المجموعة</string>
     <string name="field_lyrics">كلمات الأغنية</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">البحث عن الكلمات</string>
+
     <!-- Editing a field -->
     <string name="field_changed">تم التغيير</string>
     <string name="field_revert">التراجع عن تغيير «%1$s»</string>

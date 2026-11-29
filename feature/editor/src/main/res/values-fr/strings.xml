@@ -38,7 +38,6 @@
     <string name="cover_none">Aucune pochette</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Chercher les paroles</string>
     <string name="lyrics_synced">Synchronisées</string>
     <string name="lyrics_found_synced">Paroles synchronisées ajoutées</string>
     <string name="lyrics_found_plain">Paroles ajoutées</string>

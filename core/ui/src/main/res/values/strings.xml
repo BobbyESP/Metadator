@@ -60,6 +60,9 @@
     <string name="field_grouping">Grouping</string>
     <string name="field_lyrics">Lyrics</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Find lyrics</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Changed</string>
     <string name="field_revert">Undo change to %1$s</string>

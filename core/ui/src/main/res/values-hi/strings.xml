@@ -58,6 +58,9 @@
     <string name="field_grouping">ग्रुपिंग</string>
     <string name="field_lyrics">बोल</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">बोल खोजें</string>
+
     <!-- Editing a field -->
     <string name="field_changed">बदला गया</string>
     <string name="field_revert">“%1$s” का बदलाव पहले जैसा करें</string>

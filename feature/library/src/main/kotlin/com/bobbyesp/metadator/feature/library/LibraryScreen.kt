@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
@@ -142,6 +143,7 @@ internal fun LibraryScreen(
     onOpenTrack: (Track) -> Unit,
     onOpenCollection: (TrackCollection) -> Unit,
     onEditTracks: (List<Track>) -> Unit,
+    onFindLyrics: (List<Track>) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -205,6 +207,7 @@ internal fun LibraryScreen(
                 playerActive = state.playerActive,
                 source = source,
                 onEdit = { onEditTracks(latestState.selectedTracks) },
+                onFindLyrics = { onFindLyrics(latestState.selectedTracks) },
                 onPlay = { onIntent(LibraryIntent.PlaySelection) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -357,6 +360,7 @@ private fun SelectionToolbar(
     playerActive: Boolean,
     source: BlurSource,
     onEdit: () -> Unit,
+    onFindLyrics: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -401,6 +405,12 @@ private fun SelectionToolbar(
                 Icon(
                     Icons.Rounded.PlayArrow,
                     contentDescription = stringResource(CoreUiR.string.play),
+                )
+            }
+            IconButton(onClick = onFindLyrics, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                    Icons.Rounded.Lyrics,
+                    contentDescription = stringResource(CoreUiR.string.lyrics_find),
                 )
             }
         }

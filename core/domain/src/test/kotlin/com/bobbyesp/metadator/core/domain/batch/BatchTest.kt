@@ -11,14 +11,20 @@ import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessResult
+import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.TagWriteResult
+import com.bobbyesp.metadator.tags.api.TagWriter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,6 +64,48 @@ class BatchTest {
         assertFalse(FileNamePattern("no placeholders").isValid)
         assertFalse(FileNamePattern("{title} {title}").isValid)
         assertFalse(FileNamePattern("{nope}").isValid)
+    }
+
+    @Test
+    fun `stopping a batch finishes the file being written and leaves the rest alone`() = runTest {
+        val refs = (1..3).map { ContentRef("content://$it") }
+        val files =
+            FakeTagFiles(
+                refs.associateWith { TagSnapshot(TagMap.of("TITLE" to listOf("a")), emptyList()) }
+            )
+        val slowWriter =
+            object : TagWriter {
+                override suspend fun write(
+                    ref: ContentRef,
+                    tags: TagMap,
+                    pictures: List<EmbeddedPicture>?,
+                ): TagWriteResult {
+                    delay(100)
+                    return files.write(ref, tags, pictures)
+                }
+            }
+        val backups = FakeBackupStore()
+        val runner =
+            BatchRunner(
+                this,
+                SaveTagChangesUseCase(files, slowWriter, backups, FakeIndexer(), FakeWriteAccess()),
+            )
+
+        runner.start(
+            refs.map { BatchItem(it, "song.mp3") },
+            BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))),
+        )
+        advanceTimeBy(150)
+        runner.cancel()
+        advanceUntilIdle()
+
+        val progress = runner.progress.value!!
+        assertFalse(progress.isRunning)
+        assertTrue(progress.wasCancelled)
+        assertEquals(2, progress.saved.size)
+        assertEquals(refs.take(2), files.writes)
+        assertEquals(2, backups.backups.size)
+        assertNull(files.files.getValue(refs[2]).tags["ALBUM"].firstOrNull())
     }
 
     @Test
