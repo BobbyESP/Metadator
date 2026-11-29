@@ -59,6 +59,7 @@
     <string name="batch_finish">Voltooien</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">niet toegestaan</string>
+    <string name="batch_reason_refused">geweigerd door Android</string>
     <string name="batch_reason_gone">bestand is er niet meer</string>
     <string name="batch_reason_unsupported">formaat niet ondersteund</string>
     <string name="batch_reason_failed">schrijven mislukt</string>
