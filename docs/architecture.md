@@ -470,19 +470,29 @@ the batch editor it fills the window it is in. The screen has five stages, and o
 touches a file:
 
 1. **Setup.** `LoadLyricsTargetsUseCase` reads each file for what the editor's "Find lyrics" would
-   send: its own title, first artist, album and duration (a `LyricsTarget`, with whether the file
-   already has lyrics). The screen says what is sent and to whom, and offers *Skip songs that
-   already have lyrics* (on by default). Nothing is asked until the user starts.
+   send: its own title, first artist, album and duration (a `LyricsTarget`, with what the file already
+   has: `ExistingLyrics.None`, `Plain` or `Synced`, told apart by `SongLyrics.parse`). The screen
+   says what is sent and to whom, and offers two options: *Skip songs that already have lyrics* (on
+   by default) and *Replace synced lyrics with plain ones* (off by default, and only meaningful
+   while the first is off). Nothing is asked until the user starts.
 2. **Search.** `FindBatchLyricsUseCase` returns a `Flow` of `LyricsSearchEvent`s that
    `LyricsSearchProgress` folds into a status per song: waiting, searching, or done with a
-   `LyricsOutcome` (`FoundSynced`, `FoundPlain`, `Instrumental`, `NotFound`, `Offline`, `Failed`,
-   and the ones never asked: `HasLyrics`, `MissingInfo`, `NotSearched`). Songs are asked about two at
+   `LyricsOutcome` (`FoundSynced`, `FoundPlain`, `KeptSynced`, `Instrumental`, `NotFound`, `Offline`,
+   `Failed`, and the ones never asked: `HasLyrics`, `MissingInfo`, `NotSearched`). Plain lyrics
+   never replace synced ones unless the user chose so: when only plain lyrics are found for a song
+   that has synced ones, the outcome is `KeptSynced`, which is not written. Synced lyrics found
+   still replace whatever the song has, once songs with lyrics are not skipped. Songs are asked about two at
    a time, since LRCLIB is a free public service and a long list would otherwise be a burst of
    requests. Once the service cannot be reached the rest is not asked, only marked. It runs in the
    screen's scope: leaving or stopping cancels the flow and writes nothing. Stopping keeps what was
    found.
 3. **Review.** Every song with lyrics found is a checkbox row, ticked; the others show what
-   happened. A song that already had lyrics and is replaced says so.
+   happened (a `KeptSynced` song says that only plain lyrics were found and its synced lyrics stay).
+   A song that already had lyrics and is replaced says so. Leaving (system back, the predictive
+   back gesture or the close button) while lyrics found are not saved asks for confirmation, with
+   the same dialog and `NavigationBackHandler` the editor uses for unsaved changes; that holds
+   while the search is still running too, if it has found something. With nothing found, or once
+   saving has started, it leaves without asking.
 4. **Save.** Write access is asked for the ticked files at once, then `BatchRunner` writes them, so
    a batch of lyrics is saved, backed up, cancelled and undone like any batch edit (see
    [saving-tags.md](saving-tags.md)).

@@ -73,6 +73,8 @@
     <string name="lyrics_batch_privacy">Solo el título, el artista, el álbum y la duración de cada canción se envían a %1$s para buscar su letra.</string>
     <string name="lyrics_batch_skip_existing">Omitir las canciones que ya tienen letra</string>
     <string name="lyrics_batch_skip_existing_description">Desactívalo para buscarlas también y reemplazar la letra que tienen.</string>
+    <string name="lyrics_batch_replace_synced">Reemplazar la letra sincronizada por letra simple</string>
+    <string name="lyrics_batch_replace_synced_description">Desactivado, una canción conserva su letra sincronizada cuando solo se encuentra letra simple. Requiere que la opción de arriba esté desactivada.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Se buscará la letra de %1$d canción</item>
         <item quantity="many">Se buscará la letra de %1$d canciones</item>
@@ -99,6 +101,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Detenido. Las canciones que aún no se han buscado se quedan como están.</string>
     <string name="lyrics_batch_none_readable">No se pudo leer ninguna de estas canciones.</string>
+    <string name="lyrics_batch_discard_title">¿Descartar las letras encontradas?</string>
+    <string name="lyrics_batch_discard_description">Las letras encontradas no se han guardado en ninguna canción.</string>
+    <string name="lyrics_batch_discard">Descartar</string>
+    <string name="lyrics_batch_stay">Quedarse aquí</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">En espera</string>
     <string name="lyrics_status_searching">Buscando…</string>
@@ -111,5 +117,6 @@
     <string name="lyrics_status_has_lyrics">Ya tiene letra</string>
     <string name="lyrics_status_missing_info">Necesita título y artista</string>
     <string name="lyrics_status_not_searched">No buscada</string>
+    <string name="lyrics_status_kept_synced">Solo se encontró letra simple, se conserva la letra sincronizada</string>
     <string name="lyrics_status_replaces">reemplaza su letra</string>
 </resources>

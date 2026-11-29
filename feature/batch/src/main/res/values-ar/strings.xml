@@ -85,6 +85,8 @@
     <string name="lyrics_batch_privacy">يُرسَل فقط عنوان كل أغنية وفنانها وألبومها ومدتها إلى %1$s للبحث عن كلماتها.</string>
     <string name="lyrics_batch_skip_existing">تخطي الأغاني التي لها كلمات بالفعل</string>
     <string name="lyrics_batch_skip_existing_description">أوقف هذا الخيار للبحث عنها أيضًا واستبدال الكلمات الموجودة.</string>
+    <string name="lyrics_batch_replace_synced">استبدال الكلمات المتزامنة بكلمات عادية</string>
+    <string name="lyrics_batch_replace_synced_description">عند إيقافه، تحتفظ الأغنية بكلماتها المتزامنة إذا لم يُعثر إلا على كلمات عادية. يتطلب إيقاف الخيار أعلاه.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="zero">لن يتم البحث عن كلمات أي أغنية</item>
         <item quantity="one">سيتم البحث عن كلمات أغنية واحدة</item>
@@ -123,6 +125,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">تم الإيقاف. تبقى الأغاني التي لم يُبحث عنها بعد كما هي.</string>
     <string name="lyrics_batch_none_readable">تعذّرت قراءة أي من هذه الأغاني.</string>
+    <string name="lyrics_batch_discard_title">هل تريد تجاهل الكلمات التي تم العثور عليها؟</string>
+    <string name="lyrics_batch_discard_description">لم يتم حفظ الكلمات التي تم العثور عليها في أي أغنية.</string>
+    <string name="lyrics_batch_discard">تجاهل</string>
+    <string name="lyrics_batch_stay">البقاء هنا</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">في الانتظار</string>
     <string name="lyrics_status_searching">جارٍ البحث…</string>
@@ -135,5 +141,6 @@
     <string name="lyrics_status_has_lyrics">لها كلمات بالفعل</string>
     <string name="lyrics_status_missing_info">تحتاج إلى عنوان وفنان</string>
     <string name="lyrics_status_not_searched">لم يتم البحث</string>
+    <string name="lyrics_status_kept_synced">عُثر على كلمات عادية فقط، وستبقى كلماتها المتزامنة</string>
     <string name="lyrics_status_replaces">ستستبدل كلماتها الحالية</string>
 </resources>

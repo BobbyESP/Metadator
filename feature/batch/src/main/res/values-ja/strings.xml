@@ -65,6 +65,8 @@
     <string name="lyrics_batch_privacy">歌詞を検索するため、各曲のタイトル、アーティスト、アルバム、長さだけが %1$s に送信されます。</string>
     <string name="lyrics_batch_skip_existing">すでに歌詞がある曲をスキップ</string>
     <string name="lyrics_batch_skip_existing_description">オフにすると、それらも検索して今ある歌詞を置き換えます。</string>
+    <string name="lyrics_batch_replace_synced">同期歌詞を通常の歌詞で置き換える</string>
+    <string name="lyrics_batch_replace_synced_description">オフの場合、通常の歌詞しか見つからなくても、曲は同期歌詞を保持します。上のオプションをオフにしている場合のみ使えます。</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="other">%1$d 曲の歌詞を検索します</item>
     </plurals>
@@ -83,6 +85,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">停止しました。まだ検索していない曲はそのままです。</string>
     <string name="lyrics_batch_none_readable">これらの曲はどれも読み取れませんでした。</string>
+    <string name="lyrics_batch_discard_title">見つかった歌詞を破棄しますか？</string>
+    <string name="lyrics_batch_discard_description">見つかった歌詞はどの曲にも保存されていません。</string>
+    <string name="lyrics_batch_discard">破棄</string>
+    <string name="lyrics_batch_stay">このページに残る</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">待機中</string>
     <string name="lyrics_status_searching">検索中…</string>
@@ -95,5 +101,6 @@
     <string name="lyrics_status_has_lyrics">すでに歌詞があります</string>
     <string name="lyrics_status_missing_info">タイトルとアーティストが必要です</string>
     <string name="lyrics_status_not_searched">未検索</string>
+    <string name="lyrics_status_kept_synced">通常の歌詞のみ見つかったため、同期歌詞を保持します</string>
     <string name="lyrics_status_replaces">今ある歌詞を置き換えます</string>
 </resources>

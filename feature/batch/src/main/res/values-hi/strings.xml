@@ -69,6 +69,8 @@
     <string name="lyrics_batch_privacy">बोल खोजने के लिए हर गाने का सिर्फ़ टाइटल, कलाकार, एल्बम और अवधि %1$s को भेजी जाती है।</string>
     <string name="lyrics_batch_skip_existing">जिन गानों के बोल पहले से हैं उन्हें छोड़ें</string>
     <string name="lyrics_batch_skip_existing_description">इसे बंद करें तो उनके बोल भी खोजे जाएँगे और मौजूदा बोल बदल दिए जाएँगे।</string>
+    <string name="lyrics_batch_replace_synced">सिंक किए गए बोल को सादे बोल से बदलें</string>
+    <string name="lyrics_batch_replace_synced_description">बंद होने पर, सिर्फ़ सादे बोल मिलने पर गाना अपने सिंक किए गए बोल रखता है। इसके लिए ऊपर वाला विकल्प बंद होना चाहिए।</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">%1$d गाने के बोल खोजे जाएँगे</item>
         <item quantity="other">%1$d गानों के बोल खोजे जाएँगे</item>
@@ -91,6 +93,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">रोक दिया गया। जिन गानों के बोल अभी नहीं खोजे गए, वे जैसे हैं वैसे रहेंगे।</string>
     <string name="lyrics_batch_none_readable">इनमें से कोई भी गाना पढ़ा नहीं जा सका।</string>
+    <string name="lyrics_batch_discard_title">मिले हुए बोल खारिज करें?</string>
+    <string name="lyrics_batch_discard_description">मिले हुए बोल किसी भी गाने में सेव नहीं हुए हैं।</string>
+    <string name="lyrics_batch_discard">खारिज करें</string>
+    <string name="lyrics_batch_stay">यहीं रहें</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">प्रतीक्षा में</string>
     <string name="lyrics_status_searching">खोज रहे हैं…</string>
@@ -103,5 +109,6 @@
     <string name="lyrics_status_has_lyrics">बोल पहले से हैं</string>
     <string name="lyrics_status_missing_info">टाइटल और कलाकार चाहिए</string>
     <string name="lyrics_status_not_searched">खोजा नहीं गया</string>
+    <string name="lyrics_status_kept_synced">सिर्फ़ सादे बोल मिले, सिंक किए गए बोल रखे गए</string>
     <string name="lyrics_status_replaces">मौजूदा बोल बदल देगा</string>
 </resources>

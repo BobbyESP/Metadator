@@ -65,6 +65,8 @@
     <string name="lyrics_batch_privacy">查找歌词时，只会把每首歌曲的标题、艺术家、专辑和时长发送给 %1$s。</string>
     <string name="lyrics_batch_skip_existing">跳过已有歌词的歌曲</string>
     <string name="lyrics_batch_skip_existing_description">关闭后也会查找这些歌曲，并替换它们现有的歌词。</string>
+    <string name="lyrics_batch_replace_synced">用普通歌词替换同步歌词</string>
+    <string name="lyrics_batch_replace_synced_description">关闭时，如果只找到普通歌词，歌曲会保留原有的同步歌词。需要先关闭上方的选项。</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="other">将为 %1$d 首歌曲查找歌词</item>
     </plurals>
@@ -83,6 +85,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">已停止。尚未查找的歌曲保持原样。</string>
     <string name="lyrics_batch_none_readable">这些歌曲都无法读取。</string>
+    <string name="lyrics_batch_discard_title">要舍弃找到的歌词吗？</string>
+    <string name="lyrics_batch_discard_description">找到的歌词尚未保存到任何歌曲。</string>
+    <string name="lyrics_batch_discard">舍弃</string>
+    <string name="lyrics_batch_stay">留在此页</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">等待中</string>
     <string name="lyrics_status_searching">正在查找…</string>
@@ -95,5 +101,6 @@
     <string name="lyrics_status_has_lyrics">已有歌词</string>
     <string name="lyrics_status_missing_info">需要标题和艺术家</string>
     <string name="lyrics_status_not_searched">未查找</string>
+    <string name="lyrics_status_kept_synced">只找到普通歌词，保留现有同步歌词</string>
     <string name="lyrics_status_replaces">将替换现有歌词</string>
 </resources>

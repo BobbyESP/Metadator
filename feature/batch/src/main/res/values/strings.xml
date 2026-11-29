@@ -69,6 +69,8 @@
     <string name="lyrics_batch_privacy">Only each song\'s title, artist, album and length are sent to %1$s to look for its lyrics.</string>
     <string name="lyrics_batch_skip_existing">Skip songs that already have lyrics</string>
     <string name="lyrics_batch_skip_existing_description">Turn this off to look them up too, and replace the lyrics they have.</string>
+    <string name="lyrics_batch_replace_synced">Replace synced lyrics with plain ones</string>
+    <string name="lyrics_batch_replace_synced_description">When off, a song keeps its synced lyrics if only plain ones are found. Needs the option above to be off.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Lyrics will be looked up for %1$d song</item>
         <item quantity="other">Lyrics will be looked up for %1$d songs</item>
@@ -91,6 +93,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Stopped. Songs not looked up yet are left as they are.</string>
     <string name="lyrics_batch_none_readable">None of these songs could be read.</string>
+    <string name="lyrics_batch_discard_title">Discard the lyrics found?</string>
+    <string name="lyrics_batch_discard_description">The lyrics found haven\'t been saved to any song.</string>
+    <string name="lyrics_batch_discard">Discard</string>
+    <string name="lyrics_batch_stay">Stay here</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Waiting</string>
     <string name="lyrics_status_searching">Looking…</string>
@@ -103,5 +109,6 @@
     <string name="lyrics_status_has_lyrics">Already has lyrics</string>
     <string name="lyrics_status_missing_info">Needs a title and an artist</string>
     <string name="lyrics_status_not_searched">Not looked up</string>
+    <string name="lyrics_status_kept_synced">Only plain lyrics found, its synced lyrics are kept</string>
     <string name="lyrics_status_replaces">replaces its lyrics</string>
 </resources>

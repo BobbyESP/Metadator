@@ -73,6 +73,8 @@
     <string name="lyrics_batch_privacy">Seuls le titre, l\'artiste, l\'album et la durée de chaque morceau sont envoyés à %1$s pour chercher ses paroles.</string>
     <string name="lyrics_batch_skip_existing">Ignorer les morceaux qui ont déjà des paroles</string>
     <string name="lyrics_batch_skip_existing_description">Désactivez pour les chercher aussi et remplacer leurs paroles.</string>
+    <string name="lyrics_batch_replace_synced">Remplacer les paroles synchronisées par des paroles simples</string>
+    <string name="lyrics_batch_replace_synced_description">Désactivé, un morceau garde ses paroles synchronisées quand seules des paroles simples sont trouvées. Nécessite que l\'option ci-dessus soit désactivée.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Les paroles de %1$d morceau seront cherchées</item>
         <item quantity="many">Les paroles de %1$d morceaux seront cherchées</item>
@@ -99,6 +101,10 @@
     </plurals>
     <string name="lyrics_batch_stopped">Arrêté. Les morceaux pas encore cherchés restent tels quels.</string>
     <string name="lyrics_batch_none_readable">Aucun de ces morceaux n\'a pu être lu.</string>
+    <string name="lyrics_batch_discard_title">Abandonner les paroles trouvées ?</string>
+    <string name="lyrics_batch_discard_description">Les paroles trouvées n\'ont été enregistrées dans aucun morceau.</string>
+    <string name="lyrics_batch_discard">Abandonner</string>
+    <string name="lyrics_batch_stay">Rester ici</string>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">En attente</string>
     <string name="lyrics_status_searching">Recherche…</string>
@@ -111,5 +117,6 @@
     <string name="lyrics_status_has_lyrics">A déjà des paroles</string>
     <string name="lyrics_status_missing_info">Il faut un titre et un artiste</string>
     <string name="lyrics_status_not_searched">Non cherché</string>
+    <string name="lyrics_status_kept_synced">Seulement des paroles simples trouvées, ses paroles synchronisées sont conservées</string>
     <string name="lyrics_status_replaces">remplace ses paroles</string>
 </resources>

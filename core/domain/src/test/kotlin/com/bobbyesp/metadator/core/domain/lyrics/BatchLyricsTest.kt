@@ -41,7 +41,7 @@ class BatchLyricsTest {
 
     private fun target(
         number: Int,
-        hasLyrics: Boolean = false,
+        existing: ExistingLyrics = ExistingLyrics.None,
         query: LyricsQuery? = LyricsQuery("Song $number", "Artist"),
     ) =
         LyricsTarget(
@@ -49,7 +49,7 @@ class BatchLyricsTest {
             title = "Song $number",
             artist = "Artist",
             query = query,
-            hasLyrics = hasLyrics,
+            existing = existing,
         )
 
     private fun search(
@@ -62,7 +62,7 @@ class BatchLyricsTest {
     fun `songs with lyrics are skipped when asked, and ones that cannot be looked up always`() {
         val plan =
             LyricsSearchProgress.plan(
-                listOf(target(1), target(2, hasLyrics = true), target(3, query = null)),
+                listOf(target(1), target(2, ExistingLyrics.Plain), target(3, query = null)),
                 skipExisting = true,
             )
 
@@ -77,9 +77,49 @@ class BatchLyricsTest {
         assertEquals(1, plan.toSearch)
 
         val replacing =
-            LyricsSearchProgress.plan(listOf(target(2, hasLyrics = true)), skipExisting = false)
+            LyricsSearchProgress.plan(listOf(target(2, ExistingLyrics.Plain)), skipExisting = false)
         assertEquals(LyricsStatus.Waiting, replacing.entries.single().status)
     }
+
+    @Test
+    fun `plain lyrics found for a song with synced ones are kept out unless replacing is asked`() =
+        runTest {
+            val provider = FakeLyricsProvider { query ->
+                if (query.title == "Song 3") LyricsResult.Found(synced)
+                else LyricsResult.Found(plain)
+            }
+            val plan =
+                LyricsSearchProgress.plan(
+                    listOf(
+                        target(1, ExistingLyrics.Synced),
+                        target(2, ExistingLyrics.Plain),
+                        target(3, ExistingLyrics.Synced),
+                        target(4),
+                    ),
+                    skipExisting = false,
+                )
+            val find = FindBatchLyricsUseCase(FindLyricsUseCase(provider), 2)
+
+            val kept = find(plan).toList().fold(plan, LyricsSearchProgress::apply)
+            val replacing =
+                find(plan, replaceSynced = true).toList().fold(plan, LyricsSearchProgress::apply)
+
+            assertEquals(
+                listOf(
+                    LyricsOutcome.KeptSynced,
+                    LyricsOutcome.FoundPlain(plain),
+                    LyricsOutcome.FoundSynced(synced),
+                    LyricsOutcome.FoundPlain(plain),
+                ),
+                kept.entries.map { it.outcome },
+            )
+            assertEquals(3, kept.foundCount)
+            assertNull(kept.entries[0].found)
+            assertTrue(kept.isComplete)
+            assertEquals(1f, kept.fraction, 0f)
+            assertEquals(4, replacing.foundCount)
+            assertEquals(LyricsOutcome.FoundPlain(plain), replacing.entries[0].outcome)
+        }
 
     @Test
     fun `every outcome is reported, synced lyrics before plain`() = runTest {
@@ -118,7 +158,7 @@ class BatchLyricsTest {
             val provider = FakeLyricsProvider { LyricsResult.NotFound }
             val plan =
                 LyricsSearchProgress.plan(
-                    listOf(target(1, query = query), target(2, hasLyrics = true)),
+                    listOf(target(1, query = query), target(2, ExistingLyrics.Plain)),
                     skipExisting = true,
                 )
 
@@ -203,6 +243,7 @@ class BatchLyricsTest {
         val full = ContentRef("content://media/1")
         val noArtist = ContentRef("content://media/2")
         val unreadable = ContentRef("content://media/3")
+        val synced = ContentRef("content://media/4")
         val files =
             FakeTagFiles(
                 mapOf(
@@ -217,19 +258,29 @@ class BatchLyricsTest {
                             emptyList(),
                         ),
                     noArtist to TagSnapshot(TagMap.of("TITLE" to listOf("Intro")), emptyList()),
+                    synced to
+                        TagSnapshot(
+                            TagMap.of(
+                                "TITLE" to listOf("Sync"),
+                                "ARTIST" to listOf("Someone"),
+                                "LYRICS" to listOf("[00:01.00]Remember\n[00:03.00]those walls"),
+                            ),
+                            emptyList(),
+                        ),
                 )
             )
         val load =
             LoadLyricsTargetsUseCase(FakeLibrary(), FakeFileInfo(mapOf(full to "halo.flac")), files)
 
-        val targets = load(listOf(full, noArtist, unreadable))
+        val targets = load(listOf(full, noArtist, unreadable, synced))
 
-        assertEquals(listOf(full, noArtist), targets.map { it.item.ref })
+        assertEquals(listOf(full, noArtist, synced), targets.map { it.item.ref })
         assertEquals("halo.flac", targets[0].item.displayName)
         assertEquals(LyricsQuery("Halo", "Beyoncé", "I Am", 1000), targets[0].query)
-        assertTrue(targets[0].hasLyrics)
+        assertEquals(ExistingLyrics.Plain, targets[0].existing)
         assertNull(targets[1].query)
         assertFalse(targets[1].hasLyrics)
+        assertEquals(ExistingLyrics.Synced, targets[2].existing)
     }
 
     @Test
