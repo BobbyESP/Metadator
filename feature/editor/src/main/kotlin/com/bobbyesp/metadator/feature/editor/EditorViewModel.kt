@@ -15,6 +15,7 @@ import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.tagFields
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
@@ -293,21 +294,16 @@ class EditorViewModel(
                     settings.multiValueSeparator,
                 )
 
-            if (!hasWriteAccess()) {
+            val access = requestWriteAccess()
+            if (access != AccessResult.Granted) {
                 setState { copy(saving = false) }
-                showMessage(UiMessage(strings.get(R.string.write_access_denied), long = true))
+                val message =
+                    if (access == AccessResult.ReadOnly) R.string.write_access_read_only
+                    else R.string.write_access_denied
+                showMessage(UiMessage(strings.get(message), long = true))
                 return@launch
             }
-
-            var outcome = saveChanges(ref, changes)
-            // Android 10 only offers its prompt after refusing a write.
-            if (
-                outcome == SaveOutcome.NeedsAccess &&
-                    writeAccess.request(listOf(ref)) == AccessResult.Granted
-            ) {
-                outcome = saveChanges(ref, changes)
-            }
-            handleSaveOutcome(outcome)
+            handleSaveOutcome(saveChanges(ref, changes))
         }
     }
 
@@ -337,6 +333,11 @@ class EditorViewModel(
             SaveOutcome.NeedsAccess -> {
                 setState { copy(saving = false) }
                 showMessage(UiMessage(strings.get(R.string.write_access_denied), long = true))
+            }
+
+            SaveOutcome.Refused -> {
+                setState { copy(saving = false) }
+                showMessage(UiMessage(strings.get(R.string.write_refused), long = true))
             }
 
             SaveOutcome.FileGone -> {
@@ -381,21 +382,13 @@ class EditorViewModel(
         inspectCover()
     }
 
-    private suspend fun hasWriteAccess(): Boolean =
-        writeAccess.canWrite(listOf(ref)) ||
-            writeAccess.request(listOf(ref)) == AccessResult.Granted
+    private suspend fun requestWriteAccess(): AccessResult =
+        if (writeAccess.canWrite(listOf(ref))) AccessResult.Granted
+        else writeAccess.request(listOf(ref))
 
-    private suspend fun restoreWithAccess(id: BackupId): RestoreOutcome {
-        if (!hasWriteAccess()) return RestoreOutcome.NeedsAccess
-        val outcome = restoreBackup(id)
-        // Android 10 only offers its prompt after refusing a write.
-        return if (
-            outcome == RestoreOutcome.NeedsAccess &&
-                writeAccess.request(listOf(ref)) == AccessResult.Granted
-        ) {
-            restoreBackup(id)
-        } else outcome
-    }
+    private suspend fun restoreWithAccess(id: BackupId): RestoreOutcome =
+        if (requestWriteAccess() == AccessResult.Granted) restoreBackup(id)
+        else RestoreOutcome.NeedsAccess
 
     private fun undo(backupId: BackupId) = launch {
         val message =
@@ -408,6 +401,7 @@ class EditorViewModel(
 
                 RestoreOutcome.BackupGone -> R.string.undo_unavailable
                 RestoreOutcome.NeedsAccess -> R.string.write_access_denied
+                RestoreOutcome.Refused -> R.string.write_refused
                 RestoreOutcome.FileGone -> R.string.file_gone_title
                 is RestoreOutcome.Failed -> R.string.undo_failed
             }
@@ -465,6 +459,11 @@ class EditorViewModel(
                     showMessage(UiMessage(strings.get(R.string.write_access_denied), long = true))
                 }
 
+                RestoreOutcome.Refused -> {
+                    setRestoring(null)
+                    showMessage(UiMessage(strings.get(R.string.write_refused), long = true))
+                }
+
                 RestoreOutcome.FileGone -> {
                     setRestoring(null)
                     setState { copy(status = EditorStatus.NotFound) }
@@ -505,11 +504,11 @@ class EditorViewModel(
             setState { copy(findingLyrics = false) }
             when (result) {
                 is LyricsResult.Found -> {
-                    val text = result.lyrics.preferred
-                    if (text == null) {
+                    val fields = result.lyrics.tagFields()
+                    if (fields.isEmpty()) {
                         showMessage(UiMessage(strings.get(R.string.lyrics_instrumental)))
                     } else {
-                        editDraft { set(TagField.Lyrics.key, listOf(text)) }
+                        editDraft { setAll(fields) }
                         showMessage(
                             UiMessage(
                                 strings.get(

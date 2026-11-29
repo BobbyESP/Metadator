@@ -8,6 +8,8 @@
     <string name="save_failed">تعذّر الحفظ: %1$s</string>
     <string name="save_failed_restored">تعذّر الحفظ، وبقي الملف كما كان (%1$s)</string>
     <string name="write_access_denied">لم يُسمح لـ Metadator بتغيير هذا الملف</string>
+    <string name="write_access_read_only">فُتح هذا الملف للقراءة فقط. لتغييره، افتحه من المكتبة.</string>
+    <string name="write_refused">رفض Android تغيير هذا الملف رغم أن Metadator لديه إذن الوصول إليه</string>
     <string name="format_unsupported">لا يمكن تعديل تنسيق هذا الملف</string>
     <string name="undo">تراجع</string>
     <string name="undone">تم التراجع عن التغييرات</string>
@@ -36,7 +38,6 @@
     <string name="cover_none">بلا غلاف</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">البحث عن الكلمات</string>
     <string name="lyrics_synced">متزامنة</string>
     <string name="lyrics_found_synced">تمت إضافة الكلمات المتزامنة</string>
     <string name="lyrics_found_plain">تمت إضافة الكلمات</string>

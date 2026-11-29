@@ -8,6 +8,8 @@
     <string name="save_failed">Opslaan mislukt: %1$s</string>
     <string name="save_failed_restored">Opslaan mislukt, het bestand is gelaten zoals het was (%1$s)</string>
     <string name="write_access_denied">Metadator mocht dit bestand niet wijzigen</string>
+    <string name="write_access_read_only">Dit bestand is alleen-lezen geopend. Open het vanuit de bibliotheek om het te wijzigen.</string>
+    <string name="write_refused">Android weigerde de wijziging, hoewel Metadator toegang heeft tot dit bestand</string>
     <string name="format_unsupported">Het formaat van dit bestand kan niet worden bewerkt</string>
     <string name="undo">Ongedaan maken</string>
     <string name="undone">Wijzigingen ongedaan gemaakt</string>
@@ -36,7 +38,6 @@
     <string name="cover_none">Geen hoes</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Songtekst zoeken</string>
     <string name="lyrics_synced">Gesynchroniseerd</string>
     <string name="lyrics_found_synced">Gesynchroniseerde songtekst toegevoegd</string>
     <string name="lyrics_found_plain">Songtekst toegevoegd</string>

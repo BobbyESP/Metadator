@@ -7,6 +7,7 @@ enum class TrackSort {
     Title,
     Artist,
     Album,
+    FileName,
     DateAdded,
     DateModified,
     Duration,

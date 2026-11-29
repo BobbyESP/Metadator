@@ -59,7 +59,49 @@
     <string name="batch_finish">Voltooien</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">niet toegestaan</string>
+    <string name="batch_reason_refused">geweigerd door Android</string>
     <string name="batch_reason_gone">bestand is er niet meer</string>
     <string name="batch_reason_unsupported">formaat niet ondersteund</string>
     <string name="batch_reason_failed">schrijven mislukt</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Alleen de titel, artiest, album en lengte van elk nummer worden naar %1$s gestuurd om de songtekst te zoeken.</string>
+    <string name="lyrics_batch_skip_existing">Nummers met een songtekst overslaan</string>
+    <string name="lyrics_batch_skip_existing_description">Zet dit uit om ook die te zoeken en hun songtekst te vervangen.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Songtekst wordt gezocht voor %1$d nummer</item>
+        <item quantity="other">Songtekst wordt gezocht voor %1$d nummers</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d nummer kan niet worden gezocht: het heeft een titel en een artiest nodig</item>
+        <item quantity="other">%1$d nummers kunnen niet worden gezocht: ze hebben een titel en een artiest nodig</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%1$d van %2$d gezocht</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Songtekst gevonden voor %1$d van %2$d nummer</item>
+        <item quantity="other">Songtekst gevonden voor %1$d van %2$d nummers</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Niets selecteren</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Songtekst voor %1$d nummer opslaan</item>
+        <item quantity="other">Songtekst voor %1$d nummers opslaan</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Gestopt. Nummers die nog niet zijn gezocht, blijven zoals ze zijn.</string>
+    <string name="lyrics_batch_none_readable">Geen van deze nummers kon worden gelezen.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">Wacht</string>
+    <string name="lyrics_status_searching">Zoeken…</string>
+    <string name="lyrics_status_synced">Gesynchroniseerde songtekst gevonden</string>
+    <string name="lyrics_status_plain">Songtekst gevonden</string>
+    <string name="lyrics_status_instrumental">Instrumentaal</string>
+    <string name="lyrics_status_not_found">Geen songtekst gevonden</string>
+    <string name="lyrics_status_offline">Geen verbinding</string>
+    <string name="lyrics_status_failed">Zoeken mislukt</string>
+    <string name="lyrics_status_has_lyrics">Heeft al een songtekst</string>
+    <string name="lyrics_status_missing_info">Titel en artiest nodig</string>
+    <string name="lyrics_status_not_searched">Niet gezocht</string>
+    <string name="lyrics_status_replaces">vervangt de songtekst</string>
 </resources>

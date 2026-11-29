@@ -105,6 +105,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   names into a key by hand: two items with the same key crash the list. Items that come from
   outside the app (a network response) are made distinct by that key where they enter the domain:
   services repeat items (MusicBrainz lists a release once per disc a recording is on).
+- A control a screen keeps at the bottom (toolbar, action bar) is marked `Modifier.bottomControl()`
+  (`:core:ui`): the snackbar stays above everything marked. See [docs/architecture.md](docs/architecture.md).
 - Regular expressions run on Android's engine (ICU), stricter than the JVM's the tests use: escape
   every literal `}` and `]`.
 

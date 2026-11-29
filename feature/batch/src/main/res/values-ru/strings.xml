@@ -67,7 +67,57 @@
     <string name="batch_finish">Завершить</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">нет разрешения</string>
+    <string name="batch_reason_refused">отклонено Android</string>
     <string name="batch_reason_gone">файла больше нет</string>
     <string name="batch_reason_unsupported">формат не поддерживается</string>
     <string name="batch_reason_failed">ошибка записи</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Для поиска текста на %1$s отправляются только название, исполнитель, альбом и длительность каждой песни.</string>
+    <string name="lyrics_batch_skip_existing">Пропускать песни, у которых уже есть текст</string>
+    <string name="lyrics_batch_skip_existing_description">Выключите, чтобы искать текст и для них и заменить имеющийся.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Будет выполнен поиск текста для %1$d песни</item>
+        <item quantity="few">Будет выполнен поиск текста для %1$d песен</item>
+        <item quantity="many">Будет выполнен поиск текста для %1$d песен</item>
+        <item quantity="other">Будет выполнен поиск текста для %1$d песни</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">Для %1$d песни поиск невозможен: нужны название и исполнитель</item>
+        <item quantity="few">Для %1$d песен поиск невозможен: нужны название и исполнитель</item>
+        <item quantity="many">Для %1$d песен поиск невозможен: нужны название и исполнитель</item>
+        <item quantity="other">Для %1$d песни поиск невозможен: нужны название и исполнитель</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">Проверено %1$d из %2$d</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Текст найден для %1$d из %2$d песни</item>
+        <item quantity="few">Текст найден для %1$d из %2$d песен</item>
+        <item quantity="many">Текст найден для %1$d из %2$d песен</item>
+        <item quantity="other">Текст найден для %1$d из %2$d песни</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Снять выбор</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Сохранить текст для %1$d песни</item>
+        <item quantity="few">Сохранить текст для %1$d песен</item>
+        <item quantity="many">Сохранить текст для %1$d песен</item>
+        <item quantity="other">Сохранить текст для %1$d песни</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Остановлено. Песни, которые ещё не проверены, остаются как есть.</string>
+    <string name="lyrics_batch_none_readable">Не удалось прочитать ни одну из этих песен.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">Ожидает</string>
+    <string name="lyrics_status_searching">Поиск…</string>
+    <string name="lyrics_status_synced">Найден синхронизированный текст</string>
+    <string name="lyrics_status_plain">Текст найден</string>
+    <string name="lyrics_status_instrumental">Инструментал</string>
+    <string name="lyrics_status_not_found">Текст не найден</string>
+    <string name="lyrics_status_offline">Нет подключения</string>
+    <string name="lyrics_status_failed">Не удалось выполнить поиск</string>
+    <string name="lyrics_status_has_lyrics">Текст уже есть</string>
+    <string name="lyrics_status_missing_info">Нужны название и исполнитель</string>
+    <string name="lyrics_status_not_searched">Не проверено</string>
+    <string name="lyrics_status_replaces">заменит текущий текст</string>
 </resources>

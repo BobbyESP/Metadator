@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">디자인</string>
     <string name="appearance_description">테마, 색상, 대비</string>
+    <string name="library">라이브러리</string>
+    <string name="library_description">표시할 오디오와 폴더</string>
     <string name="editor">편집기</string>
     <string name="editor_description">태그 기록 방식</string>
     <string name="lookup">온라인 소스</string>
@@ -38,6 +40,22 @@
     <string name="blur_automatic">자동</string>
     <string name="blur_light">약하게</string>
     <string name="blur_off">끄기</string>
+
+    <!-- Library -->
+    <string name="include_non_music">녹음 및 기타 오디오</string>
+    <string name="include_non_music_description">음성 녹음, 팟캐스트, 오디오북도 표시합니다. 벨소리, 알람, 알림음은 제외됩니다.</string>
+    <string name="show_unsupported_formats">Metadator에서 편집할 수 없는 파일</string>
+    <string name="show_unsupported_formats_description">MIDI처럼 Metadator가 태그를 읽을 수 없는 형식의 파일도 표시합니다. 형식과 함께 표시되며 편집할 수 없습니다.</string>
+    <string name="library_songs">곡</string>
+    <string name="show_file_names">파일 이름 표시</string>
+    <string name="show_file_names_description">각 곡의 제목 아래에 확장자를 포함한 파일 이름을 표시합니다. 태그가 없는 곡을 구분하는 데 도움이 됩니다.</string>
+    <string name="library_folders">폴더</string>
+    <string name="library_folders_description">폴더를 끄면 하위 폴더와 함께 라이브러리에서 제외됩니다. 기기에서는 아무것도 삭제되거나 변경되지 않습니다.</string>
+    <string name="library_folders_empty">오디오가 있는 폴더가 아직 없습니다</string>
+    <plurals name="folder_songs">
+        <item quantity="other">%1$d곡</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">상위 폴더와 함께 제외됨</string>
 
     <!-- Editor -->
     <string name="multi_values">여러 아티스트 또는 장르</string>

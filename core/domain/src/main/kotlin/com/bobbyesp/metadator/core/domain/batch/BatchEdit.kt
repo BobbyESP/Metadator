@@ -15,12 +15,14 @@ import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** A file in a batch: where it is, and what it is called (for patterns and the report). */
 data class BatchItem(val ref: ContentRef, val displayName: String) {
@@ -116,33 +118,51 @@ class BatchRunner(
 
     private var job: Job? = null
 
+    /** Still true after [cancel] until the file being written is done. */
     val isRunning: Boolean
-        get() = job?.isActive == true
+        get() = job?.isCompleted == false
 
     /** [finalize] adjusts each file's changes just before writing, e.g. for multi-value mode. */
     fun start(
         items: List<BatchItem>,
         edit: BatchEdit,
         finalize: (TagChanges) -> TagChanges = { it },
+    ) =
+        start(items) { index, item, snapshot ->
+            finalize(edit.changesFor(item, index, items.size, snapshot))
+        }
+
+    /** For a batch whose files each get their own changes, such as the lyrics found for them. */
+    fun start(
+        items: List<BatchItem>,
+        changesFor: (index: Int, item: BatchItem, snapshot: TagSnapshot) -> TagChanges,
     ) {
         if (isRunning) return
         _progress.value = BatchProgress(total = items.size)
-        job = scope.launch {
-            items.forEachIndexed { index, item ->
-                if (!isActive) return@forEachIndexed
-                val outcome =
-                    save(item.ref) { snapshot ->
-                        finalize(edit.changesFor(item, index, items.size, snapshot))
+        job =
+            scope
+                .launch {
+                    items.forEachIndexed { index, item ->
+                        if (!isActive) return@forEachIndexed
+                        // A file is written and backed up, or left alone: stopping waits for the
+                        // one in progress, and its result is recorded so that it can be undone.
+                        withContext(NonCancellable) {
+                            val outcome =
+                                save(item.ref) { snapshot -> changesFor(index, item, snapshot) }
+                            _progress.update {
+                                it?.copy(results = it.results + BatchItemResult(item, outcome))
+                            }
+                        }
                     }
-                _progress.update { it?.copy(results = it.results + BatchItemResult(item, outcome)) }
-            }
-            _progress.update { it?.copy(isRunning = false) }
-        }
+                }
+                .also { launched ->
+                    launched.invokeOnCompletion { _progress.update { it?.copy(isRunning = false) } }
+                }
     }
 
     fun cancel() {
         job?.cancel()
-        _progress.update { it?.copy(isRunning = false, wasCancelled = true) }
+        _progress.update { it?.copy(wasCancelled = true) }
     }
 
     fun clear() {

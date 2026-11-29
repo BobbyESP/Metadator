@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Weergave</string>
     <string name="appearance_description">Thema, kleuren en contrast</string>
+    <string name="library">Bibliotheek</string>
+    <string name="library_description">Welke audio en mappen worden getoond</string>
     <string name="editor">Editor</string>
     <string name="editor_description">Hoe tags worden geschreven</string>
     <string name="lookup">Onlinebronnen</string>
@@ -38,6 +40,23 @@
     <string name="blur_automatic">Automatisch</string>
     <string name="blur_light">Licht</string>
     <string name="blur_off">Uit</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Opnamen en andere audio</string>
+    <string name="include_non_music_description">Toont ook spraakopnamen, podcasts en luisterboeken. Ringtones, alarmen en meldingsgeluiden blijven buiten beeld.</string>
+    <string name="show_unsupported_formats">Bestanden die Metadator niet kan bewerken</string>
+    <string name="show_unsupported_formats_description">Toont ook bestanden in formaten waarvan Metadator de tags niet kan lezen, zoals MIDI. Ze verschijnen met hun formaat en kunnen niet worden bewerkt.</string>
+    <string name="library_songs">Nummers</string>
+    <string name="show_file_names">Bestandsnamen tonen</string>
+    <string name="show_file_names_description">Toont de bestandsnaam van elk nummer, inclusief extensie, onder de titel. Handig om nummers zonder tags uit elkaar te houden.</string>
+    <string name="library_folders">Mappen</string>
+    <string name="library_folders_description">Zet een map uit om die, samen met de mappen erin, uit de bibliotheek te laten. Er wordt niets verwijderd of gewijzigd op je apparaat.</string>
+    <string name="library_folders_empty">Nog geen mappen met audio</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Uitgesloten met de map erboven</string>
 
     <!-- Editor -->
     <string name="multi_values">Meerdere artiesten of genres</string>

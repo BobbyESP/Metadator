@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Оформление</string>
     <string name="appearance_description">Тема, цвета и контраст</string>
+    <string name="library">Библиотека</string>
+    <string name="library_description">Какие аудиофайлы и папки показываются</string>
     <string name="editor">Редактор</string>
     <string name="editor_description">Как записываются теги</string>
     <string name="lookup">Онлайн-источники</string>
@@ -38,6 +40,25 @@
     <string name="blur_automatic">Авто</string>
     <string name="blur_light">Лёгкое</string>
     <string name="blur_off">Выкл.</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Записи и другое аудио</string>
+    <string name="include_non_music_description">Показывать также голосовые записи, подкасты и аудиокниги. Рингтоны, будильники и звуки уведомлений не показываются.</string>
+    <string name="show_unsupported_formats">Файлы, которые Metadator не может изменить</string>
+    <string name="show_unsupported_formats_description">Показывать и файлы в форматах, теги которых Metadator не умеет читать, например MIDI. Они отображаются с указанием формата, изменить их нельзя.</string>
+    <string name="library_songs">Песни</string>
+    <string name="show_file_names">Показывать имена файлов</string>
+    <string name="show_file_names_description">Показывать под названием каждой песни имя её файла с расширением. Помогает отличать песни без тегов.</string>
+    <string name="library_folders">Папки</string>
+    <string name="library_folders_description">Отключите папку, чтобы скрыть её и вложенные папки из библиотеки. На устройстве ничего не удаляется и не изменяется.</string>
+    <string name="library_folders_empty">Папок с аудио пока нет</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песни</item>
+        <item quantity="many">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Скрыта вместе с папкой выше</string>
 
     <!-- Editor -->
     <string name="multi_values">Несколько исполнителей или жанров</string>

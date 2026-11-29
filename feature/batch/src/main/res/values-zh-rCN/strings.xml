@@ -55,7 +55,45 @@
     <string name="batch_finish">完成</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">未获许可</string>
+    <string name="batch_reason_refused">被 Android 拒绝</string>
     <string name="batch_reason_gone">文件已不存在</string>
     <string name="batch_reason_unsupported">不支持的格式</string>
     <string name="batch_reason_failed">写入失败</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">查找歌词时，只会把每首歌曲的标题、艺术家、专辑和时长发送给 %1$s。</string>
+    <string name="lyrics_batch_skip_existing">跳过已有歌词的歌曲</string>
+    <string name="lyrics_batch_skip_existing_description">关闭后也会查找这些歌曲，并替换它们现有的歌词。</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="other">将为 %1$d 首歌曲查找歌词</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="other">有 %1$d 首歌曲无法查找：需要标题和艺术家</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">已查找 %1$d / %2$d</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="other">在 %2$d 首歌曲中找到了 %1$d 首的歌词</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">取消全选</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="other">保存 %1$d 首歌曲的歌词</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">已停止。尚未查找的歌曲保持原样。</string>
+    <string name="lyrics_batch_none_readable">这些歌曲都无法读取。</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">等待中</string>
+    <string name="lyrics_status_searching">正在查找…</string>
+    <string name="lyrics_status_synced">找到同步歌词</string>
+    <string name="lyrics_status_plain">找到歌词</string>
+    <string name="lyrics_status_instrumental">纯音乐</string>
+    <string name="lyrics_status_not_found">未找到歌词</string>
+    <string name="lyrics_status_offline">无网络连接</string>
+    <string name="lyrics_status_failed">无法查找</string>
+    <string name="lyrics_status_has_lyrics">已有歌词</string>
+    <string name="lyrics_status_missing_info">需要标题和艺术家</string>
+    <string name="lyrics_status_not_searched">未查找</string>
+    <string name="lyrics_status_replaces">将替换现有歌词</string>
 </resources>

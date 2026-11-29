@@ -59,7 +59,49 @@
     <string name="batch_finish">Finish</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">not allowed</string>
+    <string name="batch_reason_refused">refused by Android</string>
     <string name="batch_reason_gone">file is gone</string>
     <string name="batch_reason_unsupported">format not supported</string>
     <string name="batch_reason_failed">write failed</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">Only each song\'s title, artist, album and length are sent to %1$s to look for its lyrics.</string>
+    <string name="lyrics_batch_skip_existing">Skip songs that already have lyrics</string>
+    <string name="lyrics_batch_skip_existing_description">Turn this off to look them up too, and replace the lyrics they have.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">Lyrics will be looked up for %1$d song</item>
+        <item quantity="other">Lyrics will be looked up for %1$d songs</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d song can\'t be looked up: it needs a title and an artist</item>
+        <item quantity="other">%1$d songs can\'t be looked up: they need a title and an artist</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">Looked up %1$d of %2$d</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">Lyrics found for %1$d of %2$d song</item>
+        <item quantity="other">Lyrics found for %1$d of %2$d songs</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">Select none</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">Save lyrics for %1$d song</item>
+        <item quantity="other">Save lyrics for %1$d songs</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">Stopped. Songs not looked up yet are left as they are.</string>
+    <string name="lyrics_batch_none_readable">None of these songs could be read.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">Waiting</string>
+    <string name="lyrics_status_searching">Looking…</string>
+    <string name="lyrics_status_synced">Synced lyrics found</string>
+    <string name="lyrics_status_plain">Lyrics found</string>
+    <string name="lyrics_status_instrumental">Instrumental</string>
+    <string name="lyrics_status_not_found">No lyrics found</string>
+    <string name="lyrics_status_offline">No connection</string>
+    <string name="lyrics_status_failed">Couldn\'t look up</string>
+    <string name="lyrics_status_has_lyrics">Already has lyrics</string>
+    <string name="lyrics_status_missing_info">Needs a title and an artist</string>
+    <string name="lyrics_status_not_searched">Not looked up</string>
+    <string name="lyrics_status_replaces">replaces its lyrics</string>
 </resources>

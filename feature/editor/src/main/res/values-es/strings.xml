@@ -8,6 +8,8 @@
     <string name="save_failed">No se pudo guardar: %1$s</string>
     <string name="save_failed_restored">No se pudo guardar; el archivo se dejó como estaba (%1$s)</string>
     <string name="write_access_denied">Metadator no tiene permiso para cambiar este archivo</string>
+    <string name="write_access_read_only">Este archivo se abrió solo para lectura. Para cambiarlo, ábrelo desde la biblioteca.</string>
+    <string name="write_refused">Android rechazó el cambio, aunque Metadator tiene acceso a este archivo</string>
     <string name="format_unsupported">El formato de este archivo no se puede editar</string>
     <string name="undo">Deshacer</string>
     <string name="undone">Cambios deshechos</string>
@@ -36,7 +38,6 @@
     <string name="cover_none">Sin portada</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Buscar letra</string>
     <string name="lyrics_synced">Sincronizada</string>
     <string name="lyrics_found_synced">Letra sincronizada añadida</string>
     <string name="lyrics_found_plain">Letra añadida</string>

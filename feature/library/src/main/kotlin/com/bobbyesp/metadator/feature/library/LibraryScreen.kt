@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LibraryMusic
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
@@ -133,6 +134,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
+import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 
 @Composable
 internal fun LibraryScreen(
@@ -141,6 +143,7 @@ internal fun LibraryScreen(
     onOpenTrack: (Track) -> Unit,
     onOpenCollection: (TrackCollection) -> Unit,
     onEditTracks: (List<Track>) -> Unit,
+    onFindLyrics: (List<Track>) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFile: () -> Unit,
     modifier: Modifier = Modifier,
@@ -204,6 +207,7 @@ internal fun LibraryScreen(
                 playerActive = state.playerActive,
                 source = source,
                 onEdit = { onEditTracks(latestState.selectedTracks) },
+                onFindLyrics = { onFindLyrics(latestState.selectedTracks) },
                 onPlay = { onIntent(LibraryIntent.PlaySelection) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -356,6 +360,7 @@ private fun SelectionToolbar(
     playerActive: Boolean,
     source: BlurSource,
     onEdit: () -> Unit,
+    onFindLyrics: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -388,6 +393,7 @@ private fun SelectionToolbar(
     ) {
         FloatingActionToolbar(
             onPrimaryAction = onEdit,
+            modifier = Modifier.bottomControl(),
             primaryAction = {
                 Icon(
                     Icons.Rounded.Edit,
@@ -399,6 +405,12 @@ private fun SelectionToolbar(
                 Icon(
                     Icons.Rounded.PlayArrow,
                     contentDescription = stringResource(CoreUiR.string.play),
+                )
+            }
+            IconButton(onClick = onFindLyrics, shapes = IconButtonDefaults.shapes()) {
+                Icon(
+                    Icons.Rounded.Lyrics,
+                    contentDescription = stringResource(CoreUiR.string.lyrics_find),
                 )
             }
         }
@@ -522,6 +534,7 @@ private fun LibraryContent(
                                     selection = state.selection,
                                     playingId = state.playingId,
                                     playbackRunning = state.playbackRunning,
+                                    showFileNames = state.showFileNames,
                                     onIntent = onIntent,
                                     onOpenTrack = onOpenTrack,
                                 )
@@ -656,6 +669,7 @@ private fun SongList(
     selection: Set<TrackId>,
     playingId: TrackId?,
     playbackRunning: Boolean,
+    showFileNames: Boolean,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
 ) {
@@ -715,6 +729,7 @@ private fun SongList(
                 selecting = selecting,
                 isPlaying = isPlaying,
                 isPlaybackRunning = isPlaying && playbackRunning,
+                showFileName = showFileNames,
                 shapes = GroupShapes.listItemShapes(index, tracks.size),
                 onClick = {
                     if (selecting) onIntent(LibraryIntent.ToggleSelection(track.id))
@@ -851,6 +866,7 @@ private val TrackSort.label: Int
             TrackSort.Title -> R.string.sort_title
             TrackSort.Artist -> R.string.sort_artist
             TrackSort.Album -> R.string.sort_album
+            TrackSort.FileName -> R.string.sort_file_name
             TrackSort.DateAdded -> R.string.sort_date_added
             TrackSort.DateModified -> R.string.sort_date_modified
             TrackSort.Duration -> R.string.sort_duration

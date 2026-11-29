@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">Unknown artist</string>
     <string name="unknown_album">Unknown album</string>
+    <string name="format_not_editable">Can\'t be edited</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="one">Missing: %1$s</item>
@@ -58,6 +59,9 @@
     <string name="field_label">Label</string>
     <string name="field_grouping">Grouping</string>
     <string name="field_lyrics">Lyrics</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_find">Find lyrics</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Changed</string>

@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Aparência</string>
     <string name="appearance_description">Tema, cores e contraste</string>
+    <string name="library">Biblioteca</string>
+    <string name="library_description">Quais áudios e pastas são listados</string>
     <string name="editor">Editor</string>
     <string name="editor_description">Como as tags são gravadas</string>
     <string name="lookup">Fontes online</string>
@@ -38,6 +40,24 @@
     <string name="blur_automatic">Automático</string>
     <string name="blur_light">Leve</string>
     <string name="blur_off">Desativado</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Gravações e outros áudios</string>
+    <string name="include_non_music_description">Lista também gravações de voz, podcasts e audiolivros. Toques, alarmes e sons de notificação ficam de fora.</string>
+    <string name="show_unsupported_formats">Arquivos que o Metadator não pode editar</string>
+    <string name="show_unsupported_formats_description">Lista também arquivos em formatos cujas tags o Metadator não consegue ler, como MIDI. Aparecem com o formato e não podem ser editados.</string>
+    <string name="library_songs">Músicas</string>
+    <string name="show_file_names">Mostrar nomes de arquivo</string>
+    <string name="show_file_names_description">Mostra o nome do arquivo de cada música, com a extensão, abaixo do título. Ajuda a distinguir músicas sem tags.</string>
+    <string name="library_folders">Pastas</string>
+    <string name="library_folders_description">Desative uma pasta para deixá-la, com as subpastas, fora da biblioteca. Nada é apagado nem alterado no seu dispositivo.</string>
+    <string name="library_folders_empty">Ainda não há pastas com áudio</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d música</item>
+        <item quantity="many">%1$d músicas</item>
+        <item quantity="other">%1$d músicas</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Excluída junto com a pasta acima</string>
 
     <!-- Editor -->
     <string name="multi_values">Vários artistas ou gêneros</string>

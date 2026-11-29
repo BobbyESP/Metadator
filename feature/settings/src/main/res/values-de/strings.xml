@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Darstellung</string>
     <string name="appearance_description">Design, Farben und Kontrast</string>
+    <string name="library">Mediathek</string>
+    <string name="library_description">Welche Audiodateien und Ordner angezeigt werden</string>
     <string name="editor">Editor</string>
     <string name="editor_description">Wie Tags geschrieben werden</string>
     <string name="lookup">Onlinequellen</string>
@@ -38,6 +40,23 @@
     <string name="blur_automatic">Automatisch</string>
     <string name="blur_light">Leicht</string>
     <string name="blur_off">Aus</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Aufnahmen und andere Audiodateien</string>
+    <string name="include_non_music_description">Zeigt auch Sprachaufnahmen, Podcasts und Hörbücher. Klingeltöne, Wecker und Benachrichtigungstöne bleiben außen vor.</string>
+    <string name="show_unsupported_formats">Dateien, die Metadator nicht bearbeiten kann</string>
+    <string name="show_unsupported_formats_description">Zeigt auch Dateien in Formaten, deren Tags Metadator nicht lesen kann, etwa MIDI. Sie erscheinen mit ihrem Format und lassen sich nicht bearbeiten.</string>
+    <string name="library_songs">Songs</string>
+    <string name="show_file_names">Dateinamen anzeigen</string>
+    <string name="show_file_names_description">Zeigt den Dateinamen jedes Songs samt Endung unter dem Titel. Hilft, Songs ohne Tags auseinanderzuhalten.</string>
+    <string name="library_folders">Ordner</string>
+    <string name="library_folders_description">Schalte einen Ordner aus, um ihn samt Unterordnern aus der Mediathek auszublenden. Auf deinem Gerät wird nichts gelöscht oder geändert.</string>
+    <string name="library_folders_empty">Noch keine Ordner mit Audiodateien</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d Song</item>
+        <item quantity="other">%1$d Songs</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Mit dem übergeordneten Ordner ausgeblendet</string>
 
     <!-- Editor -->
     <string name="multi_values">Mehrere Interpreten oder Genres</string>

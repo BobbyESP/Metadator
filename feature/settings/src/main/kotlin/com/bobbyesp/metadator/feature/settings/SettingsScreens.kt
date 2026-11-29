@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -34,10 +35,16 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EditNote
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
@@ -71,6 +78,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -97,7 +105,10 @@ import com.bobbyesp.metadator.core.designsystem.theme.LogotypeStyle
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorGlyph
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.designsystem.theme.isDynamicColorSupported
+import com.bobbyesp.metadator.core.domain.library.FolderEntry
+import com.bobbyesp.metadator.core.domain.library.FolderExclusion
 import com.bobbyesp.metadator.core.model.BlurPreference
+import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.model.MultiValueMode
 import com.bobbyesp.metadator.core.model.PaletteStyle
 import com.bobbyesp.metadator.core.model.ThemeMode
@@ -105,6 +116,7 @@ import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.navigation.About
 import com.bobbyesp.metadator.core.navigation.AppearanceSettings
 import com.bobbyesp.metadator.core.navigation.EditorSettings
+import com.bobbyesp.metadator.core.navigation.LibrarySettings
 import com.bobbyesp.metadator.core.navigation.LookupSettings
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
@@ -147,6 +159,12 @@ private val SettingsPages: List<SettingsLink<NavKey>> =
             R.string.appearance_description,
             Icons.Rounded.Palette,
             AppearanceSettings,
+        ),
+        SettingsLink(
+            R.string.library,
+            R.string.library_description,
+            Icons.Rounded.LibraryMusic,
+            LibrarySettings,
         ),
         SettingsLink(
             R.string.editor,
@@ -210,6 +228,15 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
         val settings by viewModel.settings.collectAsStateWithLifecycle()
         SettingsPage(stringResource(R.string.appearance), onBack = navigator::goBack) {
             appearance(settings, viewModel::update)
+        }
+    }
+
+    entry<LibrarySettings> {
+        val viewModel: SettingsViewModel = koinViewModel()
+        val settings by viewModel.settings.collectAsStateWithLifecycle()
+        val folders by viewModel.folders.collectAsStateWithLifecycle()
+        SettingsPage(stringResource(R.string.library), onBack = navigator::goBack) {
+            library(settings, folders, viewModel::update, viewModel::setFolderExcluded)
         }
     }
 
@@ -606,6 +633,105 @@ private fun SeparatorField(saved: String, onChange: (String) -> Unit, modifier: 
 }
 
 private const val SEPARATOR_MAX_LENGTH = 5
+
+private fun LazyListScope.library(
+    settings: UserSettings,
+    folders: List<FolderEntry>?,
+    update: ((UserSettings) -> UserSettings) -> Unit,
+    onFolderExcluded: (path: String, excluded: Boolean) -> Unit,
+) {
+    item(key = "listed", contentType = "switches") {
+        Column(
+            Modifier.readableWidth(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            SwitchItem(
+                title = stringResource(R.string.include_non_music),
+                supportingText = stringResource(R.string.include_non_music_description),
+                icon = Icons.Rounded.Mic,
+                checked = settings.includeNonMusic,
+                onCheckedChange = { checked -> update { it.copy(includeNonMusic = checked) } },
+                shapes = GroupShapes.listItemShapes(0, 2),
+            )
+            SwitchItem(
+                title = stringResource(R.string.show_unsupported_formats),
+                supportingText = stringResource(R.string.show_unsupported_formats_description),
+                icon = Icons.Rounded.MusicOff,
+                checked = settings.showUnsupportedFormats,
+                onCheckedChange = { checked ->
+                    update { it.copy(showUnsupportedFormats = checked) }
+                },
+                shapes = GroupShapes.listItemShapes(1, 2),
+            )
+        }
+    }
+    item(key = "rows-header", contentType = "header") {
+        SectionHeader(stringResource(R.string.library_songs), Modifier.readableWidth())
+    }
+    item(key = "file-names", contentType = "switch") {
+        SwitchItem(
+            title = stringResource(R.string.show_file_names),
+            supportingText = stringResource(R.string.show_file_names_description),
+            icon = Icons.Rounded.Description,
+            checked = settings.showFileNames,
+            onCheckedChange = { checked -> update { it.copy(showFileNames = checked) } },
+            modifier = Modifier.readableWidth(),
+        )
+    }
+    item(key = "folders-header", contentType = "header") {
+        SectionHeader(stringResource(R.string.library_folders), Modifier.readableWidth())
+    }
+    item(key = "folders-description", contentType = "description") {
+        Text(
+            stringResource(R.string.library_folders_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier.readableWidth()
+                    .padding(start = Spacing.small, end = Spacing.small, bottom = Spacing.medium),
+        )
+    }
+    if (folders != null && folders.isEmpty()) {
+        item(key = "folders-empty", contentType = "description") {
+            Text(
+                stringResource(R.string.library_folders_empty),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.readableWidth().padding(horizontal = Spacing.small),
+            )
+        }
+    }
+    itemsIndexed(
+        items = folders.orEmpty(),
+        key = { _, folder -> ItemKey.of("folder", folder.path) },
+        contentType = { _, _ -> "folder" },
+    ) { index, folder ->
+        val included = folder.exclusion == FolderExclusion.Included
+        val count =
+            pluralStringResource(R.plurals.folder_songs, folder.trackCount, folder.trackCount)
+        SwitchItem(
+            title = folder.label,
+            supportingText =
+                if (folder.exclusion == FolderExclusion.ExcludedByParent) {
+                    "$count\n${stringResource(R.string.folder_excluded_by_parent)}"
+                } else count,
+            icon = if (included) Icons.Rounded.Folder else Icons.Rounded.FolderOff,
+            checked = included,
+            enabled = folder.exclusion != FolderExclusion.ExcludedByParent,
+            onCheckedChange = { checked -> onFolderExcluded(folder.path, !checked) },
+            shapes = GroupShapes.listItemShapes(index, folders.orEmpty().size),
+            modifier =
+                Modifier.readableWidth()
+                    .padding(
+                        start = Spacing.large * folder.depth.coerceAtMost(MAX_FOLDER_INDENT),
+                        top = if (index > 0) ListItemDefaults.SegmentedGap else 0.dp,
+                    ),
+        )
+    }
+}
+
+/** Deeper folders stop moving right: a phone has no room for more. */
+private const val MAX_FOLDER_INDENT = 3
 
 private fun LazyListScope.editor(
     settings: UserSettings,

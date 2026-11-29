@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.Icon
@@ -55,11 +56,13 @@ internal fun CollectionScreen(
     collection: TrackCollection?,
     playingId: TrackId?,
     isPlaybackRunning: Boolean,
+    showFileNames: Boolean,
     showBack: Boolean,
     onBack: () -> Unit,
     onOpenTrack: (Track) -> Unit,
     onPlay: (tracks: List<Track>, index: Int, shuffle: Boolean) -> Unit,
     onEditAll: (List<Track>) -> Unit,
+    onFindLyrics: (List<Track>) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     Scaffold(
@@ -115,6 +118,7 @@ internal fun CollectionScreen(
                     onPlay = { onPlay(tracks, 0, false) },
                     onShuffle = { onPlay(tracks, 0, true) },
                     onEditAll = { onEditAll(tracks) },
+                    onFindLyrics = { onFindLyrics(tracks) },
                 )
             }
             itemsIndexed(
@@ -130,6 +134,7 @@ internal fun CollectionScreen(
                     onPlay = { onPlay(tracks, index, false) },
                     isPlaying = isPlaying,
                     isPlaybackRunning = isPlaying && isPlaybackRunning,
+                    showFileName = showFileNames,
                     shapes = GroupShapes.listItemShapes(index, tracks.size),
                 )
             }
@@ -143,6 +148,7 @@ private fun CollectionHeader(
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onEditAll: () -> Unit,
+    onFindLyrics: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.large),
@@ -170,6 +176,12 @@ private fun CollectionHeader(
                         label = stringResource(R.string.collection_edit_all),
                         icon = Icons.Rounded.Edit,
                         onClick = onEditAll,
+                    ),
+                    GroupAction(
+                        label = stringResource(CoreUiR.string.lyrics_find),
+                        icon = Icons.Rounded.Lyrics,
+                        labeled = false,
+                        onClick = onFindLyrics,
                     ),
                     GroupAction(
                         label = stringResource(CoreUiR.string.shuffle),

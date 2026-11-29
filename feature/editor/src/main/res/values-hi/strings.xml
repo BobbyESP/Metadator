@@ -8,6 +8,8 @@
     <string name="save_failed">सेव नहीं हो सका: %1$s</string>
     <string name="save_failed_restored">सेव नहीं हो सका, फ़ाइल को पहले जैसा छोड़ दिया गया (%1$s)</string>
     <string name="write_access_denied">Metadator को यह फ़ाइल बदलने की अनुमति नहीं मिली</string>
+    <string name="write_access_read_only">यह फ़ाइल केवल पढ़ने के लिए खोली गई थी। इसे बदलने के लिए, इसे लाइब्रेरी से खोलें।</string>
+    <string name="write_refused">Metadator के पास इस फ़ाइल की पहुँच होने के बावजूद Android ने बदलाव अस्वीकार कर दिया</string>
     <string name="format_unsupported">इस फ़ाइल के फ़ॉर्मैट में बदलाव नहीं किया जा सकता</string>
     <string name="undo">पहले जैसा करें</string>
     <string name="undone">बदलाव पहले जैसे किए गए</string>
@@ -36,7 +38,6 @@
     <string name="cover_none">कोई कवर नहीं</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">बोल खोजें</string>
     <string name="lyrics_synced">सिंक किए गए</string>
     <string name="lyrics_found_synced">सिंक किए गए बोल जोड़े गए</string>
     <string name="lyrics_found_plain">बोल जोड़े गए</string>

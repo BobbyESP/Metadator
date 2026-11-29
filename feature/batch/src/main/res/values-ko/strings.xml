@@ -55,7 +55,45 @@
     <string name="batch_finish">마침</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">권한 없음</string>
+    <string name="batch_reason_refused">Android가 거부함</string>
     <string name="batch_reason_gone">파일 없음</string>
     <string name="batch_reason_unsupported">지원되지 않는 형식</string>
     <string name="batch_reason_failed">쓰기 실패</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">가사를 찾기 위해 각 곡의 제목, 아티스트, 앨범, 길이만 %1$s(으)로 전송됩니다.</string>
+    <string name="lyrics_batch_skip_existing">이미 가사가 있는 곡 건너뛰기</string>
+    <string name="lyrics_batch_skip_existing_description">끄면 해당 곡도 검색하고 기존 가사를 바꿉니다.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="other">%1$d곡의 가사를 검색합니다</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="other">%1$d곡은 검색할 수 없습니다. 제목과 아티스트가 필요합니다</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%2$d곡 중 %1$d곡 검색함</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="other">%2$d곡 중 %1$d곡의 가사를 찾았습니다</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">선택 해제</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="other">%1$d곡의 가사 저장</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">중지되었습니다. 아직 검색하지 않은 곡은 그대로 유지됩니다.</string>
+    <string name="lyrics_batch_none_readable">이 곡들 중 읽을 수 있는 곡이 없습니다.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">대기 중</string>
+    <string name="lyrics_status_searching">검색 중…</string>
+    <string name="lyrics_status_synced">싱크 가사를 찾았습니다</string>
+    <string name="lyrics_status_plain">가사를 찾았습니다</string>
+    <string name="lyrics_status_instrumental">연주곡</string>
+    <string name="lyrics_status_not_found">가사를 찾을 수 없습니다</string>
+    <string name="lyrics_status_offline">연결 없음</string>
+    <string name="lyrics_status_failed">검색할 수 없습니다</string>
+    <string name="lyrics_status_has_lyrics">이미 가사가 있습니다</string>
+    <string name="lyrics_status_missing_info">제목과 아티스트가 필요합니다</string>
+    <string name="lyrics_status_not_searched">검색하지 않음</string>
+    <string name="lyrics_status_replaces">기존 가사를 바꿉니다</string>
 </resources>

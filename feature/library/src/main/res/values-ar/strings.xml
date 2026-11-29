@@ -18,6 +18,7 @@
     <string name="sort_title">العنوان</string>
     <string name="sort_artist">الفنان</string>
     <string name="sort_album">الألبوم</string>
+    <string name="sort_file_name">اسم الملف</string>
     <string name="sort_date_added">تاريخ الإضافة</string>
     <string name="sort_date_modified">تاريخ التعديل</string>
     <string name="sort_duration">المدة</string>

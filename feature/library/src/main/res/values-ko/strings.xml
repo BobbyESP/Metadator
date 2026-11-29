@@ -18,6 +18,7 @@
     <string name="sort_title">제목</string>
     <string name="sort_artist">아티스트</string>
     <string name="sort_album">앨범</string>
+    <string name="sort_file_name">파일 이름</string>
     <string name="sort_date_added">추가한 날짜</string>
     <string name="sort_date_modified">수정한 날짜</string>
     <string name="sort_duration">길이</string>

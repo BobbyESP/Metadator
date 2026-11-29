@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">不明なアーティスト</string>
     <string name="unknown_album">不明なアルバム</string>
+    <string name="format_not_editable">編集できません</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="other">未入力: %1$s</item>
@@ -55,6 +56,9 @@
     <string name="field_label">レーベル</string>
     <string name="field_grouping">グループ</string>
     <string name="field_lyrics">歌詞</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_find">歌詞を検索</string>
 
     <!-- Editing a field -->
     <string name="field_changed">変更あり</string>

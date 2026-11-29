@@ -115,6 +115,7 @@ import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
 import com.bobbyesp.metadator.feature.editor.components.PositionField
@@ -329,6 +330,7 @@ internal fun EditorScreen(
                             Modifier.align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
                                 .padding(bottom = Spacing.large)
+                                .bottomControl()
                                 .blurHalo(source, FloatingActionToolbarDefaults.HaloShape),
                     )
                 }
@@ -451,7 +453,7 @@ private fun EditorToolbar(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (findingLyrics) LoadingIndicator()
-            else Icon(Icons.Rounded.Lyrics, stringResource(R.string.lyrics_find))
+            else Icon(Icons.Rounded.Lyrics, stringResource(CoreUiR.string.lyrics_find))
         }
         IconButton(onClick = onRevertAll, enabled = dirty, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.revert_all))
@@ -528,7 +530,7 @@ private fun LazyListScope.fields(
                 ) {
                     Icon(Icons.Rounded.Lyrics, null, Modifier.size(ButtonDefaults.IconSize))
                     Text(
-                        stringResource(R.string.lyrics_find),
+                        stringResource(CoreUiR.string.lyrics_find),
                         Modifier.padding(start = ButtonDefaults.IconSpacing),
                     )
                 }

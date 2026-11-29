@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">فنان غير معروف</string>
     <string name="unknown_album">ألبوم غير معروف</string>
+    <string name="format_not_editable">لا يمكن تعديله</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="zero">ينقص: %1$s</item>
@@ -60,6 +61,9 @@
     <string name="field_label">شركة الإنتاج</string>
     <string name="field_grouping">المجموعة</string>
     <string name="field_lyrics">كلمات الأغنية</string>
+
+    <!-- Lyrics -->
+    <string name="lyrics_find">البحث عن الكلمات</string>
 
     <!-- Editing a field -->
     <string name="field_changed">تم التغيير</string>

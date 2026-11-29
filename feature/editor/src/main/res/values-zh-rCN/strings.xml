@@ -8,6 +8,8 @@
     <string name="save_failed">无法保存：%1$s</string>
     <string name="save_failed_restored">无法保存，文件保持原样（%1$s）</string>
     <string name="write_access_denied">Metadator 未获准更改此文件</string>
+    <string name="write_access_read_only">此文件以只读方式打开。如需更改，请从音乐库中打开。</string>
+    <string name="write_refused">尽管 Metadator 有权访问此文件，Android 仍拒绝了更改</string>
     <string name="format_unsupported">此文件的格式无法编辑</string>
     <string name="undo">撤销</string>
     <string name="undone">已撤销更改</string>
@@ -36,7 +38,6 @@
     <string name="cover_none">无封面</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">查找歌词</string>
     <string name="lyrics_synced">同步歌词</string>
     <string name="lyrics_found_synced">已添加同步歌词</string>
     <string name="lyrics_found_plain">已添加歌词</string>
