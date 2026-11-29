@@ -73,7 +73,8 @@ not supported, offline) is a sealed result the UI can explain.
 
 ViewModels never hold a `Context`. `StringProvider` gives them text; ports give them Android work.
 System prompts (permissions, MediaStore's write request) are shown by `ActivityResultHost`, to
-which each activity lends its launchers in `onCreate`; a use case suspends until the user answers.
+which each activity lends its launchers in `onCreate`; the one on screen shows them, and a use case
+suspends until the user answers.
 
 ## Navigation
 

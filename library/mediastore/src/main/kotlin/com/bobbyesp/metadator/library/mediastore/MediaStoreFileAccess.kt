@@ -33,6 +33,8 @@ class RecoverableAccessCache {
         prompts[ref.uri] = exception
     }
 
+    fun has(ref: ContentRef): Boolean = prompts.containsKey(ref.uri)
+
     fun take(ref: ContentRef): Any? = prompts.remove(ref.uri)
 }
 
@@ -42,7 +44,9 @@ class ContentResolverFileOpener(
 ) : AudioFileOpener {
 
     override fun open(ref: ContentRef, mode: AccessMode): OpenResult {
-        val uri = ref.uri.toUri()
+        val uri =
+            if (mode == AccessMode.Read) ref.uri.toUri()
+            else writeTargetOf(context, ref.uri.toUri())
         return try {
             val pfd =
                 context.contentResolver.openFileDescriptor(
@@ -51,7 +55,9 @@ class ContentResolverFileOpener(
                 ) ?: return OpenResult.NotFound
             OpenResult.Opened(ParcelAudioFile(pfd))
         } catch (_: FileNotFoundException) {
-            OpenResult.NotFound
+            // Some providers report a file they will not open for writing as missing.
+            if (mode == AccessMode.ReadWrite && canRead(ref)) OpenResult.AccessDenied
+            else OpenResult.NotFound
         } catch (security: SecurityException) {
             if (
                 Build.VERSION.SDK_INT == Build.VERSION_CODES.Q &&
@@ -68,6 +74,12 @@ class ContentResolverFileOpener(
             OpenResult.Failed(error.message ?: "Invalid location")
         }
     }
+
+    private fun canRead(ref: ContentRef): Boolean =
+        runCatching {
+            context.contentResolver.openFileDescriptor(ref.uri.toUri(), "r")?.use { true }
+        }
+            .getOrNull() == true
 }
 
 private class ParcelAudioFile(private val pfd: ParcelFileDescriptor) : OpenedAudioFile {

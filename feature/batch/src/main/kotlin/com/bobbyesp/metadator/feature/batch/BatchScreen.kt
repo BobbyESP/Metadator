@@ -461,6 +461,7 @@ private fun ProgressDialog(
 private fun reason(outcome: SaveOutcome): Int =
     when (outcome) {
         SaveOutcome.NeedsAccess -> R.string.batch_reason_access
+        SaveOutcome.Refused -> R.string.batch_reason_refused
         SaveOutcome.FileGone -> R.string.batch_reason_gone
         SaveOutcome.Unsupported -> R.string.batch_reason_unsupported
         else -> R.string.batch_reason_failed

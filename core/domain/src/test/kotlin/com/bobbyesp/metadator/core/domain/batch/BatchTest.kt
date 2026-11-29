@@ -6,8 +6,11 @@ package com.bobbyesp.metadator.core.domain.batch
 import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeIndexer
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
+import com.bobbyesp.metadator.core.domain.FakeWriteAccess
+import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -70,7 +73,16 @@ class BatchTest {
                 }
             )
         val runner =
-            BatchRunner(this, SaveTagChangesUseCase(files, files, FakeBackupStore(), FakeIndexer()))
+            BatchRunner(
+                this,
+                SaveTagChangesUseCase(
+                    files,
+                    files,
+                    FakeBackupStore(),
+                    FakeIndexer(),
+                    FakeWriteAccess(),
+                ),
+            )
 
         runner.start(
             refs.mapIndexed { index, ref -> BatchItem(ref, "song$index.mp3") },
@@ -88,5 +100,31 @@ class BatchTest {
             assertEquals(listOf("120"), tags["BPM"])
             assertEquals(listOf(ref.uri), tags["TITLE"])
         }
+    }
+
+    @Test
+    fun `each refused file is asked for on its own, and one not granted stays unsaved`() = runTest {
+        // Android 10 asks file by file, and only once a write was refused.
+        val refs = (1..3).map { ContentRef("content://$it") }
+        val files = FakeTagFiles(refs.associateWith { TagSnapshot(TagMap.of(), emptyList()) })
+        files.refused += refs
+        val access = FakeWriteAccess()
+        access.onGranted = { granted ->
+            files.refused -= granted.toSet()
+            if (access.requests.size == 2) access.answer = AccessResult.Denied
+        }
+        val save = SaveTagChangesUseCase(files, files, FakeBackupStore(), FakeIndexer(), access)
+        val runner = BatchRunner(this, save)
+
+        runner.start(
+            refs.mapIndexed { index, ref -> BatchItem(ref, "song$index.mp3") },
+            BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))),
+        )
+        advanceUntilIdle()
+
+        val progress = runner.progress.value!!
+        assertEquals(refs, access.requests.flatten())
+        assertEquals(refs.take(2), progress.saved.map { it.item.ref })
+        assertEquals(SaveOutcome.NeedsAccess, progress.results.last().outcome)
     }
 }

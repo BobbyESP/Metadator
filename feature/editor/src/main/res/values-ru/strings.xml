@@ -8,6 +8,8 @@
     <string name="save_failed">Не удалось сохранить: %1$s</string>
     <string name="save_failed_restored">Не удалось сохранить, файл остался прежним (%1$s)</string>
     <string name="write_access_denied">Metadator не получил разрешения изменить этот файл</string>
+    <string name="write_access_read_only">Этот файл открыт только для чтения. Чтобы изменить его, откройте его из медиатеки.</string>
+    <string name="write_refused">Android отклонил изменение, хотя у Metadator есть доступ к этому файлу</string>
     <string name="format_unsupported">Формат этого файла нельзя редактировать</string>
     <string name="undo">Отменить</string>
     <string name="undone">Изменения отменены</string>

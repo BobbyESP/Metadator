@@ -10,6 +10,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -20,14 +21,15 @@ import kotlinx.coroutines.withContext
 /**
  * Lets code without an activity show a system prompt and wait for the answer: the write-access
  * dialog, or a permission. Activities lend their launchers by calling [attach] in `onCreate`; the
- * most recently attached one that is still alive shows the prompt.
+ * most recently attached one on screen shows the prompt, so an editor opened from another app and
+ * left in the background does not take it from the one in use.
  *
  * A prompt survives the activity being recreated under it: the registry delivers the result to the
  * new activity's launcher, which completes the same pending request.
  */
 class ActivityResultHost {
     private class Launchers(
-        val activity: Activity,
+        val activity: ComponentActivity,
         val intentSender: ActivityResultLauncher<IntentSenderRequest>,
         val permission: ActivityResultLauncher<String>,
     )
@@ -75,8 +77,11 @@ class ActivityResultHost {
 
     private suspend fun prompt(show: (Launchers) -> Unit): Boolean? = mutex.withLock {
         withContext(Dispatchers.Main.immediate) {
+            val alive = attached.filterNot { it.activity.isFinishing }
             val launchers =
-                attached.lastOrNull { !it.activity.isFinishing } ?: return@withContext null
+                alive.lastOrNull {
+                    it.activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                } ?: alive.lastOrNull() ?: return@withContext null
             val answer = CompletableDeferred<Boolean>()
             pending = answer
             try {
