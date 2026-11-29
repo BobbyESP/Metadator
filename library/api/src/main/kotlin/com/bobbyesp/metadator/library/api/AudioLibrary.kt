@@ -13,6 +13,13 @@ interface AudioLibrary {
     /** Every song, re-emitted whenever the library changes. Needs the audio permission. */
     fun observeTracks(): Flow<List<Track>>
 
+    /**
+     * The folders that hold songs, with how many each holds, re-emitted whenever the library
+     * changes. Counts what the library lists before the user's exclusions: a folder left out must
+     * stay in this list, or it could not be put back.
+     */
+    fun observeFolders(): Flow<List<AudioFolder>>
+
     suspend fun track(id: TrackId): Track?
 
     /** The library's entry for a file opened from elsewhere, when it is in the library. */
@@ -21,6 +28,21 @@ interface AudioLibrary {
     /** Asks the system to look at the music folders again. */
     suspend fun refresh()
 }
+
+/**
+ * A folder of songs. [path] is relative to the storage volume (`Music/Podcasts/`) and only tells
+ * folders apart: it is never used to open a file.
+ */
+data class AudioFolder(val path: String, val trackCount: Int)
+
+/**
+ * Which audio the library lists. It is the one place that says what counts as a song, so a new way
+ * to narrow or widen the list is a field here, not a change to every caller.
+ */
+data class AudioQuery(
+    /** Recordings, podcasts, audiobooks and other audio that is not flagged as music. */
+    val includeNonMusic: Boolean = false
+)
 
 /** What can be known about any file the app is handed, library or not. */
 interface AudioFileInfo {

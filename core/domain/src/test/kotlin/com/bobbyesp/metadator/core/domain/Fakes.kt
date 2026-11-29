@@ -8,6 +8,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.CachedTrackTags
 import com.bobbyesp.metadator.library.api.MediaIndexer
@@ -25,6 +26,7 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
@@ -108,6 +110,13 @@ class FakeLibrary(initial: List<Track> = emptyList()) : AudioLibrary {
     val tracks = MutableStateFlow(initial)
 
     override fun observeTracks(): Flow<List<Track>> = tracks
+
+    override fun observeFolders(): Flow<List<AudioFolder>> = tracks.map { all ->
+        all.mapNotNull { it.folder }
+            .groupingBy { it }
+            .eachCount()
+            .map { (path, count) -> AudioFolder(path, count) }
+    }
 
     override suspend fun track(id: TrackId) = tracks.value.firstOrNull { it.id == id }
 

@@ -57,6 +57,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.WarnSmallArtwork] = updated.warnSmallArtwork
             preferences[Keys.EnabledProviders] = updated.enabledProviders
             preferences[Keys.SuccessfulSaves] = updated.successfulSaves
+            preferences[Keys.IncludeNonMusic] = updated.includeNonMusic
+            preferences[Keys.ExcludedFolders] = updated.excludedFolders
         }
     }
 
@@ -81,6 +83,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             warnSmallArtwork = this[Keys.WarnSmallArtwork] ?: defaults.warnSmallArtwork,
             enabledProviders = this[Keys.EnabledProviders] ?: defaults.enabledProviders,
             successfulSaves = this[Keys.SuccessfulSaves] ?: defaults.successfulSaves,
+            includeNonMusic = this[Keys.IncludeNonMusic] ?: defaults.includeNonMusic,
+            excludedFolders = this[Keys.ExcludedFolders] ?: defaults.excludedFolders,
         )
     }
 
@@ -105,6 +109,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
 
         // Added after 2.0.
         val Blur = stringPreferencesKey("blur_preference")
+        val IncludeNonMusic = booleanPreferencesKey("include_non_music")
+        val ExcludedFolders = stringSetPreferencesKey("excluded_folders")
     }
 
     companion object {

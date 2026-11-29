@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">外観</string>
     <string name="appearance_description">テーマ、色、コントラスト</string>
+    <string name="library">ライブラリ</string>
+    <string name="library_description">表示する音声とフォルダ</string>
     <string name="editor">エディタ</string>
     <string name="editor_description">タグの書き込み方法</string>
     <string name="lookup">オンラインソース</string>
@@ -38,6 +40,17 @@
     <string name="blur_automatic">自動</string>
     <string name="blur_light">弱</string>
     <string name="blur_off">オフ</string>
+
+    <!-- Library -->
+    <string name="include_non_music">録音とその他の音声</string>
+    <string name="include_non_music_description">ボイスレコーダーの録音、ポッドキャスト、オーディオブックも表示します。着信音、アラーム、通知音は対象外です。</string>
+    <string name="library_folders">フォルダ</string>
+    <string name="library_folders_description">フォルダをオフにすると、そのフォルダとサブフォルダがライブラリに表示されなくなります。端末内のファイルは削除も変更もされません。</string>
+    <string name="library_folders_empty">音声のあるフォルダはまだありません</string>
+    <plurals name="folder_songs">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">上位のフォルダと一緒に除外されています</string>
 
     <!-- Editor -->
     <string name="multi_values">複数のアーティストやジャンル</string>

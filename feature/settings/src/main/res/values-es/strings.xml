@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Apariencia</string>
     <string name="appearance_description">Tema, colores y contraste</string>
+    <string name="library">Biblioteca</string>
+    <string name="library_description">Qué audio y qué carpetas se muestran</string>
     <string name="editor">Editor</string>
     <string name="editor_description">Cómo se escriben las etiquetas</string>
     <string name="lookup">Fuentes en internet</string>
@@ -38,6 +40,19 @@
     <string name="blur_automatic">Automático</string>
     <string name="blur_light">Ligero</string>
     <string name="blur_off">Desactivado</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Grabaciones y otro audio</string>
+    <string name="include_non_music_description">Muestra también grabaciones de voz, pódcast y audiolibros. Los tonos de llamada, las alarmas y los sonidos de notificación quedan fuera.</string>
+    <string name="library_folders">Carpetas</string>
+    <string name="library_folders_description">Desactiva una carpeta para dejarla, junto con las de su interior, fuera de la biblioteca. No se borra ni se cambia nada en tu dispositivo.</string>
+    <string name="library_folders_empty">Aún no hay carpetas con audio</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="many">%1$d canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Excluida junto con la carpeta superior</string>
 
     <!-- Editor -->
     <string name="multi_values">Varios artistas o géneros</string>
