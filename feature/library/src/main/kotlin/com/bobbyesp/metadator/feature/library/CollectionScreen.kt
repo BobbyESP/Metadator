@@ -56,6 +56,7 @@ internal fun CollectionScreen(
     collection: TrackCollection?,
     playingId: TrackId?,
     isPlaybackRunning: Boolean,
+    showFileNames: Boolean,
     showBack: Boolean,
     onBack: () -> Unit,
     onOpenTrack: (Track) -> Unit,
@@ -133,6 +134,7 @@ internal fun CollectionScreen(
                     onPlay = { onPlay(tracks, index, false) },
                     isPlaying = isPlaying,
                     isPlaybackRunning = isPlaying && isPlaybackRunning,
+                    showFileName = showFileNames,
                     shapes = GroupShapes.listItemShapes(index, tracks.size),
                 )
             }

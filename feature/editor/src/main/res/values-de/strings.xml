@@ -8,6 +8,8 @@
     <string name="save_failed">Speichern fehlgeschlagen: %1$s</string>
     <string name="save_failed_restored">Speichern fehlgeschlagen, die Datei blieb unverändert (%1$s)</string>
     <string name="write_access_denied">Metadator durfte diese Datei nicht ändern</string>
+    <string name="write_access_read_only">Diese Datei wurde schreibgeschützt geöffnet. Öffne sie aus der Bibliothek, um sie zu ändern.</string>
+    <string name="write_refused">Android hat die Änderung abgelehnt, obwohl Metadator Zugriff auf diese Datei hat</string>
     <string name="format_unsupported">Das Format dieser Datei kann nicht bearbeitet werden</string>
     <string name="undo">Rückgängig</string>
     <string name="undone">Änderungen rückgängig gemacht</string>

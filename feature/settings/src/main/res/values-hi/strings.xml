@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">दिखावट</string>
     <string name="appearance_description">थीम, रंग और कंट्रास्ट</string>
+    <string name="library">लाइब्रेरी</string>
+    <string name="library_description">कौन-सा ऑडियो और कौन-से फ़ोल्डर दिखें</string>
     <string name="editor">एडिटर</string>
     <string name="editor_description">टैग कैसे लिखे जाते हैं</string>
     <string name="lookup">ऑनलाइन सोर्स</string>
@@ -38,6 +40,23 @@
     <string name="blur_automatic">स्वचालित</string>
     <string name="blur_light">हल्का</string>
     <string name="blur_off">बंद</string>
+
+    <!-- Library -->
+    <string name="include_non_music">रिकॉर्डिंग और अन्य ऑडियो</string>
+    <string name="include_non_music_description">वॉइस रिकॉर्डिंग, पॉडकास्ट और ऑडियोबुक भी दिखाएं। रिंगटोन, अलार्म और नोटिफ़िकेशन की आवाज़ें बाहर रहती हैं।</string>
+    <string name="show_unsupported_formats">वे फ़ाइलें जिन्हें Metadator बदल नहीं सकता</string>
+    <string name="show_unsupported_formats_description">ऐसे फ़ॉर्मेट की फ़ाइलें भी दिखाएं जिनके टैग Metadator नहीं पढ़ सकता, जैसे MIDI। वे अपने फ़ॉर्मेट के साथ दिखती हैं और उन्हें बदला नहीं जा सकता।</string>
+    <string name="library_songs">गाने</string>
+    <string name="show_file_names">फ़ाइल के नाम दिखाएं</string>
+    <string name="show_file_names_description">हर गाने के टाइटल के नीचे उसकी फ़ाइल का नाम, एक्सटेंशन समेत, दिखाएं। बिना टैग वाले गानों में फ़र्क करने में मदद मिलती है।</string>
+    <string name="library_folders">फ़ोल्डर</string>
+    <string name="library_folders_description">किसी फ़ोल्डर को बंद करने पर वह और उसके अंदर के फ़ोल्डर लाइब्रेरी से बाहर हो जाते हैं। आपके डिवाइस पर कुछ भी हटाया या बदला नहीं जाता।</string>
+    <string name="library_folders_empty">ऑडियो वाले फ़ोल्डर अभी नहीं हैं</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d गाना</item>
+        <item quantity="other">%1$d गाने</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">ऊपर वाले फ़ोल्डर के साथ बाहर</string>
 
     <!-- Editor -->
     <string name="multi_values">कई कलाकार या शैलियां</string>

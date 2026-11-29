@@ -9,6 +9,7 @@ import com.bobbyesp.metadator.core.domain.FakeIndexer
 import com.bobbyesp.metadator.core.domain.FakeLibrary
 import com.bobbyesp.metadator.core.domain.FakeLyricsProvider
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
+import com.bobbyesp.metadator.core.domain.FakeWriteAccess
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
@@ -246,7 +247,11 @@ class BatchLyricsTest {
         val files = FakeTagFiles(refs.withIndex().associate { (i, ref) -> ref to original(i + 1) })
         val backups = FakeBackupStore()
         val indexer = FakeIndexer()
-        val runner = BatchRunner(this, SaveTagChangesUseCase(files, files, backups, indexer))
+        val runner =
+            BatchRunner(
+                this,
+                SaveTagChangesUseCase(files, files, backups, indexer, FakeWriteAccess()),
+            )
         val entries =
             listOf(
                 LyricsEntry(target(1), LyricsStatus.Done(LyricsOutcome.FoundSynced(synced))),
@@ -267,7 +272,7 @@ class BatchLyricsTest {
         assertEquals(listOf("-6 dB"), files.files.getValue(refs[0]).tags["REPLAYGAIN_TRACK_GAIN"])
         assertEquals(listOf("Song 1"), files.files.getValue(refs[0]).tags["TITLE"])
 
-        val restore = RestoreBackupUseCase(backups, files, files, indexer)
+        val restore = RestoreBackupUseCase(backups, files, files, indexer, FakeWriteAccess())
         progress.backups.forEach { assertTrue(restore(it) is RestoreOutcome.Restored) }
         assertEquals(original(1), files.files.getValue(refs[0]))
         assertEquals(original(3), files.files.getValue(refs[2]))

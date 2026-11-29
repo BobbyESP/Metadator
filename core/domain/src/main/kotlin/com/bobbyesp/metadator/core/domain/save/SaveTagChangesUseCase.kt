@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.core.domain.save
 
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.MediaIndexer
+import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagChanges
@@ -23,12 +24,16 @@ import com.bobbyesp.metadator.tags.api.applying
  * 4. writes, and on failure tries to put the original back;
  * 5. reads again to check what the format really stored;
  * 6. asks the system to index the file again.
+ *
+ * Write access is the caller's to ask for before saving, for every file at once. A save the system
+ * refuses anyway asks once more and is tried again ([retryingRefused]).
  */
 class SaveTagChangesUseCase(
     private val reader: TagReader,
     private val writer: TagWriter,
     private val backups: TagBackupStore,
     private val indexer: MediaIndexer,
+    private val access: WriteAccess,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
     suspend operator fun invoke(ref: ContentRef, changes: TagChanges): SaveOutcome =
@@ -36,6 +41,18 @@ class SaveTagChangesUseCase(
 
     /** For changes that depend on the file's current tags, as batch numbering does. */
     suspend operator fun invoke(
+        ref: ContentRef,
+        changesFor: (TagSnapshot) -> TagChanges,
+    ): SaveOutcome =
+        access.retryingRefused(
+            ref,
+            needsAccess = SaveOutcome.NeedsAccess,
+            refused = SaveOutcome.Refused,
+        ) {
+            save(ref, changesFor)
+        }
+
+    private suspend fun save(
         ref: ContentRef,
         changesFor: (TagSnapshot) -> TagChanges,
     ): SaveOutcome {

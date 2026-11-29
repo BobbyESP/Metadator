@@ -8,6 +8,8 @@
     <string name="save_failed">Échec de l\'enregistrement : %1$s</string>
     <string name="save_failed_restored">Échec de l\'enregistrement, le fichier est resté tel quel (%1$s)</string>
     <string name="write_access_denied">Metadator n\'a pas été autorisé à modifier ce fichier</string>
+    <string name="write_access_read_only">Ce fichier a été ouvert en lecture seule. Pour le modifier, ouvrez-le depuis la bibliothèque.</string>
+    <string name="write_refused">Android a refusé la modification, bien que Metadator ait accès à ce fichier</string>
     <string name="format_unsupported">Le format de ce fichier ne peut pas être modifié</string>
     <string name="undo">Annuler</string>
     <string name="undone">Modifications annulées</string>

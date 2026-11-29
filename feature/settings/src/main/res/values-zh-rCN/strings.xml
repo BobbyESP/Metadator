@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">外观</string>
     <string name="appearance_description">主题、颜色和对比度</string>
+    <string name="library">媒体库</string>
+    <string name="library_description">要列出的音频和文件夹</string>
     <string name="editor">编辑器</string>
     <string name="editor_description">标签的写入方式</string>
     <string name="lookup">在线来源</string>
@@ -38,6 +40,22 @@
     <string name="blur_automatic">自动</string>
     <string name="blur_light">轻度</string>
     <string name="blur_off">关闭</string>
+
+    <!-- Library -->
+    <string name="include_non_music">录音和其他音频</string>
+    <string name="include_non_music_description">同时列出语音录音、播客和有声书。铃声、闹钟和通知音仍不会列出。</string>
+    <string name="show_unsupported_formats">Metadator 无法编辑的文件</string>
+    <string name="show_unsupported_formats_description">同时列出 Metadator 无法读取标签的格式的文件，例如 MIDI。它们会显示格式，且无法编辑。</string>
+    <string name="library_songs">歌曲</string>
+    <string name="show_file_names">显示文件名</string>
+    <string name="show_file_names_description">在每首歌曲的标题下显示带扩展名的文件名，便于区分没有标签的歌曲。</string>
+    <string name="library_folders">文件夹</string>
+    <string name="library_folders_description">关闭某个文件夹，即可将它及其子文件夹从媒体库中排除。不会删除或更改设备上的任何内容。</string>
+    <string name="library_folders_empty">还没有包含音频的文件夹</string>
+    <plurals name="folder_songs">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">随上级文件夹一并排除</string>
 
     <!-- Editor -->
     <string name="multi_values">多个艺术家或流派</string>

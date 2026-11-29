@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Appearance</string>
     <string name="appearance_description">Theme, colors and contrast</string>
+    <string name="library">Library</string>
+    <string name="library_description">Which audio and folders are listed</string>
     <string name="editor">Editor</string>
     <string name="editor_description">How tags are written</string>
     <string name="lookup">Online sources</string>
@@ -38,6 +40,23 @@
     <string name="blur_automatic">Automatic</string>
     <string name="blur_light">Light</string>
     <string name="blur_off">Off</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Recordings and other audio</string>
+    <string name="include_non_music_description">Also list voice recordings, podcasts and audiobooks. Ringtones, alarms and notification sounds stay out.</string>
+    <string name="show_unsupported_formats">Files Metadator can\'t edit</string>
+    <string name="show_unsupported_formats_description">Also list files in formats Metadator can\'t read tags from, like MIDI. They show with their format and can\'t be edited.</string>
+    <string name="library_songs">Songs</string>
+    <string name="show_file_names">Show file names</string>
+    <string name="show_file_names_description">Show each song\'s file name, extension included, under its title. Helps tell apart songs that have no tags.</string>
+    <string name="library_folders">Folders</string>
+    <string name="library_folders_description">Turn off a folder to leave it, and the folders inside it, out of the library. Nothing is deleted or changed on your device.</string>
+    <string name="library_folders_empty">No folders with audio yet</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Left out with the folder above</string>
 
     <!-- Editor -->
     <string name="multi_values">Several artists or genres</string>

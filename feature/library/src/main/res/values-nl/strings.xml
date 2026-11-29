@@ -18,6 +18,7 @@
     <string name="sort_title">Titel</string>
     <string name="sort_artist">Artiest</string>
     <string name="sort_album">Album</string>
+    <string name="sort_file_name">Bestandsnaam</string>
     <string name="sort_date_added">Datum toegevoegd</string>
     <string name="sort_date_modified">Datum gewijzigd</string>
     <string name="sort_duration">Duur</string>

@@ -8,6 +8,8 @@
     <string name="save_failed">保存できませんでした: %1$s</string>
     <string name="save_failed_restored">保存できませんでした。ファイルは元のままです（%1$s）</string>
     <string name="write_access_denied">Metadator にこのファイルの変更が許可されませんでした</string>
+    <string name="write_access_read_only">このファイルは読み取り専用で開かれました。変更するには、ライブラリから開いてください。</string>
+    <string name="write_refused">Metadator にはこのファイルへのアクセス権がありますが、Android が変更を拒否しました</string>
     <string name="format_unsupported">このファイルの形式は編集できません</string>
     <string name="undo">元に戻す</string>
     <string name="undone">変更を元に戻しました</string>

@@ -59,6 +59,7 @@
     <string name="batch_finish">पूरा करें</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">अनुमति नहीं है</string>
+    <string name="batch_reason_refused">Android ने अस्वीकार किया</string>
     <string name="batch_reason_gone">फ़ाइल मौजूद नहीं है</string>
     <string name="batch_reason_unsupported">फ़ॉर्मैट काम नहीं करता</string>
     <string name="batch_reason_failed">लिखा नहीं जा सका</string>

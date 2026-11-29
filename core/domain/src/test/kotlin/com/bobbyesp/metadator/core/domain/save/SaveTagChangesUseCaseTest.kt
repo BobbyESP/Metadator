@@ -6,7 +6,9 @@ package com.bobbyesp.metadator.core.domain.save
 import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeIndexer
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
+import com.bobbyesp.metadator.core.domain.FakeWriteAccess
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.PictureType
@@ -38,7 +40,8 @@ class SaveTagChangesUseCaseTest {
     private val files = FakeTagFiles(mapOf(ref to original))
     private val backups = FakeBackupStore()
     private val indexer = FakeIndexer()
-    private val save = SaveTagChangesUseCase(files, files, backups, indexer, clock = { 42 })
+    private val access = FakeWriteAccess()
+    private val save = SaveTagChangesUseCase(files, files, backups, indexer, access, clock = { 42 })
 
     @Test
     fun `saving one field keeps every other tag and every picture`() = runTest {
@@ -95,14 +98,50 @@ class SaveTagChangesUseCaseTest {
     }
 
     @Test
-    fun `needing access writes nothing and keeps no backup`() = runTest {
+    fun `needing access the user does not grant writes nothing and keeps no backup`() = runTest {
         files.writeResult = TagWriteResult.NeedsAccess
+        access.answer = AccessResult.Denied
 
         assertEquals(
             SaveOutcome.NeedsAccess,
             save(ref, TagChanges(fields = mapOf("TITLE" to listOf("x")))),
         )
+        assertEquals(listOf(ref), access.requests.flatten())
+        assertTrue(files.writes.isEmpty())
         assertTrue(backups.backups.isEmpty())
+    }
+
+    @Test
+    fun `a refused write asks for access and is saved once granted`() = runTest {
+        // Android 10: the prompt only comes with a refused write.
+        files.writeResult = TagWriteResult.NeedsAccess
+        access.onGranted = { files.writeResult = null }
+
+        val outcome = save(ref, TagChanges(fields = mapOf("TITLE" to listOf("x"))))
+
+        assertTrue(outcome is SaveOutcome.Saved)
+        assertEquals(listOf("x"), files.files.getValue(ref).tags["TITLE"])
+        assertEquals(listOf(ref), access.requests.flatten())
+        assertEquals(1, backups.backups.size)
+    }
+
+    @Test
+    fun `a write refused with access granted is refused, not a missing permission`() = runTest {
+        files.writeResult = TagWriteResult.NeedsAccess
+
+        val outcome = save(ref, TagChanges(fields = mapOf("TITLE" to listOf("x"))))
+
+        assertEquals(SaveOutcome.Refused, outcome)
+        assertEquals(1, access.requests.size)
+        assertEquals(original, files.files.getValue(ref))
+        assertTrue(backups.backups.isEmpty())
+    }
+
+    @Test
+    fun `a write that succeeds asks for nothing`() = runTest {
+        save(ref, TagChanges(fields = mapOf("TITLE" to listOf("x"))))
+
+        assertTrue(access.requests.isEmpty())
     }
 
     @Test
@@ -129,7 +168,7 @@ class SaveTagChangesUseCaseTest {
     @Test
     fun `keys the format drops are reported, the rest stands`() = runTest {
         val limited = FakeTagFiles(mapOf(ref to original), unsupportedKeys = setOf("MOOD"))
-        val saveLimited = SaveTagChangesUseCase(limited, limited, backups, indexer)
+        val saveLimited = SaveTagChangesUseCase(limited, limited, backups, indexer, access)
 
         val outcome =
             saveLimited(
@@ -161,7 +200,7 @@ class SaveTagChangesUseCaseTest {
             )
                 as SaveOutcome.Saved
 
-        val restore = RestoreBackupUseCase(backups, files, files, indexer)
+        val restore = RestoreBackupUseCase(backups, files, files, indexer, access)
         assertTrue(restore(outcome.backupId) is RestoreOutcome.Restored)
         assertEquals(original, files.files.getValue(ref))
         assertTrue(outcome.backupId !in backups.backups)

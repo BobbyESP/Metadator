@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Warning
@@ -41,6 +42,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,12 +53,16 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.PlayingBars
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R
+import com.bobbyesp.metadator.tags.api.isEditable
 
 /**
  * A song in a list. Tapping edits it, the play button plays it, a long press starts selecting. A
- * song missing essential tags says which under its name, so the library shows what to fix next.
+ * song missing essential tags says which under its name, so the library shows what to fix next. A
+ * song in a format the app cannot edit says so instead, with the format.
  *
  * @param isPlaybackRunning whether the playing song is actually sounding, not paused
+ * @param showFileName the file name, extension included, as a line of its own: a song with no tags
+ *   is titled after its file, and two of them can only be told apart by the name
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -70,6 +77,7 @@ fun TrackListItem(
     selecting: Boolean = false,
     isPlaying: Boolean = false,
     isPlaybackRunning: Boolean = isPlaying,
+    showFileName: Boolean = false,
 ) {
     val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     val selectedLabel = stringResource(R.string.selected)
@@ -86,7 +94,7 @@ fun TrackListItem(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
         leadingContent = { TrackArtwork(track, selected) },
-        supportingContent = { TrackSubtitle(track) },
+        supportingContent = { TrackSubtitle(track, showFileName) },
         trailingContent = {
             AnimatedContent(
                 targetState = selecting,
@@ -173,38 +181,67 @@ private fun TrackArtwork(track: Track, selected: Boolean) {
 private val ArtworkSize = 52.dp
 
 @Composable
-private fun TrackSubtitle(track: Track) {
+private fun TrackSubtitle(track: Track, showFileName: Boolean) {
     val subtitle =
         listOf(
                 track.artist ?: stringResource(R.string.unknown_artist),
                 track.album ?: stringResource(R.string.unknown_album),
             )
             .joinToString(" · ")
-    val missing = missingTagsText(track.missingFields)
-    if (missing == null) {
+    val editable = track.isEditable
+    val missing = if (editable) missingTagsText(track.missingFields) else null
+    if (editable && missing == null && !showFileName) {
         Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                Icons.Rounded.Warning,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-                modifier = Modifier.size(14.dp),
-            )
+        if (showFileName) {
             Text(
-                missing,
+                track.displayName,
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.error,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                // The extension is the end of the name, and the part worth seeing.
+                overflow = TextOverflow.MiddleEllipsis,
             )
         }
+        if (!editable) {
+            TrackNote(
+                text =
+                    listOf(
+                            track.fileExtension.uppercase(),
+                            stringResource(R.string.format_not_editable),
+                        )
+                        .filter { it.isNotEmpty() }
+                        .joinToString(" · "),
+                icon = Icons.Rounded.Block,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else if (missing != null) {
+            TrackNote(
+                text = missing,
+                icon = Icons.Rounded.Warning,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TrackNote(text: String, icon: ImageVector, color: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

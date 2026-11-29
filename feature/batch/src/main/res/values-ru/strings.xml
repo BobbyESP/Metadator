@@ -67,6 +67,7 @@
     <string name="batch_finish">Завершить</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">нет разрешения</string>
+    <string name="batch_reason_refused">отклонено Android</string>
     <string name="batch_reason_gone">файла больше нет</string>
     <string name="batch_reason_unsupported">формат не поддерживается</string>
     <string name="batch_reason_failed">ошибка записи</string>

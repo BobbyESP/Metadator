@@ -115,6 +115,7 @@ import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
 import com.bobbyesp.metadator.feature.editor.components.PositionField
@@ -329,6 +330,7 @@ internal fun EditorScreen(
                             Modifier.align(Alignment.BottomCenter)
                                 .navigationBarsPadding()
                                 .padding(bottom = Spacing.large)
+                                .bottomControl()
                                 .blurHalo(source, FloatingActionToolbarDefaults.HaloShape),
                     )
                 }

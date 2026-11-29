@@ -18,6 +18,7 @@
     <string name="sort_title">Título</string>
     <string name="sort_artist">Artista</string>
     <string name="sort_album">Álbum</string>
+    <string name="sort_file_name">Nombre de archivo</string>
     <string name="sort_date_added">Fecha de añadido</string>
     <string name="sort_date_modified">Fecha de modificación</string>
     <string name="sort_duration">Duración</string>

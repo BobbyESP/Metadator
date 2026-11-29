@@ -16,7 +16,9 @@ import com.bobbyesp.metadator.core.database.RoomTrackTagCache
 import com.bobbyesp.metadator.core.database.TagBackupFiles
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
+import com.bobbyesp.metadator.core.domain.library.ScopedAudioLibrary
 import com.bobbyesp.metadator.core.domain.library.TagCompletedAudioLibrary
+import com.bobbyesp.metadator.core.domain.library.audioQuery
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
 import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
@@ -114,7 +116,16 @@ private val engineModule = module {
     single<TrackTagCache> { RoomTrackTagCache(get<MetadatorDatabase>().trackTags()) }
     single<AudioLibrary> {
         TagCompletedAudioLibrary(
-            source = MediaStoreAudioLibrary(androidContext(), get()),
+            source =
+                ScopedAudioLibrary(
+                    source =
+                        MediaStoreAudioLibrary(
+                            androidContext(),
+                            get(),
+                            get<SettingsRepository>().audioQuery(),
+                        ),
+                    settings = get(),
+                ),
             reader = get(),
             cache = get(),
         )
@@ -135,8 +146,8 @@ private val engineModule = module {
 
 private val domainModule = module {
     factory { LoadTrackUseCase(get(), get(), get()) }
-    factory { SaveTagChangesUseCase(get(), get(), get(), get()) }
-    factory { RestoreBackupUseCase(get(), get(), get(), get()) }
+    factory { SaveTagChangesUseCase(get(), get(), get(), get(), get()) }
+    factory { RestoreBackupUseCase(get(), get(), get(), get(), get()) }
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }

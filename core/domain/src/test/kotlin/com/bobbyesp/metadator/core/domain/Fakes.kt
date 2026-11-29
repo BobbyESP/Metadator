@@ -8,12 +8,15 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
+import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.CachedTrackTags
 import com.bobbyesp.metadator.library.api.FileDescription
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.TrackTagCache
+import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.lyrics.api.LyricsProvider
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
@@ -31,6 +34,7 @@ import com.bobbyesp.metadator.tags.api.TagWriter
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
@@ -44,6 +48,9 @@ class FakeTagFiles(
     val files = initial.toMutableMap()
     var writeResult: TagWriteResult? = null
     var failNextWrites = 0
+
+    /** Files whose writes are refused until access is granted. */
+    val refused = mutableSetOf<ContentRef>()
     val writes = mutableListOf<ContentRef>()
     val reads = mutableListOf<ContentRef>()
 
@@ -65,6 +72,7 @@ class FakeTagFiles(
         writeResult?.let {
             return it
         }
+        if (ref in refused) return TagWriteResult.NeedsAccess
         if (failNextWrites > 0) {
             failNextWrites--
             return TagWriteResult.Failed("disk on fire")
@@ -110,10 +118,35 @@ class FakeIndexer : MediaIndexer {
     }
 }
 
+/**
+ * The user's answers to write-access prompts. [onGranted] is what a granted prompt changes about
+ * the files, as Android 10's per-file prompt lets a refused write through.
+ */
+class FakeWriteAccess(var answer: AccessResult = AccessResult.Granted) : WriteAccess {
+    val requests = mutableListOf<List<ContentRef>>()
+    var onGranted: (List<ContentRef>) -> Unit = {}
+
+    override suspend fun canWrite(refs: List<ContentRef>) = false
+
+    override suspend fun request(refs: List<ContentRef>): AccessResult {
+        requests += refs
+        val given = answer
+        if (given == AccessResult.Granted) onGranted(refs)
+        return given
+    }
+}
+
 class FakeLibrary(initial: List<Track> = emptyList()) : AudioLibrary {
     val tracks = MutableStateFlow(initial)
 
     override fun observeTracks(): Flow<List<Track>> = tracks
+
+    override fun observeFolders(): Flow<List<AudioFolder>> = tracks.map { all ->
+        all.mapNotNull { it.folder }
+            .groupingBy { it }
+            .eachCount()
+            .map { (path, count) -> AudioFolder(path, count) }
+    }
 
     override suspend fun track(id: TrackId) = tracks.value.firstOrNull { it.id == id }
 

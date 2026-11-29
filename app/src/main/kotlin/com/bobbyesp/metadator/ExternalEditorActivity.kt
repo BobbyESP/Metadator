@@ -12,10 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
@@ -23,10 +20,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorTheme
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
+import com.bobbyesp.metadator.core.ui.snackbar.BottomControls
+import com.bobbyesp.metadator.core.ui.snackbar.LocalBottomControls
+import com.bobbyesp.metadator.core.ui.snackbar.MetadatorSnackbarHost
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.feature.editor.EditorDestination
 import com.bobbyesp.metadator.library.mediastore.ActivityResultHost
@@ -55,16 +54,18 @@ class ExternalEditorActivity : ComponentActivity() {
                 settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             val settings = loaded ?: return@setContent
             val snackbar = remember { SnackbarHostState() }
-            CompositionLocalProvider(LocalSnackbarHostState provides snackbar) {
+            val bottomControls = remember { BottomControls() }
+            CompositionLocalProvider(
+                LocalSnackbarHostState provides snackbar,
+                LocalBottomControls provides bottomControls,
+            ) {
                 MetadatorTheme(settings) {
                     Surface(color = MaterialTheme.colorScheme.surface) {
                         Box(Modifier.fillMaxSize()) {
                             EditorDestination(uri = uri.toString(), onClose = ::finish)
-                            SnackbarHost(
+                            MetadatorSnackbarHost(
                                 snackbar,
-                                Modifier.align(Alignment.BottomCenter)
-                                    .navigationBarsPadding()
-                                    .padding(bottom = 96.dp),
+                                Modifier.align(Alignment.BottomCenter),
                             )
                         }
                     }

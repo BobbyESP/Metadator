@@ -63,6 +63,7 @@
     <string name="batch_finish">Concluir</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">sem permissão</string>
+    <string name="batch_reason_refused">recusado pelo Android</string>
     <string name="batch_reason_gone">o arquivo não existe mais</string>
     <string name="batch_reason_unsupported">formato não compatível</string>
     <string name="batch_reason_failed">falha na gravação</string>

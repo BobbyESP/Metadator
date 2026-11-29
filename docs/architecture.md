@@ -40,6 +40,45 @@ for has its tags read once, and what was read is cached in Room (`track_tags`) a
 modification date and size. MediaStore's values always win; the file only fills the gaps, so
 "Needs attention" means the file itself lacks the field.
 
+What the library lists is the user's to narrow or widen (Settings, Library), in two separate
+places. `AudioQuery` (`library:api`) says which audio counts as a song: music only, or also
+recordings, podcasts, audiobooks and any other audio that is not a ringtone, alarm or notification
+sound. `MediaStoreAudioLibrary` follows it as a flow, so flipping the option re-queries without
+waiting for MediaStore to change; the `WHERE` it becomes is built in one place, so another way to
+narrow the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
+the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
+by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
+selection lose a folder together and get it back with no new query. Excluding a folder excludes
+its subfolders.
+
+Files the app cannot edit (MIDI, AMR, tracker modules…) are left out the same way, unless the user
+turns on "Files Metadator can't edit" (`UserSettings.showUnsupportedFormats`). The formats it can
+edit are one list, `EditableFormats` (`tags:api`): the formats TagLib opens, by extension and by
+MIME type, and a file counts when either is on the list, because MediaStore derives the MIME type
+from the extension and is wrong for some files (a generic `application/octet-stream`). It is a
+filter in `ScopedAudioLibrary` and not a clause of the query so that it is one Kotlin predicate,
+tested on the JVM, instead of a second spelling of the list in SQL that only a device exercises,
+and so that turning it on needs no new query. The cost is that MediaStore still returns the rows
+of those files. `observeFolders()` leaves them out of its counts too (a folder of MIDI files is not
+a folder of songs) unless they are shown. A file that is shown anyway says "Can't be edited" with
+its format in its row, and never counts under "Needs attention" (`Track.needsFixing`), since
+nothing could be done about it. Only lists are filtered: a song asked for by id or by file (opened from another
+app, or reached through a batch) is still found. The settings page lists folders from
+`AudioLibrary.observeFolders()`, which counts before the exclusions so a folder left out can be
+put back; folders are keyed by their path relative to the volume, as MediaStore spells it, which
+is only a way to tell them apart and never opens a file. The order of the wrappers is
+`TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
+for a song that is left out.
+
+Songs are found and ordered by what the tags say, which for a file with no tags is a guess from its
+name, so the file name is a first-class handle (`LibraryQueries.kt`): the search matches it, the
+extension included (`.flac` finds FLAC files), next to the tags; sorting by it (`TrackSort.FileName`)
+reads the numbers in a name as numbers and ignores case and accents, so `2 - B` comes before
+`10 - A`; and "Show file names" (Settings, Library) adds it to every song row (`TrackListItem`) as
+a line of its own, cut in the middle so the extension stays visible. It is a line and not a
+replacement of the title: the title is what the song is called, the name is what the file is.
+The library's sort and search survive process death in the `SavedStateHandle`.
+
 `LookupService` asks every enabled provider at once and merges their candidates into one ranked
 list, each candidate once by provider and id: the results sheet keys its rows by them, and a
 provider can repeat one (MusicBrainz lists a release once per disc the recording is on).
@@ -73,7 +112,8 @@ not supported, offline) is a sealed result the UI can explain.
 
 ViewModels never hold a `Context`. `StringProvider` gives them text; ports give them Android work.
 System prompts (permissions, MediaStore's write request) are shown by `ActivityResultHost`, to
-which each activity lends its launchers in `onCreate`; a use case suspends until the user answers.
+which each activity lends its launchers in `onCreate`; the one on screen shows them, and a use case
+suspends until the user answers.
 
 ## Navigation
 
@@ -106,6 +146,34 @@ was showing equals the one the stack ends on: otherwise the leaving screen is go
 
 "Open with Metadator" runs `ExternalEditorActivity` in its own task with only the editor, so
 closing it returns to the app that opened the file.
+
+## Snackbars
+
+One `SnackbarHost` (`MetadatorSnackbarHost`, `:core:ui`) serves the whole window, so a message
+outlives the screen that raised it. It stays at the bottom, where Material puts it, and gets out of
+the way of what is there instead of the other way round:
+
+- **Controls report themselves.** A destination marks what it keeps at the bottom (the editor's
+  toolbar, the library's selection toolbar, the batch editor's apply bar) with `Modifier.bottomControl()`,
+  after the paddings that position it. The modifier reports the control's top edge in the window to
+  the `BottomControls` registry the shell provides (`LocalBottomControls`), and removes it when the
+  control leaves the composition. Anything new that floats at the bottom of a screen gets the same
+  modifier; nothing else is needed.
+- **The host lifts itself** over the highest control, the navigation bar, the player bar (the shell
+  passes `PlayerSheetDefaults.CollapsedClearance` while it shows) and the keyboard. A top edge in
+  the window already includes the insets, the padding and the slide of an animation, and does not
+  care which pane the control is in: in list-detail, the library's toolbar and the editor's both
+  count, so a message from either pane covers neither. The host cannot tell which pane a message is
+  about, since messages go through one host, and a window-wide lift keeps it clear of both.
+- **No recomposition per frame.** The registry is snapshot state read in a `snapshotFlow`: it feeds
+  an `Animatable` run with the theme's default spatial spring, and the host's `Modifier.offset` reads
+  that while placing. The keyboard's inset is read in the same lambda, so it is followed as it
+  animates and not smoothed twice.
+- **A message can be swiped away**, either way (`SwipeToDismissBox`), or dismissed with the
+  accessibility action every snackbar carries. The action of a message (Undo, Retry) stays a tap,
+  and a message that has one lasts long.
+
+A modal sheet or dialog is a window of its own and covers the host.
 
 ## Theme
 

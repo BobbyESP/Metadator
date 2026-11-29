@@ -67,6 +67,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.TagField
 
@@ -91,7 +92,12 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
             )
         },
         bottomBar = {
-            Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(Spacing.screen)) {
+            Box(
+                Modifier.fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(Spacing.screen)
+                    .bottomControl()
+            ) {
                 Button(
                     onClick = { onIntent(BatchIntent.Apply) },
                     enabled = canApply,
@@ -461,6 +467,7 @@ private fun ProgressDialog(
 internal fun reason(outcome: SaveOutcome): Int =
     when (outcome) {
         SaveOutcome.NeedsAccess -> R.string.batch_reason_access
+        SaveOutcome.Refused -> R.string.batch_reason_refused
         SaveOutcome.FileGone -> R.string.batch_reason_gone
         SaveOutcome.Unsupported -> R.string.batch_reason_unsupported
         else -> R.string.batch_reason_failed
