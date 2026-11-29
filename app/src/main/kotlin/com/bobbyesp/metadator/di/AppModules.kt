@@ -18,7 +18,9 @@ import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
 import com.bobbyesp.metadator.core.domain.library.TagCompletedAudioLibrary
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
+import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
@@ -138,6 +140,8 @@ private val domainModule = module {
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }
+    factory { LoadLyricsTargetsUseCase(get(), get(), get()) }
+    factory { FindBatchLyricsUseCase(get()) }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
     single { BatchRunner(get(AppScope), get()) }
 }

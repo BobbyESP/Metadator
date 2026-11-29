@@ -8,10 +8,15 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.CachedTrackTags
+import com.bobbyesp.metadator.library.api.FileDescription
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.TrackTagCache
+import com.bobbyesp.metadator.lyrics.api.LyricsProvider
+import com.bobbyesp.metadator.lyrics.api.LyricsQuery
+import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.tags.api.AudioProperties
 import com.bobbyesp.metadator.tags.api.BackupId
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
@@ -23,6 +28,7 @@ import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -136,4 +142,33 @@ class FakeSettings(initial: UserSettings = UserSettings()) : SettingsRepository 
     override suspend fun update(transform: (UserSettings) -> UserSettings) {
         settings.update(transform)
     }
+}
+
+/** Answers each query from [answers], taking [latencyMs] of virtual time to do so. */
+class FakeLyricsProvider(
+    private val latencyMs: Long = 0,
+    private val answers: (LyricsQuery) -> LyricsResult,
+) : LyricsProvider {
+    override val displayName = "Fake"
+    val queries = mutableListOf<LyricsQuery>()
+    var maxInFlight = 0
+        private set
+
+    private var inFlight = 0
+
+    override suspend fun find(query: LyricsQuery): LyricsResult {
+        queries += query
+        maxInFlight = maxOf(maxInFlight, ++inFlight)
+        try {
+            delay(latencyMs)
+        } finally {
+            inFlight--
+        }
+        return answers(query)
+    }
+}
+
+class FakeFileInfo(private val names: Map<ContentRef, String> = emptyMap()) : AudioFileInfo {
+    override suspend fun describe(ref: ContentRef) =
+        names[ref]?.let { FileDescription(it, null, null, null, null) }
 }
