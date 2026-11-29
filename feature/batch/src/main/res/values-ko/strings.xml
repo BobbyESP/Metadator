@@ -55,6 +55,7 @@
     <string name="batch_finish">마침</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">권한 없음</string>
+    <string name="batch_reason_refused">Android가 거부함</string>
     <string name="batch_reason_gone">파일 없음</string>
     <string name="batch_reason_unsupported">지원되지 않는 형식</string>
     <string name="batch_reason_failed">쓰기 실패</string>

@@ -6,6 +6,8 @@ package com.bobbyesp.metadator.library.mediastore
 import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.database.Cursor
 import android.media.MediaScannerConnection
@@ -14,6 +16,7 @@ import android.os.Build
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.Process
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import com.bobbyesp.metadator.core.common.AppDispatchers
@@ -205,3 +208,26 @@ internal fun mediaIdOf(context: Context, uri: Uri): Long? {
 }
 
 internal fun isMediaStoreUri(uri: Uri): Boolean = uri.authority == MediaStore.AUTHORITY
+
+internal fun hasWriteGrant(context: Context, uri: Uri): Boolean =
+    context.checkUriPermission(
+        uri,
+        Process.myPid(),
+        Process.myUid(),
+        Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+    ) == PackageManager.PERMISSION_GRANTED
+
+/**
+ * The URI to write [uri] through. A document handed over with write access is written as itself.
+ * One handed over read-only, or one from the media documents provider, which refuses every write
+ * ("Media is read-only"), is written through MediaStore's entry for the same file (Android 10+),
+ * since MediaStore can ask the user to let the app change it.
+ */
+internal fun writeTargetOf(context: Context, uri: Uri): Uri {
+    if (isMediaStoreUri(uri)) return uri
+    if (uri.authority != MEDIA_DOCUMENTS_AUTHORITY && hasWriteGrant(context, uri)) return uri
+    val id = mediaIdOf(context, uri) ?: return uri
+    return ContentUris.withAppendedId(MediaStoreAudioLibrary.AudioCollection, id)
+}
+
+private const val MEDIA_DOCUMENTS_AUTHORITY = "com.android.providers.media.documents"

@@ -8,6 +8,8 @@
     <string name="save_failed">Impossibile salvare: %1$s</string>
     <string name="save_failed_restored">Impossibile salvare, il file è rimasto com\'era (%1$s)</string>
     <string name="write_access_denied">Metadator non è stato autorizzato a modificare questo file</string>
+    <string name="write_access_read_only">Questo file è stato aperto in sola lettura. Per modificarlo, aprilo dalla libreria.</string>
+    <string name="write_refused">Android ha rifiutato la modifica, anche se Metadator ha accesso a questo file</string>
     <string name="format_unsupported">Il formato di questo file non può essere modificato</string>
     <string name="undo">Annulla</string>
     <string name="undone">Modifiche annullate</string>

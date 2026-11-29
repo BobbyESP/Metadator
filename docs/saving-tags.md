@@ -53,15 +53,31 @@ Track and disc totals follow the format: `3/12` in one field for ID3 and MP4, a 
 
 ## Write access
 
-Android asks differently on each version (`MediaStoreWriteAccess`):
+Android asks differently on each version (`MediaStoreWriteAccess`, its rules in
+`WriteAccessPolicy`):
 - up to 9: the storage permission, once;
 - 10: a prompt per file, which MediaStore only offers after refusing a write
-  (`RecoverableAccessCache` keeps it until shown);
+  (`RecoverableAccessCache` keeps it until shown). Until a write is refused, the file counts as
+  writable;
 - 11 and later: `MediaStore.createWriteRequest`, one prompt for every file of a batch, before
   anything is written.
 
-A file opened from another app with write access needs nothing; one shared read-only cannot be
-written, and the editor says so.
+The editor and the batch editor ask before writing. The save and restore use cases then ask once
+more when the system refuses the write anyway, and try again (`retryingRefused`): that is how
+Android 10's prompt is shown, in the editor and for each file of a batch. A write refused a second
+time, with access granted, is `SaveOutcome.Refused` ("Android refused to change this file"), not a
+missing permission: no answer the user gives can change it (on Android 9 and earlier, a file on an
+SD card, which MediaStore does not let apps write). A provider that says a readable file is
+missing when asked to write it is treated as refusing too, not as the file being gone.
+
+A file opened from another app with write access is written as itself. One shared read-only, or
+one from the media documents provider (the picker's *Audio* section, which refuses every write),
+is written through MediaStore's entry for the same file, when MediaStore knows it (Android 10+), so
+it can be asked for like a song of the library (`writeTargetOf`). Anything else cannot be asked for
+(`AccessResult.ReadOnly`), and the editor says it was opened read-only.
+
+Prompts are shown by the activity on screen: an editor opened from another app and left in the
+background does not take them.
 
 ## Process death
 

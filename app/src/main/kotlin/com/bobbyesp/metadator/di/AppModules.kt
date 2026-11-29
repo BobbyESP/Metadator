@@ -133,8 +133,8 @@ private val engineModule = module {
 
 private val domainModule = module {
     factory { LoadTrackUseCase(get(), get(), get()) }
-    factory { SaveTagChangesUseCase(get(), get(), get(), get()) }
-    factory { RestoreBackupUseCase(get(), get(), get(), get()) }
+    factory { SaveTagChangesUseCase(get(), get(), get(), get(), get()) }
+    factory { RestoreBackupUseCase(get(), get(), get(), get(), get()) }
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }

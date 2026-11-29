@@ -75,6 +75,7 @@
     <string name="batch_finish">إنهاء</string>
     <!-- Why a song couldn't be saved, shown next to its title -->
     <string name="batch_reason_access">غير مسموح</string>
+    <string name="batch_reason_refused">رفضه Android</string>
     <string name="batch_reason_gone">الملف لم يعد موجودًا</string>
     <string name="batch_reason_unsupported">التنسيق غير متوافق</string>
     <string name="batch_reason_failed">تعذّرت الكتابة</string>

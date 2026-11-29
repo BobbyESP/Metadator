@@ -52,6 +52,12 @@ enum class AccessResult {
     Granted,
     Denied,
 
+    /**
+     * The file was handed over read-only, and Android has no prompt that could change that: it is
+     * neither a MediaStore file nor one MediaStore knows.
+     */
+    ReadOnly,
+
     /** No screen could show the prompt (the app is in the background). */
     Unavailable,
 }
