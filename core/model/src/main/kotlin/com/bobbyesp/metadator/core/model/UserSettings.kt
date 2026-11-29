@@ -25,6 +25,12 @@ data class UserSettings(
      * tell folders apart: files are still opened by their `content://` URI.
      */
     val excludedFolders: Set<String> = emptySet(),
+    /**
+     * Files in a format the app cannot read tags from (MIDI, AMR…), which are left out by default.
+     */
+    val showUnsupportedFormats: Boolean = false,
+    /** The file name, extension included, under each song, to tell apart songs with no tags. */
+    val showFileNames: Boolean = false,
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */

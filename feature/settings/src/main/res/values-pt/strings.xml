@@ -44,6 +44,11 @@
     <!-- Library -->
     <string name="include_non_music">Gravações e outros áudios</string>
     <string name="include_non_music_description">Lista também gravações de voz, podcasts e audiolivros. Toques, alarmes e sons de notificação ficam de fora.</string>
+    <string name="show_unsupported_formats">Arquivos que o Metadator não pode editar</string>
+    <string name="show_unsupported_formats_description">Lista também arquivos em formatos cujas tags o Metadator não consegue ler, como MIDI. Aparecem com o formato e não podem ser editados.</string>
+    <string name="library_songs">Músicas</string>
+    <string name="show_file_names">Mostrar nomes de arquivo</string>
+    <string name="show_file_names_description">Mostra o nome do arquivo de cada música, com a extensão, abaixo do título. Ajuda a distinguir músicas sem tags.</string>
     <string name="library_folders">Pastas</string>
     <string name="library_folders_description">Desative uma pasta para deixá-la, com as subpastas, fora da biblioteca. Nada é apagado nem alterado no seu dispositivo.</string>
     <string name="library_folders_empty">Ainda não há pastas com áudio</string>

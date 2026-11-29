@@ -59,6 +59,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.SuccessfulSaves] = updated.successfulSaves
             preferences[Keys.IncludeNonMusic] = updated.includeNonMusic
             preferences[Keys.ExcludedFolders] = updated.excludedFolders
+            preferences[Keys.ShowUnsupportedFormats] = updated.showUnsupportedFormats
+            preferences[Keys.ShowFileNames] = updated.showFileNames
         }
     }
 
@@ -85,6 +87,9 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             successfulSaves = this[Keys.SuccessfulSaves] ?: defaults.successfulSaves,
             includeNonMusic = this[Keys.IncludeNonMusic] ?: defaults.includeNonMusic,
             excludedFolders = this[Keys.ExcludedFolders] ?: defaults.excludedFolders,
+            showUnsupportedFormats =
+                this[Keys.ShowUnsupportedFormats] ?: defaults.showUnsupportedFormats,
+            showFileNames = this[Keys.ShowFileNames] ?: defaults.showFileNames,
         )
     }
 
@@ -111,6 +116,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val Blur = stringPreferencesKey("blur_preference")
         val IncludeNonMusic = booleanPreferencesKey("include_non_music")
         val ExcludedFolders = stringSetPreferencesKey("excluded_folders")
+        val ShowUnsupportedFormats = booleanPreferencesKey("show_unsupported_formats")
+        val ShowFileNames = booleanPreferencesKey("show_file_names")
     }
 
     companion object {

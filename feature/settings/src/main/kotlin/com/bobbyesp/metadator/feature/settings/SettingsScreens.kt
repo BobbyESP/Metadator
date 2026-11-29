@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOff
@@ -43,6 +44,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
@@ -638,13 +640,41 @@ private fun LazyListScope.library(
     update: ((UserSettings) -> UserSettings) -> Unit,
     onFolderExcluded: (path: String, excluded: Boolean) -> Unit,
 ) {
-    item(key = "non-music", contentType = "switch") {
+    item(key = "listed", contentType = "switches") {
+        Column(
+            Modifier.readableWidth(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            SwitchItem(
+                title = stringResource(R.string.include_non_music),
+                supportingText = stringResource(R.string.include_non_music_description),
+                icon = Icons.Rounded.Mic,
+                checked = settings.includeNonMusic,
+                onCheckedChange = { checked -> update { it.copy(includeNonMusic = checked) } },
+                shapes = GroupShapes.listItemShapes(0, 2),
+            )
+            SwitchItem(
+                title = stringResource(R.string.show_unsupported_formats),
+                supportingText = stringResource(R.string.show_unsupported_formats_description),
+                icon = Icons.Rounded.MusicOff,
+                checked = settings.showUnsupportedFormats,
+                onCheckedChange = { checked ->
+                    update { it.copy(showUnsupportedFormats = checked) }
+                },
+                shapes = GroupShapes.listItemShapes(1, 2),
+            )
+        }
+    }
+    item(key = "rows-header", contentType = "header") {
+        SectionHeader(stringResource(R.string.library_songs), Modifier.readableWidth())
+    }
+    item(key = "file-names", contentType = "switch") {
         SwitchItem(
-            title = stringResource(R.string.include_non_music),
-            supportingText = stringResource(R.string.include_non_music_description),
-            icon = Icons.Rounded.Mic,
-            checked = settings.includeNonMusic,
-            onCheckedChange = { checked -> update { it.copy(includeNonMusic = checked) } },
+            title = stringResource(R.string.show_file_names),
+            supportingText = stringResource(R.string.show_file_names_description),
+            icon = Icons.Rounded.Description,
+            checked = settings.showFileNames,
+            onCheckedChange = { checked -> update { it.copy(showFileNames = checked) } },
             modifier = Modifier.readableWidth(),
         )
     }

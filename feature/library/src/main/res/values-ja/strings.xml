@@ -18,6 +18,7 @@
     <string name="sort_title">タイトル</string>
     <string name="sort_artist">アーティスト</string>
     <string name="sort_album">アルバム</string>
+    <string name="sort_file_name">ファイル名</string>
     <string name="sort_date_added">追加日</string>
     <string name="sort_date_modified">更新日</string>
     <string name="sort_duration">長さ</string>

@@ -44,6 +44,11 @@
     <!-- Library -->
     <string name="include_non_music">Registrazioni e altro audio</string>
     <string name="include_non_music_description">Elenca anche registrazioni vocali, podcast e audiolibri. Suonerie, sveglie e suoni di notifica restano esclusi.</string>
+    <string name="show_unsupported_formats">File che Metadator non può modificare</string>
+    <string name="show_unsupported_formats_description">Elenca anche i file in formati di cui Metadator non può leggere i tag, come MIDI. Compaiono con il loro formato e non si possono modificare.</string>
+    <string name="library_songs">Brani</string>
+    <string name="show_file_names">Mostra i nomi dei file</string>
+    <string name="show_file_names_description">Mostra il nome di ogni file, con l\'estensione, sotto il titolo. Aiuta a distinguere i brani senza tag.</string>
     <string name="library_folders">Cartelle</string>
     <string name="library_folders_description">Disattiva una cartella per escluderla, insieme alle sue sottocartelle, dalla libreria. Sul tuo dispositivo non viene eliminato né modificato nulla.</string>
     <string name="library_folders_empty">Ancora nessuna cartella con audio</string>

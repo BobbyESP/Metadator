@@ -18,6 +18,7 @@
     <string name="sort_title">टाइटल</string>
     <string name="sort_artist">कलाकार</string>
     <string name="sort_album">एल्बम</string>
+    <string name="sort_file_name">फ़ाइल का नाम</string>
     <string name="sort_date_added">जोड़ने की तारीख</string>
     <string name="sort_date_modified">बदलाव की तारीख</string>
     <string name="sort_duration">अवधि</string>

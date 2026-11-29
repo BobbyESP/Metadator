@@ -19,6 +19,7 @@
     <!-- Track rows -->
     <string name="unknown_artist">未知艺术家</string>
     <string name="unknown_album">未知专辑</string>
+    <string name="format_not_editable">无法编辑</string>
     <!-- %1$s is a list made of the "missing_" names below; the quantity is how many it holds -->
     <plurals name="missing_tags">
         <item quantity="other">缺少：%1$s</item>

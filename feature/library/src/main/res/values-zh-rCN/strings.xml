@@ -18,6 +18,7 @@
     <string name="sort_title">标题</string>
     <string name="sort_artist">艺术家</string>
     <string name="sort_album">专辑</string>
+    <string name="sort_file_name">文件名</string>
     <string name="sort_date_added">添加日期</string>
     <string name="sort_date_modified">修改日期</string>
     <string name="sort_duration">时长</string>

@@ -49,13 +49,35 @@ narrow the query is a field of `AudioQuery` and a clause there. Excluded folders
 the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
 by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
 selection lose a folder together and get it back with no new query. Excluding a folder excludes
-its subfolders. Only lists are filtered: a song asked for by id or by file (opened from another
+its subfolders.
+
+Files the app cannot edit (MIDI, AMR, tracker modules…) are left out the same way, unless the user
+turns on "Files Metadator can't edit" (`UserSettings.showUnsupportedFormats`). The formats it can
+edit are one list, `EditableFormats` (`tags:api`): the formats TagLib opens, by extension and by
+MIME type, and a file counts when either is on the list, because MediaStore derives the MIME type
+from the extension and is wrong for some files (a generic `application/octet-stream`). It is a
+filter in `ScopedAudioLibrary` and not a clause of the query so that it is one Kotlin predicate,
+tested on the JVM, instead of a second spelling of the list in SQL that only a device exercises,
+and so that turning it on needs no new query. The cost is that MediaStore still returns the rows
+of those files. `observeFolders()` leaves them out of its counts too (a folder of MIDI files is not
+a folder of songs) unless they are shown. A file that is shown anyway says "Can't be edited" with
+its format in its row, and never counts under "Needs attention" (`Track.needsFixing`), since
+nothing could be done about it. Only lists are filtered: a song asked for by id or by file (opened from another
 app, or reached through a batch) is still found. The settings page lists folders from
 `AudioLibrary.observeFolders()`, which counts before the exclusions so a folder left out can be
 put back; folders are keyed by their path relative to the volume, as MediaStore spells it, which
 is only a way to tell them apart and never opens a file. The order of the wrappers is
 `TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
 for a song that is left out.
+
+Songs are found and ordered by what the tags say, which for a file with no tags is a guess from its
+name, so the file name is a first-class handle (`LibraryQueries.kt`): the search matches it, the
+extension included (`.flac` finds FLAC files), next to the tags; sorting by it (`TrackSort.FileName`)
+reads the numbers in a name as numbers and ignores case and accents, so `2 - B` comes before
+`10 - A`; and "Show file names" (Settings, Library) adds it to every song row (`TrackListItem`) as
+a line of its own, cut in the middle so the extension stays visible. It is a line and not a
+replacement of the title: the title is what the song is called, the name is what the file is.
+The library's sort and search survive process death in the `SavedStateHandle`.
 
 `LookupService` asks every enabled provider at once and merges their candidates into one ranked
 list, each candidate once by provider and id: the results sheet keys its rows by them, and a
