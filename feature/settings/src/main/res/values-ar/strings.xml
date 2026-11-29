@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">التسجيلات وملفات صوتية أخرى</string>
-    <string name="include_non_music_description">أدرِج أيضًا التسجيلات الصوتية والبودكاست والكتب الصوتية. تبقى نغمات الرنين والمنبّهات وأصوات الإشعارات خارج القائمة.</string>
+    <string name="include_non_music_description">أدرِج أيضًا التسجيلات الصوتية والبودكاست والكتب الصوتية.</string>
+    <string name="include_system_sounds">أصوات النظام</string>
+    <string name="include_system_sounds_description">أدرِج أيضًا نغمات الرنين والمنبّهات وأصوات الإشعارات.</string>
     <string name="show_unsupported_formats">ملفات لا يستطيع Metadator تعديلها</string>
     <string name="show_unsupported_formats_description">أدرِج أيضًا الملفات بصيغ لا يستطيع Metadator قراءة وسومها، مثل MIDI. تظهر مع صيغتها ولا يمكن تعديلها.</string>
     <string name="library_songs">الأغاني</string>

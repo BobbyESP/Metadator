@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">Registrazioni e altro audio</string>
-    <string name="include_non_music_description">Elenca anche registrazioni vocali, podcast e audiolibri. Suonerie, sveglie e suoni di notifica restano esclusi.</string>
+    <string name="include_non_music_description">Elenca anche registrazioni vocali, podcast e audiolibri.</string>
+    <string name="include_system_sounds">Suoni di sistema</string>
+    <string name="include_system_sounds_description">Elenca anche suonerie, sveglie e suoni di notifica.</string>
     <string name="show_unsupported_formats">File che Metadator non può modificare</string>
     <string name="show_unsupported_formats_description">Elenca anche i file in formati di cui Metadator non può leggere i tag, come MIDI. Compaiono con il loro formato e non si possono modificare.</string>
     <string name="library_songs">Brani</string>

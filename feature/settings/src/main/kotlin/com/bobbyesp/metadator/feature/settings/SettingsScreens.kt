@@ -45,6 +45,7 @@ import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicOff
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
@@ -651,7 +652,15 @@ private fun LazyListScope.library(
                 icon = Icons.Rounded.Mic,
                 checked = settings.includeNonMusic,
                 onCheckedChange = { checked -> update { it.copy(includeNonMusic = checked) } },
-                shapes = GroupShapes.listItemShapes(0, 2),
+                shapes = GroupShapes.listItemShapes(0, 3),
+            )
+            SwitchItem(
+                title = stringResource(R.string.include_system_sounds),
+                supportingText = stringResource(R.string.include_system_sounds_description),
+                icon = Icons.Rounded.Notifications,
+                checked = settings.includeSystemSounds,
+                onCheckedChange = { checked -> update { it.copy(includeSystemSounds = checked) } },
+                shapes = GroupShapes.listItemShapes(1, 3),
             )
             SwitchItem(
                 title = stringResource(R.string.show_unsupported_formats),
@@ -661,7 +670,7 @@ private fun LazyListScope.library(
                 onCheckedChange = { checked ->
                     update { it.copy(showUnsupportedFormats = checked) }
                 },
-                shapes = GroupShapes.listItemShapes(1, 2),
+                shapes = GroupShapes.listItemShapes(2, 3),
             )
         }
     }

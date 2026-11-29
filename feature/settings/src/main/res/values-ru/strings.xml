@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">Записи и другое аудио</string>
-    <string name="include_non_music_description">Показывать также голосовые записи, подкасты и аудиокниги. Рингтоны, будильники и звуки уведомлений не показываются.</string>
+    <string name="include_non_music_description">Показывать также голосовые записи, подкасты и аудиокниги.</string>
+    <string name="include_system_sounds">Системные звуки</string>
+    <string name="include_system_sounds_description">Показывать также рингтоны, будильники и звуки уведомлений.</string>
     <string name="show_unsupported_formats">Файлы, которые Metadator не может изменить</string>
     <string name="show_unsupported_formats_description">Показывать и файлы в форматах, теги которых Metadator не умеет читать, например MIDI. Они отображаются с указанием формата, изменить их нельзя.</string>
     <string name="library_songs">Песни</string>

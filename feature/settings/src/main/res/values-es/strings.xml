@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">Grabaciones y otro audio</string>
-    <string name="include_non_music_description">Muestra también grabaciones de voz, pódcast y audiolibros. Los tonos de llamada, las alarmas y los sonidos de notificación quedan fuera.</string>
+    <string name="include_non_music_description">Muestra también grabaciones de voz, pódcast y audiolibros.</string>
+    <string name="include_system_sounds">Sonidos del sistema</string>
+    <string name="include_system_sounds_description">Muestra también tonos de llamada, alarmas y sonidos de notificación.</string>
     <string name="show_unsupported_formats">Archivos que Metadator no puede editar</string>
     <string name="show_unsupported_formats_description">Muestra también archivos en formatos de los que Metadator no puede leer etiquetas, como MIDI. Aparecen con su formato y no se pueden editar.</string>
     <string name="library_songs">Canciones</string>

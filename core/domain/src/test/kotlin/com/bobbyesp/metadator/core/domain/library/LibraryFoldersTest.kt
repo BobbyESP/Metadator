@@ -186,13 +186,19 @@ class LibraryFoldersTest {
         val settings = FakeSettings()
 
         settings.audioQuery().test {
-            assertEquals(AudioQuery(includeNonMusic = false), awaitItem())
+            assertEquals(AudioQuery(), awaitItem())
 
             settings.update { it.copy(excludedFolders = setOf("A")) }
             expectNoEvents()
 
             settings.update { it.copy(includeNonMusic = true) }
             assertEquals(AudioQuery(includeNonMusic = true), awaitItem())
+
+            settings.update { it.copy(includeSystemSounds = true) }
+            assertEquals(
+                AudioQuery(includeNonMusic = true, includeSystemSounds = true),
+                awaitItem(),
+            )
         }
     }
 }

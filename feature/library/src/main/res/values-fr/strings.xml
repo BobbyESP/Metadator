@@ -56,6 +56,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Aucun morceau pour l\'instant</string>
     <string name="empty_library_description">Metadator affiche les morceaux qu\'Android a trouvés sur votre appareil. Copiez de la musique dans le dossier Musique, ou relancez l\'analyse si vous venez de le faire.</string>
+    <string name="all_folders_hidden_title">Tous les dossiers sont masqués</string>
+    <string name="all_folders_hidden_description">Votre musique est bien sur l\'appareil, mais tous les dossiers qui la contiennent sont exclus de la bibliothèque. Réactivez un dossier dans les paramètres pour revoir vos morceaux.</string>
+    <string name="show_folders">Afficher les dossiers</string>
     <string name="no_results_title">Aucun résultat</string>
     <string name="no_results_description">Essayez avec moins de mots, ou effacez les filtres.</string>
     <string name="library_load_failed">Impossible de lire la bibliothèque</string>

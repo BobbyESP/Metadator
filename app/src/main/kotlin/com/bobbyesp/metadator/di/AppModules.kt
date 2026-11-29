@@ -16,6 +16,7 @@ import com.bobbyesp.metadator.core.database.RoomTrackTagCache
 import com.bobbyesp.metadator.core.database.TagBackupFiles
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
+import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.library.ScopedAudioLibrary
 import com.bobbyesp.metadator.core.domain.library.TagCompletedAudioLibrary
 import com.bobbyesp.metadator.core.domain.library.audioQuery
@@ -145,6 +146,7 @@ private val engineModule = module {
 }
 
 private val domainModule = module {
+    factory { ObserveAllFoldersHiddenUseCase(get(), get()) }
     factory { LoadTrackUseCase(get(), get(), get()) }
     factory { SaveTagChangesUseCase(get(), get(), get(), get(), get()) }
     factory { RestoreBackupUseCase(get(), get(), get(), get(), get()) }

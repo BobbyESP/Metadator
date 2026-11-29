@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">녹음 및 기타 오디오</string>
-    <string name="include_non_music_description">음성 녹음, 팟캐스트, 오디오북도 표시합니다. 벨소리, 알람, 알림음은 제외됩니다.</string>
+    <string name="include_non_music_description">음성 녹음, 팟캐스트, 오디오북도 표시합니다.</string>
+    <string name="include_system_sounds">시스템 소리</string>
+    <string name="include_system_sounds_description">벨소리, 알람, 알림음도 표시합니다.</string>
     <string name="show_unsupported_formats">Metadator에서 편집할 수 없는 파일</string>
     <string name="show_unsupported_formats_description">MIDI처럼 Metadator가 태그를 읽을 수 없는 형식의 파일도 표시합니다. 형식과 함께 표시되며 편집할 수 없습니다.</string>
     <string name="library_songs">곡</string>

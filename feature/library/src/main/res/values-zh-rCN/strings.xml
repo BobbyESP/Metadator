@@ -52,6 +52,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">还没有歌曲</string>
     <string name="empty_library_description">Metadator 会列出 Android 在你设备上找到的歌曲。请将音乐复制到“Music”文件夹；如果刚刚复制过，请重新扫描。</string>
+    <string name="all_folders_hidden_title">所有文件夹都已隐藏</string>
+    <string name="all_folders_hidden_description">音乐就在设备上，但包含它们的文件夹都已从媒体库中排除。请在设置中重新开启某个文件夹，即可看到歌曲。</string>
+    <string name="show_folders">显示文件夹</string>
     <string name="no_results_title">没有匹配项</string>
     <string name="no_results_description">请尝试减少字词，或清除筛选条件。</string>
     <string name="library_load_failed">无法读取音乐库</string>

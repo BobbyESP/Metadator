@@ -52,6 +52,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">まだ曲がありません</string>
     <string name="empty_library_description">Metadator は、Android が端末内で見つけた曲を一覧表示します。「Music」フォルダに音楽をコピーするか、コピーしたばかりの場合は再スキャンしてください。</string>
+    <string name="all_folders_hidden_title">すべてのフォルダが非表示です</string>
+    <string name="all_folders_hidden_description">音楽は端末内にありますが、それを含むフォルダがすべてライブラリから除外されています。設定でフォルダをオンに戻すと曲が表示されます。</string>
+    <string name="show_folders">フォルダを表示</string>
     <string name="no_results_title">一致する項目がありません</string>
     <string name="no_results_description">単語を減らすか、フィルタをクリアしてください。</string>
     <string name="library_load_failed">ライブラリを読み込めませんでした</string>

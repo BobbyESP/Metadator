@@ -54,6 +54,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">No songs yet</string>
     <string name="empty_library_description">Metadator lists the songs Android has found on your device. Copy some music into the Music folder, or rescan if you just did.</string>
+    <string name="all_folders_hidden_title">All folders are hidden</string>
+    <string name="all_folders_hidden_description">Your music is on the device, but every folder that holds it is left out of the library. Turn a folder back on in Settings to see your songs.</string>
+    <string name="show_folders">Show folders</string>
     <string name="no_results_title">Nothing matches</string>
     <string name="no_results_description">Try fewer words, or clear the filters.</string>
     <string name="library_load_failed">Couldn\'t read the library</string>

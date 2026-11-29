@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.library.LibraryFilter
+import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.library.albums
 import com.bobbyesp.metadator.core.domain.library.artists
 import com.bobbyesp.metadator.core.domain.library.filtered
@@ -45,6 +46,8 @@ enum class LibraryTab {
 data class LibraryState(
     val loading: Boolean = true,
     val totalTracks: Int = 0,
+    /** The device has songs, but every folder that holds them is left out of the library. */
+    val allFoldersHidden: Boolean = false,
     val tracks: List<Track> = emptyList(),
     val albums: List<TrackCollection.Album> = emptyList(),
     val artists: List<TrackCollection.Artist> = emptyList(),
@@ -102,6 +105,7 @@ sealed interface LibraryIntent {
 
 class LibraryViewModel(
     private val library: AudioLibrary,
+    private val allFoldersHidden: ObserveAllFoldersHiddenUseCase,
     private val settings: SettingsRepository,
     private val player: PlayerController,
     private val strings: StringProvider,
@@ -224,7 +228,13 @@ class LibraryViewModel(
     private fun startObserving() {
         if (observing?.isActive == true) return
         observing =
-            combine(library.observeTracks(), query) { tracks, query -> present(tracks, query) }
+            combine(
+                    library.observeTracks(),
+                    allFoldersHidden().catch { emit(false) },
+                    query,
+                ) { tracks, hidden, query ->
+                    present(tracks, hidden, query)
+                }
                 .flowOn(dispatchers.default)
                 .catch {
                     setState { copy(loading = false) }
@@ -235,7 +245,11 @@ class LibraryViewModel(
     }
 
     /** Everything derived from the library and the query, computed off the main thread. */
-    private fun present(all: List<Track>, query: Query): LibraryState.() -> LibraryState {
+    private fun present(
+        all: List<Track>,
+        hidden: Boolean,
+        query: Query,
+    ): LibraryState.() -> LibraryState {
         val visible = all.filtered(query.filter).sorted(query.sort)
         val albums = visible.albums()
         val artists = visible.artists()
@@ -247,6 +261,7 @@ class LibraryViewModel(
             copy(
                 loading = false,
                 totalTracks = all.size,
+                allFoldersHidden = hidden,
                 tracks = visible,
                 albums = albums,
                 artists = artists,

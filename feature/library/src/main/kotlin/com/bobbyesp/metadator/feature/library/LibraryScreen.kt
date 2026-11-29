@@ -52,6 +52,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.Lyrics
@@ -145,6 +146,7 @@ internal fun LibraryScreen(
     onEditTracks: (List<Track>) -> Unit,
     onFindLyrics: (List<Track>) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenLibrarySettings: () -> Unit,
     onOpenFile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -198,6 +200,7 @@ internal fun LibraryScreen(
                             onIntent = onIntent,
                             onOpenTrack = onOpenTrack,
                             onOpenCollection = onOpenCollection,
+                            onOpenLibrarySettings = onOpenLibrarySettings,
                         )
                 }
             }
@@ -454,6 +457,7 @@ private fun LibraryContent(
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
     onOpenCollection: (TrackCollection) -> Unit,
+    onOpenLibrarySettings: () -> Unit,
 ) {
     val spatial = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effects = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
@@ -487,6 +491,18 @@ private fun LibraryContent(
             modifier = Modifier.fillMaxSize(),
         ) {
             when {
+                state.totalTracks == 0 && state.allFoldersHidden ->
+                    CenteredPlaceholder {
+                        PlaceholderCard(
+                            title = stringResource(R.string.all_folders_hidden_title),
+                            description = stringResource(R.string.all_folders_hidden_description),
+                            icon = Icons.Rounded.FolderOff,
+                            actionText = stringResource(R.string.show_folders),
+                            actionIcon = Icons.Rounded.Settings,
+                            onAction = onOpenLibrarySettings,
+                        )
+                    }
+
                 state.totalTracks == 0 ->
                     CenteredPlaceholder {
                         PlaceholderCard(

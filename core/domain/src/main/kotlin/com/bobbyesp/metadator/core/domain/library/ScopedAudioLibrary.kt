@@ -80,4 +80,11 @@ class ScopedAudioLibrary(
 
 /** What the user's settings say counts as a song, for the source of a library to follow. */
 fun SettingsRepository.audioQuery(): Flow<AudioQuery> =
-    settings.map { AudioQuery(includeNonMusic = it.includeNonMusic) }.distinctUntilChanged()
+    settings
+        .map {
+            AudioQuery(
+                includeNonMusic = it.includeNonMusic,
+                includeSystemSounds = it.includeSystemSounds,
+            )
+        }
+        .distinctUntilChanged()

@@ -62,6 +62,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">لا توجد أغانٍ بعد</string>
     <string name="empty_library_description">يعرض Metadator الأغاني التي عثر عليها Android على جهازك. انسخ بعض الموسيقى إلى مجلد «الموسيقى»، أو أعد الفحص إن كنت قد فعلت ذلك للتو.</string>
+    <string name="all_folders_hidden_title">جميع المجلدات مخفية</string>
+    <string name="all_folders_hidden_description">موسيقاك موجودة على الجهاز، لكن كل المجلدات التي تحتوي عليها مستبعدة من المكتبة. أعد تشغيل أحد المجلدات في الإعدادات لتظهر أغانيك.</string>
+    <string name="show_folders">إظهار المجلدات</string>
     <string name="no_results_title">لا توجد نتائج مطابقة</string>
     <string name="no_results_description">جرّب كلمات أقل، أو امحُ عوامل التصفية.</string>
     <string name="library_load_failed">تعذّرت قراءة المكتبة</string>

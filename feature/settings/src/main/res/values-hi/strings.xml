@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">रिकॉर्डिंग और अन्य ऑडियो</string>
-    <string name="include_non_music_description">वॉइस रिकॉर्डिंग, पॉडकास्ट और ऑडियोबुक भी दिखाएं। रिंगटोन, अलार्म और नोटिफ़िकेशन की आवाज़ें बाहर रहती हैं।</string>
+    <string name="include_non_music_description">वॉइस रिकॉर्डिंग, पॉडकास्ट और ऑडियोबुक भी दिखाएं।</string>
+    <string name="include_system_sounds">सिस्टम की आवाज़ें</string>
+    <string name="include_system_sounds_description">रिंगटोन, अलार्म और नोटिफ़िकेशन की आवाज़ें भी दिखाएं।</string>
     <string name="show_unsupported_formats">वे फ़ाइलें जिन्हें Metadator बदल नहीं सकता</string>
     <string name="show_unsupported_formats_description">ऐसे फ़ॉर्मेट की फ़ाइलें भी दिखाएं जिनके टैग Metadator नहीं पढ़ सकता, जैसे MIDI। वे अपने फ़ॉर्मेट के साथ दिखती हैं और उन्हें बदला नहीं जा सकता।</string>
     <string name="library_songs">गाने</string>

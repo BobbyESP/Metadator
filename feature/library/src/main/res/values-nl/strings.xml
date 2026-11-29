@@ -54,6 +54,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Nog geen nummers</string>
     <string name="empty_library_description">Metadator toont de nummers die Android op je apparaat heeft gevonden. Kopieer muziek naar de map Muziek, of scan opnieuw als je dat net hebt gedaan.</string>
+    <string name="all_folders_hidden_title">Alle mappen zijn verborgen</string>
+    <string name="all_folders_hidden_description">Je muziek staat op het apparaat, maar elke map waarin die staat, is uit de bibliotheek gelaten. Zet in Instellingen een map weer aan om je nummers te zien.</string>
+    <string name="show_folders">Mappen tonen</string>
     <string name="no_results_title">Geen resultaten</string>
     <string name="no_results_description">Probeer minder woorden of wis de filters.</string>
     <string name="library_load_failed">De bibliotheek kon niet worden gelezen</string>

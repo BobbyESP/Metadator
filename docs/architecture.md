@@ -41,11 +41,13 @@ modification date and size. MediaStore's values always win; the file only fills 
 "Needs attention" means the file itself lacks the field.
 
 What the library lists is the user's to narrow or widen (Settings, Library), in two separate
-places. `AudioQuery` (`library:api`) says which audio counts as a song: music only, or also
-recordings, podcasts, audiobooks and any other audio that is not a ringtone, alarm or notification
-sound. `MediaStoreAudioLibrary` follows it as a flow, so flipping the option re-queries without
-waiting for MediaStore to change; the `WHERE` it becomes is built in one place, so another way to
-narrow the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
+places. `AudioQuery` (`library:api`) says which audio counts as a song: music always, plus, each
+on its own option, recordings, podcasts, audiobooks and any other audio that is not a ringtone,
+alarm or notification sound (`includeNonMusic`), and ringtones, alarms and notification sounds
+(`includeSystemSounds`, off by default). `MediaStoreAudioLibrary` follows it as a flow, so flipping
+an option re-queries without waiting for MediaStore to change; the `WHERE` it becomes is built in
+one place, `audioSelection`, a pure function tested on the JVM, so another way to narrow or widen
+the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
 the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
 by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
 selection lose a folder together and get it back with no new query. Excluding a folder excludes
@@ -69,6 +71,11 @@ put back; folders are keyed by their path relative to the volume, as MediaStore 
 is only a way to tell them apart and never opens a file. The order of the wrappers is
 `TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
 for a song that is left out.
+
+When every folder with songs is left out, the library is empty by the user's choice, not because
+there is nothing to list, and says so instead of "No songs yet": `ObserveAllFoldersHiddenUseCase`
+(`core:domain`) compares the folders before the exclusions with `excludedFolders`, and the
+library's empty state then offers a way to Settings, Library (`LibrarySettings`) to put one back.
 
 Songs are found and ordered by what the tags say, which for a file with no tags is a guess from its
 name, so the file name is a first-class handle (`LibraryQueries.kt`): the search matches it, the
