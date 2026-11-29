@@ -37,11 +37,17 @@ data class AudioFolder(val path: String, val trackCount: Int)
 
 /**
  * Which audio the library lists. It is the one place that says what counts as a song, so a new way
- * to narrow or widen the list is a field here, not a change to every caller.
+ * to narrow or widen the list is a field here, not a change to every caller. Music is always
+ * listed; each field adds a kind of audio to it.
  */
 data class AudioQuery(
-    /** Recordings, podcasts, audiobooks and other audio that is not flagged as music. */
-    val includeNonMusic: Boolean = false
+    /**
+     * Recordings, podcasts, audiobooks and other audio that is not flagged as music and is not a
+     * ringtone, an alarm or a notification sound.
+     */
+    val includeNonMusic: Boolean = false,
+    /** Ringtones, alarms and notification sounds. */
+    val includeSystemSounds: Boolean = false,
 )
 
 /** What can be known about any file the app is handed, library or not. */

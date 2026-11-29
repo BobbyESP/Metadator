@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">録音とその他の音声</string>
-    <string name="include_non_music_description">ボイスレコーダーの録音、ポッドキャスト、オーディオブックも表示します。着信音、アラーム、通知音は対象外です。</string>
+    <string name="include_non_music_description">ボイスレコーダーの録音、ポッドキャスト、オーディオブックも表示します。</string>
+    <string name="include_system_sounds">システム音</string>
+    <string name="include_system_sounds_description">着信音、アラーム、通知音も表示します。</string>
     <string name="show_unsupported_formats">Metadatorで編集できないファイル</string>
     <string name="show_unsupported_formats_description">MIDIなど、Metadatorがタグを読み取れない形式のファイルも表示します。形式が表示され、編集はできません。</string>
     <string name="library_songs">曲</string>

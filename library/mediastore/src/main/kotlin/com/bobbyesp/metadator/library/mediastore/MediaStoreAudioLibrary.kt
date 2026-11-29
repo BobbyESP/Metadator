@@ -56,10 +56,10 @@ class MediaStoreAudioLibrary(
         get() = context.contentResolver
 
     override fun observeTracks(): Flow<List<Track>> =
-        whenChanged().map { query -> queryTracks(selection = query.selection, args = null) }
+        whenChanged().map { query -> queryTracks(selection = audioSelection(query), args = null) }
 
     override fun observeFolders(): Flow<List<AudioFolder>> =
-        whenChanged().map { query -> queryFolders(query.selection) }
+        whenChanged().map { query -> queryFolders(audioSelection(query)) }
 
     /** The query again, each time it changes or MediaStore does. */
     @OptIn(FlowPreview::class)
@@ -224,20 +224,6 @@ class MediaStoreAudioLibrary(
 
         /** The file path column: deprecated, and only read where nothing replaces it (API < 29). */
         internal const val DATA_COLUMN = "_data"
-        private const val IS_MUSIC = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
-
-        /**
-         * Everything but ringtones, alarms and notification sounds: those are not worth tagging.
-         */
-        private const val IS_NOT_A_SYSTEM_SOUND =
-            "${MediaStore.Audio.Media.IS_RINGTONE} = 0 AND " +
-                "${MediaStore.Audio.Media.IS_ALARM} = 0 AND " +
-                "${MediaStore.Audio.Media.IS_NOTIFICATION} = 0"
-
-        /** The `WHERE` of the songs [AudioQuery] asks for. */
-        private val AudioQuery.selection: String
-            get() = if (includeNonMusic) "($IS_MUSIC OR ($IS_NOT_A_SYSTEM_SOUND))" else IS_MUSIC
-
         private const val DEBOUNCE_MS = 300L
         private const val SCAN_TIMEOUT_MS = 30_000L
     }

@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">Opnamen en andere audio</string>
-    <string name="include_non_music_description">Toont ook spraakopnamen, podcasts en luisterboeken. Ringtones, alarmen en meldingsgeluiden blijven buiten beeld.</string>
+    <string name="include_non_music_description">Toont ook spraakopnamen, podcasts en luisterboeken.</string>
+    <string name="include_system_sounds">Systeemgeluiden</string>
+    <string name="include_system_sounds_description">Toont ook ringtones, alarmen en meldingsgeluiden.</string>
     <string name="show_unsupported_formats">Bestanden die Metadator niet kan bewerken</string>
     <string name="show_unsupported_formats_description">Toont ook bestanden in formaten waarvan Metadator de tags niet kan lezen, zoals MIDI. Ze verschijnen met hun formaat en kunnen niet worden bewerkt.</string>
     <string name="library_songs">Nummers</string>

@@ -58,6 +58,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.EnabledProviders] = updated.enabledProviders
             preferences[Keys.SuccessfulSaves] = updated.successfulSaves
             preferences[Keys.IncludeNonMusic] = updated.includeNonMusic
+            preferences[Keys.IncludeSystemSounds] = updated.includeSystemSounds
             preferences[Keys.ExcludedFolders] = updated.excludedFolders
             preferences[Keys.ShowUnsupportedFormats] = updated.showUnsupportedFormats
             preferences[Keys.ShowFileNames] = updated.showFileNames
@@ -86,6 +87,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             enabledProviders = this[Keys.EnabledProviders] ?: defaults.enabledProviders,
             successfulSaves = this[Keys.SuccessfulSaves] ?: defaults.successfulSaves,
             includeNonMusic = this[Keys.IncludeNonMusic] ?: defaults.includeNonMusic,
+            includeSystemSounds = this[Keys.IncludeSystemSounds] ?: defaults.includeSystemSounds,
             excludedFolders = this[Keys.ExcludedFolders] ?: defaults.excludedFolders,
             showUnsupportedFormats =
                 this[Keys.ShowUnsupportedFormats] ?: defaults.showUnsupportedFormats,
@@ -115,6 +117,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         // Added after 2.0.
         val Blur = stringPreferencesKey("blur_preference")
         val IncludeNonMusic = booleanPreferencesKey("include_non_music")
+        val IncludeSystemSounds = booleanPreferencesKey("include_system_sounds")
         val ExcludedFolders = stringSetPreferencesKey("excluded_folders")
         val ShowUnsupportedFormats = booleanPreferencesKey("show_unsupported_formats")
         val ShowFileNames = booleanPreferencesKey("show_file_names")

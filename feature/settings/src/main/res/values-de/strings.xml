@@ -43,7 +43,9 @@
 
     <!-- Library -->
     <string name="include_non_music">Aufnahmen und andere Audiodateien</string>
-    <string name="include_non_music_description">Zeigt auch Sprachaufnahmen, Podcasts und Hörbücher. Klingeltöne, Wecker und Benachrichtigungstöne bleiben außen vor.</string>
+    <string name="include_non_music_description">Zeigt auch Sprachaufnahmen, Podcasts und Hörbücher.</string>
+    <string name="include_system_sounds">Systemtöne</string>
+    <string name="include_system_sounds_description">Zeigt auch Klingeltöne, Wecker und Benachrichtigungstöne.</string>
     <string name="show_unsupported_formats">Dateien, die Metadator nicht bearbeiten kann</string>
     <string name="show_unsupported_formats_description">Zeigt auch Dateien in Formaten, deren Tags Metadator nicht lesen kann, etwa MIDI. Sie erscheinen mit ihrem Format und lassen sich nicht bearbeiten.</string>
     <string name="library_songs">Songs</string>

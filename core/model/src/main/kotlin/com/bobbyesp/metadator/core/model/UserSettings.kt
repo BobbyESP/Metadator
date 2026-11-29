@@ -19,6 +19,8 @@ data class UserSettings(
     val successfulSaves: Int = 0,
     /** Recordings, podcasts and other audio that is not music. */
     val includeNonMusic: Boolean = false,
+    /** Ringtones, alarms and notification sounds, which are never listed unless asked for. */
+    val includeSystemSounds: Boolean = false,
     /**
      * Folders left out of the library, each with its subfolders, as MediaStore spells them relative
      * to the storage volume with no slash at either end (`Music/Podcasts`). Paths are only a way to
