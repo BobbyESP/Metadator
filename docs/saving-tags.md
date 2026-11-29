@@ -60,6 +60,21 @@ Track and disc totals follow the format: `3/12` in one field for ID3 and MP4, a 
 `TRACKTOTAL` for Vorbis comments (FLAC, Ogg, Opus), or whatever key the file already uses
 (`TrackPositions`).
 
+## Lyrics
+
+Lyrics are the `LYRICS` key: `©lyr` in MP4, a `LYRICS` field in Vorbis comments and APE. In
+ID3v2 (MP3, WAV, AIFF, DSF, DSDIFF) they are a USLT frame, which has a language and a description.
+TagLib names the frame it creates for `LYRICS` "LYRICS", and some players (Symfonium) show the
+description above the lyrics. So when the lyrics of an ID3v2 file change, `TagLibTagFiles` writes
+them under `LYRICS:` instead, which makes the same frame with no description, as other taggers
+write it; it reads back as `LYRICS`. It decides by the file's extension, as TagLib does first, and
+if the format turns out to keep `LYRICS:` as a key of its own, it writes the plain map again.
+
+Lyrics a frame already holds are written as `LYRICS`, so TagLib keeps that frame as it is,
+language and description included. A frame saved with the "LYRICS" description before this
+change keeps it until its lyrics change: the property map reads both as `LYRICS`, so the two
+cannot be told apart.
+
 ## Write access
 
 Android asks differently on each version (`MediaStoreWriteAccess`, its rules in

@@ -3,6 +3,8 @@
  */
 package com.bobbyesp.metadator.tags.taglib
 
+import android.os.ParcelFileDescriptor
+import android.system.Os
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessMode
@@ -100,10 +102,16 @@ class TagLibTagFiles(
         pictures: List<EmbeddedPicture>?,
     ): TagWriteResult =
         guarded(onError = { TagWriteResult.Failed(it) }) {
-            val propertyMap = HashMap<String, Array<String>>()
-            tags.toMap().forEach { (key, values) -> propertyMap[key] = values.toTypedArray() }
-            if (!TagLib.savePropertyMap(file.detachDuplicateFd(), propertyMap)) {
+            val plain = tags.toMap()
+            val undescribed = undescribedLyricsFor(file, tags)
+            if (!file.savePropertyMap(undescribed ?: plain)) {
                 return@guarded TagWriteResult.Failed("TagLib could not save the tags")
+            }
+            // A file whose extension lied about its format keeps "LYRICS:" as a key of its own.
+            if (undescribed != null && file.propertyValues(UndescribedLyricsKey).isNotEmpty()) {
+                if (!file.savePropertyMap(plain)) {
+                    return@guarded TagWriteResult.Failed("TagLib could not save the tags")
+                }
             }
             if (
                 pictures != null &&
@@ -115,6 +123,30 @@ class TagLibTagFiles(
                 return@guarded TagWriteResult.Failed("TagLib could not save the pictures")
             }
             TagWriteResult.Written
+        }
+
+    private fun undescribedLyricsFor(file: OpenedAudioFile, tags: TagMap) =
+        if (tags[LyricsKey].size == 1 && keepsTagsInId3v2(file.path())) {
+            undescribedLyrics(tags, current = file.propertyValues(LyricsKey))
+        } else null
+
+    private fun OpenedAudioFile.savePropertyMap(tags: Map<String, List<String>>): Boolean {
+        val propertyMap = HashMap<String, Array<String>>()
+        tags.forEach { (key, values) -> propertyMap[key] = values.toTypedArray() }
+        return TagLib.savePropertyMap(detachDuplicateFd(), propertyMap)
+    }
+
+    private fun OpenedAudioFile.propertyValues(key: String): List<String> =
+        TagLib.getMetadataPropertyValues(detachDuplicateFd(), key)?.toList().orEmpty()
+
+    /** The path TagLib sees, and picks the format by. */
+    private fun OpenedAudioFile.path(): String? =
+        try {
+            ParcelFileDescriptor.adoptFd(detachDuplicateFd()).use {
+                Os.readlink("/proc/self/fd/${it.fd}")
+            }
+        } catch (_: Exception) {
+            null
         }
 
     /** Native code throws whatever it likes; none of it may crash the app. */

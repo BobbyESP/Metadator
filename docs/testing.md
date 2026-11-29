@@ -5,6 +5,7 @@
 | Level | What | Where |
 |---|---|---|
 | JVM unit | Tag merge and diff, pictures, multi-values (`TagChangesTest`) | `tags/api` |
+| JVM unit | Lyrics written to ID3v2 without TagLib's "LYRICS" description (`Id3v2LyricsTest`) | `tags/taglib` |
 | JVM unit | Save, verify, restore, failure paths, with in-memory fakes of TagLib's behaviour (`SaveTagChangesUseCaseTest`) | `core/domain` |
 | JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files, excluded folders and the folders list (`LibraryFoldersTest`), files left out for their format (`UnsupportedFormatsTest`), search by file name and the natural file-name sort, file-name patterns, batch numbering, stopping a batch, batch lyrics (search outcomes, concurrency, writing and undoing), lookup merging and proposals | `core/domain` |
 | JVM unit | MusicBrainz, Deezer and LRCLIB parsing and error mapping, with Ktor's `MockEngine` | `lookup/*`, `lyrics/lrclib` |
@@ -28,6 +29,8 @@ and a tablet, on Android 8, 10 and the latest version:
 - Round trip per format (MP3, FLAC, M4A, Ogg, Opus, WAV): edit one field, save, and check with
   another tag editor that every other tag and picture is unchanged. This is the most important
   check and the next automated test to write (instrumented, `tags/taglib/src/androidTest`).
+- Lyrics in an MP3: find lyrics, save, and check with another tag editor that the USLT frame has
+  no description, and that a file whose extension does not match its format gets no `LYRICS:` key.
 - Write access: a song from the library on Android 10 and 11+, a batch of 20 songs (one prompt on
   11+, one per song on 10), a file opened from a file manager, a file picked from the picker's
   *Audio* section, a file shared read-only, a song on an SD card on Android 9.
