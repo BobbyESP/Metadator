@@ -6,7 +6,7 @@
 |---|---|---|
 | JVM unit | Tag merge and diff, pictures, multi-values (`TagChangesTest`) | `tags/api` |
 | JVM unit | Save, verify, restore, failure paths, with in-memory fakes of TagLib's behaviour (`SaveTagChangesUseCaseTest`) | `core/domain` |
-| JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files, file-name patterns, batch numbering, lookup merging and proposals | `core/domain` |
+| JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files, excluded folders and the folders list (`LibraryFoldersTest`), file-name patterns, batch numbering, lookup merging and proposals | `core/domain` |
 | JVM unit | MusicBrainz, Deezer and LRCLIB parsing and error mapping, with Ktor's `MockEngine` | `lookup/*`, `lyrics/lrclib` |
 | JVM unit | Ranking, LRC parsing, text normalization | `lookup/api`, `lyrics/api`, `core/common` |
 | JVM unit | The order of the queue, shuffled and back (`PlayQueueTest`) | `player/media3` |
@@ -34,5 +34,8 @@ and a tablet, on Android 8, 10 and the latest version:
   undoing that.
 - Process death in the editor with unsaved changes ("Don't keep activities").
 - The list-detail layout on a tablet or a foldable, TalkBack on the library and the editor.
+- Settings, Library: turning on recordings lists a phone's voice recordings (the `WHERE` in
+  `MediaStoreAudioLibrary` is only exercised on a device), excluding a folder removes it from every
+  tab at once, and the list reads well on a tablet with deep folders (WhatsApp voice notes).
 - Playback in the background, the media notification, and stopping when the app is swiped away
   while paused.

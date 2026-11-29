@@ -23,47 +23,68 @@ import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
+import com.bobbyesp.metadator.library.api.AudioQuery
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** The device's songs, from MediaStore. */
+/**
+ * The device's songs, from MediaStore. [query] says which audio counts as a song and can change
+ * while the library is observed: the list follows it without waiting for MediaStore to change.
+ */
 class MediaStoreAudioLibrary(
     private val context: Context,
     private val dispatchers: AppDispatchers,
+    private val query: Flow<AudioQuery> = flowOf(AudioQuery()),
 ) : AudioLibrary {
 
     private val resolver: ContentResolver
         get() = context.contentResolver
 
+    override fun observeTracks(): Flow<List<Track>> =
+        whenChanged().map { query -> queryTracks(selection = query.selection, args = null) }
+
+    override fun observeFolders(): Flow<List<AudioFolder>> =
+        whenChanged().map { query -> queryFolders(query.selection) }
+
+    /** The query again, each time it changes or MediaStore does. */
     @OptIn(FlowPreview::class)
-    override fun observeTracks(): Flow<List<Track>> = callbackFlow {
-        val observer =
-            object : ContentObserver(Handler(Looper.getMainLooper())) {
-                override fun onChange(selfChange: Boolean) {
-                    trySend(Unit)
-                }
+    private fun whenChanged(): Flow<AudioQuery> =
+        combine(
+                query,
+                callbackFlow {
+                        val observer =
+                            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                                override fun onChange(selfChange: Boolean) {
+                                    trySend(Unit)
+                                }
+                            }
+                        resolver.registerContentObserver(AudioCollection, true, observer)
+                        trySend(Unit)
+                        awaitClose { resolver.unregisterContentObserver(observer) }
+                    }
+                    // A save or a scan changes many rows at once: one query for the burst is
+                    // enough.
+                    .debounce(DEBOUNCE_MS.milliseconds),
+            ) { query, _ ->
+                query
             }
-        resolver.registerContentObserver(AudioCollection, true, observer)
-        trySend(Unit)
-        awaitClose { resolver.unregisterContentObserver(observer) }
-    }
-        // A save or a scan changes many rows at once: one query for the burst is enough.
-        .debounce(DEBOUNCE_MS.milliseconds)
-        .conflate()
-        .map { queryTracks(selection = IS_MUSIC, args = null) }
-        .flowOn(dispatchers.io)
+            .conflate()
+            .flowOn(dispatchers.io)
 
     override suspend fun track(id: TrackId): Track? =
         withContext(dispatchers.io) {
@@ -91,6 +112,22 @@ class MediaStoreAudioLibrary(
                 }
             }
         }
+    }
+
+    private fun queryFolders(selection: String): List<AudioFolder> {
+        val column =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Audio.Media.RELATIVE_PATH
+            } else {
+                DATA_COLUMN
+            }
+        val counts = mutableMapOf<String, Int>()
+        resolver.query(AudioCollection, arrayOf(column), selection, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                cursor.folder()?.let { counts.merge(it, 1, Int::plus) }
+            }
+        }
+        return counts.map { (path, count) -> AudioFolder(path, count) }
     }
 
     private fun queryTracks(selection: String, args: Array<String>?): List<Track> {
@@ -151,15 +188,17 @@ class MediaStoreAudioLibrary(
             mimeType = string(MediaStore.Audio.Media.MIME_TYPE),
             sizeBytes = long(MediaStore.Audio.Media.SIZE) ?: 0,
             displayName = displayName,
-            folder =
-                string(MediaStore.Audio.Media.RELATIVE_PATH)
-                    ?: string(DATA_COLUMN)?.let { relativeFolder(it) },
+            folder = folder(),
             dateAddedEpochSeconds = long(MediaStore.Audio.Media.DATE_ADDED) ?: 0,
             dateModifiedEpochSeconds = long(MediaStore.Audio.Media.DATE_MODIFIED) ?: 0,
             artworkRef =
                 ContentRef(ContentUris.withAppendedId(AlbumArtCollection, albumId).toString()),
         )
     }
+
+    private fun Cursor.folder(): String? =
+        string(MediaStore.Audio.Media.RELATIVE_PATH)
+            ?: string(DATA_COLUMN)?.let { relativeFolder(it) }
 
     private fun Cursor.index(column: String): Int? =
         getColumnIndex(column).takeIf { it >= 0 && !isNull(it) }
@@ -186,6 +225,19 @@ class MediaStoreAudioLibrary(
         /** The file path column: deprecated, and only read where nothing replaces it (API < 29). */
         internal const val DATA_COLUMN = "_data"
         private const val IS_MUSIC = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+
+        /**
+         * Everything but ringtones, alarms and notification sounds: those are not worth tagging.
+         */
+        private const val IS_NOT_A_SYSTEM_SOUND =
+            "${MediaStore.Audio.Media.IS_RINGTONE} = 0 AND " +
+                "${MediaStore.Audio.Media.IS_ALARM} = 0 AND " +
+                "${MediaStore.Audio.Media.IS_NOTIFICATION} = 0"
+
+        /** The `WHERE` of the songs [AudioQuery] asks for. */
+        private val AudioQuery.selection: String
+            get() = if (includeNonMusic) "($IS_MUSIC OR ($IS_NOT_A_SYSTEM_SOUND))" else IS_MUSIC
+
         private const val DEBOUNCE_MS = 300L
         private const val SCAN_TIMEOUT_MS = 30_000L
     }

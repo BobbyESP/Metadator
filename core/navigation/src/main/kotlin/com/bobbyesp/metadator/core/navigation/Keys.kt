@@ -32,6 +32,8 @@ data class Collection(val type: CollectionType, val key: String, val title: Stri
 
 @Serializable data object EditorSettings : NavKey
 
+@Serializable data object LibrarySettings : NavKey
+
 @Serializable data object LookupSettings : NavKey
 
 @Serializable data object About : NavKey

@@ -17,6 +17,14 @@ data class UserSettings(
     val warnSmallArtwork: Boolean = true,
     val enabledProviders: Set<String> = setOf(PROVIDER_MUSICBRAINZ, PROVIDER_DEEZER),
     val successfulSaves: Int = 0,
+    /** Recordings, podcasts and other audio that is not music. */
+    val includeNonMusic: Boolean = false,
+    /**
+     * Folders left out of the library, each with its subfolders, as MediaStore spells them relative
+     * to the storage volume with no slash at either end (`Music/Podcasts`). Paths are only a way to
+     * tell folders apart: files are still opened by their `content://` URI.
+     */
+    val excludedFolders: Set<String> = emptySet(),
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */

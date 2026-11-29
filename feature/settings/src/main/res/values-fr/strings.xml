@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">Apparence</string>
     <string name="appearance_description">Thème, couleurs et contraste</string>
+    <string name="library">Bibliothèque</string>
+    <string name="library_description">Quels contenus audio et dossiers sont listés</string>
     <string name="editor">Éditeur</string>
     <string name="editor_description">Comment les tags sont écrits</string>
     <string name="lookup">Sources en ligne</string>
@@ -38,6 +40,19 @@
     <string name="blur_automatic">Automatique</string>
     <string name="blur_light">Léger</string>
     <string name="blur_off">Désactivé</string>
+
+    <!-- Library -->
+    <string name="include_non_music">Enregistrements et autres contenus audio</string>
+    <string name="include_non_music_description">Liste aussi les enregistrements vocaux, les podcasts et les livres audio. Les sonneries, les alarmes et les sons de notification restent exclus.</string>
+    <string name="library_folders">Dossiers</string>
+    <string name="library_folders_description">Désactivez un dossier pour l\'exclure, ainsi que ses sous-dossiers, de la bibliothèque. Rien n\'est supprimé ni modifié sur votre appareil.</string>
+    <string name="library_folders_empty">Aucun dossier contenant de l\'audio pour le moment</string>
+    <plurals name="folder_songs">
+        <item quantity="one">%1$d morceau</item>
+        <item quantity="many">%1$d morceaux</item>
+        <item quantity="other">%1$d morceaux</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">Exclu avec le dossier parent</string>
 
     <!-- Editor -->
     <string name="multi_values">Plusieurs artistes ou genres</string>

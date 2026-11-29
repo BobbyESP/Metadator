@@ -7,6 +7,7 @@ import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.CachedTrackTags
 import com.bobbyesp.metadator.library.api.FileTrackTags
@@ -49,6 +50,8 @@ class TagCompletedAudioLibrary(
                 emit(tracks.map(::completed))
             }
         }
+
+    override fun observeFolders(): Flow<List<AudioFolder>> = source.observeFolders()
 
     override suspend fun track(id: TrackId): Track? = source.track(id)?.let { completedNow(it) }
 

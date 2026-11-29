@@ -40,6 +40,23 @@ for has its tags read once, and what was read is cached in Room (`track_tags`) a
 modification date and size. MediaStore's values always win; the file only fills the gaps, so
 "Needs attention" means the file itself lacks the field.
 
+What the library lists is the user's to narrow or widen (Settings, Library), in two separate
+places. `AudioQuery` (`library:api`) says which audio counts as a song: music only, or also
+recordings, podcasts, audiobooks and any other audio that is not a ringtone, alarm or notification
+sound. `MediaStoreAudioLibrary` follows it as a flow, so flipping the option re-queries without
+waiting for MediaStore to change; the `WHERE` it becomes is built in one place, so another way to
+narrow the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
+the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
+by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
+selection lose a folder together and get it back with no new query. Excluding a folder excludes
+its subfolders. Only lists are filtered: a song asked for by id or by file (opened from another
+app, or reached through a batch) is still found. The settings page lists folders from
+`AudioLibrary.observeFolders()`, which counts before the exclusions so a folder left out can be
+put back; folders are keyed by their path relative to the volume, as MediaStore spells it, which
+is only a way to tell them apart and never opens a file. The order of the wrappers is
+`TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
+for a song that is left out.
+
 `LookupService` asks every enabled provider at once and merges their candidates into one ranked
 list, each candidate once by provider and id: the results sheet keys its rows by them, and a
 provider can repeat one (MusicBrainz lists a release once per disc the recording is on).

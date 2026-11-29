@@ -3,6 +3,8 @@
     <!-- Sections -->
     <string name="appearance">المظهر</string>
     <string name="appearance_description">المظهر والألوان والتباين</string>
+    <string name="library">المكتبة</string>
+    <string name="library_description">الصوتيات والمجلدات التي تظهر في القائمة</string>
     <string name="editor">المحرّر</string>
     <string name="editor_description">طريقة كتابة الوسوم</string>
     <string name="lookup">المصادر على الإنترنت</string>
@@ -38,6 +40,22 @@
     <string name="blur_automatic">تلقائي</string>
     <string name="blur_light">خفيف</string>
     <string name="blur_off">إيقاف</string>
+
+    <!-- Library -->
+    <string name="include_non_music">التسجيلات وملفات صوتية أخرى</string>
+    <string name="include_non_music_description">أدرِج أيضًا التسجيلات الصوتية والبودكاست والكتب الصوتية. تبقى نغمات الرنين والمنبّهات وأصوات الإشعارات خارج القائمة.</string>
+    <string name="library_folders">المجلدات</string>
+    <string name="library_folders_description">أوقف مجلدًا لاستبعاده هو والمجلدات داخله من المكتبة. لا يُحذف أي شيء ولا يتغيّر على جهازك.</string>
+    <string name="library_folders_empty">لا توجد مجلدات تحتوي على ملفات صوتية بعد</string>
+    <plurals name="folder_songs">
+        <item quantity="zero">لا توجد أغانٍ</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <string name="folder_excluded_by_parent">مستبعد مع المجلد الأعلى</string>
 
     <!-- Editor -->
     <string name="multi_values">عدة فنانين أو أنواع</string>
