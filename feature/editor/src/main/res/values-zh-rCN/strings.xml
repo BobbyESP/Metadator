@@ -36,7 +36,6 @@
     <string name="cover_none">无封面</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">查找歌词</string>
     <string name="lyrics_synced">同步歌词</string>
     <string name="lyrics_found_synced">已添加同步歌词</string>
     <string name="lyrics_found_plain">已添加歌词</string>

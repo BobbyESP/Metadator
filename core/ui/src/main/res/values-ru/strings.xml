@@ -59,6 +59,9 @@
     <string name="field_grouping">Группировка</string>
     <string name="field_lyrics">Текст песни</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Найти текст</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Изменено</string>
     <string name="field_revert">Отменить изменение: %1$s</string>

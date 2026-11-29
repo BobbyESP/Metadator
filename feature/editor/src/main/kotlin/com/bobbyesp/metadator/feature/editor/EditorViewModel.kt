@@ -15,6 +15,7 @@ import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.tagFields
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
@@ -505,11 +506,11 @@ class EditorViewModel(
             setState { copy(findingLyrics = false) }
             when (result) {
                 is LyricsResult.Found -> {
-                    val text = result.lyrics.preferred
-                    if (text == null) {
+                    val fields = result.lyrics.tagFields()
+                    if (fields.isEmpty()) {
                         showMessage(UiMessage(strings.get(R.string.lyrics_instrumental)))
                     } else {
-                        editDraft { set(TagField.Lyrics.key, listOf(text)) }
+                        editDraft { setAll(fields) }
                         showMessage(
                             UiMessage(
                                 strings.get(

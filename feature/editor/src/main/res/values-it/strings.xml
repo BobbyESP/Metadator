@@ -36,7 +36,6 @@
     <string name="cover_none">Nessuna copertina</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">Cerca testo</string>
     <string name="lyrics_synced">Sincronizzato</string>
     <string name="lyrics_found_synced">Testo sincronizzato aggiunto</string>
     <string name="lyrics_found_plain">Testo aggiunto</string>

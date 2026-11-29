@@ -451,7 +451,7 @@ private fun EditorToolbar(
             shapes = IconButtonDefaults.shapes(),
         ) {
             if (findingLyrics) LoadingIndicator()
-            else Icon(Icons.Rounded.Lyrics, stringResource(R.string.lyrics_find))
+            else Icon(Icons.Rounded.Lyrics, stringResource(CoreUiR.string.lyrics_find))
         }
         IconButton(onClick = onRevertAll, enabled = dirty, shapes = IconButtonDefaults.shapes()) {
             Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.revert_all))
@@ -528,7 +528,7 @@ private fun LazyListScope.fields(
                 ) {
                     Icon(Icons.Rounded.Lyrics, null, Modifier.size(ButtonDefaults.IconSize))
                     Text(
-                        stringResource(R.string.lyrics_find),
+                        stringResource(CoreUiR.string.lyrics_find),
                         Modifier.padding(start = ButtonDefaults.IconSpacing),
                     )
                 }

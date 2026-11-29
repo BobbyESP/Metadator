@@ -58,4 +58,41 @@
     <string name="batch_reason_gone">ファイルがありません</string>
     <string name="batch_reason_unsupported">対応していない形式</string>
     <string name="batch_reason_failed">書き込みに失敗</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">歌詞を検索するため、各曲のタイトル、アーティスト、アルバム、長さだけが %1$s に送信されます。</string>
+    <string name="lyrics_batch_skip_existing">すでに歌詞がある曲をスキップ</string>
+    <string name="lyrics_batch_skip_existing_description">オフにすると、それらも検索して今ある歌詞を置き換えます。</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="other">%1$d 曲の歌詞を検索します</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="other">%1$d 曲は検索できません。タイトルとアーティストが必要です</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%2$d 曲中 %1$d 曲を検索済み</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="other">%2$d 曲中 %1$d 曲の歌詞が見つかりました</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">選択を解除</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="other">%1$d 曲の歌詞を保存</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">停止しました。まだ検索していない曲はそのままです。</string>
+    <string name="lyrics_batch_none_readable">これらの曲はどれも読み取れませんでした。</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">待機中</string>
+    <string name="lyrics_status_searching">検索中…</string>
+    <string name="lyrics_status_synced">同期歌詞が見つかりました</string>
+    <string name="lyrics_status_plain">歌詞が見つかりました</string>
+    <string name="lyrics_status_instrumental">インストゥルメンタル</string>
+    <string name="lyrics_status_not_found">歌詞が見つかりません</string>
+    <string name="lyrics_status_offline">接続なし</string>
+    <string name="lyrics_status_failed">検索できませんでした</string>
+    <string name="lyrics_status_has_lyrics">すでに歌詞があります</string>
+    <string name="lyrics_status_missing_info">タイトルとアーティストが必要です</string>
+    <string name="lyrics_status_not_searched">未検索</string>
+    <string name="lyrics_status_replaces">今ある歌詞を置き換えます</string>
 </resources>

@@ -50,7 +50,7 @@ Most tag editors either lose data or send your library somewhere else. Metadator
 |---|---|
 | 🏷️ **Edit every tag** | Title, artists, album, album artists, year, genres, track and disc numbers, credits, comment, BPM, ISRC, lyrics, and any other tag in the file under *All tags*. |
 | 🔎 **Find metadata online** | Search MusicBrainz and Deezer at once, compare each field with what the song has, and pick what to use. Covers up to 1200 px. |
-| 🎤 **Lyrics** | Find plain or synced (LRC) lyrics on LRCLIB and save them into the file. |
+| 🎤 **Lyrics** | Find plain or synced (LRC) lyrics on LRCLIB and save them into the file, for one song or a whole album at once, after reviewing what was found. |
 | 📚 **Batch editing** | Edit many songs at once: album artist, cover, track numbers, tags from file names. |
 | 🧹 **A library that shows what to fix** | Search everything, sort, filter by format, and see which songs are missing tags. |
 | ↩️ **Undo any save** | Every file is backed up before it is written. |

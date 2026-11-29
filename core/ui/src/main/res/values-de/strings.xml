@@ -57,6 +57,9 @@
     <string name="field_grouping">Gruppierung</string>
     <string name="field_lyrics">Songtext</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Songtext suchen</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Geändert</string>
     <string name="field_revert">Änderung an „%1$s“ rückgängig machen</string>

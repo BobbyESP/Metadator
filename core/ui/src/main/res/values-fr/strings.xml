@@ -58,6 +58,9 @@
     <string name="field_grouping">Regroupement</string>
     <string name="field_lyrics">Paroles</string>
 
+    <!-- Lyrics -->
+    <string name="lyrics_find">Chercher les paroles</string>
+
     <!-- Editing a field -->
     <string name="field_changed">Modifié</string>
     <string name="field_revert">Annuler la modification de « %1$s »</string>

@@ -6,7 +6,7 @@
 |---|---|---|
 | JVM unit | Tag merge and diff, pictures, multi-values (`TagChangesTest`) | `tags/api` |
 | JVM unit | Save, verify, restore, failure paths, with in-memory fakes of TagLib's behaviour (`SaveTagChangesUseCaseTest`) | `core/domain` |
-| JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files, file-name patterns, batch numbering, lookup merging and proposals | `core/domain` |
+| JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files, file-name patterns, batch numbering, stopping a batch, batch lyrics (search outcomes, concurrency, writing and undoing), lookup merging and proposals | `core/domain` |
 | JVM unit | MusicBrainz, Deezer and LRCLIB parsing and error mapping, with Ktor's `MockEngine` | `lookup/*`, `lyrics/lrclib` |
 | JVM unit | Ranking, LRC parsing, text normalization | `lookup/api`, `lyrics/api`, `core/common` |
 | JVM unit | The order of the queue, shuffled and back (`PlayQueueTest`) | `player/media3` |
@@ -31,6 +31,9 @@ and a tablet, on Android 8, 10 and the latest version:
   11+), a file opened from a file manager, a file shared read-only.
 - Undo after a save and after a batch; going back to an older save from the edit history, and
   undoing that.
+- Finding lyrics for a whole album (selection toolbar and the collection's header), on a phone, in
+  landscape and on a tablet: the search against the real LRCLIB, stopping it, unticking a song,
+  saving, and undoing the lot; a song that already has lyrics, with the option on and off.
 - Process death in the editor with unsaved changes ("Don't keep activities").
 - The list-detail layout on a tablet or a foldable, TalkBack on the library and the editor.
 - Playback in the background, the media notification, and stopping when the app is swiped away

@@ -78,4 +78,61 @@
     <string name="batch_reason_gone">الملف لم يعد موجودًا</string>
     <string name="batch_reason_unsupported">التنسيق غير متوافق</string>
     <string name="batch_reason_failed">تعذّرت الكتابة</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">يُرسَل فقط عنوان كل أغنية وفنانها وألبومها ومدتها إلى %1$s للبحث عن كلماتها.</string>
+    <string name="lyrics_batch_skip_existing">تخطي الأغاني التي لها كلمات بالفعل</string>
+    <string name="lyrics_batch_skip_existing_description">أوقف هذا الخيار للبحث عنها أيضًا واستبدال الكلمات الموجودة.</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="zero">لن يتم البحث عن كلمات أي أغنية</item>
+        <item quantity="one">سيتم البحث عن كلمات أغنية واحدة</item>
+        <item quantity="two">سيتم البحث عن كلمات أغنيتين</item>
+        <item quantity="few">سيتم البحث عن كلمات %1$d أغانٍ</item>
+        <item quantity="many">سيتم البحث عن كلمات %1$d أغنية</item>
+        <item quantity="other">سيتم البحث عن كلمات %1$d أغنية</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="zero">لا توجد أغانٍ يتعذّر البحث عنها</item>
+        <item quantity="one">يتعذّر البحث عن أغنية واحدة: تحتاج إلى عنوان وفنان</item>
+        <item quantity="two">يتعذّر البحث عن أغنيتين: تحتاجان إلى عنوان وفنان</item>
+        <item quantity="few">يتعذّر البحث عن %1$d أغانٍ: تحتاج إلى عنوان وفنان</item>
+        <item quantity="many">يتعذّر البحث عن %1$d أغنية: تحتاج إلى عنوان وفنان</item>
+        <item quantity="other">يتعذّر البحث عن %1$d أغنية: تحتاج إلى عنوان وفنان</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">تم البحث عن %1$d من %2$d</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="zero">لم يتم العثور على كلمات</item>
+        <item quantity="one">تم العثور على كلمات لـ %1$d من أغنية واحدة</item>
+        <item quantity="two">تم العثور على كلمات لـ %1$d من أغنيتين</item>
+        <item quantity="few">تم العثور على كلمات لـ %1$d من %2$d أغانٍ</item>
+        <item quantity="many">تم العثور على كلمات لـ %1$d من %2$d أغنية</item>
+        <item quantity="other">تم العثور على كلمات لـ %1$d من %2$d أغنية</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">إلغاء تحديد الكل</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="zero">حفظ الكلمات</item>
+        <item quantity="one">حفظ كلمات أغنية واحدة</item>
+        <item quantity="two">حفظ كلمات أغنيتين</item>
+        <item quantity="few">حفظ كلمات %1$d أغانٍ</item>
+        <item quantity="many">حفظ كلمات %1$d أغنية</item>
+        <item quantity="other">حفظ كلمات %1$d أغنية</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">تم الإيقاف. تبقى الأغاني التي لم يُبحث عنها بعد كما هي.</string>
+    <string name="lyrics_batch_none_readable">تعذّرت قراءة أي من هذه الأغاني.</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">في الانتظار</string>
+    <string name="lyrics_status_searching">جارٍ البحث…</string>
+    <string name="lyrics_status_synced">تم العثور على كلمات متزامنة</string>
+    <string name="lyrics_status_plain">تم العثور على كلمات</string>
+    <string name="lyrics_status_instrumental">موسيقى بلا كلمات</string>
+    <string name="lyrics_status_not_found">لم يتم العثور على كلمات</string>
+    <string name="lyrics_status_offline">لا يوجد اتصال</string>
+    <string name="lyrics_status_failed">تعذّر البحث</string>
+    <string name="lyrics_status_has_lyrics">لها كلمات بالفعل</string>
+    <string name="lyrics_status_missing_info">تحتاج إلى عنوان وفنان</string>
+    <string name="lyrics_status_not_searched">لم يتم البحث</string>
+    <string name="lyrics_status_replaces">ستستبدل كلماتها الحالية</string>
 </resources>

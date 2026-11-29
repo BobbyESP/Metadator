@@ -36,7 +36,6 @@
     <string name="cover_none">カバー画像なし</string>
 
     <!-- Lyrics -->
-    <string name="lyrics_find">歌詞を検索</string>
     <string name="lyrics_synced">同期歌詞</string>
     <string name="lyrics_found_synced">同期歌詞を追加しました</string>
     <string name="lyrics_found_plain">歌詞を追加しました</string>

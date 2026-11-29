@@ -62,4 +62,45 @@
     <string name="batch_reason_gone">फ़ाइल मौजूद नहीं है</string>
     <string name="batch_reason_unsupported">फ़ॉर्मैट काम नहीं करता</string>
     <string name="batch_reason_failed">लिखा नहीं जा सका</string>
+
+    <!-- Finding lyrics for several songs -->
+    <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
+    <string name="lyrics_batch_privacy">बोल खोजने के लिए हर गाने का सिर्फ़ टाइटल, कलाकार, एल्बम और अवधि %1$s को भेजी जाती है।</string>
+    <string name="lyrics_batch_skip_existing">जिन गानों के बोल पहले से हैं उन्हें छोड़ें</string>
+    <string name="lyrics_batch_skip_existing_description">इसे बंद करें तो उनके बोल भी खोजे जाएँगे और मौजूदा बोल बदल दिए जाएँगे।</string>
+    <plurals name="lyrics_batch_to_search">
+        <item quantity="one">%1$d गाने के बोल खोजे जाएँगे</item>
+        <item quantity="other">%1$d गानों के बोल खोजे जाएँगे</item>
+    </plurals>
+    <plurals name="lyrics_batch_missing_info">
+        <item quantity="one">%1$d गाने के बोल नहीं खोजे जा सकते: उसमें टाइटल और कलाकार चाहिए</item>
+        <item quantity="other">%1$d गानों के बोल नहीं खोजे जा सकते: उनमें टाइटल और कलाकार चाहिए</item>
+    </plurals>
+    <!-- %1$d songs looked up so far, of %2$d to look up -->
+    <string name="lyrics_batch_progress">%2$d में से %1$d खोजे गए</string>
+    <!-- The quantity is the number of songs looked up (%2$d); %1$d is how many of them had lyrics -->
+    <plurals name="lyrics_batch_found">
+        <item quantity="one">%2$d गाने में से %1$d के बोल मिले</item>
+        <item quantity="other">%2$d गानों में से %1$d के बोल मिले</item>
+    </plurals>
+    <string name="lyrics_batch_select_none">कोई नहीं चुनें</string>
+    <plurals name="lyrics_batch_save">
+        <item quantity="one">%1$d गाने के बोल सेव करें</item>
+        <item quantity="other">%1$d गानों के बोल सेव करें</item>
+    </plurals>
+    <string name="lyrics_batch_stopped">रोक दिया गया। जिन गानों के बोल अभी नहीं खोजे गए, वे जैसे हैं वैसे रहेंगे।</string>
+    <string name="lyrics_batch_none_readable">इनमें से कोई भी गाना पढ़ा नहीं जा सका।</string>
+    <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
+    <string name="lyrics_status_waiting">प्रतीक्षा में</string>
+    <string name="lyrics_status_searching">खोज रहे हैं…</string>
+    <string name="lyrics_status_synced">सिंक किए गए बोल मिले</string>
+    <string name="lyrics_status_plain">बोल मिले</string>
+    <string name="lyrics_status_instrumental">इंस्ट्रुमेंटल</string>
+    <string name="lyrics_status_not_found">बोल नहीं मिले</string>
+    <string name="lyrics_status_offline">कनेक्शन नहीं है</string>
+    <string name="lyrics_status_failed">खोजा नहीं जा सका</string>
+    <string name="lyrics_status_has_lyrics">बोल पहले से हैं</string>
+    <string name="lyrics_status_missing_info">टाइटल और कलाकार चाहिए</string>
+    <string name="lyrics_status_not_searched">खोजा नहीं गया</string>
+    <string name="lyrics_status_replaces">मौजूदा बोल बदल देगा</string>
 </resources>
