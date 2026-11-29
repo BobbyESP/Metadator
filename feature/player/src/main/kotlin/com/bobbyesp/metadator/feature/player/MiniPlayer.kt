@@ -56,8 +56,9 @@ import com.bobbyesp.metadator.player.api.PlayerController
  * @param modifier applied to the bar's surface
  * @param contentModifier applied to what is on the surface, as a whole
  * @param artworkShape the cover's shape, which the sheet changes on the way to the full player
- * @param ownContentPresence how much of what only the bar has (next, the progress) is there, from 0
- *   to 1, read while drawing so that a transition does not recompose the bar
+ * @param ownContentPresence how much of what only the bar has (all but the cover and the play
+ *   button) is there, from 0 to 1, read while drawing so that a transition does not recompose the
+ *   bar
  */
 @Composable
 internal fun MiniPlayerBar(
@@ -72,8 +73,6 @@ internal fun MiniPlayerBar(
     modifier: Modifier = Modifier,
     contentModifier: Modifier = Modifier,
     artworkModifier: Modifier = Modifier,
-    titleModifier: Modifier = Modifier,
-    artistModifier: Modifier = Modifier,
     playButtonModifier: Modifier = Modifier,
     ownContentPresence: () -> Float = { 1f },
 ) {
@@ -101,10 +100,12 @@ internal fun MiniPlayerBar(
                     artworkShape,
                     Modifier.size(48.dp).then(artworkModifier),
                 )
-                // Each line as wide as its text and no wider: those are the bounds it travels from.
-                // Set as the full player sets them, only smaller, so that each grows into its own.
-                Column(Modifier.weight(1f).padding(horizontal = Spacing.large)) {
-                    TrackLine(track, titleModifier) { shown ->
+                Column(
+                    Modifier.weight(1f)
+                        .padding(horizontal = Spacing.large)
+                        .dissolved(ownContentPresence)
+                ) {
+                    TrackLine(track) { shown ->
                         Text(
                             shown.title,
                             style = TrackNameDefaults.barTitleStyle,
@@ -112,7 +113,7 @@ internal fun MiniPlayerBar(
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    TrackLine(track, artistModifier, follows = true) { shown ->
+                    TrackLine(track, follows = true) { shown ->
                         Text(
                             shown.artist ?: stringResource(CoreUiR.string.unknown_artist),
                             style = TrackNameDefaults.barArtistStyle,

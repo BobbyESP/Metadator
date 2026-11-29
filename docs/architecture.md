@@ -269,27 +269,24 @@ screen while its corners straighten. Pulling the full player down, or back, clos
 - The cover is a `sharedElement`: the same picture in both, so only the arriving one is drawn.
   Both ask Coil for it under one cache key (`ArtworkImage`'s `cacheKey`), so the one arriving
   starts from the picture already loaded.
-- The song's title, its artist and the play button are tied too, and of each **only the version
-  the sheet is going to is ever drawn**, from the first frame. So the rule for each is that its
-  two versions look the same in the same bounds: then that swap does not show, and it reads as one
-  thing moving and growing. Never both at once with one fading into the other: each version has a
-  bounds animation of its own, and seeked as this transition is the two are not in step, so they
-  show apart, as a double image.
-  - The title and the artist are one line each in both players, and the bar's styles are the full
-    player's at a smaller size (`TextStyle.resizedTo`, `TrackNameDefaults`), not other roles of the
-    type scale: those differ in weight, line height and tracking, and two texts that differ in any
-    of them drift apart glyph by glyph. They are scaled by their height from their start
-    (`scaleToBounds(FillHeight, CenterStart)`), so the two coincide for as long as they say the
-    same. They are `sharedBounds`, since a `sharedElement` would lay the text out again at every
-    width, with no enter and an exit that snaps, which is what draws only one. Both players say
-    the same in each line, so it travels whole. It is not clipped to its bounds on the way: on an
-    arc they do not keep the shape of the text, and would cut into it. A title too long for its
-    line scrolls in the full player instead of wrapping.
-  - The album is the full player's alone and is not part of what travels. It is a `LabelChip`
-    under the name that rolls into its place the first time the sheet settles (`RolledIn`): up
-    from under it, out of focus from the speed and sharp as it stops. Its place is kept meanwhile,
-    so nothing below moves. From then on it stays, and goes with the rest of what only the full
-    player has as the sheet is dragged down.
+- The play button is tied too, and of the two **only the one the sheet is going to is ever
+  drawn**, from the first frame. It is a `sharedElement`, laid out again in the changing bounds:
+  the two are the same button in the same bounds, so that swap does not show, and it reads as one
+  button moving and growing. Never both at once with one fading into the other: each has a bounds
+  animation of its own, and seeked as this transition is the two are not in step, so they show
+  apart, as a double image. `PlayPauseButton` fills the size it is given and draws its icon at half
+  its height, and the bar gives it the whole 48 dp touch target: left to Material's 40 dp container
+  inside that target, it jumped to fill it on the first frame of the transition.
+- **The song's name is not tied.** In the bar it is beside the cover and in the full player under
+  it, so on the way the growing cover passes over where it is: no path keeps a line of text clear
+  of a cover that grows over it while staying inside the container. The bar's goes with the rest
+  of the bar's own content, and the screen's arrives with the screen's. Both say the same in the
+  same style at two sizes (`TrackNameDefaults`, `TextStyle.resizedTo`), and a title too long for
+  its line scrolls in the full player instead of wrapping.
+  - The album is the full player's alone. It is a `LabelChip` under the name that rolls into its
+    place the first time the sheet settles (`RolledIn`): up from under it, out of focus from the
+    speed and sharp as it stops. Its place is kept meanwhile, so nothing below moves. From then on
+    it stays, and goes with the rest of what only the full player has as the sheet is dragged down.
   - A new song replaces the old one's pieces through focus, in both players. Its title and artist
     come in a short way from the side (`TrackLine`), the artist a moment after the title; what
     leaves starts slowly and is quickest as it goes, what arrives is quick and slows to a stop.
@@ -297,32 +294,46 @@ screen while its corners straighten. Pulling the full player down, or back, clos
     cannot end at its quickest. Its cover comes into focus over the old one (`TrackArtwork`),
     which blurs beneath it and stays solid until covered. Nothing is clipped on the way but the
     cover, to its own shape: a blur or a slide cut to a rectangle shows the rectangle.
-  - The button is a `sharedElement`, laid out again in the changing bounds. `PlayPauseButton`
-    fills the size it is given and draws its icon at half its height, and the bar gives it the
-    whole 48 dp touch target: left to Material's 40 dp container inside that target, it jumped to
-    fill it on the first frame of the transition.
   - The cover steps back while paused, in the full player only. Both covers scale by as much as
     the sheet is open, since a shared element draws only one of the two.
-- All three travel on an arc (`ArcAnimationSpec`), not a straight line: sideways first and up late
-  on the way to the screen. That way round because the container's top edge rises at a steady pace
-  and clips what gets ahead of it.
-- What only one of the two has (the bar's next button and progress; everything else on the screen)
-  is not shared. It goes through focus (`Modifier.dissolved`), by how far open the sheet is: the
-  bar's is gone a fifth of the way up, the screen's sharpens into place between three and eight
-  tenths, and in between there is only the surface changing color. Faded in with the surface from
-  the start, the whole screen lay half see-through over the bar.
+- **One pace for everything.** The container and the two pieces it carries all move on the same
+  linear timeline (`timeline()`), which the spring that drives the sheet gives its rhythm. Each
+  piece goes from where it is in the bar to where it is in the screen while the container does,
+  so it stays where it is in the surface, in proportion: none gets ahead of an edge and is cut by
+  it, and the surface reads as one thing growing rather than pieces flying over it. Pieces on arcs
+  and curves of their own did get ahead, and were cut by the container's edge.
+- What only one of the two has (the bar's name, next button and progress; everything else on the
+  screen) is not shared. It goes through focus (`Modifier.dissolved`), by how far open the sheet
+  is: the bar's is gone a fifth of the way up, the screen's sharpens into place between 0.45 and
+  0.9, and in between there is only the surface, the cover and the play button. The screen's comes
+  late on purpose: it is laid out where it will be at rest and the container opens over it like a
+  window, and before the surface covers most of the window that window cuts it at every edge.
 - Shapes are not animated by shared elements. The container's corner and the cover's are values
   of the same transition (`animateDp`), given to the shape and to the container's overlay clip,
   which shared elements inside inherit.
-- `PlayerSheetState` holds a `progress` (0 the bar, 1 the screen) and a `SeekableTransitionState`
-  that follows it. A drag sets the progress; a release hands it to a spring with the finger's
-  velocity. A tap on the bar opens it with a softer spring, since it starts from rest and has the
-  whole way to cover. A navigation transition cannot be held halfway like this, which is why the full player
-  stopped being a `NavKey`.
+- `PlayerSheetState` holds a `position` (0 the bar, 1 the screen) and a `SeekableTransitionState`
+  that follows it. A drag writes the position in the same frame, with no coroutine per touch
+  event, so everything that reads it (the transition, the halo, the blur behind) is never a frame
+  behind the finger; a release hands it to a spring with the finger's velocity, and a new touch or
+  a new settle cancels the one running. A tap on the bar opens it with a softer spring, since it
+  starts from rest and has the whole way to cover. A navigation transition cannot be held halfway
+  like this, which is why the full player stopped being a `NavKey`.
+- The files: `PlayerSheet.kt` wires the state, the effects and the two contents;
+  `PlayerSheetPieces.kt` builds what the two contents tie together (`SheetPieces`);
+  `PlayerSheetMotion.kt` holds the specs, the easings and the constants; `PlayerSheetBar.kt` holds
+  where the bar rests and its halo.
+- The bar's halo is **not inside the bar**: it is a sibling behind the transition, at the place
+  the bar rests (`barPlace`, shared by the two so that they cannot disagree), as tall as the bar
+  is at rest. The bar is part of an `AnimatedContent` whose contents the shared element transition
+  keeps around and draws in an overlay, and Haze lays its effect out against the window: a halo
+  inside them could be left behind, or drawn twice when the sheet is let go halfway and turned
+  back. The halo is there while the bar is at rest and fades as soon as the sheet moves. It is
+  outside the sheet's `MetadatorAccentTheme`: its veil is the color of what it blurs, the screens
+  under the player, not the cover's.
 - The bounce is the spring running past either end. The transition cannot go past its ends, so
   that excess (`overshoot`) is drawn on the whole sheet: the screen swells slightly, the bar dips.
-- The container moves linearly, so its edge stays under the finger. What it carries eases in and
-  out. The corners stay round most of the way and straighten late.
+- The container moves linearly, so its edge stays under the finger. The corners stay round most
+  of the way and straighten late.
 - The surface is never see-through: the surface leaving keeps its place while the one arriving
   fades in over it.
 - The full player's list shares its gesture through nested scroll: at its top, pulling further
@@ -330,7 +341,8 @@ screen while its corners straighten. Pulling the full player down, or back, clos
 - The whole sheet, bar included, is inside one `MetadatorAccentTheme` seeded from the cover. It is
   one surface: a color that differed between its two sizes would change halfway through.
 - `PlayerSheetExpansion` tells the shell how far open the sheet is, which is what takes everything
-  behind it out of focus (see Blur). Once the sheet covers the screen the shell stops: the sheet is
+  behind it out of focus (see Blur) and sets it back: the screens shrink by up to 6 % as the sheet
+  opens. Once the sheet covers the screen the shell stops: the sheet is
   opaque, and what is behind it would be blurred on every frame for nobody to see.
 
 ### Layouts
@@ -345,10 +357,12 @@ how much room it has: the shell measures the window and passes the layout that f
 - `SideBySideCompact`, the same under 600 dp of height (a phone on its side): there is no room for
   the controls under the cover, so they float over the lyrics in a frosted bar.
 
-Each modifier the sheet ties the bar's pieces with (cover, name, play button, drag handle) goes on
-exactly one element in every layout. The wide layouts are drawn over the cover, blurred, under a
-veil of the surface color. It is blurred small and stretched, which looks the same and costs a
-fraction on every frame the lyrics move. Below Android 12 the theme's colors take its place.
+Each modifier the sheet ties the bar's pieces with (cover, play button, drag handle) goes on
+exactly one element in every layout. Every layout is drawn on `PlayerBackdrop`: the cover averaged
+down to a few pixels and stretched with a cubic filter into a smooth wash of its colors, under a
+veil of the surface color. It is part of the surface, so the surface has the song's colors from the
+first frame of the transition, and being smooth it does not show where the growing container cuts
+it. In the stacked layout the app bar is see-through over it, and the list is kept below the bar.
 
 ### Lyrics
 

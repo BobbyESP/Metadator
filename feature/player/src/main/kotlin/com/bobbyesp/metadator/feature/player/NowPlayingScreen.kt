@@ -57,6 +57,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -121,13 +122,13 @@ internal fun NowPlayingContent(
     topBarModifier: Modifier = Modifier,
     artworkShape: Shape = MaterialTheme.shapes.extraLarge,
     artworkModifier: Modifier = Modifier,
-    titleModifier: Modifier = Modifier,
-    artistModifier: Modifier = Modifier,
     playButtonModifier: Modifier = Modifier,
     ownContentPresence: () -> Float = { 1f },
 ) {
     val track = playback.current
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
+    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface) {
+        // Part of the surface, which is solid from the start: only what is on it comes and goes.
+        PlayerBackdrop(track, Modifier.fillMaxSize())
         NowPlayingScaffold(
             playback = playback,
             positionMs = positionMs,
@@ -140,8 +141,6 @@ internal fun NowPlayingContent(
             topBarModifier = topBarModifier,
             artworkShape = artworkShape,
             artworkModifier = artworkModifier,
-            titleModifier = titleModifier,
-            artistModifier = artistModifier,
             playButtonModifier = playButtonModifier,
         )
     }
@@ -161,8 +160,6 @@ private fun NowPlayingScaffold(
     topBarModifier: Modifier,
     artworkShape: Shape,
     artworkModifier: Modifier,
-    titleModifier: Modifier,
-    artistModifier: Modifier,
     playButtonModifier: Modifier,
 ) {
     Scaffold(
@@ -171,6 +168,11 @@ private fun NowPlayingScaffold(
         topBar = {
             TopAppBar(
                 modifier = topBarModifier,
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        scrolledContainerColor = Color.Transparent,
+                    ),
                 title = { Text(stringResource(CoreUiR.string.now_playing)) },
                 navigationIcon = {
                     IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
@@ -193,11 +195,15 @@ private fun NowPlayingScaffold(
             }
             return@Scaffold
         }
+        // Below the bar, which is see-through over the backdrop: what scrolls would pass under its
+        // title.
         LazyColumn(
-            modifier = Modifier.fillMaxSize().sidesOf(padding),
+            modifier =
+                Modifier.fillMaxSize()
+                    .sidesOf(padding)
+                    .padding(top = padding.calculateTopPadding()),
             contentPadding =
                 PaddingValues(
-                    top = padding.calculateTopPadding(),
                     start = Spacing.extraLarge,
                     end = Spacing.extraLarge,
                     bottom = Spacing.huge,
@@ -212,7 +218,7 @@ private fun NowPlayingScaffold(
                     verticalArrangement = Arrangement.spacedBy(Spacing.large),
                 ) {
                     Cover(track, artworkShape, artworkModifier)
-                    TrackName(track, settled, titleModifier, artistModifier)
+                    TrackName(track, settled)
                     SeekBar(playback, positionMs, onSeek = player::seekTo)
                     TransportControls(playback, player, playButtonModifier)
                     SecondaryControls(playback, player, onEdit = { onEdit(track.ref.uri) })
@@ -334,18 +340,16 @@ internal fun Cover(
 }
 
 /**
- * The song's title and, under it, who it is by, each a line of its own that the sheet ties to the
- * same line of the bar.
+ * The song's title and, under it, who it is by, each a line of its own. A title too long for its
+ * line scrolls instead of wrapping, so the block keeps its height whatever the song.
  *
- * Each is one line that says what the bar's says, set in a style the bar's is a smaller copy of
- * ([TrackNameDefaults]): scaled to the same height the two are then the same glyphs in the same
- * places, and the line travels whole. A title that wrapped here would be twice the shape of the
- * bar's, so one too long for the line scrolls instead.
+ * Neither travels from the bar: in the bar they are beside the cover and here under it, and on the
+ * way the growing cover would pass over them. They come with the rest of what only this player has,
+ * once the cover has grown past where they are.
  *
- * The album is this player's alone, so it is not part of what travels: it is a chip under the name,
- * which rolls into its place the first time the sheet settles. From then on it is one more thing on
- * this player, and comes and goes with the rest of it as the sheet is dragged. Its place is kept
- * for it meanwhile, so nothing below moves when it turns up.
+ * The album is a chip under the name, which rolls into its place the first time the sheet settles.
+ * From then on it is one more thing on this player, and comes and goes with the rest of it as the
+ * sheet is dragged. Its place is kept for it meanwhile, so nothing below moves when it turns up.
  *
  * All of it starts at the leading edge, as it does in the bar. The title carries the weight and the
  * artist is set apart from it by its style, lighter in weight and in the color role for what
@@ -354,14 +358,9 @@ internal fun Cover(
  * @param settled whether the sheet is at rest, open, which is when the album first shows
  */
 @Composable
-internal fun TrackName(
-    track: Track,
-    settled: Boolean,
-    titleModifier: Modifier,
-    artistModifier: Modifier,
-) {
+internal fun TrackName(track: Track, settled: Boolean) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
-        TrackLine(track, titleModifier) { shown ->
+        TrackLine(track) { shown ->
             Text(
                 shown.title,
                 style = TrackNameDefaults.titleStyle,
@@ -370,7 +369,7 @@ internal fun TrackName(
                 modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
             )
         }
-        TrackLine(track, artistModifier, follows = true) { shown ->
+        TrackLine(track, follows = true) { shown ->
             Text(
                 shown.artist ?: stringResource(CoreUiR.string.unknown_artist),
                 style = TrackNameDefaults.artistStyle,
@@ -446,7 +445,7 @@ private const val FOLLOW_MS = 140
 
 /**
  * How the song's name is set in the full player, and in the bar: the same styles at the size of the
- * bar's roles in the type scale.
+ * bar's roles in the type scale, so that the two read as the same name.
  */
 internal object TrackNameDefaults {
     /** No lighter than semibold: the title is what the eye should land on in either player. */

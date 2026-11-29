@@ -65,9 +65,14 @@ class PlaybackService : MediaSessionService() {
                 session: MediaSession,
                 controller: MediaSession.ControllerInfo,
             ): MediaSession.ConnectionResult =
-                MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+                MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                     .setAvailableSessionCommands(
-                        MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+                        (if (controller.isTrusted) {
+                                MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
+                            } else {
+                                MediaSession.ConnectionResult.DEFAULT_UNTRUSTED_SESSION_COMMANDS
+                            })
+                            .buildUpon()
                             .add(toggleShuffle)
                             .add(cycleRepeat)
                             .build()
