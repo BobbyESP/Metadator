@@ -35,6 +35,7 @@ import com.bobbyesp.metadator.core.navigation.BatchLyrics
 import com.bobbyesp.metadator.core.navigation.Collection
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.Library
+import com.bobbyesp.metadator.core.navigation.LibrarySettings
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
@@ -63,6 +64,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             onEditTracks = { tracks -> navigator.goTo(BatchEditor(tracks.map { it.ref.uri })) },
             onFindLyrics = { tracks -> navigator.goTo(BatchLyrics(tracks.map { it.ref.uri })) },
             onOpenSettings = { navigator.goTo(Settings) },
+            onOpenLibrarySettings = { navigator.goTo(LibrarySettings) },
             onOpenFile = { openFile.launch(arrayOf("audio/*")) },
         )
     }

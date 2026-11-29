@@ -54,6 +54,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">अभी कोई गाना नहीं है</string>
     <string name="empty_library_description">Metadator वे गाने दिखाता है जो Android को आपके डिवाइस पर मिले हैं। Music फ़ोल्डर में कुछ संगीत कॉपी करें, या अगर अभी-अभी किया है तो फिर से स्कैन करें।</string>
+    <string name="all_folders_hidden_title">सभी फ़ोल्डर छिपे हैं</string>
+    <string name="all_folders_hidden_description">आपका संगीत डिवाइस पर है, लेकिन उसे रखने वाले सभी फ़ोल्डर लाइब्रेरी से बाहर हैं। अपने गाने देखने के लिए सेटिंग में कोई फ़ोल्डर फिर से चालू करें।</string>
+    <string name="show_folders">फ़ोल्डर दिखाएं</string>
     <string name="no_results_title">कोई नतीजा नहीं मिला</string>
     <string name="no_results_description">कम शब्द आज़माएं या फ़िल्टर हटाएं।</string>
     <string name="library_load_failed">लाइब्रेरी पढ़ी नहीं जा सकी</string>

@@ -54,6 +54,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Noch keine Songs</string>
     <string name="empty_library_description">Metadator listet die Songs auf, die Android auf deinem Gerät gefunden hat. Kopiere Musik in den Ordner „Musik“ oder scanne neu, falls du das gerade getan hast.</string>
+    <string name="all_folders_hidden_title">Alle Ordner sind ausgeblendet</string>
+    <string name="all_folders_hidden_description">Deine Musik ist auf dem Gerät, aber jeder Ordner, der sie enthält, ist aus der Mediathek ausgeblendet. Schalte in den Einstellungen einen Ordner wieder ein, um deine Songs zu sehen.</string>
+    <string name="show_folders">Ordner anzeigen</string>
     <string name="no_results_title">Keine Treffer</string>
     <string name="no_results_description">Versuche es mit weniger Wörtern oder lösche die Filter.</string>
     <string name="library_load_failed">Die Bibliothek konnte nicht gelesen werden</string>

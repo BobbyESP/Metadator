@@ -56,6 +56,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Nenhuma música ainda</string>
     <string name="empty_library_description">O Metadator lista as músicas que o Android encontrou no seu dispositivo. Copie algumas músicas para a pasta Música ou verifique novamente se acabou de fazer isso.</string>
+    <string name="all_folders_hidden_title">Todas as pastas estão ocultas</string>
+    <string name="all_folders_hidden_description">Sua música está no dispositivo, mas todas as pastas que a contêm ficam fora da biblioteca. Ative uma pasta novamente em Configurações para ver suas músicas.</string>
+    <string name="show_folders">Mostrar pastas</string>
     <string name="no_results_title">Nenhum resultado</string>
     <string name="no_results_description">Tente menos palavras ou limpe os filtros.</string>
     <string name="library_load_failed">Não foi possível ler a biblioteca</string>

@@ -58,6 +58,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Пока нет песен</string>
     <string name="empty_library_description">Metadator показывает песни, которые Android нашёл на устройстве. Скопируйте музыку в папку «Музыка» или запустите сканирование заново, если только что это сделали.</string>
+    <string name="all_folders_hidden_title">Все папки скрыты</string>
+    <string name="all_folders_hidden_description">Музыка есть на устройстве, но все папки с ней скрыты из библиотеки. Включите папку снова в настройках, чтобы увидеть песни.</string>
+    <string name="show_folders">Показать папки</string>
     <string name="no_results_title">Ничего не найдено</string>
     <string name="no_results_description">Попробуйте сократить запрос или сбросить фильтры.</string>
     <string name="library_load_failed">Не удалось прочитать медиатеку</string>

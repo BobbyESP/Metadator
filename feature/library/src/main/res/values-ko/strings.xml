@@ -52,6 +52,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">아직 곡이 없습니다</string>
     <string name="empty_library_description">Metadator는 Android가 기기에서 찾은 곡을 표시합니다. Music 폴더에 음악을 복사하거나, 방금 복사했다면 다시 검색하세요.</string>
+    <string name="all_folders_hidden_title">모든 폴더가 숨겨져 있습니다</string>
+    <string name="all_folders_hidden_description">기기에 음악이 있지만 음악이 들어 있는 폴더가 모두 라이브러리에서 제외되어 있습니다. 설정에서 폴더를 다시 켜면 곡이 표시됩니다.</string>
+    <string name="show_folders">폴더 표시</string>
     <string name="no_results_title">일치하는 항목이 없습니다</string>
     <string name="no_results_description">단어 수를 줄이거나 필터를 지워 보세요.</string>
     <string name="library_load_failed">라이브러리를 읽을 수 없습니다</string>

@@ -56,6 +56,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Aún no hay canciones</string>
     <string name="empty_library_description">Metadator muestra las canciones que Android ha encontrado en tu dispositivo. Copia música a la carpeta Música, o vuelve a escanear si acabas de hacerlo.</string>
+    <string name="all_folders_hidden_title">Todas las carpetas están ocultas</string>
+    <string name="all_folders_hidden_description">Tu música está en el dispositivo, pero todas las carpetas que la contienen están fuera de la biblioteca. Vuelve a activar una carpeta en Ajustes para ver tus canciones.</string>
+    <string name="show_folders">Mostrar carpetas</string>
     <string name="no_results_title">No hay coincidencias</string>
     <string name="no_results_description">Prueba con menos palabras, o quita los filtros.</string>
     <string name="library_load_failed">No se pudo leer la biblioteca</string>

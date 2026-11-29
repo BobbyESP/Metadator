@@ -56,6 +56,9 @@
     <!-- Empty states -->
     <string name="empty_library_title">Ancora nessun brano</string>
     <string name="empty_library_description">Metadator elenca i brani che Android ha trovato sul tuo dispositivo. Copia della musica nella cartella Musica, oppure riscansiona se l\'hai appena fatto.</string>
+    <string name="all_folders_hidden_title">Tutte le cartelle sono nascoste</string>
+    <string name="all_folders_hidden_description">La tua musica è sul dispositivo, ma ogni cartella che la contiene è esclusa dalla libreria. Riattiva una cartella nelle Impostazioni per vedere i tuoi brani.</string>
+    <string name="show_folders">Mostra cartelle</string>
     <string name="no_results_title">Nessun risultato</string>
     <string name="no_results_description">Prova con meno parole o cancella i filtri.</string>
     <string name="library_load_failed">Impossibile leggere la libreria</string>
