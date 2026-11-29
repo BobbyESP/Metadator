@@ -6,9 +6,10 @@ package com.bobbyesp.metadator.tags.api
 import com.bobbyesp.metadator.core.model.Track
 
 /**
- * The audio formats whose tags the app can read and write: the ones TagLib opens, minus the tracker
- * modules (`mod`, `xm`…), whose only tags are a title and a comment. It is the one place that says
- * so; a format added to the engine is added here.
+ * The audio formats whose tags the app can read and write: the ones built into the bundled TagLib
+ * (Speex, Musepack and TrueAudio are not), minus the tracker modules (`mod`, `xm`…), whose only
+ * tags are a title and a comment. It is the one place that says so; a format added to the engine is
+ * added here.
  *
  * A file counts when its extension or its MIME type is on the list. MediaStore derives the MIME
  * type from the extension and gets it wrong for some files (a generic `application/octet-stream`,
@@ -31,7 +32,6 @@ object EditableFormats {
             "ogg",
             "oga",
             "opus",
-            "spx",
             "wav",
             "aif",
             "aiff",
@@ -40,10 +40,9 @@ object EditableFormats {
             "asf",
             "ape",
             "wv",
-            "mpc",
-            "tta",
             "dsf",
             "dff",
+            "mka",
         )
 
     val mimeTypes: Set<String> =
@@ -57,6 +56,7 @@ object EditableFormats {
             "audio/aacp",
             "audio/x-aac",
             "audio/mp4",
+            "audio/mp4a-latm",
             "audio/m4a",
             "audio/x-m4a",
             "audio/x-m4b",
@@ -76,9 +76,8 @@ object EditableFormats {
             "audio/x-ms-wma",
             "audio/x-ape",
             "audio/x-wavpack",
-            "audio/x-musepack",
-            "audio/x-tta",
             "audio/x-dsf",
+            "audio/x-matroska",
         )
 
     /** [extension] is the file's, with or without the dot, in any case. [mimeType] may be null. */
