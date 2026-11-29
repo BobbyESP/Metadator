@@ -145,8 +145,7 @@ class BatchRunner(
                     items.forEachIndexed { index, item ->
                         if (!isActive) return@forEachIndexed
                         // A file is written and backed up, or left alone: stopping waits for the
-                        // one
-                        // in progress, and its result is recorded so that it can be undone.
+                        // one in progress, and its result is recorded so that it can be undone.
                         withContext(NonCancellable) {
                             val outcome =
                                 save(item.ref) { snapshot -> changesFor(index, item, snapshot) }
