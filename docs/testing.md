@@ -12,6 +12,7 @@
 | JVM unit | Ranking, LRC parsing, text normalization | `lookup/api`, `lyrics/api`, `core/common` |
 | JVM unit | Which formats can be edited, by extension and MIME type (`EditableFormatsTest`) | `tags/api` |
 | JVM unit | The order of the queue, shuffled and back (`PlayQueueTest`) | `player/media3` |
+| JVM unit | A back gesture reported after its input is removed does not crash (`RemovedBackInputTest`) | `core/navigation` |
 
 Run them all with `./gradlew test`. CI runs them on every pull request (see [ci.md](ci.md)).
 

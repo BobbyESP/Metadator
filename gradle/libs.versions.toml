@@ -13,6 +13,9 @@ androidxCore = "1.19.1"
 androidxCoreSplashscreen = "1.2.0"
 androidxLifecycle = "2.11.0"
 androidxNavigation3 = "1.2.0"
+# From 1.2.0 an input ignores a gesture reported after its removal, which crashed before
+# (docs/architecture.md): never go below.
+androidxNavigationEvent = "1.2.0"
 androidxProfileInstaller = "1.4.1"
 androidxPalette = "1.1.0"
 media3 = "1.11.1"
@@ -94,6 +97,9 @@ androidx-compose-material3-adaptive-navigation3 = { group = "androidx.compose.ma
 # Navigation 3
 androidx-navigation3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "androidxNavigation3" }
 androidx-navigation3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "androidxNavigation3" }
+
+# Navigation events
+androidx-navigationevent-compose = { group = "androidx.navigationevent", name = "navigationevent-compose", version.ref = "androidxNavigationEvent" }
 
 # Media
 media3-exoplayer = { group = "androidx.media3", name = "media3-exoplayer", version.ref = "media3" }
