@@ -11,6 +11,7 @@ import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
 import android.view.WindowManager
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -28,6 +29,7 @@ import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.LocalHazePerformanceMode
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
+import java.util.concurrent.Executor
 import java.util.function.Consumer
 
 /**
@@ -194,9 +196,7 @@ private class DeviceBlurSignals(private val context: Context) {
             }
         }
 
-    private val thermalListener = PowerManager.OnThermalStatusChangedListener { status ->
-        thermalStatus = status
-    }
+    private var thermalSubscription: ThermalStatusSubscription? = null
 
     // Called at once with the current value, then on every change.
     private val windowBlurListener = Consumer<Boolean> { enabled -> isWindowBlurEnabled = enabled }
@@ -212,9 +212,9 @@ private class DeviceBlurSignals(private val context: Context) {
         } else {
             context.registerReceiver(powerSaveReceiver, filter)
         }
-        powerManager?.let {
-            thermalStatus = it.currentThermalStatus
-            it.addThermalStatusListener(context.mainExecutor, thermalListener)
+        powerManager?.let { manager ->
+            thermalSubscription =
+                ThermalStatusSubscription(manager, context.mainExecutor) { thermalStatus = it }
         }
         windowManager?.addCrossWindowBlurEnabledListener(context.mainExecutor, windowBlurListener)
     }
@@ -222,7 +222,28 @@ private class DeviceBlurSignals(private val context: Context) {
     fun stop() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || isLowRamDevice) return
         context.unregisterReceiver(powerSaveReceiver)
-        powerManager?.removeThermalStatusListener(thermalListener)
+        thermalSubscription?.cancel()
+        thermalSubscription = null
         windowManager?.removeCrossWindowBlurEnabledListener(windowBlurListener)
     }
+}
+
+/**
+ * Apart from [DeviceBlurSignals] because the listener's interface does not exist below Android 10,
+ * where creating it throws.
+ */
+@RequiresApi(Build.VERSION_CODES.Q)
+private class ThermalStatusSubscription(
+    private val powerManager: PowerManager,
+    executor: Executor,
+    onChange: (Int) -> Unit,
+) {
+    private val listener = PowerManager.OnThermalStatusChangedListener(onChange)
+
+    init {
+        onChange(powerManager.currentThermalStatus)
+        powerManager.addThermalStatusListener(executor, listener)
+    }
+
+    fun cancel() = powerManager.removeThermalStatusListener(listener)
 }
