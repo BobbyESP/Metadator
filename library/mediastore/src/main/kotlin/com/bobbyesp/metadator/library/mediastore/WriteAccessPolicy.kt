@@ -43,7 +43,7 @@ internal enum class WritePrompt {
     /** Only MediaStore files can be asked for: anything else stays as it was handed over. */
     None,
 
-    /** `MediaStore.createWriteRequest`, one prompt for every file. */
+    /** `MediaStore.createWriteRequest`, one prompt for many files. */
     WriteRequest,
 
     /** The prompt each refused write carried, one per file ([RecoverableAccessCache]). */

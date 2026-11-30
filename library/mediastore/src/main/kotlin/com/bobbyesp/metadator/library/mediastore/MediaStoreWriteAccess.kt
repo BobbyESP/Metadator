@@ -20,7 +20,7 @@ import com.bobbyesp.metadator.library.api.WriteAccess
  * ([WriteAccessPolicy]):
  * - up to 9, the storage permission, once;
  * - 10, a prompt per file, which only a refused write produces ([RecoverableAccessCache]);
- * - 11 and later, one prompt for any number of files, asked before writing.
+ * - 11 and later, one prompt for every [MaxUrisPerRequest] files, all asked before writing.
  *
  * A document another app handed over with write access needs nothing. One handed over read-only is
  * asked for through MediaStore's entry for the same file ([writeTargetOf]); without one, it cannot
@@ -46,8 +46,12 @@ class MediaStoreWriteAccess(
             WritePrompt.None -> AccessResult.ReadOnly
             WritePrompt.WriteRequest ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    val request = MediaStore.createWriteRequest(context.contentResolver, targets)
-                    host.launch(request.intentSender).toAccessResult()
+                    for (chunk in targets.chunked(MaxUrisPerRequest)) {
+                        val request = MediaStore.createWriteRequest(context.contentResolver, chunk)
+                        val answer = host.launch(request.intentSender)
+                        if (answer != true) return answer.toAccessResult()
+                    }
+                    AccessResult.Granted
                 } else AccessResult.Denied
 
             WritePrompt.RefusalPrompt -> {
@@ -89,3 +93,6 @@ class MediaStoreWriteAccess(
             null -> AccessResult.Unavailable
         }
 }
+
+/** MediaStore refuses a write request for more. */
+private const val MaxUrisPerRequest = 2000

@@ -84,7 +84,8 @@ Android asks differently on each version (`MediaStoreWriteAccess`, its rules in
   (`RecoverableAccessCache` keeps it until shown). Until a write is refused, the file counts as
   writable;
 - 11 and later: `MediaStore.createWriteRequest`, one prompt for every file of a batch, before
-  anything is written.
+  anything is written. MediaStore takes at most 2,000 files per request, so a larger batch gets one
+  prompt for every 2,000, all before the first write; refusing any of them writes nothing.
 
 The editor and the batch editor ask before writing. The save and restore use cases then ask once
 more when the system refuses the write anyway, and try again (`retryingRefused`): that is how
