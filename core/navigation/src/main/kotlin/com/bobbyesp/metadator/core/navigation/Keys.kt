@@ -24,10 +24,22 @@ data class Collection(val type: CollectionType, val key: String, val title: Stri
 @Serializable data class Editor(val uri: String) : NavKey
 
 /** Editing several files at once. */
-@Serializable data class BatchEditor(val uris: List<String>) : NavKey
+@Serializable
+data class BatchEditor(val files: FileList) : NavKey {
+    constructor(uris: List<String>) : this(FileList.of(uris))
+
+    val uris: List<String>
+        get() = files.uris
+}
 
 /** Finding the lyrics of several files online, and writing the ones the user keeps. */
-@Serializable data class BatchLyrics(val uris: List<String>) : NavKey
+@Serializable
+data class BatchLyrics(val files: FileList) : NavKey {
+    constructor(uris: List<String>) : this(FileList.of(uris))
+
+    val uris: List<String>
+        get() = files.uris
+}
 
 @Serializable data object Settings : NavKey
 

@@ -131,6 +131,11 @@ whether they share the window (`LocalPaneContext`), never measure it. The list-d
 told not to move the focus to the pane it shows (`paneDirective` in `MetadatorApp`): it would give
 it to the library's search field, and open the keyboard, on every rotation to a wide window.
 
+The back stack is saved instance state, which crosses a Binder transaction of at most 1 MB. The
+batch keys can hold the whole library, so they keep it as a `FileList`: each shared prefix once and
+8 bytes per file. Its `toString` is a digest, because Navigation 3 names an entry's saved state
+after its key's text. A key that carries a list must do the same.
+
 Every transition between screens is in `NavigationMotion`:
 
 - **Forward**: the new screen springs in from the end, over the old one, which moves a quarter of
