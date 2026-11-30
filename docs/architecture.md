@@ -147,6 +147,12 @@ Every transition between screens is in `NavigationMotion`:
   `Modifier.outOfFocus`): most at the start, sharp once uncovered. The blur is a layer that exists
   only during the gesture, and is driven while drawing.
 
+`androidx.navigationevent` must stay at 1.2.0 or later. A popup (a menu, say) is a window with
+its own back input, which Compose removes when the window goes. A menu that is closing still takes
+a back swipe, and the system's progress animation can report one more frame of it after the
+removal. Older versions threw ("This input is not added to any dispatcher"); 1.2.0 ignores it.
+Libraries here ask for older versions, so `:core:navigation` declares it.
+
 The entry provider is remembered in `MetadatorApp`. Entries are equal only while their content is
 the same instance, and `NavDisplay` finishes a back gesture that was let go only if the scene it
 was showing equals the one the stack ends on: otherwise the leaving screen is gone at once.
