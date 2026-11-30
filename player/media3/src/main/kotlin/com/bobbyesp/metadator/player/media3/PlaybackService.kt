@@ -48,6 +48,7 @@ import com.google.common.util.concurrent.ListenableFuture
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
     private var session: MediaSession? = null
+    private var refusingSession = false
 
     private val toggleShuffle = SessionCommand(ACTION_TOGGLE_SHUFFLE, Bundle.EMPTY)
     private val cycleRepeat = SessionCommand(ACTION_CYCLE_REPEAT, Bundle.EMPTY)
@@ -175,7 +176,26 @@ class PlaybackService : MediaSessionService() {
                 .build(),
         )
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+    /**
+     * A media button can start the service with nothing queued: from a notification that outlived
+     * the process, or from a headset up to Android 11. Nothing would play, so Media3 would never
+     * call `startForeground`, and the system crashes the app for that. Refused a session, Media3
+     * calls it itself and stops the service.
+     */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        refusingSession =
+            intent?.action == Intent.ACTION_MEDIA_BUTTON && session?.player?.mediaItemCount == 0
+        try {
+            return super.onStartCommand(intent, flags, startId)
+        } finally {
+            refusingSession = false
+        }
+    }
+
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
+        session.takeUnless {
+            refusingSession
+        }
 
     /** Swiping the app away stops playback that is paused; music that plays keeps playing. */
     override fun onTaskRemoved(rootIntent: Intent?) {
