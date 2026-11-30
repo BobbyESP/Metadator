@@ -60,6 +60,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Songtekst zoeken</string>
+    <string name="immersive_lyrics_info">Songtekst op volledig scherm</string>
+    <string name="immersive_info_side">Zijkant</string>
+    <string name="immersive_info_top">Bovenkant</string>
+    <string name="immersive_info_hidden">Alleen tekst</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Gewijzigd</string>

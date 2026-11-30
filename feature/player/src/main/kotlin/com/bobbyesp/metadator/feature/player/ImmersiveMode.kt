@@ -17,8 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -36,8 +38,8 @@ import kotlinx.coroutines.delay
  * immediately on pointer movement, background taps, scrolling, or Back.
  */
 @Stable
-internal class ImmersiveController {
-    var isImmersive by mutableStateOf(false)
+internal class ImmersiveController(initialImmersive: Boolean = false) {
+    var isImmersive by mutableStateOf(initialImmersive)
         internal set
 
     internal var interactionEpoch by mutableIntStateOf(0)
@@ -73,8 +75,9 @@ internal class ImmersiveController {
 internal fun rememberImmersiveController(
     eligible: Boolean,
     timeoutMs: Long = IMMERSIVE_IDLE_TIMEOUT_MS,
+    initialImmersive: Boolean = false,
 ): ImmersiveController {
-    val controller = remember { ImmersiveController() }
+    val controller = remember { ImmersiveController(initialImmersive = initialImmersive) }
     val inspection = LocalInspectionMode.current
     LaunchedEffect(
         controller,
@@ -129,6 +132,91 @@ internal fun Modifier.wakeOnPointerActivity(
                         if (nonTouch) {
                             if (controller.isImmersive) controller.wake()
                             else controller.bumpActivity()
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Intercepts single taps anywhere inside this subtree while [controller] is immersive, waking
+ * hidden chrome without letting the tap trigger underlying click targets (such as seeking a lyric
+ * line or pressing a fading control). Drags beyond touch slop pass through untouched so vertical
+ * scrolling continues to work naturally.
+ *
+ * Keeps a single stable `pointerInput(controller)` node attached so toggling [enabled] never
+ * interrupts an in-progress child gesture.
+ */
+@Composable
+internal fun Modifier.wakeOnTapWhenImmersive(
+    controller: ImmersiveController,
+    enabled: Boolean = true,
+): Modifier {
+    val currentEnabled by rememberUpdatedState(enabled)
+    return pointerInput(controller) {
+        val touchSlopSq = viewConfiguration.touchSlop * viewConfiguration.touchSlop
+        awaitPointerEventScope {
+            var trackedId: PointerId? = null
+            var downPosition = Offset.Zero
+            var movedPastSlop = false
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (!currentEnabled || !controller.isImmersive) {
+                    trackedId = null
+                    movedPastSlop = false
+                    continue
+                }
+                when (event.type) {
+                    PointerEventType.Press -> {
+                        if (trackedId == null && event.changes.size == 1) {
+                            val down = event.changes.first()
+                            if (down.pressed && !down.previousPressed) {
+                                trackedId = down.id
+                                downPosition = down.position
+                                movedPastSlop = false
+                            }
+                        } else {
+                            // Second finger down: multi-touch, not a single tap.
+                            trackedId = null
+                            movedPastSlop = true
+                        }
+                    }
+                    PointerEventType.Move -> {
+                        val id = trackedId
+                        if (id != null && !movedPastSlop) {
+                            val change = event.changes.firstOrNull { it.id == id }
+                            if (change != null) {
+                                val delta = change.position - downPosition
+                                if (delta.getDistanceSquared() > touchSlopSq) {
+                                    movedPastSlop = true
+                                    trackedId = null
+                                }
+                            }
+                        }
+                    }
+                    PointerEventType.Release -> {
+                        val id = trackedId
+                        if (id != null) {
+                            val up = event.changes.firstOrNull { it.id == id }
+                            if (up != null && !up.pressed) {
+                                val delta = up.position - downPosition
+                                val isTap =
+                                    !movedPastSlop && delta.getDistanceSquared() <= touchSlopSq
+                                trackedId = null
+                                movedPastSlop = false
+                                if (isTap) {
+                                    up.consume()
+                                    controller.wake()
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        if (event.changes.none { it.pressed }) {
+                            trackedId = null
+                            movedPastSlop = false
                         }
                     }
                 }

@@ -43,12 +43,15 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicOff
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -109,6 +112,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.isDynamicColorSupported
 import com.bobbyesp.metadator.core.domain.library.FolderEntry
 import com.bobbyesp.metadator.core.domain.library.FolderExclusion
 import com.bobbyesp.metadator.core.model.BlurPreference
+import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.model.MultiValueMode
 import com.bobbyesp.metadator.core.model.PaletteStyle
@@ -522,6 +526,42 @@ private fun LazyListScope.appearance(
                     modifier = Modifier.padding(horizontal = Spacing.large),
                 )
             }
+        }
+    }
+    item(key = "immersive-lyrics-header", contentType = "header") {
+        SectionHeader(
+            stringResource(CoreUiR.string.immersive_lyrics_info),
+            Modifier.readableWidth(),
+        )
+    }
+    item(key = "immersive-lyrics", contentType = "immersive-lyrics") {
+        val side = stringResource(CoreUiR.string.immersive_info_side)
+        val top = stringResource(CoreUiR.string.immersive_info_top)
+        val hidden = stringResource(CoreUiR.string.immersive_info_hidden)
+        val choices =
+            remember(side, top, hidden) {
+                listOf(
+                    Choice(ImmersiveLyricsInfo.Side, side, Icons.Rounded.ViewColumn),
+                    Choice(ImmersiveLyricsInfo.Top, top, Icons.Rounded.ViewAgenda),
+                    Choice(ImmersiveLyricsInfo.Hidden, hidden, Icons.Rounded.Lyrics),
+                )
+            }
+        Column(
+            Modifier.readableWidth(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.small),
+        ) {
+            ConnectedChoices(
+                choices = choices,
+                selected = settings.immersiveLyricsInfo,
+                onSelect = { info -> update { it.copy(immersiveLyricsInfo = info) } },
+                fill = true,
+            )
+            Text(
+                stringResource(R.string.immersive_lyrics_info_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.large),
+            )
         }
     }
 }

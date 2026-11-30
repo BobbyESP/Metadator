@@ -62,6 +62,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.ExcludedFolders] = updated.excludedFolders
             preferences[Keys.ShowUnsupportedFormats] = updated.showUnsupportedFormats
             preferences[Keys.ShowFileNames] = updated.showFileNames
+            preferences[Keys.ImmersiveLyricsInfo] = updated.immersiveLyricsInfo.name
         }
     }
 
@@ -92,6 +93,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             showUnsupportedFormats =
                 this[Keys.ShowUnsupportedFormats] ?: defaults.showUnsupportedFormats,
             showFileNames = this[Keys.ShowFileNames] ?: defaults.showFileNames,
+            immersiveLyricsInfo =
+                enumOrDefault(this[Keys.ImmersiveLyricsInfo], defaults.immersiveLyricsInfo),
         )
     }
 
@@ -121,6 +124,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val ExcludedFolders = stringSetPreferencesKey("excluded_folders")
         val ShowUnsupportedFormats = booleanPreferencesKey("show_unsupported_formats")
         val ShowFileNames = booleanPreferencesKey("show_file_names")
+        val ImmersiveLyricsInfo = stringPreferencesKey("immersive_lyrics_info")
     }
 
     companion object {

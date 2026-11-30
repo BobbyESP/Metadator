@@ -21,5 +21,6 @@
     <string name="lyrics_unreadable_description">ファイルを開けませんでした。</string>
     <string name="back_to_current_line">現在の行に戻る</string>
     <string name="enter_fullscreen">全画面表示</string>
+    <string name="exit_fullscreen">全画面表示を終了</string>
     <string name="hide_lyrics">歌詞を隠す</string>
 </resources>

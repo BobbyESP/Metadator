@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automatique</string>
     <string name="blur_light">Léger</string>
     <string name="blur_off">Désactivé</string>
+    <string name="immersive_lyrics_info_description">Garder la pochette, le titre et l\'artiste à côté des paroles, dans un bandeau discret en haut, ou masqués en plein écran.</string>
 
     <!-- Library -->
     <string name="include_non_music">Enregistrements et autres contenus audio</string>

@@ -59,6 +59,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">歌詞を検索</string>
+    <string name="immersive_lyrics_info">全画面の歌詞</string>
+    <string name="immersive_info_side">サイド</string>
+    <string name="immersive_info_top">上部</string>
+    <string name="immersive_info_hidden">歌詞のみ</string>
 
     <!-- Editing a field -->
     <string name="field_changed">変更あり</string>

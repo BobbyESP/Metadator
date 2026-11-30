@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automatica</string>
     <string name="blur_light">Leggera</string>
     <string name="blur_off">Disattivata</string>
+    <string name="immersive_lyrics_info_description">Mostra copertina, titolo e artista accanto al testo, in una discreta intestazione in alto oppure nascosti a schermo intero.</string>
 
     <!-- Library -->
     <string name="include_non_music">Registrazioni e altro audio</string>

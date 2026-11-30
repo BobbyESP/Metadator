@@ -62,6 +62,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Найти текст</string>
+    <string name="immersive_lyrics_info">Текст на весь экран</string>
+    <string name="immersive_info_side">Сбоку</string>
+    <string name="immersive_info_top">Сверху</string>
+    <string name="immersive_info_hidden">Только текст</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Изменено</string>

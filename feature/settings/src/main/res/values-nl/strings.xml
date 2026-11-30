@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automatisch</string>
     <string name="blur_light">Licht</string>
     <string name="blur_off">Uit</string>
+    <string name="immersive_lyrics_info_description">Toon hoes, titel en artiest op volledig scherm naast de songtekst, in een subtiele balk bovenaan of verborgen.</string>
 
     <!-- Library -->
     <string name="include_non_music">Opnamen en andere audio</string>

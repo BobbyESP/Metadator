@@ -40,6 +40,7 @@
     <string name="blur_automatic">स्वचालित</string>
     <string name="blur_light">हल्का</string>
     <string name="blur_off">बंद</string>
+    <string name="immersive_lyrics_info_description">फ़ुल स्क्रीन में कवर, शीर्षक और कलाकार को बोल के बगल में, ऊपर हल्के हेडर में या छिपाकर रखें।</string>
 
     <!-- Library -->
     <string name="include_non_music">रिकॉर्डिंग और अन्य ऑडियो</string>

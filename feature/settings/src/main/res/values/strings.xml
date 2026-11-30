@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automatic</string>
     <string name="blur_light">Light</string>
     <string name="blur_off">Off</string>
+    <string name="immersive_lyrics_info_description">Keep the cover, title and artist beside the lyrics, in a subtle header at the top, or hidden in full screen.</string>
 
     <!-- Library -->
     <string name="include_non_music">Recordings and other audio</string>

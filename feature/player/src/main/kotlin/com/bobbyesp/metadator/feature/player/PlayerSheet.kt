@@ -53,6 +53,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
+import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
@@ -180,6 +181,10 @@ fun PlayerSheet(
                     onShowPortraitLyricsChange = { showPortraitLyrics = it },
                     immersiveExitSignal = immersiveExitSignal,
                     onWideImmersiveChanged = { wideImmersive = it },
+                    immersiveLyricsInfo = nowPlaying.immersiveLyricsInfo,
+                    onImmersiveLyricsInfoChange = {
+                        viewModel.onIntent(NowPlayingIntent.SetImmersiveLyricsInfo(it))
+                    },
                     onEdit = onEdit,
                     onBarHeight = { barHeight.intValue = it },
                 )
@@ -218,6 +223,8 @@ private fun SharedTransitionScope.SheetContent(
     onShowPortraitLyricsChange: (Boolean) -> Unit,
     immersiveExitSignal: Int,
     onWideImmersiveChanged: (Boolean) -> Unit,
+    immersiveLyricsInfo: ImmersiveLyricsInfo,
+    onImmersiveLyricsInfoChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: (String) -> Unit,
     onBarHeight: (Int) -> Unit,
 ) {
@@ -328,6 +335,8 @@ private fun SharedTransitionScope.SheetContent(
                         ownContentPresence = screenPresence,
                         immersiveExitSignal = immersiveExitSignal,
                         onImmersiveChanged = onWideImmersiveChanged,
+                        immersiveLyricsInfo = immersiveLyricsInfo,
+                        onImmersiveLyricsInfoChange = onImmersiveLyricsInfoChange,
                     )
                 }
             }

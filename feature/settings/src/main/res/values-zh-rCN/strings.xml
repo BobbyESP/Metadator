@@ -40,6 +40,7 @@
     <string name="blur_automatic">自动</string>
     <string name="blur_light">轻度</string>
     <string name="blur_off">关闭</string>
+    <string name="immersive_lyrics_info_description">选择在全屏歌词中将封面、歌名与艺人显示在歌词侧边、顶部简洁标题栏中，或完全隐藏。</string>
 
     <!-- Library -->
     <string name="include_non_music">录音和其他音频</string>

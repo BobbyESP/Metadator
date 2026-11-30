@@ -40,6 +40,7 @@
     <string name="blur_automatic">자동</string>
     <string name="blur_light">약하게</string>
     <string name="blur_off">끄기</string>
+    <string name="immersive_lyrics_info_description">전체 화면에서 앨범 아트, 곡 제목, 아티스트를 가사 옆이나 상단의 간결한 헤더에 표시할지 숨길지 선택합니다.</string>
 
     <!-- Library -->
     <string name="include_non_music">녹음 및 기타 오디오</string>

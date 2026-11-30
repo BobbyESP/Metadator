@@ -40,6 +40,7 @@
     <string name="blur_automatic">Авто</string>
     <string name="blur_light">Лёгкое</string>
     <string name="blur_off">Выкл.</string>
+    <string name="immersive_lyrics_info_description">Показывать обложку, название и исполнителя в полноэкранном режиме рядом с текстом, в аккуратной верхней шапке или скрывать их.</string>
 
     <!-- Library -->
     <string name="include_non_music">Записи и другое аудио</string>

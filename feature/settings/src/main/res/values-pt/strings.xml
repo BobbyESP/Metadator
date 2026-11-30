@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automático</string>
     <string name="blur_light">Leve</string>
     <string name="blur_off">Desativado</string>
+    <string name="immersive_lyrics_info_description">Mantenha a capa, o título e o artista ao lado da letra, em um cabeçalho discreto no topo ou ocultos em tela cheia.</string>
 
     <!-- Library -->
     <string name="include_non_music">Gravações e outros áudios</string>

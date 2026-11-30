@@ -59,6 +59,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">查找歌词</string>
+    <string name="immersive_lyrics_info">全屏歌词</string>
+    <string name="immersive_info_side">侧边</string>
+    <string name="immersive_info_top">顶部</string>
+    <string name="immersive_info_hidden">仅歌词</string>
 
     <!-- Editing a field -->
     <string name="field_changed">已更改</string>

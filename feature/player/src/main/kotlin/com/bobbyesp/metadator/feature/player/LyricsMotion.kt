@@ -363,8 +363,8 @@ internal val TimedWord.heldDurationMs: Float
  *
  * Rises continuously from `0f` at [TimedWord.startMs] with a fast cubic ease-out attack (no abrupt
  * onset flash), swells higher on sustained held notes than quick passing words, and settles gently
- * onto [SUNG_WORD_GLOW_TRAIL] rather than extinguishing to zero. This is for making the active line's
- * glow glide seamlessly from word to word without dipping dark between syllables.
+ * onto [SUNG_WORD_GLOW_TRAIL] rather than extinguishing to zero. This is for making the active
+ * line's glow glide seamlessly from word to word without dipping dark between syllables.
  */
 internal fun TimedWord.wordGlowAt(positionMs: Long): Float {
     if (positionMs <= startMs) return 0f

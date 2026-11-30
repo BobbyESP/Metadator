@@ -64,6 +64,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">البحث عن الكلمات</string>
+    <string name="immersive_lyrics_info">كلمات ملء الشاشة</string>
+    <string name="immersive_info_side">جانبي</string>
+    <string name="immersive_info_top">أعلى</string>
+    <string name="immersive_info_hidden">الكلمات فقط</string>
 
     <!-- Editing a field -->
     <string name="field_changed">تم التغيير</string>

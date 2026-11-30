@@ -21,5 +21,6 @@
     <string name="lyrics_unreadable_description">파일을 열 수 없습니다.</string>
     <string name="back_to_current_line">현재 줄로 돌아가기</string>
     <string name="enter_fullscreen">전체 화면</string>
+    <string name="exit_fullscreen">전체 화면 종료</string>
     <string name="hide_lyrics">가사 숨기기</string>
 </resources>

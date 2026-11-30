@@ -9,18 +9,21 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -28,18 +31,27 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.SkipPrevious
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material.icons.rounded.ViewAgenda
+import androidx.compose.material.icons.rounded.ViewColumn
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,12 +68,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -73,8 +87,11 @@ import com.bobbyesp.metadator.core.designsystem.blur.frosted
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.Choice
 import com.bobbyesp.metadator.core.designsystem.component.ConnectedChoices
+import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
+import com.bobbyesp.metadator.core.designsystem.component.PopupMenuGroup
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
+import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
@@ -84,9 +101,11 @@ import kotlin.math.roundToInt
 
 /**
  * The player, full screen, where the window is wider than it is tall: the song on the left, and on
- * the right its lyrics or what plays next. When playing synced lyrics on the Lyrics tab, the left
- * player column, top switcher, floating bar, and system bars calmly dissolve away after inactivity
- * (or via the fullscreen toggle) so the lyrics expand into a centered cinema-style fullscreen view.
+ * the right its lyrics or what plays next. When playing synced lyrics on the Lyrics tab, player
+ * chrome and system bars calmly dissolve away after inactivity (or via the fullscreen toggle).
+ * Depending on [immersiveLyricsInfo], the cover, title and artist stay vertically centered beside
+ * the lyrics ([ImmersiveLyricsInfo.Side]), appear as a subtle header above centered lyrics
+ * ([ImmersiveLyricsInfo.Top]), or hide completely ([ImmersiveLyricsInfo.Hidden]).
  *
  * @param compact whether the controls do not fit under the cover and float over the lyrics instead
  * @param settled whether the sheet is at rest, open. Only then are Haze effects active or immersive
@@ -114,6 +133,8 @@ internal fun NowPlayingWideContent(
     ownContentPresence: () -> Float = { 1f },
     immersiveExitSignal: Int = 0,
     onImmersiveChanged: (Boolean) -> Unit = {},
+    immersiveLyricsInfo: ImmersiveLyricsInfo = ImmersiveLyricsInfo.Side,
+    onImmersiveLyricsInfoChange: (ImmersiveLyricsInfo) -> Unit = {},
     initialImmersive: Boolean = false,
 ) {
     // What floating controls and progressive edge blur sample: the backdrop (zIndex 0) and the
@@ -121,6 +142,7 @@ internal fun NowPlayingWideContent(
     val source = rememberBlurSource()
     var pane by rememberSaveable { mutableStateOf(SidePane.Lyrics) }
     var lyricsFollowing by remember { mutableStateOf(true) }
+    var layoutMenuOpen by remember { mutableStateOf(false) }
 
     val hasSyncedLyrics =
         lyrics is TrackLyrics.Available &&
@@ -131,20 +153,25 @@ internal fun NowPlayingWideContent(
             pane == SidePane.Lyrics &&
             hasSyncedLyrics &&
             playback.isPlaying &&
-            lyricsFollowing
+            lyricsFollowing &&
+            !layoutMenuOpen
     val canManualImmersive = settled && pane == SidePane.Lyrics && hasSyncedLyrics
 
-    val immersive = rememberImmersiveController(eligible = canAutoImmersive)
-    LaunchedEffect(initialImmersive) {
-        if (initialImmersive) immersive.enter()
-    }
+    val immersive =
+        rememberImmersiveController(
+            eligible = canAutoImmersive,
+            initialImmersive = initialImmersive,
+        )
     LaunchedEffect(immersiveExitSignal) {
         if (immersiveExitSignal > 0 && immersive.isImmersive) immersive.wake()
     }
     LaunchedEffect(settled, pane, hasSyncedLyrics) {
         if (!canManualImmersive && immersive.isImmersive) immersive.wake()
     }
-    LaunchedEffect(immersive.isImmersive) { onImmersiveChanged(immersive.isImmersive) }
+    LaunchedEffect(immersive.isImmersive) {
+        if (immersive.isImmersive) layoutMenuOpen = false
+        onImmersiveChanged(immersive.isImmersive)
+    }
 
     ImmersiveSystemBars(immersive = immersive.isImmersive)
 
@@ -156,6 +183,8 @@ internal fun NowPlayingWideContent(
             label = "WideImmersive",
         )
     val chromePresence = remember(immersiveProgress) { { 1f - immersiveProgress.value } }
+    val immersivePresence = remember(immersiveProgress) { { immersiveProgress.value } }
+    val keepSongColumn = immersiveLyricsInfo == ImmersiveLyricsInfo.Side
 
     // Keep safe-drawing padding stable while system bars hide so the lyrics column never jumps.
     val liveInsets = WindowInsets.safeDrawing.asPaddingValues()
@@ -175,10 +204,8 @@ internal fun NowPlayingWideContent(
     Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(
             Modifier.fillMaxSize()
-                .wakeOnPointerActivity(
-                    controller = immersive,
-                    enabled = settled,
-                )
+                .wakeOnPointerActivity(controller = immersive, enabled = settled)
+                .wakeOnTapWhenImmersive(controller = immersive, enabled = settled)
         ) {
             PlayerBackdrop(
                 track = track,
@@ -188,6 +215,8 @@ internal fun NowPlayingWideContent(
             )
             WideTwoPaneLayout(
                 immersiveProgress = immersiveProgress,
+                keepSongColumn = keepSongColumn,
+                compact = compact,
                 gapPx = gapPx,
                 modifier =
                     Modifier.fillMaxSize()
@@ -207,9 +236,18 @@ internal fun NowPlayingWideContent(
                         player = player,
                         withControls = !compact,
                         settled = settled,
+                        immersiveProgress = immersiveProgress,
+                        chromePresence = chromePresence,
+                        keepInfoVisible = keepSongColumn,
+                        interactive = !immersive.isImmersive,
                         onClose = onClose,
                         onEdit = { onEdit(track.ref.uri) },
-                        modifier = Modifier.fillMaxSize().dissolved(chromePresence),
+                        modifier =
+                            Modifier.fillMaxSize()
+                                .then(
+                                    if (keepSongColumn) Modifier
+                                    else Modifier.dissolved(chromePresence)
+                                ),
                         topBarModifier = topBarModifier,
                         artworkShape = artworkShape,
                         artworkModifier = artworkModifier,
@@ -218,6 +256,7 @@ internal fun NowPlayingWideContent(
                 },
                 sidePane = {
                     SidePanel(
+                        track = track,
                         pane = pane,
                         onPaneChange = {
                             pane = it
@@ -231,9 +270,22 @@ internal fun NowPlayingWideContent(
                         settled = settled,
                         source = source,
                         canEnterFullscreen = canManualImmersive,
+                        isImmersive = immersive.isImmersive,
                         immersiveProgress = immersiveProgress,
                         chromePresence = chromePresence,
+                        immersivePresence = immersivePresence,
+                        immersiveLyricsInfo = immersiveLyricsInfo,
+                        onImmersiveLyricsInfoChange = { info ->
+                            onImmersiveLyricsInfoChange(info)
+                            immersive.bumpActivity()
+                        },
+                        layoutMenuOpen = layoutMenuOpen,
+                        onLayoutMenuOpenChange = { open ->
+                            layoutMenuOpen = open
+                            immersive.bumpActivity()
+                        },
                         onEnterFullscreen = immersive::enter,
+                        onExitFullscreen = immersive::wake,
                         onWakeImmersive = {
                             if (immersive.isImmersive) immersive.wake()
                             else immersive.bumpActivity()
@@ -254,13 +306,17 @@ internal fun NowPlayingWideContent(
 }
 
 /**
- * Measures [songPane] at its fixed split width so its cover and controls never reflow while
- * dissolving out, while [sidePane] smoothly expands from its split share to the full width. Reads
+ * Measures [songPane] and [sidePane] across split and immersive fullscreen modes. When
+ * [keepSongColumn] is false, [songPane] keeps its split width while sliding and dissolving away and
+ * [sidePane] expands to full width. When [keepSongColumn] is true, [songPane] smoothly narrows
+ * slightly to give lyrics extra room while keeping artwork, title and artist beside them. Reads
  * [immersiveProgress] strictly in the Layout phase for zero-recomposition transitions.
  */
 @Composable
 private fun WideTwoPaneLayout(
     immersiveProgress: State<Float>,
+    keepSongColumn: Boolean,
+    compact: Boolean,
     gapPx: Int,
     modifier: Modifier,
     songPane: @Composable () -> Unit,
@@ -277,24 +333,46 @@ private fun WideTwoPaneLayout(
         val totalHeight = constraints.maxHeight
         val p = immersiveProgress.value.coerceIn(0f, 1f)
 
-        val songWidth = ((totalWidth - gapPx) * SONG_COLUMN_WEIGHT).roundToInt().coerceAtLeast(0)
-        val splitSideWidth = (totalWidth - gapPx - songWidth).coerceAtLeast(0)
-        val sideWidth = lerp(splitSideWidth, totalWidth, p).coerceAtLeast(0)
-        val sideX = lerp(songWidth + gapPx, 0, p)
+        val splitSongWidth =
+            ((totalWidth - gapPx) * SONG_COLUMN_WEIGHT).roundToInt().coerceAtLeast(0)
+        val splitSideWidth = (totalWidth - gapPx - splitSongWidth).coerceAtLeast(0)
+
+        val songWidth: Int
+        val sideWidth: Int
+        val songX: Int
+        val sideX: Int
+        if (keepSongColumn) {
+            val targetWeight =
+                if (compact) COMPACT_SIDE_IMMERSIVE_SONG_WEIGHT else SIDE_IMMERSIVE_SONG_WEIGHT
+            val targetSongWidth =
+                ((totalWidth - gapPx) * targetWeight).roundToInt().coerceAtLeast(0)
+            songWidth = lerp(splitSongWidth, targetSongWidth, p).coerceAtLeast(0)
+            sideWidth = (totalWidth - gapPx - songWidth).coerceAtLeast(0)
+            songX = 0
+            sideX = songWidth + gapPx
+        } else {
+            songWidth = splitSongWidth
+            sideWidth = lerp(splitSideWidth, totalWidth, p).coerceAtLeast(0)
+            // Slide gently left while dissolving; keep placed so shared-element anchors stay valid.
+            songX = (-splitSongWidth * SONG_EXIT_SLIDE_FRACTION * p).roundToInt()
+            sideX = lerp(splitSongWidth + gapPx, 0, p)
+        }
 
         val songPlaceable = measurables[0].measure(Constraints.fixed(songWidth, totalHeight))
         val sidePlaceable = measurables[1].measure(Constraints.fixed(sideWidth, totalHeight))
 
         layout(totalWidth, totalHeight) {
-            // Slide gently left while dissolving; keep placed so shared-element anchors stay valid.
-            val songX = (-songWidth * SONG_EXIT_SLIDE_FRACTION * p).roundToInt()
             songPlaceable.placeRelative(songX, 0)
             sidePlaceable.placeRelative(sideX, 0)
         }
     }
 }
 
-/** The song: its cover and its name, and under them its controls where they fit. */
+/**
+ * The song: its cover and its name, and under them its controls where they fit. When
+ * [keepInfoVisible] is true, chrome (close button, album chip, playback controls) dissolves away in
+ * immersive mode while cover, title and artist glide into vertical center beside the lyrics.
+ */
 @Composable
 private fun SongColumn(
     track: Track,
@@ -303,6 +381,10 @@ private fun SongColumn(
     player: PlayerController,
     withControls: Boolean,
     settled: Boolean,
+    immersiveProgress: State<Float>,
+    chromePresence: () -> Float,
+    keepInfoVisible: Boolean,
+    interactive: Boolean,
     onClose: () -> Unit,
     onEdit: () -> Unit,
     modifier: Modifier,
@@ -311,35 +393,128 @@ private fun SongColumn(
     artworkModifier: Modifier,
     playButtonModifier: Modifier,
 ) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        // The whole row is the handle the sheet is dragged down by, as the app bar is when stacked.
-        Row(Modifier.fillMaxWidth().then(topBarModifier).padding(vertical = Spacing.small)) {
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-                Icon(Icons.Rounded.KeyboardArrowDown, stringResource(CoreUiR.string.close))
+    val density = LocalDensity.current
+    val gapPx = with(density) { Spacing.large.roundToPx() }
+    val bottomPadPx = with(density) { Spacing.extraLarge.roundToPx() }
+    val verticalBreathPx = with(density) { Spacing.extraLarge.roundToPx() }
+    val maxWidthPx = with(density) { SongColumnMaxWidth.roundToPx() }
+    val sideImmersiveMaxWidthPx = with(density) { SideImmersiveColumnMaxWidth.roundToPx() }
+    val albumReservedPx = with(density) { (Spacing.small + AssistChipDefaults.Height).roundToPx() }
+    val topBarSlidePx = with(density) { Spacing.large.toPx() }
+    val controlsSlidePx = with(density) { Spacing.huge.toPx() }
+    val hasAlbum = track.album != null
+
+    Layout(
+        modifier = modifier,
+        content = {
+            // 0: Close bar — the drag handle for collapsing the sheet in split mode.
+            Row(
+                Modifier.fillMaxWidth()
+                    .then(topBarModifier)
+                    .padding(vertical = Spacing.small)
+                    .then(if (keepInfoVisible) Modifier.dissolved(chromePresence) else Modifier)
+            ) {
+                IconButton(
+                    onClick = { if (interactive) onClose() },
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(Icons.Rounded.KeyboardArrowDown, stringResource(CoreUiR.string.close))
+                }
             }
-        }
-        Column(
-            modifier =
-                Modifier.weight(1f)
-                    .widthIn(max = SongColumnMaxWidth)
-                    .fillMaxWidth()
-                    .padding(bottom = Spacing.extraLarge),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.large, Alignment.CenterVertically),
-        ) {
-            // The cover takes what height the rest leaves, and is as wide as it is tall.
+            // 1: Cover — carries the sheet's shared-element modifier.
             Cover(
                 track = track,
                 shape = artworkShape,
                 sharedModifier = artworkModifier,
-                modifier = Modifier.weight(1f, fill = false).aspectRatio(1f),
+                modifier = Modifier.fillMaxSize(),
             )
-            TrackName(track, settled)
+            // 2: Title, artist, and album chip (album dissolves out in side immersive mode).
+            TrackName(
+                track = track,
+                settled = settled,
+                albumPresence = if (keepInfoVisible) chromePresence else FullPresence,
+            )
+            // 3: Playback controls when height allows.
             if (withControls) {
-                SeekBar(playback, positionMs, onSeek = player::seekTo)
-                TransportControls(playback, player, playButtonModifier)
-                SecondaryControls(playback, player, onEdit)
+                Column(
+                    modifier =
+                        if (keepInfoVisible) Modifier.dissolved(chromePresence) else Modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(Spacing.large),
+                ) {
+                    SeekBar(
+                        playback = playback,
+                        positionMs = positionMs,
+                        onSeek = player::seekTo,
+                        interactive = interactive,
+                    )
+                    TransportControls(playback, player, playButtonModifier)
+                    SecondaryControls(playback, player, onEdit)
+                }
             }
+        },
+    ) { measurables, constraints ->
+        val totalWidth = constraints.maxWidth
+        val totalHeight = constraints.maxHeight
+        val p = immersiveProgress.value.coerceIn(0f, 1f)
+
+        val loose = Constraints(maxWidth = totalWidth, maxHeight = totalHeight)
+        val topPlaceable = measurables[0].measure(loose)
+
+        val normalInnerWidth = minOf(totalWidth, maxWidthPx)
+        val immersiveInnerWidth = minOf(totalWidth, sideImmersiveMaxWidthPx)
+        val innerWidth =
+            if (keepInfoVisible) lerp(normalInnerWidth, immersiveInnerWidth, p)
+            else normalInnerWidth
+        val innerConstraints = Constraints(maxWidth = innerWidth, maxHeight = totalHeight)
+
+        val textPlaceable = measurables[2].measure(innerConstraints)
+        val ctrlPlaceable = measurables.getOrNull(3)?.measure(innerConstraints)
+
+        val normalAvailHeight = (totalHeight - topPlaceable.height - bottomPadPx).coerceAtLeast(0)
+        val ctrlBlockHeight = if (ctrlPlaceable != null) ctrlPlaceable.height + gapPx else 0
+        val maxCoverNormal =
+            (normalAvailHeight - textPlaceable.height - gapPx - ctrlBlockHeight).coerceAtLeast(0)
+        val coverNormalSide = minOf(normalInnerWidth, maxCoverNormal)
+
+        val albumSpacePx = if (hasAlbum) albumReservedPx else 0
+        val coreTextHeight = (textPlaceable.height - albumSpacePx).coerceAtLeast(0)
+        val maxCoverImmersive =
+            (totalHeight - verticalBreathPx * 2 - coreTextHeight - gapPx).coerceAtLeast(0)
+        val coverImmersiveSide = minOf(immersiveInnerWidth, maxCoverImmersive)
+
+        val coverSide =
+            if (keepInfoVisible) lerp(coverNormalSide, coverImmersiveSide, p).coerceAtLeast(0)
+            else coverNormalSide
+        val coverPlaceable = measurables[1].measure(Constraints.fixed(coverSide, coverSide))
+
+        val normalGroupHeight = coverNormalSide + gapPx + textPlaceable.height + ctrlBlockHeight
+        val normalCoverY =
+            topPlaceable.height + ((normalAvailHeight - normalGroupHeight) / 2).coerceAtLeast(0)
+        val immersiveCoreHeight = coverImmersiveSide + gapPx + coreTextHeight
+        val immersiveCoverY =
+            ((totalHeight - immersiveCoreHeight) / 2).coerceAtLeast(verticalBreathPx)
+
+        val coverY = if (keepInfoVisible) lerp(normalCoverY, immersiveCoverY, p) else normalCoverY
+        val textY = coverY + coverSide + gapPx
+        val topBarY = if (keepInfoVisible) (-topBarSlidePx * p).roundToInt() else 0
+        val controlsY =
+            textY +
+                textPlaceable.height +
+                gapPx +
+                if (keepInfoVisible) (controlsSlidePx * p).roundToInt() else 0
+
+        val coverX = (totalWidth - coverSide) / 2
+        val textX = (totalWidth - textPlaceable.width) / 2
+
+        layout(totalWidth, totalHeight) {
+            topPlaceable.placeRelative(0, topBarY)
+            coverPlaceable.placeRelative(coverX, coverY)
+            textPlaceable.placeRelative(textX, textY)
+            ctrlPlaceable?.placeRelative(
+                (totalWidth - ctrlPlaceable.width) / 2,
+                controlsY,
+            )
         }
     }
 }
@@ -350,11 +525,13 @@ private enum class SidePane {
 }
 
 /**
- * The lyrics or the queue, whichever is chosen, with floating top switcher and compact bottom
- * controls that dissolve cleanly out of the way in immersive fullscreen mode.
+ * The lyrics or the queue, whichever is chosen, with floating top switcher, immersive layout
+ * header/exit affordance, and compact bottom controls.
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SidePanel(
+    track: Track,
     pane: SidePane,
     onPaneChange: (SidePane) -> Unit,
     playback: PlaybackState,
@@ -365,9 +542,16 @@ private fun SidePanel(
     settled: Boolean,
     source: BlurSource,
     canEnterFullscreen: Boolean,
+    isImmersive: Boolean,
     immersiveProgress: State<Float>,
     chromePresence: () -> Float,
+    immersivePresence: () -> Float,
+    immersiveLyricsInfo: ImmersiveLyricsInfo,
+    onImmersiveLyricsInfoChange: (ImmersiveLyricsInfo) -> Unit,
+    layoutMenuOpen: Boolean,
+    onLayoutMenuOpenChange: (Boolean) -> Unit,
     onEnterFullscreen: () -> Unit,
+    onExitFullscreen: () -> Unit,
     onWakeImmersive: () -> Unit,
     onFollowingChanged: (Boolean) -> Unit,
     onEdit: () -> Unit,
@@ -390,11 +574,24 @@ private fun SidePanel(
     val topBarSlidePx = with(density) { Spacing.large.toPx() }
     val bottomBarSlidePx = with(density) { Spacing.huge.toPx() }
     val readingMaxWidthPx = with(density) { ImmersiveReadingMaxWidth.roundToPx() }
+    val topHeaderClearancePx = with(density) { TopHeaderClearance.roundToPx() }
+    val keepSongColumn = immersiveLyricsInfo == ImmersiveLyricsInfo.Side
+    val hasTopHeader = immersiveLyricsInfo == ImmersiveLyricsInfo.Top
+    val chromeVisible by
+        remember(immersiveProgress) { derivedStateOf { immersiveProgress.value < 0.99f } }
+    val immersiveVisible by
+        remember(immersiveProgress) { derivedStateOf { immersiveProgress.value > 0.01f } }
     val textScale =
-        remember(compact, immersiveProgress) {
+        remember(compact, keepSongColumn, immersiveProgress) {
             {
                 val p = immersiveProgress.value.coerceIn(0f, 1f)
-                if (compact) lerp(1f, COMPACT_IMMERSIVE_SCALE, p) else lerp(SPLIT_TEXT_SCALE, 1f, p)
+                when {
+                    compact && keepSongColumn ->
+                        lerp(COMPACT_SPLIT_TEXT_SCALE, COMPACT_SIDE_IMMERSIVE_SCALE, p)
+                    compact -> lerp(COMPACT_SPLIT_TEXT_SCALE, 1f, p)
+                    keepSongColumn -> lerp(SPLIT_TEXT_SCALE, SIDE_IMMERSIVE_TEXT_SCALE, p)
+                    else -> lerp(SPLIT_TEXT_SCALE, 1f, p)
+                }
             }
         }
 
@@ -412,20 +609,24 @@ private fun SidePanel(
                     Box(
                         Modifier.fillMaxSize().layout { measurable, constraints ->
                             val p = immersiveProgress.value.coerceIn(0f, 1f)
+                            val topInset =
+                                if (hasTopHeader) (topHeaderClearancePx * p).roundToInt() else 0
                             val colWidth =
-                                if (constraints.maxWidth > readingMaxWidthPx) {
+                                if (!keepSongColumn && constraints.maxWidth > readingMaxWidthPx) {
                                     lerp(constraints.maxWidth, readingMaxWidthPx, p)
                                 } else {
                                     constraints.maxWidth
                                 }
+                            val colHeight = (constraints.maxHeight - topInset).coerceAtLeast(0)
                             val placeable =
-                                measurable.measure(
-                                    constraints.copy(minWidth = colWidth, maxWidth = colWidth)
-                                )
-                            // Left-aligned in split view; smoothly glides to center in fullscreen.
-                            val x = ((constraints.maxWidth - colWidth) * 0.5f * p).roundToInt()
+                                measurable.measure(Constraints.fixed(colWidth, colHeight))
+                            // Left-aligned in split and side modes; smoothly glides to center in
+                            // top and lyrics-only fullscreen modes.
+                            val x =
+                                if (keepSongColumn) 0
+                                else ((constraints.maxWidth - colWidth) * 0.5f * p).roundToInt()
                             layout(constraints.maxWidth, constraints.maxHeight) {
-                                placeable.placeRelative(x, 0)
+                                placeable.placeRelative(x, topInset)
                             }
                         }
                     ) {
@@ -442,6 +643,7 @@ private fun SidePanel(
                             blurSource = source,
                             settled = settled,
                             textScale = textScale,
+                            allowLineClick = !isImmersive,
                             onFollowingChanged = onFollowingChanged,
                             onBackgroundTap = onWakeImmersive,
                             modifier = Modifier.fillMaxSize(),
@@ -459,55 +661,95 @@ private fun SidePanel(
             }
         }
 
-        // Top switcher floats over the lyrics so hiding it in fullscreen never shifts lyrics;
-        // spans the full panel width with topBarModifier so dragging down closes the sheet from
-        // either side of the wide player.
-        Row(
-            modifier =
-                Modifier.fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .then(topBarModifier)
-                    .padding(vertical = Spacing.small)
-                    .dissolved(chromePresence)
-                    .graphicsLayer {
-                        translationY = -topBarSlidePx * immersiveProgress.value.coerceIn(0f, 1f)
-                    },
-            horizontalArrangement = Arrangement.spacedBy(Spacing.small, Alignment.End),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (canEnterFullscreen) {
-                FilledTonalIconButton(
-                    onClick = onEnterFullscreen,
+        // Top bar floats over the lyrics so hiding it in fullscreen never shifts lyrics; spans the
+        // full panel width with topBarModifier so dragging down closes the sheet from either side.
+        // Pane switcher leads; fullscreen and overflow actions trail as quiet standard icon buttons
+        // matching the close button on the left.
+        if (chromeVisible) {
+            Row(
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .then(topBarModifier)
+                        .padding(vertical = Spacing.small)
+                        .dissolved(chromePresence)
+                        .graphicsLayer {
+                            translationY = -topBarSlidePx * immersiveProgress.value.coerceIn(0f, 1f)
+                        },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ConnectedChoices(choices = panes, selected = pane, onSelect = onPaneChange)
+                Spacer(Modifier.weight(1f))
+                if (canEnterFullscreen) {
+                    IconButton(
+                        onClick = onEnterFullscreen,
+                        shapes = IconButtonDefaults.shapes(),
+                    ) {
+                        Icon(Icons.Rounded.Fullscreen, stringResource(R.string.enter_fullscreen))
+                    }
+                    SidePanelOptionsMenuButton(
+                        selected = immersiveLyricsInfo,
+                        showEdit = compact,
+                        expanded = layoutMenuOpen,
+                        onExpandedChange = onLayoutMenuOpenChange,
+                        onSelectLayout = onImmersiveLyricsInfoChange,
+                        onEdit = onEdit,
+                    )
+                } else if (compact) {
+                    IconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
+                        Icon(Icons.Rounded.Edit, stringResource(CoreUiR.string.edit_tags))
+                    }
+                }
+            }
+        }
+
+        if (immersiveVisible) {
+            if (hasTopHeader) {
+                ImmersiveTopHeader(
+                    track = track,
+                    onExitFullscreen = onExitFullscreen,
+                    modifier =
+                        Modifier.align(Alignment.TopCenter)
+                            .widthIn(max = ImmersiveReadingMaxWidth)
+                            .fillMaxWidth()
+                            .padding(horizontal = Spacing.large, vertical = Spacing.small)
+                            .dissolved(immersivePresence)
+                            .graphicsLayer {
+                                translationY =
+                                    -topBarSlidePx * (1f - immersiveProgress.value.coerceIn(0f, 1f))
+                            },
+                )
+            } else {
+                IconButton(
+                    onClick = onExitFullscreen,
                     shapes = IconButtonDefaults.shapes(),
+                    modifier =
+                        Modifier.align(Alignment.TopEnd)
+                            .padding(vertical = Spacing.small)
+                            .dissolved(immersivePresence)
+                            .graphicsLayer {
+                                translationY =
+                                    -topBarSlidePx * (1f - immersiveProgress.value.coerceIn(0f, 1f))
+                            },
                 ) {
                     Icon(
-                        Icons.Rounded.Fullscreen,
-                        stringResource(R.string.enter_fullscreen),
+                        Icons.Rounded.FullscreenExit,
+                        contentDescription = stringResource(R.string.exit_fullscreen),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (compact) {
-                FilledTonalIconButton(onClick = onEdit, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Rounded.Edit, stringResource(CoreUiR.string.edit_tags))
-                }
-            }
-            ConnectedChoices(
-                choices = panes,
-                selected = pane,
-                onSelect = onPaneChange,
-            )
         }
 
         if (compact) {
-            val floatingVisible by
-                remember(immersiveProgress) { derivedStateOf { immersiveProgress.value < 0.99f } }
             FloatingControls(
                 playback = playback,
                 positionMs = positionMs,
                 player = player,
                 source = source,
-                frost = settled && floatingVisible,
+                frost = settled && chromeVisible,
                 playButtonModifier = playButtonModifier,
+                interactive = !isImmersive,
                 modifier =
                     Modifier.align(Alignment.BottomCenter)
                         .padding(bottom = Spacing.medium)
@@ -520,6 +762,139 @@ private fun SidePanel(
         }
     }
 }
+
+/**
+ * Subtle song header shown at the top of centered fullscreen lyrics when [ImmersiveLyricsInfo.Top]
+ * is active. Tapping either the header or the exit button returns to the normal player view.
+ */
+@Composable
+private fun ImmersiveTopHeader(
+    track: Track,
+    onExitFullscreen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier =
+            modifier
+                .clip(MaterialTheme.shapes.large)
+                .clickable(
+                    interactionSource = null,
+                    indication = null,
+                    onClick = onExitFullscreen,
+                ),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TrackArtwork(
+            track = track,
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.size(TopHeaderArtworkSize),
+        )
+        Column(Modifier.weight(1f)) {
+            TrackLine(track) { shown ->
+                Text(
+                    shown.title,
+                    style = TrackNameDefaults.barTitleStyle,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
+                )
+            }
+            TrackLine(track, follows = true) { shown ->
+                Text(
+                    shown.artist ?: stringResource(CoreUiR.string.unknown_artist),
+                    style = TrackNameDefaults.barArtistStyle,
+                    color = TrackNameDefaults.artistColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        IconButton(onClick = onExitFullscreen, shapes = IconButtonDefaults.shapes()) {
+            Icon(
+                Icons.Rounded.FullscreenExit,
+                contentDescription = stringResource(R.string.exit_fullscreen),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
+ * Overflow menu for the wide player's top bar: full-screen lyrics layout choices as a selectable
+ * group, plus "Edit tags" in a second group on compact landscape where [SecondaryControls] is
+ * hidden.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SidePanelOptionsMenuButton(
+    selected: ImmersiveLyricsInfo,
+    showEdit: Boolean,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    onSelectLayout: (ImmersiveLyricsInfo) -> Unit,
+    onEdit: () -> Unit,
+) {
+    val groupCount = if (showEdit) 2 else 1
+    Box {
+        IconButton(onClick = { onExpandedChange(true) }, shapes = IconButtonDefaults.shapes()) {
+            Icon(
+                Icons.Rounded.MoreVert,
+                contentDescription = stringResource(CoreUiR.string.more_options),
+            )
+        }
+        PopupMenu(expanded = expanded, onDismissRequest = { onExpandedChange(false) }) {
+            PopupMenuGroup(index = 0, count = groupCount) {
+                val entries = ImmersiveLyricsInfo.entries
+                entries.forEachIndexed { index, option ->
+                    SelectableDropdownMenuItem(
+                        selected = option == selected,
+                        onClick = {
+                            onExpandedChange(false)
+                            onSelectLayout(option)
+                        },
+                        text = { Text(stringResource(option.labelRes)) },
+                        shapes = MenuDefaults.itemShape(index, entries.size),
+                        leadingIcon = { Icon(option.icon, contentDescription = null) },
+                        selectedLeadingIcon = {
+                            Icon(Icons.Rounded.Check, contentDescription = null)
+                        },
+                    )
+                }
+            }
+            if (showEdit) {
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                PopupMenuGroup(index = 1, count = groupCount) {
+                    DropdownMenuItem(
+                        onClick = {
+                            onExpandedChange(false)
+                            onEdit()
+                        },
+                        text = { Text(stringResource(CoreUiR.string.edit_tags)) },
+                        shape = MenuDefaults.itemShape(0, 1).shape,
+                        leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val ImmersiveLyricsInfo.labelRes: Int
+    get() =
+        when (this) {
+            ImmersiveLyricsInfo.Side -> CoreUiR.string.immersive_info_side
+            ImmersiveLyricsInfo.Top -> CoreUiR.string.immersive_info_top
+            ImmersiveLyricsInfo.Hidden -> CoreUiR.string.immersive_info_hidden
+        }
+
+private val ImmersiveLyricsInfo.icon: ImageVector
+    get() =
+        when (this) {
+            ImmersiveLyricsInfo.Side -> Icons.Rounded.ViewColumn
+            ImmersiveLyricsInfo.Top -> Icons.Rounded.ViewAgenda
+            ImmersiveLyricsInfo.Hidden -> Icons.Rounded.Lyrics
+        }
 
 @Composable
 private fun UpNextPane(
@@ -562,6 +937,8 @@ private fun UpNextPane(
  *
  * @param frost whether to frost it now; otherwise it is its container color, solid
  * @param showSecondary whether to include shuffle and repeat buttons (omitted on narrow portrait)
+ * @param interactive false while dissolved out in immersive mode so taps cannot trigger hidden
+ *   controls
  */
 @Composable
 internal fun FloatingControls(
@@ -573,6 +950,7 @@ internal fun FloatingControls(
     playButtonModifier: Modifier,
     modifier: Modifier = Modifier,
     showSecondary: Boolean = true,
+    interactive: Boolean = true,
 ) {
     val container = MaterialTheme.colorScheme.surfaceContainerHigh
     val shape = MaterialTheme.shapes.extraLarge
@@ -594,17 +972,20 @@ internal fun FloatingControls(
         horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = player::skipToPrevious, shapes = IconButtonDefaults.shapes()) {
+        IconButton(
+            onClick = { if (interactive) player.skipToPrevious() },
+            shapes = IconButtonDefaults.shapes(),
+        ) {
             Icon(Icons.Rounded.SkipPrevious, stringResource(R.string.previous))
         }
         PlayPauseButton(
             isPlaying = playback.isPlaying,
-            onToggle = player::togglePlayPause,
+            onToggle = { if (interactive) player.togglePlayPause() },
             // The sheet's modifier first: it is what sizes the button on the way here.
             modifier = playButtonModifier.size(PlayPauseButtonDefaults.CompactSize),
         )
         IconButton(
-            onClick = player::skipToNext,
+            onClick = { if (interactive) player.skipToNext() },
             enabled = playback.hasNext,
             shapes = IconButtonDefaults.shapes(),
         ) {
@@ -616,6 +997,7 @@ internal fun FloatingControls(
             onSeek = player::seekTo,
             modifier = Modifier.weight(1f).padding(horizontal = Spacing.small),
             showTimes = false,
+            interactive = interactive,
         )
         if (showSecondary) {
             ShuffleButton(playback, player)
@@ -632,9 +1014,14 @@ private class StablePadding {
     var end: Dp = 0.dp
 }
 
+private val FullPresence = { 1f }
+
 private const val SONG_COLUMN_WEIGHT = 0.42f
+private const val SIDE_IMMERSIVE_SONG_WEIGHT = 0.38f
+private const val COMPACT_SIDE_IMMERSIVE_SONG_WEIGHT = 0.36f
 private const val SONG_EXIT_SLIDE_FRACTION = 0.28f
 private val SongColumnMaxWidth = 440.dp
+private val SideImmersiveColumnMaxWidth = 360.dp
 
 /** Comfortable max reading width for centered fullscreen lyrics on tablets and desktops. */
 private val ImmersiveReadingMaxWidth = 780.dp
@@ -642,15 +1029,21 @@ private val ImmersiveReadingMaxWidth = 780.dp
 /** Space reserved above queue items so they clear the floating top switcher bar. */
 private val TopBarClearance = 56.dp
 
+/** Space reserved above centered lyrics when the subtle top song header is shown. */
+private val TopHeaderClearance = 64.dp
+private val TopHeaderArtworkSize = 44.dp
+
 /** The room the floating controls take at the bottom of what scrolls beneath them. */
 internal val FloatingControlsClearance = 80.dp
 
 /**
- * In standard wide split mode, `headlineLargeEmphasized` (32 sp) is drawn at 0.88x (~28 sp) and
- * glides smoothly to 1.0x (32 sp) as the screen enters fullscreen without re-measuring any text.
+ * Split modes draw below 1.0x and glide smoothly toward 1.0x in fullscreen without re-measuring any
+ * text or overflowing the lyrics column width.
  */
 private const val SPLIT_TEXT_SCALE = 0.88f
-private const val COMPACT_IMMERSIVE_SCALE = 1.06f
+private const val SIDE_IMMERSIVE_TEXT_SCALE = 0.94f
+private const val COMPACT_SPLIT_TEXT_SCALE = 0.92f
+private const val COMPACT_SIDE_IMMERSIVE_SCALE = 0.96f
 
 /**
  * How much of the controls' container covers what they float over: less than a bar's default, or

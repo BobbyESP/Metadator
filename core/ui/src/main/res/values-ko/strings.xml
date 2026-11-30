@@ -59,6 +59,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">가사 찾기</string>
+    <string name="immersive_lyrics_info">전체 화면 가사</string>
+    <string name="immersive_info_side">측면</string>
+    <string name="immersive_info_top">상단</string>
+    <string name="immersive_info_hidden">가사만</string>
 
     <!-- Editing a field -->
     <string name="field_changed">변경됨</string>

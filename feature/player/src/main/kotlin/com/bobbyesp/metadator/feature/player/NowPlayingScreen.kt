@@ -178,8 +178,7 @@ internal fun NowPlayingContent(
                 lyrics = lyrics,
                 showLyrics = showingLyrics,
                 onShowLyricsChange = onShowLyricsChange,
-                controlsHidden = portraitImmersive.isImmersive,
-                onWakeControls = portraitImmersive::wake,
+                immersive = portraitImmersive,
                 onFollowingChanged = { following ->
                     lyricsFollowing = following
                     if (!following && portraitImmersive.isImmersive) portraitImmersive.wake()
@@ -209,8 +208,7 @@ private fun NowPlayingScaffold(
     lyrics: TrackLyrics?,
     showLyrics: Boolean,
     onShowLyricsChange: (Boolean) -> Unit,
-    controlsHidden: Boolean,
-    onWakeControls: () -> Unit,
+    immersive: ImmersiveController,
     onFollowingChanged: (Boolean) -> Unit,
     source: BlurSource,
     settled: Boolean,
@@ -222,6 +220,7 @@ private fun NowPlayingScaffold(
     artworkModifier: Modifier,
     playButtonModifier: Modifier,
 ) {
+    val controlsHidden = immersive.isImmersive
     val motion = MaterialTheme.motionScheme
     val hiddenProgress =
         animateFloatAsState(
@@ -258,7 +257,7 @@ private fun NowPlayingScaffold(
                             Row(
                                 modifier =
                                     Modifier.fillMaxWidth()
-                                        .clip(MaterialShapes.Cookie6Sided.toShape())
+                                        .clip(MaterialTheme.shapes.medium)
                                         .clickable(
                                             interactionSource = null,
                                             indication = null,
@@ -347,7 +346,10 @@ private fun NowPlayingScaffold(
             label = "PortraitPlayerView",
         ) { inLyrics ->
             if (inLyrics) {
-                Box(Modifier.fillMaxSize()) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .wakeOnTapWhenImmersive(controller = immersive, enabled = settled)
+                ) {
                     LyricsPane(
                         lyrics = lyrics,
                         playback = playback,
@@ -359,8 +361,9 @@ private fun NowPlayingScaffold(
                             FloatingControlsClearance + padding.calculateBottomPadding(),
                         blurSource = source,
                         settled = settled,
+                        allowLineClick = !controlsHidden,
                         onFollowingChanged = onFollowingChanged,
-                        onBackgroundTap = onWakeControls,
+                        onBackgroundTap = immersive::wake,
                         modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.small),
                     )
                     FloatingControls(
@@ -371,6 +374,7 @@ private fun NowPlayingScaffold(
                         frost = settled && floatingVisible,
                         playButtonModifier = playButtonModifier,
                         showSecondary = false,
+                        interactive = !controlsHidden,
                         modifier =
                             Modifier.align(Alignment.BottomCenter)
                                 .padding(horizontal = Spacing.large, vertical = Spacing.medium)
@@ -543,10 +547,17 @@ internal fun Cover(
  * matters less, not by being made see-through.
  *
  * @param settled whether the sheet is at rest, open, which is when the album first shows
+ * @param albumPresence how much of the album chip is visible, read while drawing (dissolves out in
+ *   immersive side mode so only title and artist stay under the cover)
  */
 @Composable
-internal fun TrackName(track: Track, settled: Boolean) {
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
+internal fun TrackName(
+    track: Track,
+    settled: Boolean,
+    modifier: Modifier = Modifier,
+    albumPresence: () -> Float = DefaultPresence,
+) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
         TrackLine(track) { shown ->
             Text(
                 shown.title,
@@ -573,7 +584,10 @@ internal fun TrackName(track: Track, settled: Boolean) {
         if (album != null) {
             // The chip's place, kept while it is not there.
             Box(
-                modifier = Modifier.padding(top = Spacing.small).height(AssistChipDefaults.Height),
+                modifier =
+                    Modifier.padding(top = Spacing.small)
+                        .height(AssistChipDefaults.Height)
+                        .dissolved(albumPresence),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 RolledIn(album.takeIf { albumArrived }) { shown ->
@@ -583,6 +597,8 @@ internal fun TrackName(track: Track, settled: Boolean) {
         }
     }
 }
+
+private val DefaultPresence = { 1f }
 
 /**
  * One line about the playing song. A new song's comes in from the side through focus, a short way
@@ -669,6 +685,7 @@ internal fun SeekBar(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
     showTimes: Boolean = true,
+    interactive: Boolean = true,
 ) {
     val state = rememberSliderState()
     val progress =
@@ -693,10 +710,12 @@ internal fun SeekBar(
     Column(modifier) {
         Slider(
             state = state,
-            onValueChange = { state.value = it },
+            onValueChange = { if (interactive) state.value = it },
             onValueChangeFinished = {
-                sought = state.value
-                onSeek((state.value * playback.durationMs).toLong())
+                if (interactive) {
+                    sought = state.value
+                    onSeek((state.value * playback.durationMs).toLong())
+                }
             },
             enabled = playback.durationMs > 0,
             track = { slider ->

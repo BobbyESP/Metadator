@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automático</string>
     <string name="blur_light">Ligero</string>
     <string name="blur_off">Desactivado</string>
+    <string name="immersive_lyrics_info_description">Mantén la carátula, el título y el artista junto a la letra, en una cabecera sutil arriba u ocultos en pantalla completa.</string>
 
     <!-- Library -->
     <string name="include_non_music">Grabaciones y otro audio</string>

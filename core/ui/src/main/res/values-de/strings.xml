@@ -60,6 +60,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Songtext suchen</string>
+    <string name="immersive_lyrics_info">Vollbild-Songtext</string>
+    <string name="immersive_info_side">Seitlich</string>
+    <string name="immersive_info_top">Oben</string>
+    <string name="immersive_info_hidden">Nur Text</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Geändert</string>

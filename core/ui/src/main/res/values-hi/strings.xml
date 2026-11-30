@@ -60,6 +60,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">बोल खोजें</string>
+    <string name="immersive_lyrics_info">फ़ुल-स्क्रीन बोल</string>
+    <string name="immersive_info_side">किनारे</string>
+    <string name="immersive_info_top">शीर्ष</string>
+    <string name="immersive_info_hidden">केवल बोल</string>
 
     <!-- Editing a field -->
     <string name="field_changed">बदला गया</string>

@@ -40,6 +40,7 @@
     <string name="blur_automatic">自動</string>
     <string name="blur_light">弱</string>
     <string name="blur_off">オフ</string>
+    <string name="immersive_lyrics_info_description">全画面表示でアートワーク、曲名、アーティストを歌詞の横に表示するか、上部の控えめなヘッダーに表示するか、非表示にするかを選びます。</string>
 
     <!-- Library -->
     <string name="include_non_music">録音とその他の音声</string>

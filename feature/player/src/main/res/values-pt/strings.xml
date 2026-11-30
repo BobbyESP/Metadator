@@ -21,5 +21,6 @@
     <string name="lyrics_unreadable_description">Não foi possível abrir o arquivo.</string>
     <string name="back_to_current_line">Voltar para a linha atual</string>
     <string name="enter_fullscreen">Tela cheia</string>
+    <string name="exit_fullscreen">Sair da tela cheia</string>
     <string name="hide_lyrics">Ocultar letra</string>
 </resources>

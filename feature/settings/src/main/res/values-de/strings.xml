@@ -40,6 +40,7 @@
     <string name="blur_automatic">Automatisch</string>
     <string name="blur_light">Leicht</string>
     <string name="blur_off">Aus</string>
+    <string name="immersive_lyrics_info_description">Cover, Titel und Interpret im Vollbild neben dem Songtext, dezent oben oder ausgeblendet anzeigen.</string>
 
     <!-- Library -->
     <string name="include_non_music">Aufnahmen und andere Audiodateien</string>

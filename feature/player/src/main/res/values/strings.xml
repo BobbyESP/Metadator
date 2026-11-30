@@ -21,5 +21,6 @@
     <string name="lyrics_unreadable_description">The file could not be opened.</string>
     <string name="back_to_current_line">Back to the current line</string>
     <string name="enter_fullscreen">Full screen</string>
+    <string name="exit_fullscreen">Exit full screen</string>
     <string name="hide_lyrics">Hide lyrics</string>
 </resources>

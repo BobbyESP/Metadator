@@ -61,6 +61,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Buscar letra</string>
+    <string name="immersive_lyrics_info">Letra em tela cheia</string>
+    <string name="immersive_info_side">Lateral</string>
+    <string name="immersive_info_top">Topo</string>
+    <string name="immersive_info_hidden">Só letra</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Alterado</string>

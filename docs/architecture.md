@@ -459,7 +459,13 @@ the batch's for a selection of songs (below).
 - `LyricsPane`: the line being sung comes forward (opacity, scale and the primary color, with an
   effects spec) and the list scrolls it to a third of the way down, also with an effects spec so it
   never bounces. Scrolling by hand stops that until the user asks to go back or leaves the list
-  alone for a while. Tapping a line plays from it.
+  alone for a while. Tapping a line plays from it while controls are visible; while immersive mode
+  is active, tapping anywhere on screen wakes controls without seeking, and scrolling or pressing
+  the exit button or header also exits.
+- Full-screen lyrics (`ImmersiveLyricsInfo`, persisted in `UserSettings.immersiveLyricsInfo`,
+  switchable from the player's top bar and *Settings → Appearance*): choose whether the cover,
+  title and artist stay vertically centered beside the lyrics (`Side`), appear in a subtle header
+  above centered lyrics (`Top`), or hide completely (`Hidden`).
 - Where words are timed, the line is drawn by hand from its `TextLayoutResult`, a word at a time:
   in the primary color up to the word being sung and through it in step with it, with a soft edge.
   Each word rises a little as it is sung and stays up, and glows while it is sung and shortly

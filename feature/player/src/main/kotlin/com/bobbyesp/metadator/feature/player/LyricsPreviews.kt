@@ -9,6 +9,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorTheme
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.ThemeMode
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
@@ -58,7 +59,47 @@ private fun WideSplitLyricsLightPreview() {
     }
 }
 
-@Preview(name = "Tablet Immersive Fullscreen", device = Devices.TABLET, showBackground = true)
+@Preview(name = "Tablet Immersive Side", device = Devices.TABLET, showBackground = true)
+@Composable
+private fun WideImmersiveSidePreview() {
+    PreviewShell(dark = true) {
+        NowPlayingWideContent(
+            track = SampleTrack,
+            playback = SamplePlayback,
+            positionMs = { PREVIEW_POSITION_MS },
+            player = PreviewPlayerController,
+            lyrics = SampleLyrics,
+            compact = false,
+            settled = true,
+            immersiveLyricsInfo = ImmersiveLyricsInfo.Side,
+            initialImmersive = true,
+            onClose = {},
+            onEdit = {},
+        )
+    }
+}
+
+@Preview(name = "Tablet Immersive Top Header", device = Devices.TABLET, showBackground = true)
+@Composable
+private fun WideImmersiveTopPreview() {
+    PreviewShell(dark = true) {
+        NowPlayingWideContent(
+            track = SampleTrack,
+            playback = SamplePlayback,
+            positionMs = { PREVIEW_POSITION_MS },
+            player = PreviewPlayerController,
+            lyrics = SampleLyrics,
+            compact = false,
+            settled = true,
+            immersiveLyricsInfo = ImmersiveLyricsInfo.Top,
+            initialImmersive = true,
+            onClose = {},
+            onEdit = {},
+        )
+    }
+}
+
+@Preview(name = "Tablet Immersive Lyrics Only", device = Devices.TABLET, showBackground = true)
 @Composable
 private fun WideImmersiveLyricsPreview() {
     PreviewShell(dark = true) {
@@ -70,6 +111,7 @@ private fun WideImmersiveLyricsPreview() {
             lyrics = SampleLyrics,
             compact = false,
             settled = true,
+            immersiveLyricsInfo = ImmersiveLyricsInfo.Hidden,
             initialImmersive = true,
             onClose = {},
             onEdit = {},

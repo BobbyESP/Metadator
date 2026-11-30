@@ -33,6 +33,8 @@ data class UserSettings(
     val showUnsupportedFormats: Boolean = false,
     /** The file name, extension included, under each song, to tell apart songs with no tags. */
     val showFileNames: Boolean = false,
+    /** Whether and where the song's cover, title and artist stay visible in fullscreen lyrics. */
+    val immersiveLyricsInfo: ImmersiveLyricsInfo = ImmersiveLyricsInfo.Side,
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */
@@ -89,4 +91,16 @@ enum class BlurPreference {
 
     /** Nothing blurs; surfaces are solid. */
     Off,
+}
+
+/** Whether and where song info (artwork, title, artist) stays visible in fullscreen lyrics mode. */
+enum class ImmersiveLyricsInfo {
+    /** Artwork, title and artist stacked on the left beside the lyrics. */
+    Side,
+
+    /** Compact artwork, title and artist header above the lyrics. */
+    Top,
+
+    /** Lyrics only, with no song info shown. */
+    Hidden,
 }

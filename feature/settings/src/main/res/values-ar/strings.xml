@@ -40,6 +40,7 @@
     <string name="blur_automatic">تلقائي</string>
     <string name="blur_light">خفيف</string>
     <string name="blur_off">إيقاف</string>
+    <string name="immersive_lyrics_info_description">أبقِ الغلاف والعنوان والفنان بجانب الكلمات، أو في شريط علوي هادئ، أو أخفِها في وضع ملء الشاشة.</string>
 
     <!-- Library -->
     <string name="include_non_music">التسجيلات وملفات صوتية أخرى</string>

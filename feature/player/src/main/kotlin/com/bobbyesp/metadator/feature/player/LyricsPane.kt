@@ -87,6 +87,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
@@ -95,6 +96,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.LocalDarkTheme
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.designsystem.theme.resizedTo
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
@@ -122,6 +124,8 @@ import kotlinx.coroutines.flow.collectLatest
  * @param settled whether the player sheet is at rest, open (Haze frost activates only at rest)
  * @param textScale optional Draw-phase zoom factor for silky transitions between split and
  *   fullscreen typography without re-measuring every line
+ * @param allowLineClick whether tapping a timed lyric line seeks to it (disabled while immersive so
+ *   tapping anywhere wakes controls instead of jumping in the song)
  * @param onFollowingChanged notified when the user starts or stops manually scrolling the lyrics
  * @param onBackgroundTap called when the user taps empty space around the lyrics (e.g. to wake
  *   hidden fullscreen controls)
@@ -141,6 +145,7 @@ internal fun LyricsPane(
     blurSource: BlurSource? = null,
     settled: Boolean = true,
     textScale: () -> Float = DefaultTextScale,
+    allowLineClick: Boolean = true,
     onFollowingChanged: (Boolean) -> Unit = {},
     onBackgroundTap: (() -> Unit)? = null,
 ) {
@@ -197,6 +202,7 @@ internal fun LyricsPane(
                                 blurSource = blurSource,
                                 settled = settled,
                                 textScale = textScale,
+                                allowLineClick = allowLineClick,
                                 onFollowingChanged = onFollowingChanged,
                                 onBackgroundTap = onBackgroundTap,
                             )
@@ -280,6 +286,7 @@ private fun SyncedLyrics(
     blurSource: BlurSource?,
     settled: Boolean,
     textScale: () -> Float,
+    allowLineClick: Boolean,
     onFollowingChanged: (Boolean) -> Unit,
     onBackgroundTap: (() -> Unit)?,
 ) {
@@ -387,11 +394,20 @@ private fun SyncedLyrics(
         }
     }
 
+    // Measure at the active (larger) font size and scale down while inactive so long lines already
+    // wrap at their active line breaks and never re-wrap, clip horizontally, or jump height
+    // mid-animation.
+    val typography = MaterialTheme.typography
     val style =
-        when (displayMode) {
-            LyricsDisplayMode.Compact -> MaterialTheme.typography.headlineSmallEmphasized
-            LyricsDisplayMode.Standard -> MaterialTheme.typography.headlineMediumEmphasized
-            LyricsDisplayMode.Immersive -> MaterialTheme.typography.headlineLargeEmphasized
+        remember(displayMode, typography) {
+            when (displayMode) {
+                LyricsDisplayMode.Compact ->
+                    typography.headlineSmallEmphasized.resizedTo(COMPACT_ACTIVE_SIZE)
+                LyricsDisplayMode.Standard ->
+                    typography.headlineMediumEmphasized.resizedTo(STANDARD_ACTIVE_SIZE)
+                LyricsDisplayMode.Immersive ->
+                    typography.headlineLargeEmphasized.resizedTo(IMMERSIVE_ACTIVE_SIZE)
+            }
         }
     val itemSpacing =
         when (displayMode) {
@@ -400,7 +416,11 @@ private fun SyncedLyrics(
             LyricsDisplayMode.Immersive -> Spacing.medium
         }
     val restScale =
-        if (displayMode == LyricsDisplayMode.Compact) COMPACT_REST_SCALE else STANDARD_REST_SCALE
+        when (displayMode) {
+            LyricsDisplayMode.Compact -> COMPACT_REST_SCALE
+            LyricsDisplayMode.Standard -> STANDARD_REST_SCALE
+            LyricsDisplayMode.Immersive -> IMMERSIVE_REST_SCALE
+        }
     val density = LocalDensity.current
     val viewportHeightDp = with(density) { viewportHeightPx.toDp() }
 
@@ -461,6 +481,7 @@ private fun SyncedLyrics(
                             measurer = measurer,
                             motion = motion,
                             textScale = textScale,
+                            allowClick = allowLineClick,
                             onClick = {
                                 following = true
                                 onSeek(slot.line.startMs)
@@ -582,6 +603,7 @@ private fun LyricLine(
     measurer: TextMeasurer,
     motion: MotionScheme,
     textScale: () -> Float,
+    allowClick: Boolean,
     onClick: () -> Unit,
 ) {
     val isWordByWord = line.words.isNotEmpty()
@@ -662,6 +684,16 @@ private fun LyricLine(
         },
         modifier =
             Modifier.fillMaxWidth()
+                // No ripple: tactile scale feedback + jumping the song there is the response.
+                .clickable(
+                    enabled = allowClick,
+                    interactionSource = interactions,
+                    indication = null,
+                    onClick = onClick,
+                )
+                // Pad before scaling so TransformOrigin(0f, 0.5f) sits at the text's exact leading
+                // edge and lines never wobble horizontally as they grow into focus.
+                .padding(horizontal = Spacing.large, vertical = Spacing.small)
                 .graphicsLayer {
                     val rawFocus = focus.value
                     // Keep alpha at 1f while active or settling so bloom never gets double-alpha
@@ -669,7 +701,7 @@ private fun LyricLine(
                     // bloom and modulate cleanly in a single pass.
                     alpha = if (active || rawFocus > FOCUS_EPSILON) 1f else restAlpha.value
                     val scale =
-                        lerp(restScale, 1f, rawFocus.coerceIn(0f, 1.05f)) *
+                        lerp(restScale, 1f, rawFocus.coerceIn(0f, 1.03f)) *
                             textScale() *
                             pressScale.value
                     scaleX = scale
@@ -679,13 +711,6 @@ private fun LyricLine(
                     transformOrigin = TransformOrigin(0f, 0.5f)
                 }
                 .outOfFocus(bounded = false, radius = blurRadius)
-                // No ripple: tactile scale feedback + jumping the song there is the response.
-                .clickable(
-                    interactionSource = interactions,
-                    indication = null,
-                    onClick = onClick,
-                )
-                .padding(horizontal = Spacing.large, vertical = Spacing.medium)
                 .drawWithContent {
                     val measured = layout
                     val f = focus.value.coerceIn(0f, 1f)
@@ -1576,9 +1601,15 @@ private const val MAX_WAVE_JUMP_FRACTION = 0.9f
 /** Threshold below which a settling line hands rendering cleanly back to resting [Text]. */
 private const val FOCUS_EPSILON = 0.001f
 
+/** Active lyric font sizes; inactive lines scale down from these so line wrapping stays stable. */
+private val COMPACT_ACTIVE_SIZE = 28.sp
+private val STANDARD_ACTIVE_SIZE = 32.sp
+private val IMMERSIVE_ACTIVE_SIZE = 37.sp
+
 /** Out-of-focus lines step back in scale; pressed lines dip gently for tactile feedback. */
-private const val COMPACT_REST_SCALE = 0.92f
-private const val STANDARD_REST_SCALE = 0.89f
+private const val COMPACT_REST_SCALE = 0.80f
+private const val STANDARD_REST_SCALE = 0.78f
+private const val IMMERSIVE_REST_SCALE = 0.77f
 private const val PRESSED_LINE_SCALE = 0.97f
 
 /** The part of the line in focus that has not been sung yet. */

@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
@@ -87,7 +88,11 @@ fun PopupMenuGroup(index: Int = 0, count: Int = 1, content: @Composable ColumnSc
     val shapes = MenuDefaults.groupShape(index, count)
     val backdrop = LocalBackdropSource.current
     if (backdrop == null) {
-        DropdownMenuGroup(shapes = shapes, content = content)
+        DropdownMenuGroup(
+            shapes = shapes,
+            contentPadding = MenuGroupContentPadding,
+            content = content,
+        )
         return
     }
     // The frost goes around the group, because the group's own modifier lands inside its
@@ -112,10 +117,17 @@ fun PopupMenuGroup(index: Int = 0, count: Int = 1, content: @Composable ColumnSc
             shapes = MenuGroupShapes(shape = shape, inactiveShape = shape),
             containerColor = Color.Transparent,
             shadowElevation = 0.dp,
+            contentPadding = MenuGroupContentPadding,
             content = content,
         )
     }
 }
+
+/**
+ * Matches the 4 dp horizontal inset Material's expressive menu items apply around their pills so
+ * the first and last items sit as far from the top and bottom of the group as from its sides.
+ */
+private val MenuGroupContentPadding = PaddingValues(vertical = 4.dp)
 
 /** A menu of plain actions. Choosing one closes the menu first, so it never outlives its screen. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

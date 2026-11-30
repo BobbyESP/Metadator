@@ -62,6 +62,10 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Find lyrics</string>
+    <string name="immersive_lyrics_info">Full-screen lyrics</string>
+    <string name="immersive_info_side">Side</string>
+    <string name="immersive_info_top">Top</string>
+    <string name="immersive_info_hidden">Lyrics only</string>
 
     <!-- Editing a field -->
     <string name="field_changed">Changed</string>
