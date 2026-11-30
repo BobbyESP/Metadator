@@ -316,6 +316,12 @@ drops the rest of Media3; a new container is one more line there. `Media3PlayerC
 connects to it on first use and exposes a `StateFlow<PlaybackState>`. It is driven from the main
 thread, as Media3 requires.
 
+The queue is not kept once the process dies, but what can start the service outlives it: the play
+button of a paused notification, and up to Android 11 a headset's. Such a start finds nothing to
+play, so Media3 would never call `startForeground`, which Android punishes with a crash. The service
+refuses it a session instead, and Media3 then goes to the foreground and stops it at once. Playback
+resumption (`onPlaybackResumption`) is not implemented, so the button does nothing.
+
 Shuffle is an order of the queue. ExoPlayer's shuffle mode keeps its random order to itself, so
 the queue shown would not be the one played; `QueueShuffler`, in the service, gives the player an
 order that shuffles nothing and, when the mode turns on, puts the items themselves in one random
