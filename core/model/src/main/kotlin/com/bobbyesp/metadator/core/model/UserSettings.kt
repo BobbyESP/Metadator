@@ -35,6 +35,8 @@ data class UserSettings(
     val showFileNames: Boolean = false,
     /** Whether and where the song's cover, title and artist stay visible in fullscreen lyrics. */
     val immersiveLyricsInfo: ImmersiveLyricsInfo = ImmersiveLyricsInfo.Side,
+    /** Whether how the app is used is reported, in the builds that can. */
+    val shareUsageData: Boolean = true,
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */

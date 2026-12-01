@@ -24,8 +24,8 @@ sealed interface TrackLyrics {
 
 /**
  * The lyrics embedded in a file, for the player. Only what the file has: nothing is looked up
- * online from here, since nothing leaves the device unless the user asks, and that is the editor's
- * "Find lyrics".
+ * online from here, since nothing about a song is sent unless the user asks, and that is the
+ * editor's "Find lyrics".
  */
 class LoadLyricsUseCase(
     private val reader: TagReader,

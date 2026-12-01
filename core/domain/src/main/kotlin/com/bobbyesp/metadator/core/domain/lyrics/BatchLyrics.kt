@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.domain.lyrics
 
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
+import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.lyrics.api.Lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
@@ -263,9 +264,14 @@ class FindBatchLyricsUseCase(
  * per file, only the lyrics field changed, every file undoable. Entries without lyrics to write are
  * left out.
  */
-fun BatchRunner.startWritingLyrics(entries: List<LyricsEntry>) {
+fun BatchRunner.startWritingLyrics(
+    entries: List<LyricsEntry>,
+    onFinished: (BatchProgress) -> Unit = {},
+) {
     val writes = entries.mapNotNull { entry ->
         entry.found?.let { entry.target.item to it.lyrics.tagFields() }
     }
-    start(writes.map { it.first }) { index, _, _ -> TagChanges(fields = writes[index].second) }
+    start(writes.map { it.first }, onFinished) { index, _, _ ->
+        TagChanges(fields = writes[index].second)
+    }
 }

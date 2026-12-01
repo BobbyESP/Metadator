@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -122,19 +123,24 @@ class BatchRunner(
     val isRunning: Boolean
         get() = job?.isCompleted == false
 
-    /** [finalize] adjusts each file's changes just before writing, e.g. for multi-value mode. */
+    /**
+     * [finalize] adjusts each file's changes just before writing, e.g. for multi-value mode.
+     * [onFinished] is told how the batch ended, even if its screen is gone by then.
+     */
     fun start(
         items: List<BatchItem>,
         edit: BatchEdit,
+        onFinished: (BatchProgress) -> Unit = {},
         finalize: (TagChanges) -> TagChanges = { it },
     ) =
-        start(items) { index, item, snapshot ->
+        start(items, onFinished) { index, item, snapshot ->
             finalize(edit.changesFor(item, index, items.size, snapshot))
         }
 
     /** For a batch whose files each get their own changes, such as the lyrics found for them. */
     fun start(
         items: List<BatchItem>,
+        onFinished: (BatchProgress) -> Unit = {},
         changesFor: (index: Int, item: BatchItem, snapshot: TagSnapshot) -> TagChanges,
     ) {
         if (isRunning) return
@@ -156,13 +162,15 @@ class BatchRunner(
                     }
                 }
                 .also { launched ->
-                    launched.invokeOnCompletion { _progress.update { it?.copy(isRunning = false) } }
+                    launched.invokeOnCompletion {
+                        _progress.updateAndGet { it?.copy(isRunning = false) }?.let(onFinished)
+                    }
                 }
     }
 
     fun cancel() {
-        job?.cancel()
         _progress.update { it?.copy(wasCancelled = true) }
+        job?.cancel()
     }
 
     fun clear() {
