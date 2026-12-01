@@ -46,7 +46,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">आपका संगीत, बदलाव के लिए तैयार</string>
-    <string name="permission_description">आपका संगीत दिखाने के लिए Metadator को उसे देखने की अनुमति चाहिए। आपके डिवाइस से कुछ भी बाहर नहीं जाता, और जब तक आप सेव नहीं करते, कोई फ़ाइल नहीं बदलती।</string>
+    <string name="permission_description">आपका संगीत दिखाने के लिए Metadator को उसे देखने की अनुमति चाहिए। आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं, और जब तक आप सेव नहीं करते, कोई फ़ाइल नहीं बदलती।</string>
     <string name="permission_grant">ऐक्सेस की अनुमति दें</string>
     <string name="permission_denied_description">आपके संगीत का ऐक्सेस बंद कर दिया गया है। इसे ऐप्लिकेशन की सेटिंग में चालू किया जा सकता है या इसके बिना कोई एक फ़ाइल खोली जा सकती है।</string>
     <string name="permission_open_settings">सेटिंग खोलें</string>

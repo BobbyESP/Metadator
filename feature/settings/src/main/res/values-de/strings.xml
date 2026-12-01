@@ -83,6 +83,11 @@
     <string name="provider_deezer_description">Großer Katalog kommerzieller Veröffentlichungen, Cover bis 1000 px</string>
     <string name="provider_other_description">Online-Metadaten</string>
 
+    <!-- Privacy -->
+    <string name="privacy">Datenschutz</string>
+    <string name="share_usage_data">Nutzungsdaten teilen</string>
+    <string name="share_usage_data_description">Welche Funktionen du nutzt und was fehlschlägt, um zu wissen, was verbessert werden kann. Niemals deine Songs, ihre Tags, Dateinamen oder Suchanfragen.</string>
+
     <!-- About -->
     <string name="version">Version %1$s</string>
     <string name="source_code">Quellcode</string>

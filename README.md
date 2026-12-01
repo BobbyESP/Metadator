@@ -37,8 +37,8 @@ and synced lyrics, and fix whole albums at once.
 
 Most tag editors either lose data or send your library somewhere else. Metadator does neither.
 
-- **Your files stay yours.** Everything happens on your device. Only a song's title, artist and
-  album leave it, and only when you search for metadata or lyrics.
+- **Your files stay yours.** They are read and edited on your device. Only a song's title, artist,
+  album and length are sent anywhere, and only when you search for metadata or lyrics.
 - **Nothing gets lost.** Metadator writes only the fields you changed, keeps every other tag and
   picture, backs the file up first, and lets you undo any save.
 - **Fast on a whole library.** Fix one song or a hundred: set an album artist or a cover for a whole
@@ -77,15 +77,23 @@ Metadator reads and writes everything [TagLib](https://taglib.org) supports:
 - **[Google Play](https://play.google.com/store/apps/details?id=com.bobbyesp.metadator)**: automatic
   updates.
 - **[GitHub releases](https://github.com/BobbyESP/Metadator/releases/latest)**: the FOSS build, with
-  no Google services and no crash reporting.
+  no Google services, no crash reports and no usage data.
 
 Metadator needs Android 8.0 or newer.
 
 ## Privacy
 
-Metadator works on your device. The only thing that leaves it is a song's title, artist and album
-when you search for metadata or lyrics, sent to the source you search. The Google Play build sends
-anonymous crash reports; the FOSS build sends nothing. No accounts, no ads, no analytics.
+Your files never leave your device. Of your music, only a song's title, artist, album and length
+are sent, to the source you search, when you search for metadata or lyrics. No accounts and no ads.
+
+- **The FOSS build** sends nothing else.
+- **The Google Play build** also sends crash reports (Firebase Crashlytics) and usage data (Google
+  Analytics for Firebase): which features are used, what fails, and your library's size and formats
+  in broad ranges. It never includes your songs, their tags, file or folder names, or what you search
+  for; [every event is listed here](docs/analytics.md). Google ties usage data to an identifier of
+  the installation and, where the device allows it, to its advertising ID, and adds general
+  information such as the device model and the country. It is on by default: turn it off in
+  *Settings → Share usage data*.
 
 ## FAQ
 

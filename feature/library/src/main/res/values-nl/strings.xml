@@ -46,7 +46,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">Je muziek, klaar om te bewerken</string>
-    <string name="permission_description">Metadator moet je muziek kunnen zien om die te tonen. Niets verlaat je apparaat en geen bestand verandert totdat je het opslaat.</string>
+    <string name="permission_description">Metadator moet je muziek kunnen zien om die te tonen. Je bestanden verlaten nooit je apparaat en geen ervan verandert totdat je het opslaat.</string>
     <string name="permission_grant">Toegang toestaan</string>
     <string name="permission_denied_description">De toegang tot je muziek is uitgeschakeld. Je kunt die inschakelen in de instellingen van de app, of zonder toegang één bestand openen.</string>
     <string name="permission_open_settings">Instellingen openen</string>

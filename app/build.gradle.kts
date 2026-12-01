@@ -3,8 +3,8 @@ plugins {
     id("metadator.android.compose")
 }
 
-// Firebase (crash reports) only where its configuration is: a FOSS build, or a fork without the
-// file, builds and runs without it.
+// Firebase (analytics and crash reports) only where its configuration is: a FOSS build, or a fork
+// without the file, builds and runs without it.
 val hasGoogleServices =
     file("google-services.json").exists() || file("src/playstore/google-services.json").exists()
 
@@ -107,7 +107,7 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
 
     "playstoreImplementation"(platform(libs.firebase.bom))
-    "playstoreImplementation"(libs.firebase.analytics)
+    "playstoreImplementation"(project(":analytics:firebase"))
     "playstoreImplementation"(libs.firebase.crashlytics)
     "playstoreImplementation"(libs.play.review)
 

@@ -54,7 +54,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">موسيقاك جاهزة للتعديل</string>
-    <string name="permission_description">يحتاج Metadator إلى الوصول إلى موسيقاك لعرضها. لا شيء يغادر جهازك، ولا يتغيّر أي ملف إلى أن تحفظه.</string>
+    <string name="permission_description">يحتاج Metadator إلى الوصول إلى موسيقاك لعرضها. ملفاتك لا تغادر جهازك أبدًا، ولا يتغيّر أي ملف إلى أن تحفظه.</string>
     <string name="permission_grant">السماح بالوصول</string>
     <string name="permission_denied_description">تم إيقاف الوصول إلى موسيقاك. يمكنك تفعيله من إعدادات التطبيق، أو فتح ملف واحد بدونه.</string>
     <string name="permission_open_settings">فتح الإعدادات</string>

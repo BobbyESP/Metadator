@@ -25,6 +25,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.bobbyesp.metadator.analytics.api.Analytics
+import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.CollectionType
@@ -52,17 +55,23 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         val viewModel: LibraryViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         ShowMessages(viewModel.messages)
-        val openFile = rememberOpenFileLauncher { uri -> navigator.goTo(Editor(uri.toString())) }
+        val openFile = rememberOpenFileLauncher { uri ->
+            navigator.goTo(Editor(uri.toString(), Source.FilePicker))
+        }
 
         LibraryScreen(
             state = state,
             onIntent = viewModel::onIntent,
-            onOpenTrack = { navigator.goTo(Editor(it.ref.uri)) },
+            onOpenTrack = { navigator.goTo(Editor(it.ref.uri, Source.Library)) },
             onOpenCollection = { collection ->
                 navigator.goTo(Collection(collection.type, collection.key, collection.title))
             },
-            onEditTracks = { tracks -> navigator.goTo(BatchEditor(tracks.map { it.ref.uri })) },
-            onFindLyrics = { tracks -> navigator.goTo(BatchLyrics(tracks.map { it.ref.uri })) },
+            onEditTracks = { tracks ->
+                navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, Source.Selection))
+            },
+            onFindLyrics = { tracks ->
+                navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }, Source.Selection))
+            },
             onOpenSettings = { navigator.goTo(Settings) },
             onOpenLibrarySettings = { navigator.goTo(LibrarySettings) },
             onOpenFile = { openFile.launch(arrayOf("audio/*")) },
@@ -76,6 +85,13 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         val state by viewModel.state.collectAsStateWithLifecycle()
         LaunchedEffect(Unit) { viewModel.onIntent(LibraryIntent.Start) }
         val player: PlayerController = koinInject()
+        val analytics: Analytics = koinInject()
+        val source =
+            when (key.type) {
+                CollectionType.Album -> Source.Album
+                CollectionType.Artist -> Source.Artist
+                CollectionType.Folder -> Source.Folder
+            }
 
         val collections =
             when (key.type) {
@@ -94,13 +110,16 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             showFileNames = state.showFileNames,
             showBack = true,
             onBack = navigator::goBack,
-            onOpenTrack = { navigator.goTo(Editor(it.ref.uri)) },
-            onPlay = { tracks, index, shuffle -> player.play(tracks, index, shuffle) },
+            onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
+            onPlay = { tracks, index, shuffle ->
+                player.play(tracks, index, shuffle)
+                analytics.log(AnalyticsEvent.PlaybackStart(source, tracks.size, shuffle))
+            },
             onEditAll = { tracks: List<Track> ->
-                navigator.goTo(BatchEditor(tracks.map { it.ref.uri }))
+                navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, source))
             },
             onFindLyrics = { tracks: List<Track> ->
-                navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }))
+                navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }, source))
             },
         )
     }

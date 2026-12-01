@@ -19,12 +19,14 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.bobbyesp.metadator.analytics.api.PermissionResult
 
 /** The permission that lets the app list audio files. */
 internal val AudioPermission: String =
@@ -40,6 +42,13 @@ internal enum class PermissionStatus {
     /** Refused for good: only the app's settings page can grant it now. */
     PermanentlyDenied,
 }
+
+internal fun PermissionStatus.reported(): PermissionResult =
+    when (this) {
+        PermissionStatus.Granted -> PermissionResult.Granted
+        PermissionStatus.Askable -> PermissionResult.Denied
+        PermissionStatus.PermanentlyDenied -> PermissionResult.Blocked
+    }
 
 @Stable
 internal class AudioPermissionState(
@@ -59,7 +68,10 @@ internal class AudioPermissionState(
  * granted it in the system settings meanwhile.
  */
 @Composable
-internal fun rememberAudioPermissionState(): AudioPermissionState {
+internal fun rememberAudioPermissionState(
+    onAnswer: (PermissionStatus) -> Unit
+): AudioPermissionState {
+    val currentOnAnswer by rememberUpdatedState(onAnswer)
     val context = LocalContext.current
     val activity = LocalActivity.current
     var askedOnce by rememberSaveable { mutableStateOf(false) }
@@ -69,6 +81,7 @@ internal fun rememberAudioPermissionState(): AudioPermissionState {
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             askedOnce = true
             state.status = currentStatus(context, activity, askedOnce)
+            currentOnAnswer(state.status)
         }
     state = remember {
         AudioPermissionState(

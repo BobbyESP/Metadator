@@ -82,6 +82,11 @@
     <string name="provider_deezer_description">市販リリースの大規模なカタログ。カバー画像は最大 1000 px</string>
     <string name="provider_other_description">オンラインのメタデータ</string>
 
+    <!-- Privacy -->
+    <string name="privacy">プライバシー</string>
+    <string name="share_usage_data">使用状況データを共有</string>
+    <string name="share_usage_data_description">使用した機能や発生した問題を、改善に役立てます。曲、タグ、ファイル名、検索内容が含まれることはありません。</string>
+
     <!-- About -->
     <string name="version">バージョン %1$s</string>
     <string name="source_code">ソースコード</string>

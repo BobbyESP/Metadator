@@ -5,8 +5,17 @@ package com.bobbyesp.metadator.feature.library
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.Analytics
+import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.AudioFormat
+import com.bobbyesp.metadator.analytics.api.LibraryFilterKind
+import com.bobbyesp.metadator.analytics.api.LibrarySearchResult
+import com.bobbyesp.metadator.analytics.api.LibrarySortKind
+import com.bobbyesp.metadator.analytics.api.PermissionResult
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
+import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
 import com.bobbyesp.metadator.core.domain.library.LibraryFilter
 import com.bobbyesp.metadator.core.domain.library.LibraryPresenter
 import com.bobbyesp.metadator.core.domain.library.LibrarySnapshot
@@ -21,8 +30,10 @@ import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.player.api.PlayerController
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -72,6 +83,9 @@ data class LibraryState(
 sealed interface LibraryIntent {
     data object Start : LibraryIntent
 
+    /** The user answered the permission prompt. */
+    data class PermissionAnswered(val result: PermissionResult) : LibraryIntent
+
     data class Search(val query: String) : LibraryIntent
 
     data class SelectTab(val tab: LibraryTab) : LibraryIntent
@@ -107,6 +121,8 @@ class LibraryViewModel(
     private val settings: SettingsRepository,
     private val player: PlayerController,
     private val strings: StringProvider,
+    private val analytics: Analytics,
+    private val profiler: LibraryProfiler,
     private val dispatchers: AppDispatchers,
     private val savedState: SavedStateHandle,
 ) :
@@ -130,6 +146,7 @@ class LibraryViewModel(
     private val query = MutableStateFlow(Query(currentState.filter, currentState.sort))
     private val presenter = LibraryPresenter()
     private var observing: Job? = null
+    private var searchReport: Job? = null
 
     private data class Query(val filter: LibraryFilter, val sort: SortOrder)
 
@@ -155,9 +172,13 @@ class LibraryViewModel(
     override fun handleIntent(intent: LibraryIntent) {
         when (intent) {
             LibraryIntent.Start -> startObserving()
+            is LibraryIntent.PermissionAnswered ->
+                analytics.log(AnalyticsEvent.PermissionAnswered(intent.result))
+
             is LibraryIntent.Search -> {
                 savedState[KEY_SEARCH] = intent.query
                 updateQuery { copy(filter = filter.copy(search = intent.query)) }
+                reportSearch()
             }
 
             is LibraryIntent.SelectTab -> {
@@ -165,10 +186,14 @@ class LibraryViewModel(
                 setState { copy(tab = intent.tab, selection = emptySet()) }
             }
 
-            LibraryIntent.ToggleNeedsAttention ->
+            LibraryIntent.ToggleNeedsAttention -> {
                 updateQuery { copy(filter = filter.copy(needsAttention = !filter.needsAttention)) }
+                if (currentState.filter.needsAttention) {
+                    analytics.log(AnalyticsEvent.LibraryFilter(LibraryFilterKind.NeedsAttention))
+                }
+            }
 
-            is LibraryIntent.ToggleFormat ->
+            is LibraryIntent.ToggleFormat -> {
                 updateQuery {
                     val formats = filter.formats
                     copy(
@@ -180,8 +205,21 @@ class LibraryViewModel(
                             )
                     )
                 }
+                if (intent.format in currentState.filter.formats) {
+                    analytics.log(
+                        AnalyticsEvent.LibraryFilter(
+                            LibraryFilterKind.Format,
+                            AudioFormat.of(intent.format),
+                        )
+                    )
+                }
+            }
 
-            is LibraryIntent.Sort -> updateQuery { copy(sort = sort.copy(sort = intent.sort)) }
+            is LibraryIntent.Sort -> {
+                updateQuery { copy(sort = sort.copy(sort = intent.sort)) }
+                analytics.log(AnalyticsEvent.LibrarySort(intent.sort.reported()))
+            }
+
             LibraryIntent.ToggleSortDirection ->
                 updateQuery { copy(sort = sort.copy(ascending = !sort.ascending)) }
 
@@ -205,15 +243,40 @@ class LibraryViewModel(
             is LibraryIntent.Play -> {
                 val queue = currentState.tracks
                 player.play(queue, startIndex = queue.indexOf(intent.track).coerceAtLeast(0))
+                reportPlayback(Source.Library, queue)
             }
 
-            is LibraryIntent.PlayAll ->
-                player.play(currentState.tracks, 0, shuffle = intent.shuffle)
+            is LibraryIntent.PlayAll -> {
+                val queue = currentState.tracks
+                player.play(queue, 0, shuffle = intent.shuffle)
+                reportPlayback(Source.Library, queue, intent.shuffle)
+            }
 
             LibraryIntent.PlaySelection -> {
-                player.play(currentState.selectedTracks)
+                val queue = currentState.selectedTracks
+                player.play(queue)
+                reportPlayback(Source.Selection, queue)
                 setState { copy(selection = emptySet()) }
             }
+        }
+    }
+
+    private fun reportPlayback(source: Source, queue: List<Track>, shuffle: Boolean = false) {
+        if (queue.isEmpty()) return
+        analytics.log(AnalyticsEvent.PlaybackStart(source, queue.size, shuffle))
+    }
+
+    /** Once the user stops typing, when the results are in too. */
+    private fun reportSearch() {
+        searchReport?.cancel()
+        if (currentState.filter.search.isBlank()) return
+        searchReport = launch {
+            delay(SEARCH_SETTLES)
+            val state = currentState
+            if (state.totalTracks == 0) return@launch
+            val result =
+                if (state.tracks.isEmpty()) LibrarySearchResult.Empty else LibrarySearchResult.Found
+            analytics.log(AnalyticsEvent.LibrarySearch(result))
         }
     }
 
@@ -229,7 +292,10 @@ class LibraryViewModel(
         if (observing?.isActive == true) return
         observing =
             combine(
-                    library.observeTracks().map { LibrarySnapshot(it) },
+                    library.observeTracks().map { tracks ->
+                        profiler.onLibrary(tracks)
+                        LibrarySnapshot(tracks)
+                    },
                     allFoldersHidden().catch { emit(false) },
                     query,
                 ) { snapshot, hidden, query ->
@@ -285,5 +351,17 @@ class LibraryViewModel(
         const val KEY_SEARCH = "search"
         const val KEY_SORT = "sort"
         const val KEY_ASCENDING = "ascending"
+        val SEARCH_SETTLES = 2.seconds
     }
 }
+
+private fun TrackSort.reported(): LibrarySortKind =
+    when (this) {
+        TrackSort.Title -> LibrarySortKind.Title
+        TrackSort.Artist -> LibrarySortKind.Artist
+        TrackSort.Album -> LibrarySortKind.Album
+        TrackSort.FileName -> LibrarySortKind.FileName
+        TrackSort.DateAdded -> LibrarySortKind.DateAdded
+        TrackSort.DateModified -> LibrarySortKind.DateModified
+        TrackSort.Duration -> LibrarySortKind.Duration
+    }

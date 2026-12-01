@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bobbyesp.metadator.analytics.api.Screen
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorTheme
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.ui.snackbar.BottomControls
@@ -62,7 +64,12 @@ class ExternalEditorActivity : ComponentActivity() {
                 MetadatorTheme(settings) {
                     Surface(color = MaterialTheme.colorScheme.surface) {
                         Box(Modifier.fillMaxSize()) {
-                            EditorDestination(uri = uri.toString(), onClose = ::finish)
+                            TrackScreens { Screen.ExternalEditor }
+                            EditorDestination(
+                                uri = uri.toString(),
+                                source = Source.ExternalApp,
+                                onClose = ::finish,
+                            )
                             MetadatorSnackbarHost(
                                 snackbar,
                                 Modifier.align(Alignment.BottomCenter),

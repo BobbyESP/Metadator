@@ -5,7 +5,15 @@ package com.bobbyesp.metadator.feature.editor
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.Analytics
+import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.LoadFailure
+import com.bobbyesp.metadator.analytics.api.LyricsSearchResult
+import com.bobbyesp.metadator.analytics.api.RestoreKind
+import com.bobbyesp.metadator.analytics.api.Source
+import com.bobbyesp.metadator.analytics.api.ValueOrigin
 import com.bobbyesp.metadator.core.common.StringProvider
+import com.bobbyesp.metadator.core.domain.analytics.EditReporter
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackResult
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
 import com.bobbyesp.metadator.core.domain.editor.LoadedTrack
@@ -29,6 +37,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AccessResult
+import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
@@ -38,6 +47,7 @@ import com.bobbyesp.metadator.tags.api.BackupId
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.PictureType
 import com.bobbyesp.metadator.tags.api.TagField
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -111,6 +121,9 @@ sealed interface EditorIntent {
 
     data object RevertAll : EditorIntent
 
+    /** Reverts everything, on the way out. */
+    data object Discard : EditorIntent
+
     data class SetCoverFromUri(val uri: String) : EditorIntent
 
     data object RemoveCover : EditorIntent
@@ -142,19 +155,25 @@ sealed interface EditorEffect {
 
 class EditorViewModel(
     private val ref: ContentRef,
+    source: Source,
     private val loadTrack: LoadTrackUseCase,
     private val saveChanges: SaveTagChangesUseCase,
     private val restoreBackup: RestoreBackupUseCase,
     private val loadEditHistory: LoadEditHistoryUseCase,
     private val writeAccess: WriteAccess,
+    private val fileInfo: AudioFileInfo,
     private val findLyricsUseCase: FindLyricsUseCase,
     private val artworkDownloader: ArtworkDownloader,
     private val images: ImageSource,
     private val settingsRepository: SettingsRepository,
     private val player: PlayerController,
     private val strings: StringProvider,
+    private val analytics: Analytics,
+    reporter: EditReporter,
     private val savedState: SavedStateHandle,
 ) : BaseViewModel<EditorIntent, EditorState, EditorEffect>(EditorState(ref)) {
+
+    private val visit = reporter.visit(ref, source)
 
     init {
         settingsRepository.settings
@@ -190,10 +209,21 @@ class EditorViewModel(
                 editDraft { intent.keys.fold(this) { draft, key -> draft.revert(key) } }
 
             EditorIntent.RevertAll -> editDraft { revertAll() }
-            is EditorIntent.SetCoverFromUri ->
-                setCover { images.read(intent.uri)?.let { it.bytes to it.mimeType } }
+            EditorIntent.Discard -> {
+                currentState.draft?.let(visit::discarded)
+                editDraft { revertAll() }
+            }
 
-            EditorIntent.RemoveCover -> editDraft { removeCover() }
+            is EditorIntent.SetCoverFromUri ->
+                setCover(ValueOrigin.Manual) {
+                    images.read(intent.uri)?.let { it.bytes to it.mimeType }
+                }
+
+            EditorIntent.RemoveCover -> {
+                visit.coverChosen(ValueOrigin.Manual)
+                editDraft { removeCover() }
+            }
+
             EditorIntent.RevertCover -> editDraft { revertCover() }
             EditorIntent.Save -> save()
             EditorIntent.FindLyrics -> findLyrics()
@@ -213,12 +243,16 @@ class EditorViewModel(
 
     private fun load(restorePending: Boolean) =
         launch(
-            onError = { setState { copy(status = EditorStatus.Failed(it.message.orEmpty())) } }
+            onError = {
+                setState { copy(status = EditorStatus.Failed(it.message.orEmpty())) }
+                reportLoadFailure(LoadFailure.Failed)
+            }
         ) {
             setState { copy(status = EditorStatus.Loading) }
             when (val result = loadTrack(ref)) {
                 is LoadTrackResult.Loaded -> {
                     val loaded = result.track
+                    visit.opened(loaded)
                     var draft = TagDraft(loaded.snapshot)
                     if (restorePending) restorePendingFields()?.let { draft = draft.setAll(it) }
                     setState {
@@ -236,15 +270,37 @@ class EditorViewModel(
                     inspectCover()
                 }
 
-                LoadTrackResult.NotFound -> setState { copy(status = EditorStatus.NotFound) }
-                LoadTrackResult.AccessDenied ->
-                    setState { copy(status = EditorStatus.AccessDenied) }
+                LoadTrackResult.NotFound -> {
+                    setState { copy(status = EditorStatus.NotFound) }
+                    reportLoadFailure(LoadFailure.FileGone)
+                }
 
-                LoadTrackResult.Unsupported -> setState { copy(status = EditorStatus.Unsupported) }
-                is LoadTrackResult.Failed ->
+                LoadTrackResult.AccessDenied -> {
+                    setState { copy(status = EditorStatus.AccessDenied) }
+                    reportLoadFailure(LoadFailure.AccessDenied)
+                }
+
+                LoadTrackResult.Unsupported -> {
+                    setState { copy(status = EditorStatus.Unsupported) }
+                    reportLoadFailure(LoadFailure.Unsupported)
+                }
+
+                is LoadTrackResult.Failed -> {
                     setState { copy(status = EditorStatus.Failed(result.message)) }
+                    reportLoadFailure(LoadFailure.Failed)
+                }
             }
         }
+
+    /**
+     * Apart from the load: what it reads of the file can fail too, and must not change how it ends.
+     */
+    private fun reportLoadFailure(failure: LoadFailure) {
+        if (!analytics.isAvailable) return
+        launch(onError = { visit.failedToLoad(failure, displayName = null) }) {
+            visit.failedToLoad(failure, fileInfo.describe(ref)?.displayName)
+        }
+    }
 
     private fun editDraft(transform: TagDraft.() -> TagDraft) {
         val draft = currentState.draft ?: return
@@ -255,7 +311,7 @@ class EditorViewModel(
         if (edited.cover !== coverBefore) inspectCover()
     }
 
-    private fun setCover(source: suspend () -> Pair<ByteArray, String>?) =
+    private fun setCover(origin: ValueOrigin, source: suspend () -> Pair<ByteArray, String>?) =
         launch(onError = { setState { copy(loadingCover = false) } }) {
             setState { copy(loadingCover = true) }
             val picked = source()
@@ -265,6 +321,7 @@ class EditorViewModel(
                 return@launch
             }
             val (bytes, mime) = picked
+            visit.coverChosen(origin)
             editDraft { replaceCover(EmbeddedPicture(bytes, mime, type = PictureType.FrontCover)) }
         }
 
@@ -296,6 +353,7 @@ class EditorViewModel(
 
             val access = requestWriteAccess()
             if (access != AccessResult.Granted) {
+                visit.notAllowed(draft, access)
                 setState { copy(saving = false) }
                 val message =
                     if (access == AccessResult.ReadOnly) R.string.write_access_read_only
@@ -303,7 +361,9 @@ class EditorViewModel(
                 showMessage(UiMessage(strings.get(message), long = true))
                 return@launch
             }
-            handleSaveOutcome(saveChanges(ref, changes))
+            val outcome = saveChanges(ref, changes)
+            visit.saved(draft, outcome, previousSaves = settings.successfulSaves)
+            handleSaveOutcome(outcome)
         }
     }
 
@@ -386,13 +446,17 @@ class EditorViewModel(
         if (writeAccess.canWrite(listOf(ref))) AccessResult.Granted
         else writeAccess.request(listOf(ref))
 
-    private suspend fun restoreWithAccess(id: BackupId): RestoreOutcome =
-        if (requestWriteAccess() == AccessResult.Granted) restoreBackup(id)
-        else RestoreOutcome.NeedsAccess
+    private suspend fun restoreWithAccess(id: BackupId, kind: RestoreKind): RestoreOutcome {
+        val outcome =
+            if (requestWriteAccess() == AccessResult.Granted) restoreBackup(id)
+            else RestoreOutcome.NeedsAccess
+        visit.restored(kind, outcome)
+        return outcome
+    }
 
     private fun undo(backupId: BackupId) = launch {
         val message =
-            when (restoreWithAccess(backupId)) {
+            when (restoreWithAccess(backupId, RestoreKind.Undo)) {
                 is RestoreOutcome.Restored -> {
                     clearPendingFields()
                     reloadAfterWrite()
@@ -432,7 +496,7 @@ class EditorViewModel(
             }
         ) {
             setRestoring(id)
-            when (val outcome = restoreWithAccess(id)) {
+            when (val outcome = restoreWithAccess(id, RestoreKind.History)) {
                 is RestoreOutcome.Restored -> {
                     clearPendingFields()
                     reloadAfterWrite()
@@ -485,7 +549,11 @@ class EditorViewModel(
         val draft = state.draft ?: return
         val title = draft.tags.first(TagField.Title.key).orEmpty()
         val artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty()
+        val startedAt = TimeSource.Monotonic.markNow()
+        fun report(result: LyricsSearchResult) =
+            analytics.log(AnalyticsEvent.LyricsSearch(result, startedAt.elapsedNow()))
         if (title.isBlank() || artist.isBlank()) {
+            report(LyricsSearchResult.MissingInfo)
             showMessage(UiMessage(strings.get(R.string.lyrics_need_title_artist)))
             return
         }
@@ -502,12 +570,14 @@ class EditorViewModel(
                     )
                 )
             setState { copy(findingLyrics = false) }
+            report(result.reported())
             when (result) {
                 is LyricsResult.Found -> {
                     val fields = result.lyrics.tagFields()
                     if (fields.isEmpty()) {
                         showMessage(UiMessage(strings.get(R.string.lyrics_instrumental)))
                     } else {
+                        visit.suggested(fields, ValueOrigin.LyricsSearch)
                         editDraft { setAll(fields) }
                         showMessage(
                             UiMessage(
@@ -536,10 +606,13 @@ class EditorViewModel(
     }
 
     private fun applyLookup(intent: EditorIntent.ApplyLookup) {
+        visit.suggested(intent.fields, ValueOrigin.Lookup)
         if (intent.fields.isNotEmpty()) editDraft { setAll(intent.fields) }
         val url = intent.coverUrl
         if (url != null) {
-            setCover { artworkDownloader.download(url)?.let { it.bytes to it.mimeType } }
+            setCover(ValueOrigin.Lookup) {
+                artworkDownloader.download(url)?.let { it.bytes to it.mimeType }
+            }
         }
         showMessage(UiMessage(strings.get(R.string.lookup_applied)))
     }
@@ -550,7 +623,12 @@ class EditorViewModel(
             showMessage(UiMessage(strings.get(R.string.play_unavailable)))
             return
         }
-        if (currentState.isPlayingThis) player.togglePlayPause() else player.play(listOf(track))
+        if (currentState.isPlayingThis) {
+            player.togglePlayPause()
+        } else {
+            player.play(listOf(track))
+            analytics.log(AnalyticsEvent.PlaybackStart(Source.Editor, songs = 1, shuffle = false))
+        }
     }
 
     /*
@@ -572,6 +650,20 @@ class EditorViewModel(
     private fun clearPendingFields() {
         savedState[KEY_PENDING] = null
     }
+
+    private fun LyricsResult.reported(): LyricsSearchResult =
+        when (this) {
+            is LyricsResult.Found ->
+                when {
+                    !lyrics.synced.isNullOrBlank() -> LyricsSearchResult.Synced
+                    lyrics.preferred != null -> LyricsSearchResult.Plain
+                    else -> LyricsSearchResult.Instrumental
+                }
+
+            LyricsResult.NotFound -> LyricsSearchResult.NotFound
+            LyricsResult.Offline -> LyricsSearchResult.Offline
+            is LyricsResult.Failed -> LyricsSearchResult.Failed
+        }
 
     private companion object {
         const val KEY_PENDING = "pending_fields"

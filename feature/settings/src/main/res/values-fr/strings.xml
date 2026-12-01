@@ -84,6 +84,11 @@
     <string name="provider_deezer_description">Vaste catalogue de sorties commerciales, pochettes jusqu\'à 1000 px</string>
     <string name="provider_other_description">Métadonnées en ligne</string>
 
+    <!-- Privacy -->
+    <string name="privacy">Confidentialité</string>
+    <string name="share_usage_data">Partager les données d\'utilisation</string>
+    <string name="share_usage_data_description">Les fonctions que vous utilisez et ce qui échoue, pour savoir quoi améliorer. Jamais vos morceaux, leurs tags, les noms de fichiers ni vos recherches.</string>
+
     <!-- About -->
     <string name="version">Version %1$s</string>
     <string name="source_code">Code source</string>

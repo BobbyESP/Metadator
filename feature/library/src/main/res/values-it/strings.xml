@@ -48,7 +48,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">La tua musica, pronta da modificare</string>
-    <string name="permission_description">Metadator deve poter vedere la tua musica per elencarla. Niente lascia il tuo dispositivo e nessun file cambia finché non lo salvi.</string>
+    <string name="permission_description">Metadator deve poter vedere la tua musica per elencarla. I tuoi file non lasciano mai il tuo dispositivo e nessuno cambia finché non lo salvi.</string>
     <string name="permission_grant">Consenti l\'accesso</string>
     <string name="permission_denied_description">L\'accesso alla tua musica è stato disattivato. Puoi riattivarlo nelle impostazioni dell\'app oppure aprire un singolo file senza concederlo.</string>
     <string name="permission_open_settings">Apri le impostazioni</string>

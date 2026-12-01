@@ -1,8 +1,9 @@
 # AGENTS.md
 
 Metadator is an Android tag editor for local music: it lists the songs on the device, edits their
-tags and covers, finds metadata and lyrics online, edits many songs at once, and plays them. Nothing
-leaves the device but a song's title, artist and album, when the user searches online.
+tags and covers, finds metadata and lyrics online, edits many songs at once, and plays them. Of the
+user's music, nothing leaves the device but a song's title, artist, album and length, when they
+search online. The Play build also reports how the app is used, never on what (see `:analytics:api`).
 
 This file is the map and the rules. How each part works, and why, is in [`docs/`](docs/README.md).
 
@@ -27,6 +28,7 @@ This file is the map and the rules. How each part works, and why, is in [`docs/`
 | `:lookup:api` / `:lookup:musicbrainz` / `:lookup:deezer` | Online metadata. | Plain Kotlin. No API keys. |
 | `:lyrics:api` / `:lyrics:lrclib` | Lyrics: finding them, and reading LRC and TTML. | Plain Kotlin. |
 | `:player:api` / `:player:media3` | The music player. | |
+| `:analytics:api` / `:analytics:firebase` | Usage data. | The contract is plain Kotlin. Only the `playstore` flavor depends on the implementation; FOSS uses `NoAnalytics`. |
 | `:feature:*` | `library`, `editor`, `batch`, `player`, `settings`. | Depend on `:core:*` and `*:api` only, never on an implementation or another feature. The `metadator.android.feature` convention fails the build otherwise. |
 
 Build setup: `buildSrc` holds the convention plugins (`metadator.jvm.library`,
@@ -48,6 +50,18 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - **Files are `ContentRef`s (`content://` URIs), never paths.** A path is only read to ask the
   media scanner to rescan.
 - **Write access is asked for before writing** (`WriteAccess`), for all files of a batch at once.
+
+### Usage data (read [docs/analytics.md](docs/analytics.md) before adding an event)
+
+- **How the app is used, never on what.** An event or a user property takes enums (`WireValue`),
+  numbers, booleans and durations, never a `String`. `AnalyticsContractTest` fails otherwise.
+- **Names and values are history.** Never rename, reuse or repurpose one that was released; add
+  another. A new one goes in `docs/analytics.md`, and a new parameter must be registered in GA4.
+- **An event stands on its own.** There are no raw events to join later: it carries its source and
+  its outcome, and a number wanted as a distribution is also sent as a range.
+- Report what the user finished or could not, not every tap. Nothing per key typed or per song of a
+  batch or a queue. What can outlive its screen is reported from the application's scope.
+- Reporting never changes how what it reports ends.
 
 ### Layers
 
@@ -124,7 +138,7 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   flavors on every pull request and on every push to `master` and `v2`. `release.yml` is started by
   hand and builds the signed release: the FOSS APK and the playstore app bundle. See
   [docs/ci.md](docs/ci.md).
-- The `playstore` flavor adds Firebase Crashlytics and Play in-app review. Firebase is only applied
+- The `playstore` flavor adds Firebase Crashlytics and Analytics, and Play in-app review. Firebase is only applied
   when `app/google-services.json` exists, so forks and the FOSS flavor build without it.
 
 ## 4. Conventions

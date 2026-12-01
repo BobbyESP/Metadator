@@ -44,7 +44,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">あなたの音楽を、すぐに編集</string>
-    <string name="permission_description">音楽を一覧表示するには、Metadator に音楽へのアクセスを許可する必要があります。データが端末の外に出ることはなく、保存するまでファイルは変更されません。</string>
+    <string name="permission_description">音楽を一覧表示するには、Metadator に音楽へのアクセスを許可する必要があります。ファイルが端末の外に出ることはなく、保存するまでファイルは変更されません。</string>
     <string name="permission_grant">アクセスを許可</string>
     <string name="permission_denied_description">音楽へのアクセスがオフになっています。アプリの設定でオンにするか、アクセスなしでファイルを 1 つだけ開くこともできます。</string>
     <string name="permission_open_settings">設定を開く</string>

@@ -41,6 +41,7 @@ import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LibraryMusic
 import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Lyrics
@@ -211,6 +212,8 @@ private fun aboutLinks(isPlayStoreBuild: Boolean): List<SettingsLink<String>> = 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
     entry<Settings> {
+        val viewModel: SettingsViewModel = koinViewModel()
+        val settings by viewModel.settings.collectAsStateWithLifecycle()
         SettingsPage(stringResource(CoreUiR.string.settings), onBack = navigator::goBack) {
             item(key = "pages", contentType = "pages") {
                 Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
@@ -223,6 +226,23 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
                             shapes = GroupShapes.listItemShapes(index, SettingsPages.size),
                         )
                     }
+                }
+            }
+            if (viewModel.reportsUsage) {
+                item(key = "privacy-header", contentType = "header") {
+                    SectionHeader(stringResource(R.string.privacy), Modifier.readableWidth())
+                }
+                item(key = "usage-data", contentType = "switch") {
+                    SwitchItem(
+                        title = stringResource(R.string.share_usage_data),
+                        supportingText = stringResource(R.string.share_usage_data_description),
+                        icon = Icons.Rounded.Insights,
+                        checked = settings.shareUsageData,
+                        onCheckedChange = { checked ->
+                            viewModel.update { it.copy(shareUsageData = checked) }
+                        },
+                        modifier = Modifier.readableWidth(),
+                    )
                 }
             }
         }

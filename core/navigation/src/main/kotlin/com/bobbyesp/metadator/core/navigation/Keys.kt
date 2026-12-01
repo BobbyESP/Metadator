@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.navigation
 
 import androidx.navigation3.runtime.NavKey
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.model.CollectionType
 import kotlinx.serialization.Serializable
 
@@ -20,13 +21,26 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Collection(val type: CollectionType, val key: String, val title: String) : NavKey
 
-/** The tag editor for one file, by its `content://` URI. */
-@Serializable data class Editor(val uri: String) : NavKey
+/**
+ * The tag editor for one file, by its `content://` URI. The same file is the same destination
+ * wherever it was opened from, so [source] is left out of what tells keys apart.
+ */
+@Serializable
+class Editor(val uri: String, val source: Source = Source.Other) : NavKey {
+    override fun equals(other: Any?) = other is Editor && other.uri == uri
+
+    override fun hashCode() = uri.hashCode()
+
+    override fun toString() = "Editor(uri=$uri)"
+}
 
 /** Editing several files at once. */
 @Serializable
-data class BatchEditor(val files: FileList) : NavKey {
-    constructor(uris: List<String>) : this(FileList.of(uris))
+data class BatchEditor(val files: FileList, val source: Source = Source.Other) : NavKey {
+    constructor(
+        uris: List<String>,
+        source: Source = Source.Other,
+    ) : this(FileList.of(uris), source)
 
     val uris: List<String>
         get() = files.uris
@@ -34,8 +48,11 @@ data class BatchEditor(val files: FileList) : NavKey {
 
 /** Finding the lyrics of several files online, and writing the ones the user keeps. */
 @Serializable
-data class BatchLyrics(val files: FileList) : NavKey {
-    constructor(uris: List<String>) : this(FileList.of(uris))
+data class BatchLyrics(val files: FileList, val source: Source = Source.Other) : NavKey {
+    constructor(
+        uris: List<String>,
+        source: Source = Source.Other,
+    ) : this(FileList.of(uris), source)
 
     val uris: List<String>
         get() = files.uris

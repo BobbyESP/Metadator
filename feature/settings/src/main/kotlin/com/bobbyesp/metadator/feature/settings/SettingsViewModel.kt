@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.AppInfo
 import com.bobbyesp.metadator.core.domain.library.FolderEntry
@@ -33,6 +34,7 @@ class SettingsViewModel(
     library: AudioLibrary,
     dispatchers: AppDispatchers,
     lookup: LookupService,
+    analytics: Analytics,
     val appInfo: AppInfo,
 ) : ViewModel() {
     val settings: StateFlow<UserSettings> =
@@ -51,6 +53,9 @@ class SettingsViewModel(
             )
             .flowOn(dispatchers.default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Whether this build reports anything the user could turn off. */
+    val reportsUsage: Boolean = analytics.isAvailable
 
     val providers: List<ProviderInfo> =
         lookup.availableProviders.map { ProviderInfo(it.id, it.displayName) }

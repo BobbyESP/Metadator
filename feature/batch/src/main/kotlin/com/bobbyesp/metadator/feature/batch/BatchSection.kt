@@ -18,7 +18,9 @@ import org.koin.core.parameter.parametersOf
 fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
     entry<BatchEditor> { key ->
         val viewModel: BatchViewModel =
-            koinViewModel(key = key.uris.hashCode().toString()) { parametersOf(key.uris) }
+            koinViewModel(key = key.uris.hashCode().toString()) {
+                parametersOf(key.uris, key.source)
+            }
         val state by viewModel.state.collectAsStateWithLifecycle()
         ShowMessages(viewModel.messages)
         viewModel.effects.CollectEffects { effect ->
@@ -35,7 +37,9 @@ fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
 
     entry<BatchLyrics> { key ->
         val viewModel: LyricsBatchViewModel =
-            koinViewModel(key = "lyrics:${key.uris.hashCode()}") { parametersOf(key.uris) }
+            koinViewModel(key = "lyrics:${key.uris.hashCode()}") {
+                parametersOf(key.uris, key.source)
+            }
         val state by viewModel.state.collectAsStateWithLifecycle()
         ShowMessages(viewModel.messages)
         viewModel.effects.CollectEffects { effect ->

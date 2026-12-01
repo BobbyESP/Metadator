@@ -87,6 +87,11 @@
     <string name="provider_deezer_description">فهرس واسع من الإصدارات التجارية، وأغلفة حتى 1000 بكسل</string>
     <string name="provider_other_description">بيانات وصفية من الإنترنت</string>
 
+    <!-- Privacy -->
+    <string name="privacy">الخصوصية</string>
+    <string name="share_usage_data">مشاركة بيانات الاستخدام</string>
+    <string name="share_usage_data_description">الميزات التي تستخدمها وما يتعطل منها، لمعرفة ما يجب تحسينه. لا تشمل أبدًا أغانيك أو وسومها أو أسماء الملفات أو ما تبحث عنه.</string>
+
     <!-- About -->
     <string name="version">الإصدار %1$s</string>
     <string name="source_code">الرمز المصدري</string>

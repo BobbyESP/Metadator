@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.navigation.Editor
@@ -35,15 +36,20 @@ import org.koin.core.parameter.parametersOf
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
     entry<Editor>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
-        EditorDestination(uri = key.uri, onClose = { navigator.removeDestination(key) })
+        EditorDestination(
+            uri = key.uri,
+            source = key.source,
+            onClose = { navigator.removeDestination(key) },
+        )
     }
 }
 
 /** The editor for [uri], for any host: the main activity's stack or the external editor's. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorDestination(uri: String, onClose: () -> Unit) {
-    val viewModel: EditorViewModel = koinViewModel(key = uri) { parametersOf(ContentRef(uri)) }
+fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
+    val viewModel: EditorViewModel =
+        koinViewModel(key = uri) { parametersOf(ContentRef(uri), source) }
     val lookup: LookupViewModel = koinViewModel(key = "lookup:$uri")
     val state by viewModel.state.collectAsStateWithLifecycle()
     val lookupState by lookup.state.collectAsStateWithLifecycle()
@@ -128,6 +134,7 @@ fun EditorDestination(uri: String, onClose: () -> Unit) {
                 onToggleCover = lookup::toggleCover,
                 onBackToResults = lookup::closeComparison,
                 onApply = { fields, coverUrl ->
+                    lookup.onApplied()
                     viewModel.onIntent(EditorIntent.ApplyLookup(fields, coverUrl))
                     lookup.closeComparison()
                     showLookup = false

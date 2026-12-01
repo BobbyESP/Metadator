@@ -63,7 +63,7 @@ jobs:
           if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
             base64 -d <<< "$GOOGLE_SERVICES_JSON_BASE64" > app/google-services.json
           else
-            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set: the playstore bundle is built without Crashlytics."
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set: the playstore bundle is built without Crashlytics or Analytics."
           fi
 
       # Google Play only takes an app bundle.

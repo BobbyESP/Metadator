@@ -67,8 +67,8 @@ them.
 
 The workflow stops before building when a signing secret is missing, and fails when the APK or the
 bundle comes out unsigned: without a keystore Gradle builds them unsigned and reports success.
-Without `GOOGLE_SERVICES_JSON_BASE64` it warns and builds the playstore bundle without Crashlytics,
-as a fork would.
+Without `GOOGLE_SERVICES_JSON_BASE64` it warns and builds the playstore bundle without Crashlytics
+or Analytics, as a fork would.
 
 ## Changing a workflow
 
