@@ -5,12 +5,15 @@ package com.bobbyesp.metadator.player.media3
 
 import android.content.ComponentName
 import android.content.Context
+import androidx.annotation.OptIn
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.bobbyesp.metadator.core.model.Track
@@ -101,7 +104,7 @@ class Media3PlayerController(
     }
 
     override fun togglePlayPause() = withController { player ->
-        if (player.isPlaying) player.pause()
+        if (player.wantsToPlay) player.pause()
         else {
             if (player.playbackState == Player.STATE_ENDED) player.seekToDefaultPosition(0)
             player.play()
@@ -132,6 +135,13 @@ class Media3PlayerController(
         player.clearMediaItems()
     }
 
+    /**
+     * Whether it plays or is about to. [Player.isPlaying] drops while a song that was skipped to
+     * buffers, which would show as a pause between two songs.
+     */
+    private val Player.wantsToPlay: Boolean
+        @OptIn(UnstableApi::class) get() = !Util.shouldShowPlayButton(this)
+
     /** The service orders the queue (see [QueueShuffler]), so the queue is read from the player. */
     private fun readQueue(player: Player) {
         queue =
@@ -147,7 +157,7 @@ class Media3PlayerController(
             PlaybackState(
                 queue = queue,
                 currentIndex = index,
-                isPlaying = player.isPlaying,
+                isPlaying = player.wantsToPlay,
                 isBuffering = player.playbackState == Player.STATE_BUFFERING,
                 positionMs = player.currentPosition.coerceAtLeast(0),
                 durationMs = player.duration.takeIf { it > 0 } ?: current?.durationMs ?: 0L,

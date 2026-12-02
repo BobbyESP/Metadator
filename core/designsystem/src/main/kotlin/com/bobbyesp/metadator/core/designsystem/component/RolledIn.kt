@@ -39,11 +39,19 @@ object ThroughFocus {
     /** The pace of one picture coming into focus over another, which only waits beneath it. */
     fun <T> replacing(): FiniteAnimationSpec<T> = tween(ARRIVE_MS, easing = EmphasizedDecelerate)
 
+    /**
+     * The pace of one picture melting into another. It starts and ends slowly, so that the two are
+     * seen mixed for most of the way rather than one taking over at once.
+     */
+    fun <T> merging(): FiniteAnimationSpec<T> = tween(MERGE_MS, easing = Standard)
+
+    private val Standard = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)
     private val EmphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
     private val EmphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
     private const val LEAVE_MS = 280
     private const val ARRIVE_MS = 440
     private const val ARRIVE_AFTER_MS = 160
+    private const val MERGE_MS = 500
 }
 
 /**

@@ -3,6 +3,11 @@
  */
 package com.bobbyesp.metadator.feature.player.stacked
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,9 +21,12 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
@@ -37,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import com.bobbyesp.metadator.core.designsystem.component.RolledIn
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.designsystem.theme.resizedTo
+import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.feature.player.lyrics.InterludeDots
 import com.bobbyesp.metadator.feature.player.lyrics.LyricLine
@@ -46,8 +55,54 @@ import com.bobbyesp.metadator.feature.player.lyrics.PlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline
+import com.bobbyesp.metadator.feature.player.lyrics.rememberHasSyncedLines
 import com.bobbyesp.metadator.feature.player.lyrics.render.rememberLyricsPalette
+import com.bobbyesp.metadator.feature.player.lyrics.syncedLines
 import com.bobbyesp.metadator.lyrics.api.TimedLine
+
+/**
+ * The preview's place under the song's name, which only a song with synced lyrics has. While the
+ * next song's lyrics are read it stays as it was, empty, so that between two songs with them
+ * nothing under it moves; otherwise it opens or closes once it is known which the next one is.
+ *
+ * @param clock null for a song without synced lyrics
+ */
+@Composable
+internal fun LyricsPreviewSlot(
+    lyrics: TrackLyrics?,
+    clock: PlaybackClock?,
+    onOpen: () -> Unit,
+    held: String?,
+    slotModifier: @Composable (slot: LyricSlot, shown: Boolean) -> Modifier,
+    modifier: Modifier = Modifier,
+) {
+    val motion = MaterialTheme.motionScheme
+    // The one before, for the preview to leave with.
+    var lastClock by remember { mutableStateOf(clock) }
+    SideEffect { if (clock != null) lastClock = clock }
+    val shownClock = clock ?: lastClock
+    AnimatedVisibility(
+        visible = rememberHasSyncedLines(lyrics),
+        // Not clipped, since a line's glow reaches past its room.
+        enter =
+            expandVertically(motion.defaultSpatialSpec(), clip = false) +
+                fadeIn(motion.slowEffectsSpec()),
+        exit =
+            shrinkVertically(motion.defaultSpatialSpec(), clip = false) +
+                fadeOut(motion.fastEffectsSpec()),
+    ) {
+        if (shownClock != null) {
+            LyricsPreview(
+                lines = lyrics.syncedLines?.lines.orEmpty(),
+                clock = shownClock,
+                onOpen = onOpen,
+                modifier = modifier,
+                held = held,
+                slotModifier = slotModifier,
+            )
+        }
+    }
+}
 
 /**
  * The line being sung, under the song's name, drawn as the lyrics draw it. A new line rolls in as
@@ -100,7 +155,8 @@ internal fun LyricsPreview(
     ) {
         RolledIn(target = shown, modifier = Modifier.weight(1f)) { slot ->
             val active = activeIndex >= 0
-            val index = slots.indexOf(slot)
+            // A line of the song before is no longer among them as it leaves.
+            val index = slots.indexOf(slot).coerceAtLeast(0)
             Box(Modifier.fitHeight(height).then(slotModifier(slot, slot.key == shown?.key))) {
                 when (slot) {
                     is LyricSlot.Line ->

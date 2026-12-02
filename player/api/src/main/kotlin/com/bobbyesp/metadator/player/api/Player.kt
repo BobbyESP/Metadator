@@ -41,6 +41,10 @@ interface PlayerController {
     fun stop()
 }
 
+/**
+ * @param isPlaying whether it plays or is about to: it stays true while [isBuffering], and is false
+ *   once paused, ended or silenced by the system
+ */
 data class PlaybackState(
     val queue: List<Track> = emptyList(),
     val currentIndex: Int = -1,

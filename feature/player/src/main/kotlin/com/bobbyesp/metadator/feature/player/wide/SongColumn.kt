@@ -40,6 +40,7 @@ import com.bobbyesp.metadator.feature.player.components.SmallCoverCorner
 import com.bobbyesp.metadator.feature.player.components.TrackName
 import com.bobbyesp.metadator.feature.player.components.TrackNameDefaults
 import com.bobbyesp.metadator.feature.player.components.TransportControls
+import com.bobbyesp.metadator.feature.player.components.coverGlow
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -102,7 +103,7 @@ internal fun SongColumn(
                 track = track,
                 shape = coverShape,
                 sharedModifier = artworkModifier,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().coverGlow(coverShape, playback.isPlaying),
             )
             TrackName(
                 track = track,

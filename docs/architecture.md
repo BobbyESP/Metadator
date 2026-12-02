@@ -379,9 +379,19 @@ screen while its corners straighten. Pulling the full player down, or back, clos
     come in a short way from the side (`TrackLine`), the artist a moment after the title; what
     leaves starts slowly and is quickest as it goes, what arrives is quick and slows to a stop.
     Those are tweens on Material's emphasized accelerate and decelerate curves, since a spring
-    cannot end at its quickest. Its cover comes into focus over the old one (`TrackArtwork`),
-    which blurs beneath it and stays solid until covered. Nothing is clipped on the way but the
-    cover, to its own shape: a blur or a slide cut to a rectangle shows the rectangle.
+    cannot end at its quickest. Its cover melts into the old one (`TrackArtwork`): the old
+    one goes out of focus beneath while the new one shows through it and sharpens, and stays solid
+    until covered. The change waits until the new cover is loaded. Nothing is clipped on the way
+    but the cover, to its own shape: a blur or a slide cut to a rectangle shows the rectangle.
+  - Between two songs the stacked player holds still. The next one's lyrics are unknown while its
+    file is read, so what depends on there being synced ones (the preview's place under the name,
+    the full screen) stays as it was until then, and the preview then opens or closes if need be.
+    `PlaybackState.isPlaying` stays true while the next song buffers, so neither the play button nor
+    the cover steps through a pause.
+  - While the music plays the full player's cover has a faint glow in its color (`coverGlow`),
+    drawn as still rings that end exactly at `CoverGlowReach`, not as a blur, whose spread differs
+    between platforms: a layout that clips leaves that much room. It sits outside the cover's ties,
+    so it fades with its view instead of travelling.
   - The cover steps back while paused, in the full player only. Both covers scale by as much as
     the sheet is open, since a shared element draws only one of the two.
 - **One pace for everything.** The container and the two pieces it carries all move on the same

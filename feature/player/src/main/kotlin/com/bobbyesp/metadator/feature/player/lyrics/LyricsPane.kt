@@ -19,8 +19,12 @@ import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -36,6 +40,8 @@ import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.player.api.PlaybackState
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 /**
  * The lyrics of the song that is playing, as its file has them: following the song where they are
@@ -84,7 +90,7 @@ internal fun LyricsPane(
     ) { shown ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             when (shown) {
-                null -> LoadingIndicator()
+                null -> LateLoadingIndicator()
                 TrackLyrics.None ->
                     Notice(bottomClearance) {
                         PlaceholderCard(
@@ -141,6 +147,18 @@ internal fun LyricsPane(
     }
 }
 
+/** Only once reading takes a while: shown at once, it would flash between every two songs. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun LateLoadingIndicator() {
+    var late by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(LOADING_DELAY_MS.milliseconds)
+        late = true
+    }
+    if (late) LoadingIndicator()
+}
+
 /** Scrolls, because a card with a button is taller than a phone on its side. */
 @Composable
 private fun Notice(bottomClearance: Dp, content: @Composable () -> Unit) {
@@ -187,3 +205,5 @@ private fun PlainLyrics(
 }
 
 private val DefaultTextScale = { 1f }
+
+private const val LOADING_DELAY_MS = 400L

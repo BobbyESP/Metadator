@@ -47,9 +47,9 @@ import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
 import com.bobbyesp.metadator.feature.player.components.morphSpec
 import com.bobbyesp.metadator.feature.player.immersive.rememberImmersiveController
 import com.bobbyesp.metadator.feature.player.immersive.wakeOnPointerActivity
-import com.bobbyesp.metadator.feature.player.lyrics.hasSyncedLines
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline
+import com.bobbyesp.metadator.feature.player.lyrics.rememberHasSyncedLines
 import com.bobbyesp.metadator.feature.player.lyrics.rememberPlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.syncedLines
 import com.bobbyesp.metadator.player.api.PlaybackState
@@ -95,7 +95,7 @@ internal fun NowPlayingContent(
     var lyricsFollowing by remember { mutableStateOf(true) }
     val immersive =
         rememberImmersiveController(
-            allowed = settled && showingLyrics && lyrics.hasSyncedLines,
+            allowed = settled && showingLyrics && rememberHasSyncedLines(lyrics),
             canHide = playback.isPlaying && lyricsFollowing,
         )
     val lyricsShown = updateTransition(showingLyrics, label = "PortraitLyrics")
@@ -110,7 +110,9 @@ internal fun NowPlayingContent(
     val switching = lyricsShown.currentState != lyricsShown.targetState
     val frost = settled && !switching
     val slots = remember(lyrics) { lyrics.syncedLines?.lines?.let(::buildLyricsTimeline).orEmpty() }
-    val clock = if (slots.isEmpty()) null else rememberPlaybackClock(playback, positionMs)
+    // Kept while the lyrics are read, for the line leaving the preview.
+    val clock =
+        if (lyrics != null && slots.isEmpty()) null else rememberPlaybackClock(playback, positionMs)
     val travellingLine =
         remember(switching, slots, clock) {
             if (!switching || clock == null) return@remember null
