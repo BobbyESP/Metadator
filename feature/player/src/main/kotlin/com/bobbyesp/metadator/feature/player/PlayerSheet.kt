@@ -23,42 +23,54 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.Stable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigationevent.NavigationEventInfo
-import androidx.navigationevent.NavigationEventTransitionState
-import androidx.navigationevent.compose.NavigationBackHandler
-import androidx.navigationevent.compose.rememberNavigationEventState
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
-import com.bobbyesp.metadator.core.model.Track
-import com.bobbyesp.metadator.player.api.PlaybackState
+import com.bobbyesp.metadator.feature.player.bar.MiniPlayerBar
+import com.bobbyesp.metadator.feature.player.bar.RequestNotificationsOnFirstPlay
+import com.bobbyesp.metadator.feature.player.sheet.BAR_GONE_BY
+import com.bobbyesp.metadator.feature.player.sheet.BarHalo
+import com.bobbyesp.metadator.feature.player.sheet.BarShadow
+import com.bobbyesp.metadator.feature.player.sheet.PAUSED_COVER_SCALE
+import com.bobbyesp.metadator.feature.player.sheet.PlayerPlayback
+import com.bobbyesp.metadator.feature.player.sheet.PlayerSheetState
+import com.bobbyesp.metadator.feature.player.sheet.PlayerSheetValue
+import com.bobbyesp.metadator.feature.player.sheet.SCREEN_BY
+import com.bobbyesp.metadator.feature.player.sheet.SCREEN_FROM
+import com.bobbyesp.metadator.feature.player.sheet.SheetEffects
+import com.bobbyesp.metadator.feature.player.sheet.barPlace
+import com.bobbyesp.metadator.feature.player.sheet.bounce
+import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerPlayback
+import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerSheetState
+import com.bobbyesp.metadator.feature.player.sheet.rememberSheetPieces
+import com.bobbyesp.metadator.feature.player.stacked.NowPlayingContent
+import com.bobbyesp.metadator.feature.player.wide.NowPlayingWideContent
 import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+
+/** The room the collapsed player takes at the bottom, for whatever must stay clear of it. */
+object PlayerSheetDefaults {
+    val CollapsedClearance: Dp = 112.dp
+}
 
 /**
  * The player, over everything else: a bar while browsing, the whole screen when opened. Both are
@@ -74,8 +86,8 @@ import org.koin.compose.koinInject
  *   does not show: it reads as one button that moves and grows. Never both at once, one fading into
  *   the other: each has a bounds animation of its own, and seeked as this transition is they are
  *   not in step, so the two show apart, as a double image.
- * - Both move at the container's pace ([timeline]): each stays where it is in the surface, in
- *   proportion, so neither gets ahead of an edge and is cut by it.
+ * - Both move at the container's pace: each stays where it is in the surface, in proportion, so
+ *   neither gets ahead of an edge and is cut by it.
  * - Nothing else is tied. The song's name in particular is beside the cover in the bar and under it
  *   on the screen, and the growing cover would pass over it on the way.
  * - What only one of the two has goes through focus instead
@@ -84,7 +96,8 @@ import org.koin.compose.koinInject
  *
  * All of it is a function of how far open the sheet is, the same going up as coming down, since a
  * finger can stop it anywhere and turn back. The transition is seekable, which is what lets a drag
- * hold it halfway; [PlayerSheetState] is what moves it, and [SheetPieces] what it ties.
+ * hold it halfway; [PlayerSheetState] is what moves it, and
+ * [com.bobbyesp.metadator.feature.player.sheet.SheetPieces] what it ties.
  *
  * The whole sheet, bar included, takes its colors from the cover of the song: it is one surface,
  * and a color that differed between its two sizes would change halfway through the transition.
@@ -142,8 +155,8 @@ fun PlayerSheet(
 
     val viewModel: NowPlayingViewModel = koinViewModel()
     val nowPlaying by viewModel.state.collectAsStateWithLifecycle()
-    // On every new song, and each time the player is opened. This is because the song's tags may
-    // have been edited since they were read, and the editor is one tap away from here.
+    // Read on every new song and each time the player opens, since the song's tags may have been
+    // edited from the editor one tap away.
     LaunchedEffect(track?.ref, expanded) {
         if (track != null && (expanded || nowPlaying.ref != track.ref)) {
             viewModel.onIntent(NowPlayingIntent.Show(track))
@@ -159,7 +172,6 @@ fun PlayerSheet(
             .onSizeChanged { sheet.travel = it.height.toFloat() }
             .bounce(sheet)
     ) {
-        // In the colors of what it blurs, the screens under the player, and not the cover's.
         BarHalo(
             sheet = sheet,
             available = available,
@@ -190,22 +202,6 @@ fun PlayerSheet(
                 )
             }
         }
-    }
-}
-
-/**
- * The bounce. The transition stops dead at either end, so what the spring does beyond them is shown
- * on everything at once: the screen swells a little past full, the bar dips a little past its
- * place.
- */
-private fun Modifier.bounce(sheet: PlayerSheetState): Modifier = graphicsLayer {
-    val overshoot = sheet.overshoot
-    if (overshoot > 0f) {
-        val scale = 1f + overshoot * EXPANDED_SWELL
-        scaleX = scale
-        scaleY = scale
-    } else if (overshoot < 0f) {
-        translationY = -overshoot * size.height * COLLAPSED_DIP
     }
 }
 
@@ -300,6 +296,7 @@ private fun SharedTransitionScope.SheetContent(
                 val content = pieces.container.then(pieces.screenContent)
                 if (track == null || layout == PlayerLayout.Stacked) {
                     NowPlayingContent(
+                        sharedScope = this@SheetContent,
                         playback = playback.state.value,
                         positionMs = playback.positionMs,
                         player = player,
@@ -313,6 +310,7 @@ private fun SharedTransitionScope.SheetContent(
                         topBarModifier = dragToMove,
                         artworkShape = pieces.artworkShape,
                         artworkModifier = pieces.artwork,
+                        artworkStepBack = pieces.artworkStepBack,
                         playButtonModifier = pieces.playButton,
                         ownContentPresence = screenPresence,
                     )
@@ -342,108 +340,4 @@ private fun SharedTransitionScope.SheetContent(
             }
         }
     }
-}
-
-/**
- * What is playing, split by how often it changes: [state] is everything but the position, which the
- * player reports twice a second, so it changes only when the song, the queue or the mode does.
- * Where the position shows, it is read through [positionMs] and [progress], while drawing.
- */
-@Stable
-internal class PlayerPlayback(
-    val state: State<PlaybackState>,
-    val positionMs: () -> Long,
-    val progress: () -> Float,
-) {
-    val current: Track?
-        get() = state.value.current
-
-    val isPlaying: Boolean
-        get() = state.value.isPlaying
-
-    val isActive: Boolean
-        get() = state.value.isActive
-}
-
-@Composable
-private fun rememberPlayerPlayback(player: PlayerController): PlayerPlayback {
-    val reported = player.state.collectAsStateWithLifecycle()
-    return remember(reported) {
-        val withoutPosition = derivedStateOf { reported.value.copy(positionMs = 0) }
-        PlayerPlayback(
-            state = withoutPosition,
-            positionMs = { reported.value.positionMs },
-            progress = { reported.value.progress },
-        )
-    }
-}
-
-/** What keeps the sheet honest with what is around it, none of which draws anything. */
-@Composable
-private fun SheetEffects(
-    sheet: PlayerSheetState,
-    available: Boolean,
-    expansion: PlayerSheetExpansion?,
-    interceptBack: Boolean,
-    onInterceptBack: () -> Unit,
-) {
-    LaunchedEffect(available) { if (!available) sheet.snapToCollapsed() }
-    LaunchedEffect(sheet) { sheet.sync() }
-    CollapseOnBack(sheet, interceptBack = interceptBack, onInterceptBack = onInterceptBack)
-    DisposableEffect(sheet, expansion) {
-        expansion?.source = { sheet.fraction }
-        onDispose { expansion?.source = null }
-    }
-}
-
-@Composable
-private fun rememberPlayerSheetState(): PlayerSheetState {
-    val scope = rememberCoroutineScope()
-    val velocityThreshold = with(LocalDensity.current) { FlingThreshold.toPx() }
-    // Only which end it rests at is worth keeping across a rotation.
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    val sheet = remember {
-        PlayerSheetState(
-            initial = if (expanded) PlayerSheetValue.Expanded else PlayerSheetValue.Collapsed,
-            scope = scope,
-            settleSpec = SettleSpring,
-            openSpec = OpenSpring,
-            velocityThreshold = velocityThreshold,
-        )
-    }
-    LaunchedEffect(sheet) {
-        snapshotFlow { sheet.transition.currentState }
-            .collect { expanded = it == PlayerSheetValue.Expanded }
-    }
-    return sheet
-}
-
-/**
- * Back exits fullscreen or portrait lyrics first when active; otherwise it closes the full player,
- * and the gesture shows it starting to before it is let go.
- */
-@Composable
-private fun CollapseOnBack(
-    sheet: PlayerSheetState,
-    interceptBack: Boolean,
-    onInterceptBack: () -> Unit,
-) {
-    val backState = rememberNavigationEventState(currentInfo = NavigationEventInfo.None)
-
-    LaunchedEffect(backState, sheet, interceptBack) {
-        if (interceptBack) return@LaunchedEffect
-        snapshotFlow {
-            (backState.transitionState as? NavigationEventTransitionState.InProgress)
-                ?.latestEvent
-                ?.progress
-        }
-            .collect { progress -> if (progress != null) sheet.previewCollapse(progress) }
-    }
-    val expanded by remember(sheet) { derivedStateOf { sheet.isExpanded } }
-    NavigationBackHandler(
-        state = backState,
-        isBackEnabled = expanded,
-        onBackCancelled = { if (!interceptBack) sheet.expand() },
-        onBackCompleted = { if (interceptBack) onInterceptBack() else sheet.collapse() },
-    )
 }

@@ -71,8 +71,8 @@ internal class NowPlayingViewModel(
     private fun show(track: Track) {
         loading?.cancel()
         // The same song again is read again, since its tags may have been edited meanwhile, but
-        // keeps what it shows until then. The color stays until the next one is known either
-        // way: going through the app's own between two covers would flash.
+        // keeps what it shows until then. The color stays until the next one is known, since going
+        // through the app's own between two covers would flash.
         if (currentState.ref != track.ref) setState { copy(ref = track.ref, lyrics = null) }
         loading =
             launch(onError = { setState { copy(lyrics = TrackLyrics.Unreadable) } }) {
