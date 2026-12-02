@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.feature.player.bar.MiniPlayerBar
 import com.bobbyesp.metadator.feature.player.bar.RequestNotificationsOnFirstPlay
+import com.bobbyesp.metadator.feature.player.components.LocalCoverGlow
 import com.bobbyesp.metadator.feature.player.sheet.BAR_GONE_BY
 import com.bobbyesp.metadator.feature.player.sheet.BarHalo
 import com.bobbyesp.metadator.feature.player.sheet.BarShadow
@@ -58,6 +60,7 @@ import com.bobbyesp.metadator.feature.player.sheet.SCREEN_FROM
 import com.bobbyesp.metadator.feature.player.sheet.SheetEffects
 import com.bobbyesp.metadator.feature.player.sheet.barPlace
 import com.bobbyesp.metadator.feature.player.sheet.bounce
+import com.bobbyesp.metadator.feature.player.sheet.rememberCoverGlow
 import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerPlayback
 import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerSheetState
 import com.bobbyesp.metadator.feature.player.sheet.rememberSheetPieces
@@ -181,25 +184,29 @@ fun PlayerSheet(
         )
         MetadatorAccentTheme(accent = nowPlaying.accent?.let(::Color)) {
             SharedTransitionLayout(Modifier.fillMaxSize()) {
-                SheetContent(
-                    sheet = sheet,
-                    playback = playback,
-                    player = player,
-                    available = available,
-                    haloed = backdrop != null && BlurDefaults.isHaloAvailable,
-                    lyrics = nowPlaying.lyrics.takeIf { nowPlaying.ref == track?.ref },
-                    layout = layout,
-                    showPortraitLyrics = showPortraitLyrics,
-                    onShowPortraitLyricsChange = { showPortraitLyrics = it },
-                    immersiveExitSignal = immersiveExitSignal,
-                    onWideImmersiveChanged = { wideImmersive = it },
-                    immersiveLyricsInfo = nowPlaying.immersiveLyricsInfo,
-                    onImmersiveLyricsInfoChange = {
-                        viewModel.onIntent(NowPlayingIntent.SetImmersiveLyricsInfo(it))
-                    },
-                    onEdit = onEdit,
-                    onBarHeight = { barHeight.intValue = it },
-                )
+                CompositionLocalProvider(
+                    LocalCoverGlow provides rememberCoverGlow(sheet, playback.isPlaying)
+                ) {
+                    SheetContent(
+                        sheet = sheet,
+                        playback = playback,
+                        player = player,
+                        available = available,
+                        haloed = backdrop != null && BlurDefaults.isHaloAvailable,
+                        lyrics = nowPlaying.lyrics.takeIf { nowPlaying.ref == track?.ref },
+                        layout = layout,
+                        showPortraitLyrics = showPortraitLyrics,
+                        onShowPortraitLyricsChange = { showPortraitLyrics = it },
+                        immersiveExitSignal = immersiveExitSignal,
+                        onWideImmersiveChanged = { wideImmersive = it },
+                        immersiveLyricsInfo = nowPlaying.immersiveLyricsInfo,
+                        onImmersiveLyricsInfoChange = {
+                            viewModel.onIntent(NowPlayingIntent.SetImmersiveLyricsInfo(it))
+                        },
+                        onEdit = onEdit,
+                        onBarHeight = { barHeight.intValue = it },
+                    )
+                }
             }
         }
     }

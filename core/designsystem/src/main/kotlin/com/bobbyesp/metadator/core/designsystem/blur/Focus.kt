@@ -15,6 +15,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.offset
 
 /*
  * What Metadator blurs besides surfaces: the screen behind something that opens over it, and what
@@ -92,3 +95,30 @@ fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier 
             if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
     }
 }
+
+/**
+ * Gives [effect] bounds that reach [room] past this on every side, and changes nothing else about
+ * how this is measured or where it draws. A blur or a fade is made in a layer the size of what it
+ * is on, which cuts off whatever draws past that, such as a glow.
+ *
+ * @param room read while measuring, so that the larger layer can be asked for only while there is
+ *   something to hold
+ */
+@Composable
+fun Modifier.withRoom(room: () -> Dp, effect: @Composable Modifier.() -> Modifier): Modifier =
+    layout { measurable, constraints ->
+        val px = room().roundToPx()
+        val placeable = measurable.measure(constraints.offset(2 * px, 2 * px))
+        layout(
+            (placeable.width - 2 * px).coerceAtLeast(0),
+            (placeable.height - 2 * px).coerceAtLeast(0),
+        ) {
+            placeable.place(-px, -px)
+        }
+    }
+    .effect()
+    .layout { measurable, constraints ->
+        val px = room().roundToPx()
+        val placeable = measurable.measure(constraints.offset(-2 * px, -2 * px))
+        layout(placeable.width + 2 * px, placeable.height + 2 * px) { placeable.place(px, px) }
+    }

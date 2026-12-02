@@ -388,10 +388,11 @@ screen while its corners straighten. Pulling the full player down, or back, clos
     the full screen) stays as it was until then, and the preview then opens or closes if need be.
     `PlaybackState.isPlaying` stays true while the next song buffers, so neither the play button nor
     the cover steps through a pause.
-  - While the music plays the full player's cover has a faint glow in its color (`coverGlow`),
-    drawn as still rings that end exactly at `CoverGlowReach`, not as a blur, whose spread differs
-    between platforms: a layout that clips leaves that much room. It sits outside the cover's ties,
-    so it fades with its view instead of travelling.
+  - While the music plays the full player's cover has a soft glow in a pale shade of its color,
+    mostly below it. `TrackArtwork` draws it as part of the cover, so it follows the cover through
+    every move and size; `LocalCoverGlow` gives it as much as the sheet is open, which leaves the
+    bar's cover without. It is drawn as rings, not as a blur, whose spread differs between
+    platforms: a layout that clips leaves `CoverGlowTop` above the cover.
   - The cover steps back while paused, in the full player only. Both covers scale by as much as
     the sheet is open, since a shared element draws only one of the two.
 - **One pace for everything.** The container and the two pieces it carries all move on the same

@@ -26,12 +26,11 @@ import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.feature.player.components.Cover
-import com.bobbyesp.metadator.feature.player.components.CoverGlowReach
+import com.bobbyesp.metadator.feature.player.components.CoverGlowTop
 import com.bobbyesp.metadator.feature.player.components.SecondaryControls
 import com.bobbyesp.metadator.feature.player.components.SeekBar
 import com.bobbyesp.metadator.feature.player.components.TrackName
 import com.bobbyesp.metadator.feature.player.components.TransportControls
-import com.bobbyesp.metadator.feature.player.components.coverGlow
 import com.bobbyesp.metadator.feature.player.components.hasUpNext
 import com.bobbyesp.metadator.feature.player.components.upNextItems
 import com.bobbyesp.metadator.player.api.PlaybackState
@@ -67,7 +66,7 @@ internal fun StackedPlayerView(
             PaddingValues(
                 start = Spacing.extraLarge,
                 // Room for the cover's glow, which the list would cut.
-                top = CoverGlowReach,
+                top = CoverGlowTop,
                 end = Spacing.extraLarge,
                 bottom = Spacing.huge + bottomPadding,
             ),
@@ -84,8 +83,7 @@ internal fun StackedPlayerView(
                 // be
                 // drawn at it in a corner of the moving bounds.
                 Box(
-                    Modifier.coverGlow(artworkShape, playback.isPlaying)
-                        .morphElement(morph, MorphPart.Artwork),
+                    Modifier.morphElement(morph, MorphPart.Artwork),
                     propagateMinConstraints = true,
                 ) {
                     Cover(

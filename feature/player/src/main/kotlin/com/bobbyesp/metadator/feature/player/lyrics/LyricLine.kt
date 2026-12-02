@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +26,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
+import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.player.lyrics.motion.EDGE_OPTICAL_BLUR_DP
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricFocusEnterSpring
@@ -34,6 +36,7 @@ import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricBlurDp
 import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricRestAlpha
 import com.bobbyesp.metadator.feature.player.lyrics.motion.smoothBlurDp
 import com.bobbyesp.metadator.feature.player.lyrics.render.BloomPaints
+import com.bobbyesp.metadator.feature.player.lyrics.render.GlowReach
 import com.bobbyesp.metadator.feature.player.lyrics.render.LineBloomCache
 import com.bobbyesp.metadator.feature.player.lyrics.render.SweepScratch
 import com.bobbyesp.metadator.feature.player.lyrics.render.drawLineBloom
@@ -123,6 +126,11 @@ internal fun LyricLine(
             }
         }
 
+    // The blur's layer is the size of the text, and a line arriving or leaving glows while blurred.
+    val glowing =
+        remember(focus, active) { derivedStateOf { active || focus.value > FOCUS_EPSILON } }
+    val glowRoom = remember(glowing) { { if (glowing.value) GlowReach else 0.dp } }
+
     Text(
         line.text,
         style = style.text,
@@ -161,7 +169,7 @@ internal fun LyricLine(
                     translationY = frame.waveOffset(index)
                     transformOrigin = TransformOrigin(0f, 0.5f)
                 }
-                .outOfFocus(bounded = false, radius = blurRadius)
+                .withRoom(glowRoom) { outOfFocus(bounded = false, radius = blurRadius) }
                 .drawWithContent {
                     val measured = layout
                     val f = focus.value.coerceIn(0f, 1f)

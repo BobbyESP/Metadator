@@ -4,9 +4,9 @@
 package com.bobbyesp.metadator.feature.player.stacked
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import com.bobbyesp.metadator.core.designsystem.blur.dissolved
+import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 import com.bobbyesp.metadator.core.designsystem.component.RolledIn
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.designsystem.theme.resizedTo
@@ -56,6 +58,7 @@ import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline
 import com.bobbyesp.metadator.feature.player.lyrics.rememberHasSyncedLines
+import com.bobbyesp.metadator.feature.player.lyrics.render.GlowReach
 import com.bobbyesp.metadator.feature.player.lyrics.render.rememberLyricsPalette
 import com.bobbyesp.metadator.feature.player.lyrics.syncedLines
 import com.bobbyesp.metadator.lyrics.api.TimedLine
@@ -84,19 +87,26 @@ internal fun LyricsPreviewSlot(
     AnimatedVisibility(
         visible = rememberHasSyncedLines(lyrics),
         // Not clipped, since a line's glow reaches past its room.
-        enter =
-            expandVertically(motion.defaultSpatialSpec(), clip = false) +
-                fadeIn(motion.slowEffectsSpec()),
-        exit =
-            shrinkVertically(motion.defaultSpatialSpec(), clip = false) +
-                fadeOut(motion.fastEffectsSpec()),
+        enter = expandVertically(motion.defaultSpatialSpec(), clip = false),
+        exit = shrinkVertically(motion.defaultSpatialSpec(), clip = false),
     ) {
+        // Not the transition's own fade, whose layer would cut the glow.
+        val presence =
+            transition.animateFloat(
+                transitionSpec = {
+                    if (targetState == EnterExitState.Visible) motion.slowEffectsSpec()
+                    else motion.fastEffectsSpec()
+                },
+                label = "PreviewPresence",
+            ) {
+                if (it == EnterExitState.Visible) 1f else 0f
+            }
         if (shownClock != null) {
             LyricsPreview(
                 lines = lyrics.syncedLines?.lines.orEmpty(),
                 clock = shownClock,
                 onOpen = onOpen,
-                modifier = modifier,
+                modifier = modifier.withRoom({ GlowReach }) { dissolved { presence.value } },
                 held = held,
                 slotModifier = slotModifier,
             )
@@ -153,7 +163,7 @@ internal fun LyricsPreview(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
     ) {
-        RolledIn(target = shown, modifier = Modifier.weight(1f)) { slot ->
+        RolledIn(target = shown, modifier = Modifier.weight(1f), room = GlowReach) { slot ->
             val active = activeIndex >= 0
             // A line of the song before is no longer among them as it leaves.
             val index = slots.indexOf(slot).coerceAtLeast(0)

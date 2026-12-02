@@ -18,7 +18,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.dissolved
+import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 
 /**
  * The pace of one thing replacing another through focus: what leaves starts slowly and is quickest
@@ -62,39 +65,44 @@ object ThroughFocus {
  *
  * @param target what to show, or `null` for nothing
  * @param delayMillis how much later than its neighbours this one moves, for several in a row
+ * @param room how far past its bounds [content] draws, for a glow not to be cut while it rolls
  */
 @Composable
 fun <T : Any> RolledIn(
     target: T?,
     modifier: Modifier = Modifier,
     delayMillis: Int = 0,
+    room: Dp = 0.dp,
     content: @Composable (T) -> Unit,
 ) {
-    AnimatedContent(
-        targetState = target,
-        transitionSpec = {
-            // No fade of its own: going through focus is one.
-            slideInVertically(ThroughFocus.arriving(delayMillis)) { it } togetherWith
-                slideOutVertically(ThroughFocus.leaving(delayMillis)) { -it } using
-                SizeTransform(clip = false)
-        },
-        modifier = modifier,
-        contentAlignment = Alignment.CenterStart,
-        label = "RolledIn",
-    ) { shown ->
-        val focus =
-            transition.animateFloat(
-                transitionSpec = {
-                    if (targetState == EnterExitState.Visible) ThroughFocus.arriving(delayMillis)
-                    else ThroughFocus.leaving(delayMillis)
-                },
-                label = "Focus",
-            ) {
-                if (it == EnterExitState.Visible) 1f else 0f
+    // A width fixed on the AnimatedContent itself would slide what leaves for nothing sideways.
+    Box(modifier, contentAlignment = Alignment.CenterStart) {
+        AnimatedContent(
+            targetState = target,
+            transitionSpec = {
+                // No fade of its own: going through focus is one.
+                slideInVertically(ThroughFocus.arriving(delayMillis)) { it } togetherWith
+                    slideOutVertically(ThroughFocus.leaving(delayMillis)) { -it } using
+                    SizeTransform(clip = false)
+            },
+            contentAlignment = Alignment.CenterStart,
+            label = "RolledIn",
+        ) { shown ->
+            val focus =
+                transition.animateFloat(
+                    transitionSpec = {
+                        if (targetState == EnterExitState.Visible)
+                            ThroughFocus.arriving(delayMillis)
+                        else ThroughFocus.leaving(delayMillis)
+                    },
+                    label = "Focus",
+                ) {
+                    if (it == EnterExitState.Visible) 1f else 0f
+                }
+            val presence = remember(focus) { { focus.value } }
+            if (shown != null) {
+                Box(Modifier.withRoom({ room }) { dissolved(presence) }) { content(shown) }
             }
-        val presence = remember(focus) { { focus.value } }
-        if (shown != null) {
-            Box(Modifier.dissolved(presence)) { content(shown) }
         }
     }
 }

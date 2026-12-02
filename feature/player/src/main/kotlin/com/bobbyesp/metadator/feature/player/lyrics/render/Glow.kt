@@ -109,5 +109,9 @@ internal const val BLOOM_BOUNDS_PAD_MULTIPLIER = 1.25f
 internal val OuterGlowBlur = 18.dp
 internal val InnerGlowBlur = 5.dp
 
+/** How far past its text a line's glow draws at most: its layer, and the rise of a sung word. */
+internal val GlowReach
+    get() = OuterGlowBlur * BLOOM_BOUNDS_PAD_MULTIPLIER + WordRise
+
 private const val BLOOM_FILL_RATIO = 0.20f
 private const val INNER_BLOOM_FILL_RATIO = 0.28f

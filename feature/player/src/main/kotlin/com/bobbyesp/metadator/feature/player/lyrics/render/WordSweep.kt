@@ -465,6 +465,6 @@ private const val BATCH_NONE = 0
 private const val BATCH_UNSUNG = 1
 private const val BATCH_SETTLED_LIT = 2
 
-private val WordRise = 2.5.dp
+internal val WordRise = 2.5.dp
 private val SweepFeather = 28.dp
 private val MinSweepFeather = 8.dp
