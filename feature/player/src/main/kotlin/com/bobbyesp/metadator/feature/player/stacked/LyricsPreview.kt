@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -89,7 +88,6 @@ internal fun LyricsPreview(
             .fillMaxWidth()
             .bleed(Spacing.large)
             .height(height)
-            .clip(MaterialTheme.shapes.medium)
             .clickable(
                 interactionSource = null,
                 indication = null,
