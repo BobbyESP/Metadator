@@ -7,6 +7,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -92,7 +93,7 @@ internal fun DrawScope.drawSweep(
     places.measure(layout, words)
     val unsung = palette.text.copy(alpha = palette.text.alpha * unsungAlpha.coerceIn(0f, 1f))
     if (places.rows.isEmpty()) {
-        drawText(layout, color = unsung)
+        drawText(layout, color = unsung, shadow = Shadow.None)
         return
     }
 
@@ -365,12 +366,12 @@ private fun DrawScope.drawSweptWords(
             when (batchType) {
                 BATCH_UNSUNG ->
                     clipRect(batchLeft, clipTop, batchRight, clipBottom) {
-                        drawText(layout, color = unsung)
+                        drawText(layout, color = unsung, shadow = Shadow.None)
                     }
                 BATCH_SETTLED_LIT ->
                     translate(top = -risePx * settledRiseNorm) {
                         clipRect(batchLeft, clipTop, batchRight, clipBottom) {
-                            drawText(layout, color = lit)
+                            drawText(layout, color = lit, shadow = Shadow.None)
                         }
                     }
             }
@@ -412,8 +413,8 @@ private fun DrawScope.drawSweptWords(
                 translate(top = -risePx * riseNorm) {
                     clipRect(partLeft, clipTop, partRight, clipBottom) {
                         when {
-                            progress <= 0f -> drawText(layout, color = unsung)
-                            progress >= 1f -> drawText(layout, color = lit)
+                            progress <= 0f -> drawText(layout, color = unsung, shadow = Shadow.None)
+                            progress >= 1f -> drawText(layout, color = lit, shadow = Shadow.None)
                             else -> {
                                 val left = places.startOf(i)
                                 val right = places.endOf(i)
@@ -423,6 +424,7 @@ private fun DrawScope.drawSweptWords(
                                 val front = lerp(left, right + feather, progress)
                                 drawText(
                                     layout,
+                                    shadow = Shadow.None,
                                     brush =
                                         Brush.horizontalGradient(
                                             0f to lit,
@@ -442,7 +444,11 @@ private fun DrawScope.drawSweptWords(
 
         if (previous < 0) {
             clipRect(top = clipTop, bottom = clipBottom) {
-                drawText(layout, color = if (row <= latestRow) lit else unsung)
+                drawText(
+                    layout,
+                    color = if (row <= latestRow) lit else unsung,
+                    shadow = Shadow.None,
+                )
             }
         }
     }

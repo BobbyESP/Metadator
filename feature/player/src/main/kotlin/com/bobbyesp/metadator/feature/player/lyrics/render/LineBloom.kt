@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.feature.player.lyrics.render
 
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.lerp
@@ -56,7 +57,7 @@ internal fun DrawScope.drawLineBloom(
 
     val text = palette.text
     val color = lerp(text, palette.lit, focus).copy(alpha = text.alpha * lerp(restAlpha, 1f, focus))
-    drawText(layout, color = color)
+    drawText(layout, color = color, shadow = Shadow.None)
 }
 
 private const val DARK_OUTER_LINE_GLOW_ALPHA = 0.56f
