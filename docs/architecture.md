@@ -254,7 +254,7 @@ same everywhere:
   and what a screen shows instead of content.
 
 - `RolledIn`: something that turns up by rolling into its place through focus, and leaves the same
-  way, at the pace of `ThroughFocus`: the album's chip in the player, the pills of the editor's
+  way, at the pace of `ThroughFocus`: the line in the player's lyrics preview, the pills of the editor's
   "needs attention" notice.
 
 Animations use the theme's motion scheme (`MaterialTheme.motionScheme`): spatial specs for what
@@ -375,10 +375,6 @@ screen while its corners straighten. Pulling the full player down, or back, clos
   of the bar's own content, and the screen's arrives with the screen's. Both say the same in the
   same style at two sizes (`TrackNameDefaults`, `TextStyle.resizedTo`), and a title too long for
   its line scrolls in the full player instead of wrapping.
-  - The album is the full player's alone. It is a `LabelChip` under the name that rolls into its
-    place the first time the sheet settles (`RolledIn`): up from under it, out of focus from the
-    speed and sharp as it stops. Its place is kept meanwhile, so nothing below moves. From then on
-    it stays, and goes with the rest of what only the full player has as the sheet is dragged down.
   - A new song replaces the old one's pieces through focus, in both players. Its title and artist
     come in a short way from the side (`TrackLine`), the artist a moment after the title; what
     leaves starts slowly and is quickest as it goes, what arrives is quick and slows to a stop.
@@ -410,10 +406,19 @@ screen while its corners straighten. Pulling the full player down, or back, clos
   a new settle cancels the one running. A tap on the bar opens it with a softer spring, since it
   starts from rest and has the whole way to cover. A navigation transition cannot be held halfway
   like this, which is why the full player stopped being a `NavKey`.
-- The files: `PlayerSheet.kt` wires the state, the effects and the two contents;
-  `PlayerSheetPieces.kt` builds what the two contents tie together (`SheetPieces`);
-  `PlayerSheetMotion.kt` holds the specs, the easings and the constants; `PlayerSheetBar.kt` holds
-  where the bar rests and its halo.
+- The files: `PlayerSheet.kt` (the module's root package, with the rest of its public API) wires
+  the state, the effects and the two contents. The rest is in sub-packages of
+  `com.bobbyesp.metadator.feature.player`:
+  - `sheet`: the state (`PlayerSheetState`), what the two contents tie together (`SheetPieces`),
+    the specs and constants (`SheetMotion.kt`), where the bar rests and its halo (`BarHalo.kt`),
+    and the effects that keep the sheet in step with the shell and Back (`SheetEffects.kt`).
+  - `bar`: the bar, and the notification permission asked for on the first play.
+  - `stacked` and `wide`: the full player's layouts (below).
+  - `components`: what several of them show (cover, name, seek bar, controls, queue), and how the
+    cover moves between two places.
+  - `lyrics`, with `lyrics/motion` (pure timing and motion, unit tested) and `lyrics/render`
+    (drawing a sung line); `backdrop`; `immersive` (hiding the controls for the lyrics);
+    `preview`.
 - The bar's halo is **not inside the bar**: it is a sibling behind the transition, at the place
   the bar rests (`barPlace`, shared by the two so that they cannot disagree), as tall as the bar
   is at rest. The bar is part of an `AnimatedContent` whose contents the shared element transition
@@ -442,15 +447,41 @@ screen while its corners straighten. Pulling the full player down, or back, clos
 The full player has three layouts (`PlayerLayout`). It is not a destination, so nothing tells it
 how much room it has: the shell measures the window and passes the layout that fits.
 
-- `Stacked`: one column with the cover, the controls and the queue (`NowPlayingContent`).
+- `Stacked`: one column with the cover, the name, the line being sung, the controls and the queue,
+  or the lyrics over the whole screen (`stacked/NowPlayingContent`).
 - `SideBySide`, when the window is at least 600 dp wide and wider than tall: the song and its
   controls on the left, and on the right the lyrics or the queue, chosen with `ConnectedChoices`
-  (`NowPlayingWideContent`).
+  (`wide/NowPlayingWideContent`). Switching slides the new pane in from its chip's side through
+  focus.
 - `SideBySideCompact`, the same under 600 dp of height (a phone on its side): there is no room for
   the controls under the cover, so they float over the lyrics in a frosted bar.
 
+In the stacked layout, synced lyrics show under the name as a preview (`LyricsPreview`): the line
+being sung, drawn as the lyrics draw it but smaller, in a slot two rows tall that draws a longer
+line smaller still so the controls never move, with an arrow at its end. A new line rolls in as the
+last one leaves. Tapping it, or the lyrics button, opens the lyrics, and the two views are tied in
+the sheet's `SharedTransitionScope` under keys of their own (`LyricsMorph.kt`): the cover moves up
+into the bar, the play button down into the floating controls, and the line being sung from the
+preview to its place in the list. The small cover and name are drawn by the lyrics view under the
+bar (`LyricsHeader`), so the cover travels within one view; the name stays where it is and comes in
+once the cover has landed, as the bar's "Now playing" does on the way back. The list starts at the
+line being sung, and its padding, a share of its own height, is set while it is measured, so the
+line's place is right from the first frame, at the end of a song too. The cover travels along a
+slight arc (`SlightArc`), everything at Material's emphasized pace (`morphSpec`), and its corners
+tighten on the way to the bar's (`MorphingCornerShape`). The line is set differently in each view,
+so both are drawn and the arriving one takes over in the first moments. The line that travels is
+the one being sung as the switch begins, kept for all of it, and the preview moves on to the next
+only once it has landed: the next line, tied once the move is under way, would only appear where
+it lands. Both views read the song's position from one `PlaybackClock`, so that they agree on that
+line; the player reports the position only twice a second. The play button travels only if the
+floating controls were showing: hidden, they are still laid out, slid down, and it would rise from
+there. The view leaving fades out
+quickly and the arriving one fades in late, with no blur, so only what travels is seen moving.
+Back closes the lyrics, without a preview. The sheet's own ties are only on the view at rest, so
+that none is inside a tie that moves, and nothing is frosted while the views swap.
+
 Each modifier the sheet ties the bar's pieces with (cover, play button, drag handle) goes on
-exactly one element in every layout. Every layout is drawn on `PlayerBackdrop`: the cover averaged
+exactly one element in every layout, or on none while the stacked player's views swap. Every layout is drawn on `PlayerBackdrop`: the cover averaged
 down to a few pixels and stretched with a cubic filter into a smooth wash of its colors, under a
 veil of the surface color. It is part of the surface, so the surface has the song's colors from the
 first frame of the transition, and being smooth it does not show where the growing container cuts
@@ -476,13 +507,25 @@ the batch's for a selection of songs (below).
 - `LyricsPane`: the line being sung comes forward (opacity, scale and the primary color, with an
   effects spec) and the list scrolls it to a third of the way down, also with an effects spec so it
   never bounces. Scrolling by hand stops that until the user asks to go back or leaves the list
-  alone for a while. Tapping a line plays from it while controls are visible; while immersive mode
-  is active, tapping anywhere on screen wakes controls without seeking, and scrolling or pressing
-  the exit button or header also exits.
+  alone for a while. Tapping a line plays from it while controls are visible. In full screen a tap
+  anywhere brings the controls back without seeking, as do Back, a mouse moving, the exit button
+  and the header. Scrolling does not: the lyrics stay full screen, and while they are away from the
+  line being sung a tap goes to them, so that the way back to the line works at once.
+- The controls hide by themselves after a while without a touch, only while the song plays and the
+  lyrics follow it (`HideWhenIdle`'s `canHide`). Hidden by hand they stay hidden, paused or not, for
+  as long as full screen is possible at all (`allowed`: synced lyrics showing, the sheet at rest).
 - Full-screen lyrics (`ImmersiveLyricsInfo`, persisted in `UserSettings.immersiveLyricsInfo`,
-  switchable from the player's top bar and *Settings → Appearance*): choose whether the cover,
-  title and artist stay vertically centered beside the lyrics (`Side`), appear in a subtle header
-  above centered lyrics (`Top`), or hide completely (`Hidden`).
+  switchable from the player's top bar and *Settings → Appearance*) say what stays of the song in
+  the wide layouts: the cover and the name, in the middle beside the lyrics (`Side`), in a header
+  above centered lyrics (`Top`), or nothing (`Hidden`). In `Top` the song column's own cover and
+  name travel into the room the header keeps for them: `WideTwoPaneLayout` tells the column where
+  that room is as it measures, and where everything goes on the way is plain arithmetic
+  (`WideGeometry.kt`, unit tested). It is laid out on every frame rather than tied, so the cover
+  stays the one element the sheet ties. It moves as the stacked player's cover does on the way to
+  the lyrics (`components/SongMotion.kt`): at Material's emphasized pace, along a slight arc, its
+  corners tightening as it shrinks. The column's name goes as soon as the cover moves and the
+  header's comes once it has landed, since a name that travelled with it would pass over it. Every
+  full-screen layout moves at that pace.
 - Where words are timed, the line is drawn by hand from its `TextLayoutResult`, a word at a time:
   in the primary color up to the word being sung and through it in step with it, with a soft edge.
   Each word rises a little as it is sung and stays up, and glows while it is sung and shortly

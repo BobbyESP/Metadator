@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
  * it is in: the shell does, and says which of these fits.
  */
 enum class PlayerLayout {
-    /** One column: the cover, the controls, then the queue. A phone held upright. */
+    /** A single column with the cover, the controls, then the queue, for a phone held upright. */
     Stacked,
 
     /** The song and its controls on the left, its lyrics or the queue on the right. */
