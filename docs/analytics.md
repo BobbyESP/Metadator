@@ -52,7 +52,7 @@ Besides these, the SDK reports its own: `first_open`, `session_start`, `user_eng
 |---|---|---|
 | `screen_view` | A screen is shown | `screen_name` |
 | `permission_result` | The user answers the audio permission prompt | `outcome` |
-| `first_save` | The first save ever, of any kind | `kind` |
+| `first_save` | The first save ever, of any kind. Inflated after its first release: see [Reading it with care](#reading-it-with-care) | `kind` |
 | `save_complete` | Something was written: a song in the editor, or a batch | `kind`, songs |
 | `field_save` | Once per field a save wrote (once per batch, not per song) | `field`, `origin`, `kind` |
 | `editor_open` | A song loads in the editor | `entry_point`, `format`, `has_cover`, `has_lyrics` |
@@ -208,9 +208,16 @@ rather than one number. Mark releases and mentions in the press, which change th
 ### Reading it with care
 
 - Whoever updates from a version without these events starts from zero, except in `save_level` and
-  `first_save`, which count their earlier saves in the editor. Someone who had only used batches
-  gets a late `first_save`. For activation, look only at users whose `first_open` comes after the
-  release.
+  `first_save`, which count their earlier saves in the editor (`UserSettings.successfulSaves`).
+- **`first_save` is inflated right after the release that adds it.** Versions before it never
+  counted batch saves, so someone who had only ever saved through batches looks like someone who
+  never saved, and their first save after updating is reported as `first_save` (and `save_level`
+  starts at 1 for them). It happens once per such user and fades on its own: anyone who installs
+  this version or a later one is counted exactly. For activation, look only at users whose
+  `first_open` comes after the release. It is left as is on purpose: the history does not exist to
+  correct it, and holding back `first_save` for every updated user would trade it for an
+  undercount. Batch saves still do not add to `successfulSaves`, which times the Play review prompt
+  (after the 3rd and 25th save).
 - Whoever turns usage data off is not there, and may not be like those who leave it on.
 - The data shows where people get stuck, not what they wish for: ask them that.
 
