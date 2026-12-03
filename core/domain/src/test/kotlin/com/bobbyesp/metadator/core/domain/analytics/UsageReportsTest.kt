@@ -179,7 +179,9 @@ class UsageReportsTest {
     @Test
     fun `the library is described once it settles, and once per launch`() = runTest {
         val profiler =
-            LibraryProfiler(analytics, FakeUsageStore(), this) { 30.days.inWholeMilliseconds }
+            LibraryProfiler(analytics, FakeUsageStore(), FakeSettings(), this) {
+                30.days.inWholeMilliseconds
+            }
         profiler.onLibrary(songs.take(1))
         advanceTimeBy(10.seconds)
         profiler.onLibrary(emptyList())
@@ -197,7 +199,7 @@ class UsageReportsTest {
         val usage = FakeUsageStore()
         var now = 100.days.inWholeMilliseconds
         suspend fun launchApp() {
-            LibraryProfiler(analytics, usage, this) { now }.onLibrary(songs)
+            LibraryProfiler(analytics, usage, FakeSettings(), this) { now }.onLibrary(songs)
             advanceUntilIdle()
         }
         launchApp()
@@ -211,5 +213,23 @@ class UsageReportsTest {
 
         assertEquals(3, analytics.all<AnalyticsEvent.LibraryProfile>().size)
         assertEquals(12, analytics.properties.size)
+    }
+
+    @Test
+    fun `a week without sharing does not hold back the next profile`() = runTest {
+        val usage = FakeUsageStore()
+        val settings = FakeSettings(UserSettings(shareUsageData = false))
+        val now = 100.days.inWholeMilliseconds
+        LibraryProfiler(analytics, usage, settings, this) { now }.onLibrary(songs)
+        advanceUntilIdle()
+
+        assertTrue(analytics.all<AnalyticsEvent.LibraryProfile>().isEmpty())
+        assertEquals(0L, usage.profiled)
+
+        settings.update { it.copy(shareUsageData = true) }
+        LibraryProfiler(analytics, usage, settings, this) { now }.onLibrary(songs)
+        advanceUntilIdle()
+
+        assertEquals(1, analytics.all<AnalyticsEvent.LibraryProfile>().size)
     }
 }

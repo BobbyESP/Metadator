@@ -11,6 +11,7 @@ import com.bobbyesp.metadator.analytics.api.LibrarySize
 import com.bobbyesp.metadator.analytics.api.ShareRange
 import com.bobbyesp.metadator.analytics.api.UserProperty
 import com.bobbyesp.metadator.core.domain.library.needsFixing
+import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.Track
 import java.io.IOException
 import kotlin.time.Duration.Companion.days
@@ -18,6 +19,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
@@ -28,6 +30,7 @@ import kotlinx.coroutines.launch
 class LibraryProfiler(
     private val analytics: Analytics,
     private val usage: UsageStore,
+    private val settings: SettingsRepository,
     private val scope: CoroutineScope,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
@@ -58,6 +61,9 @@ class LibraryProfiler(
         analytics.set(UserProperty.Incomplete(profile.incomplete))
         analytics.set(UserProperty.MainFormat(profile.mainFormat))
         try {
+            // The SDK drops the event while the user says no; marking it as sent would then hold
+            // back the next one for a week once they say yes.
+            if (!settings.settings.first().shareUsageData) return
             val now = clock()
             // A clock set back must not stop the event for good.
             if (now - usage.profiledAt() in 0 until PERIOD.inWholeMilliseconds) return
