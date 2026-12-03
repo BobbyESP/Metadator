@@ -86,6 +86,19 @@ a line of its own, cut in the middle so the extension stays visible. It is a lin
 replacement of the title: the title is what the song is called, the name is what the file is.
 The library's sort and search survive process death in the `SavedStateHandle`.
 
+What the library screen shows is computed off the main thread in two tiers, so a keystroke does
+not redo what only a new library changes (`LibraryPresentation.kt`, `core:domain`). When
+`observeTracks()` emits, the view model builds a `LibrarySnapshot`: the formats, the "Needs
+attention" count and, the first time something is searched, a `LibrarySearchIndex` with each song's
+normalized search text (normalizing a song's fields is what makes a search expensive, and it does
+not change between keystrokes). Then `LibraryPresenter` turns a snapshot, a filter and a sort into
+the lists. It filters with the index and builds the albums, artists and folders once per filter and
+snapshot; they depend on which songs are visible and never on their order, so a change of sort only
+reorders the songs. `filtered(filter)` without an index gives the same result and stays for
+callers that filter once. The view model runs the presenter in `mapLatest`, and the presenter
+checks for cancellation between steps, so fast typing drops the work for the older text instead of
+queuing it.
+
 Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
 artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,

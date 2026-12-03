@@ -8,13 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.library.LibraryFilter
+import com.bobbyesp.metadator.core.domain.library.LibraryPresenter
+import com.bobbyesp.metadator.core.domain.library.LibrarySnapshot
 import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
-import com.bobbyesp.metadator.core.domain.library.albums
-import com.bobbyesp.metadator.core.domain.library.artists
-import com.bobbyesp.metadator.core.domain.library.filtered
-import com.bobbyesp.metadator.core.domain.library.folders
-import com.bobbyesp.metadator.core.domain.library.needsFixing
-import com.bobbyesp.metadator.core.domain.library.sorted
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
@@ -25,6 +21,7 @@ import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.player.api.PlayerController
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -33,6 +30,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
@@ -130,6 +128,7 @@ class LibraryViewModel(
         )
     ) {
     private val query = MutableStateFlow(Query(currentState.filter, currentState.sort))
+    private val presenter = LibraryPresenter()
     private var observing: Job? = null
 
     private data class Query(val filter: LibraryFilter, val sort: SortOrder)
@@ -225,16 +224,19 @@ class LibraryViewModel(
         setState { copy(filter = query.value.filter, sort = query.value.sort) }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun startObserving() {
         if (observing?.isActive == true) return
         observing =
             combine(
-                    library.observeTracks(),
+                    library.observeTracks().map { LibrarySnapshot(it) },
                     allFoldersHidden().catch { emit(false) },
                     query,
-                ) { tracks, hidden, query ->
-                    present(tracks, hidden, query)
+                ) { snapshot, hidden, query ->
+                    Inputs(snapshot, hidden, query)
                 }
+                // A newer query drops the presentation still running for an older one.
+                .mapLatest { present(it) }
                 .flowOn(dispatchers.default)
                 .catch {
                     setState { copy(loading = false) }
@@ -244,30 +246,24 @@ class LibraryViewModel(
                 .launchIn(viewModelScope)
     }
 
+    private data class Inputs(val snapshot: LibrarySnapshot, val hidden: Boolean, val query: Query)
+
     /** Everything derived from the library and the query, computed off the main thread. */
-    private fun present(
-        all: List<Track>,
-        hidden: Boolean,
-        query: Query,
-    ): LibraryState.() -> LibraryState {
-        val visible = all.filtered(query.filter).sorted(query.sort)
-        val albums = visible.albums()
-        val artists = visible.artists()
-        val folders = visible.folders()
-        val formats = all.map { it.fileExtension }.filter { it.isNotEmpty() }.distinct().sorted()
-        val needsAttention = all.count { it.needsFixing }
-        val visibleIds = visible.mapTo(mutableSetOf()) { it.id }
+    private suspend fun present(inputs: Inputs): LibraryState.() -> LibraryState {
+        val (snapshot, hidden, query) = inputs
+        val view = presenter.present(snapshot, query.filter, query.sort)
+        val visibleIds = view.tracks.mapTo(mutableSetOf()) { it.id }
         return {
             copy(
                 loading = false,
-                totalTracks = all.size,
+                totalTracks = snapshot.tracks.size,
                 allFoldersHidden = hidden,
-                tracks = visible,
-                albums = albums,
-                artists = artists,
-                folders = folders,
-                formats = formats,
-                needsAttentionCount = needsAttention,
+                tracks = view.tracks,
+                albums = view.albums,
+                artists = view.artists,
+                folders = view.folders,
+                formats = snapshot.formats,
+                needsAttentionCount = snapshot.needsAttentionCount,
                 selection = selection.filterTo(mutableSetOf()) { it in visibleIds },
             )
         }
