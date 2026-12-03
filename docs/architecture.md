@@ -38,7 +38,10 @@ scanner does not index every tag of every format: a FLAC's `DATE` never becomes 
 Android 11 there is no album artist or genre at all. A song with a field MediaStore has no value
 for has its tags read once, and what was read is cached in Room (`track_tags`) against the file's
 modification date and size. MediaStore's values always win; the file only fills the gaps, so
-"Needs attention" means the file itself lacks the field.
+"Needs attention" means the file itself lacks the field. The first scan of a large library reads
+thousands of files: the list is shown at once, then emitted again at most once a second while
+files are read and once when the pass ends, since every emission re-runs the library's filtering,
+sorting and grouping. A change to MediaStore's list cancels the pass and starts a new one.
 
 What the library lists is the user's to narrow or widen (Settings, Library), in two separate
 places. `AudioQuery` (`library:api`) says which audio counts as a song: music always, plus, each
@@ -48,7 +51,7 @@ alarm or notification sound (`includeNonMusic`), and ringtones, alarms and notif
 an option re-queries without waiting for MediaStore to change; the `WHERE` it becomes is built in
 one place, `audioSelection`, a pure function tested on the JVM, so another way to narrow or widen
 the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
-the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
+the query: `ScopedAudioLibrary` (`core:domain`) wraps the library and filters its lists
 by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
 selection lose a folder together and get it back with no new query. Excluding a folder excludes
 its subfolders.
@@ -62,15 +65,24 @@ filter in `ScopedAudioLibrary` and not a clause of the query so that it is one K
 tested on the JVM, instead of a second spelling of the list in SQL that only a device exercises,
 and so that turning it on needs no new query. The cost is that MediaStore still returns the rows
 of those files. `observeFolders()` leaves them out of its counts too (a folder of MIDI files is not
-a folder of songs) unless they are shown. A file that is shown anyway says "Can't be edited" with
+a folder of songs) unless they are shown: `AudioFolder` carries both counts, all the files and
+the ones the app can edit, and `MediaStoreAudioLibrary` counts them with a query of its own that
+reads only the folder, the file name and the MIME type, deciding by the same
+`EditableFormats.canEditFile`. Counting folders never lists the songs, so it starts no second
+pass of tag reading. A file that is shown anyway says "Can't be edited" with
 its format in its row, and never counts under "Needs attention" (`Track.needsFixing`), since
 nothing could be done about it. Only lists are filtered: a song asked for by id or by file (opened from another
 app, or reached through a batch) is still found. The settings page lists folders from
 `AudioLibrary.observeFolders()`, which counts before the exclusions so a folder left out can be
 put back; folders are keyed by their path relative to the volume, as MediaStore spells it, which
 is only a way to tell them apart and never opens a file. The order of the wrappers is
-`TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
-for a song that is left out.
+`ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))`, set in one place,
+`deviceLibrary` (`core:domain`). The completing library forgets what it read from a file only
+when the song leaves its source, so it must see every song on the device: were it above the
+narrowing, leaving a folder out would delete its rows from `track_tags`, and putting it back would
+read every file again while "Needs attention" jumped up and down. The cost is that files in
+excluded folders are read once too, in the background. A file in a format the app cannot edit is
+never opened: `EditableFormats` lists what TagLib can read, so there would be nothing to fill.
 
 When every folder with songs is left out, the library is empty by the user's choice, not because
 there is nothing to list, and says so instead of "No songs yet": `ObserveAllFoldersHiddenUseCase`
@@ -85,6 +97,28 @@ reads the numbers in a name as numbers and ignores case and accents, so `2 - B` 
 a line of its own, cut in the middle so the extension stays visible. It is a line and not a
 replacement of the title: the title is what the song is called, the name is what the file is.
 The library's sort and search survive process death in the `SavedStateHandle`.
+
+What the library screen shows is computed off the main thread in two tiers, so a keystroke does
+not redo what only a new library changes (`LibraryPresentation.kt`, `core:domain`). When
+`observeTracks()` emits, the view model builds a `LibrarySnapshot`: the formats, the "Needs
+attention" count and, the first time something is searched, a `LibrarySearchIndex` with each song's
+normalized search text (normalizing a song's fields is what makes a search expensive, and it does
+not change between keystrokes). Then `LibraryPresenter` turns a snapshot, a filter and a sort into
+the lists. It filters with the index and builds the albums, artists and folders once per filter and
+snapshot; they depend on which songs are visible and never on their order, so a change of sort only
+reorders the songs. `filtered(filter)` without an index gives the same result and stays for
+callers that filter once. The view model runs the presenter in `mapLatest`, and the presenter
+checks for cancellation between steps, so fast typing drops the work for the older text instead of
+queuing it.
+
+Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
+Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
+artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,
+the smallest one when they tie. Orders never depend on the order of the input: every sort ends on
+the song id, a missing value goes last in both directions, equal album titles are told apart by
+the album artist and then the key, and equal artist and folder titles by the key. Sorting songs by album goes album,
+album artist, year, disc, track, so two albums with one title are not interleaved; by artist it
+adds the year after the album for the same reason.
 
 `LookupService` asks every enabled provider at once and merges their candidates into one ranked
 list, each candidate once by provider and id: the results sheet keys its rows by them, and a
@@ -379,9 +413,20 @@ screen while its corners straighten. Pulling the full player down, or back, clos
     come in a short way from the side (`TrackLine`), the artist a moment after the title; what
     leaves starts slowly and is quickest as it goes, what arrives is quick and slows to a stop.
     Those are tweens on Material's emphasized accelerate and decelerate curves, since a spring
-    cannot end at its quickest. Its cover comes into focus over the old one (`TrackArtwork`),
-    which blurs beneath it and stays solid until covered. Nothing is clipped on the way but the
-    cover, to its own shape: a blur or a slide cut to a rectangle shows the rectangle.
+    cannot end at its quickest. Its cover melts into the old one (`TrackArtwork`): the old
+    one goes out of focus beneath while the new one shows through it and sharpens, and stays solid
+    until covered. The change waits until the new cover is loaded. Nothing is clipped on the way
+    but the cover, to its own shape: a blur or a slide cut to a rectangle shows the rectangle.
+  - Between two songs the stacked player holds still. The next one's lyrics are unknown while its
+    file is read, so what depends on there being synced ones (the preview's place under the name,
+    the full screen) stays as it was until then, and the preview then opens or closes if need be.
+    `PlaybackState.isPlaying` stays true while the next song buffers, so neither the play button nor
+    the cover steps through a pause.
+  - While the music plays the full player's cover has a soft glow in a pale shade of its color,
+    mostly below it. `TrackArtwork` draws it as part of the cover, so it follows the cover through
+    every move and size; `LocalCoverGlow` gives it as much as the sheet is open, which leaves the
+    bar's cover without. It is drawn as rings, not as a blur, whose spread differs between
+    platforms: a layout that clips leaves `CoverGlowTop` above the cover.
   - The cover steps back while paused, in the full player only. Both covers scale by as much as
     the sheet is open, since a shared element draws only one of the two.
 - **One pace for everything.** The container and the two pieces it carries all move on the same

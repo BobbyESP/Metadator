@@ -88,13 +88,25 @@ class UnsupportedFormatsTest {
             )
 
         library.observeFolders().test {
-            assertEquals(listOf(AudioFolder("Music/", 1)), awaitItem())
+            assertEquals(listOf(AudioFolder("Music/", 1, 1)), awaitItem())
 
             settings.update { it.copy(showUnsupportedFormats = true) }
             assertEquals(
-                setOf(AudioFolder("Music/", 2), AudioFolder("Ringtones/", 1)),
+                setOf(AudioFolder("Music/", 2, 1), AudioFolder("Ringtones/", 1, 0)),
                 awaitItem().toSet(),
             )
         }
+    }
+
+    @Test
+    fun `folders are counted without listing the songs`() = runTest {
+        val source =
+            FakeLibrary(listOf(song, midi, track(6, "ring.mid", "audio/midi", "Ringtones/")))
+        val library = ScopedAudioLibrary(source, FakeSettings())
+
+        library.observeFolders().test {
+            assertEquals(listOf(AudioFolder("Music/", 1, 1)), awaitItem())
+        }
+        assertEquals(0, source.trackCollections)
     }
 }

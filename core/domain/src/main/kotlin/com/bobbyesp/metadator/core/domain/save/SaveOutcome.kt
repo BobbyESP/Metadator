@@ -20,7 +20,7 @@ sealed interface SaveOutcome {
 
     /**
      * Write access was granted, or there was nothing left to ask for, and the system still refused
-     * the write: no answer the user gives can change it. Nothing was written.
+     * to write. The user can do nothing to change it. Nothing was written.
      */
     data object Refused : SaveOutcome
 

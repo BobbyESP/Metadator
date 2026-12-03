@@ -31,10 +31,12 @@ import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.isEditable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 
 /**
@@ -139,13 +141,17 @@ class FakeWriteAccess(var answer: AccessResult = AccessResult.Granted) : WriteAc
 class FakeLibrary(initial: List<Track> = emptyList()) : AudioLibrary {
     val tracks = MutableStateFlow(initial)
 
-    override fun observeTracks(): Flow<List<Track>> = tracks
+    /** How many times a list of songs was asked for. */
+    var trackCollections = 0
+        private set
+
+    override fun observeTracks(): Flow<List<Track>> = tracks.onStart { trackCollections++ }
 
     override fun observeFolders(): Flow<List<AudioFolder>> = tracks.map { all ->
-        all.mapNotNull { it.folder }
-            .groupingBy { it }
-            .eachCount()
-            .map { (path, count) -> AudioFolder(path, count) }
+        all.groupBy { it.folder }
+            .mapNotNull { (path, songs) ->
+                path?.let { AudioFolder(it, songs.size, songs.count { song -> song.isEditable }) }
+            }
     }
 
     override suspend fun track(id: TrackId) = tracks.value.firstOrNull { it.id == id }

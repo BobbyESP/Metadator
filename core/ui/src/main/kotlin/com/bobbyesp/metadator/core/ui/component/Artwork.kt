@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.IntSize
 import coil3.compose.AsyncImage
 import coil3.imageLoader
 import coil3.request.ImageRequest
@@ -87,6 +88,20 @@ fun ArtworkImage(
             )
         }
     }
+}
+
+/**
+ * Loads a cover ahead of showing it, at the size it will be shown, so that an [ArtworkImage] with
+ * the same [cacheKey] has it from its first frame. Returns once it is loaded or cannot be.
+ */
+suspend fun preloadArtwork(context: Context, model: Any, cacheKey: String?, size: IntSize) {
+    val request =
+        ImageRequest.Builder(context)
+            .data(model)
+            .memoryCacheKey(cacheKey)
+            .apply { if (size.width > 0 && size.height > 0) size(size.width, size.height) }
+            .build()
+    context.imageLoader.execute(request)
 }
 
 /**

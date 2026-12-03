@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults.HaloDropFraction
 
 /**
  * Where the app blurs, and how much. Material has no blur tokens, so these stand in for elevation

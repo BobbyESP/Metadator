@@ -11,6 +11,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -22,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -31,8 +31,17 @@ import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 
 /**
- * An icon on one of Material's shapes, turning slowly: the app's way of saying "nothing here, and
- * nothing is stuck". The icon stays upright; only the shape under it turns.
+ * An icon over one of Material's shapes, with the shape slowly turning beneath it. This is how the
+ * app shows an empty state: there is nothing here, but the motion makes clear the app is not stuck.
+ * Only the shape turns; the icon stays upright.
+ *
+ * @param icon the icon to show in the center.
+ * @param modifier the modifier to apply to this layout.
+ * @param size the width and height of the shape.
+ * @param polygon the shape behind the icon.
+ * @param containerColor the color of the shape.
+ * @param contentColor the color of the icon.
+ * @param turnMillis how long the shape takes to complete one full turn.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -57,12 +66,14 @@ fun ShapedIcon(
                     ),
                 label = "Rotation",
             )
+    // Converting the polygon builds a new shape, so it is done once per polygon.
+    val shape = polygon.toShape()
+
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
-        Box(
-            Modifier.fillMaxSize()
+        Spacer(
+            Modifier.matchParentSize()
                 .graphicsLayer { rotationZ = rotation }
-                .clip(polygon.toShape())
-                .background(containerColor)
+                .background(containerColor, shape)
         )
         Icon(
             icon,

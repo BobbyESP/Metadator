@@ -29,7 +29,8 @@ role, only translucent.
   at its content). The player's bar, the floating toolbars and the menus have one.
 - **`Modifier.outOfFocus(bounded = true) { radius }`** blurs content itself: the screen behind
   a sheet or a dialog (`bounded = true`), or individual defocused items such as inactive lyric lines
-  (`bounded = false`, unbounded so blurred letters and glows never clip at the text box edge). For
+  (`bounded = false`, so blurred letters spill softly past the text box; what the item itself draws
+  past it, such as a glow, is still cut, and needs `withRoom`). For
   both bounded and unbounded content, the blur layer is detached completely whenever `radius` is
   `0.dp` (via `derivedStateOf`), so sharp content—such as active lyric lines or all lines while
   manually browsing—carries zero `RenderEffect` layer overhead, keeps crisp subpixel rendering, and
@@ -44,6 +45,10 @@ role, only translucent.
   `Modifier.blur`, not Haze, so unlike a frosted surface they can run during a shared element
   transition. `Focus.kt` holds these and `outOfFocus(fraction, scrim)`: they are Metadator's, and
   not in Sona's package.
+
+- **`Modifier.withRoom(room) { effect }`** applies a blur or a fade to bounds larger than the
+  element, without changing its layout. Either one draws through a layer the size of what it is on,
+  which cuts off whatever draws past it: a lyric line's glow showed as a box while the line blurred.
 
 Callers never see a Haze type. `BlurDefaults` holds the radii, spreads and opacities.
 

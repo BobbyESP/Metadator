@@ -84,8 +84,15 @@ object EditableFormats {
     fun canEdit(extension: String?, mimeType: String?): Boolean =
         extension?.trimStart('.')?.lowercase() in extensions ||
             mimeType?.substringBefore(';')?.trim()?.lowercase() in mimeTypes
+
+    /**
+     * [canEdit] for a file known only by its name, so that a source that never builds a [Track]
+     * (the library counting its folders) decides as the song lists do.
+     */
+    fun canEditFile(fileName: String, mimeType: String?): Boolean =
+        canEdit(fileName.substringAfterLast('.', missingDelimiterValue = ""), mimeType)
 }
 
 /** Whether the app can read and write this song's tags (see [EditableFormats]). */
 val Track.isEditable: Boolean
-    get() = EditableFormats.canEdit(fileExtension, mimeType)
+    get() = EditableFormats.canEditFile(displayName, mimeType)

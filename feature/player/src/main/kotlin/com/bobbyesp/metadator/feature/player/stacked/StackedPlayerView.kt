@@ -26,13 +26,13 @@ import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.feature.player.components.Cover
+import com.bobbyesp.metadator.feature.player.components.CoverGlowTop
 import com.bobbyesp.metadator.feature.player.components.SecondaryControls
 import com.bobbyesp.metadator.feature.player.components.SeekBar
 import com.bobbyesp.metadator.feature.player.components.TrackName
 import com.bobbyesp.metadator.feature.player.components.TransportControls
 import com.bobbyesp.metadator.feature.player.components.hasUpNext
 import com.bobbyesp.metadator.feature.player.components.upNextItems
-import com.bobbyesp.metadator.feature.player.lyrics.syncedLines
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -60,12 +60,13 @@ internal fun StackedPlayerView(
     artworkStepBack: Modifier,
     playButtonModifier: Modifier,
 ) {
-    val syncedLines = lyrics.syncedLines?.lines
     LazyColumn(
         modifier = modifier,
         contentPadding =
             PaddingValues(
                 start = Spacing.extraLarge,
+                // Room for the cover's glow, which the list would cut.
+                top = CoverGlowTop,
                 end = Spacing.extraLarge,
                 bottom = Spacing.huge + bottomPadding,
             ),
@@ -92,15 +93,16 @@ internal fun StackedPlayerView(
                             Modifier.sheetPiece(morph, artworkModifier, artworkStepBack),
                     )
                 }
-                TrackName(track = track)
-                val clock = morph.clock
-                if (!syncedLines.isNullOrEmpty() && clock != null) {
-                    LyricsPreview(
-                        lines = syncedLines,
-                        clock = clock,
+                // No spacing of its own, so that the preview's room goes with it.
+                Column {
+                    TrackName(track = track)
+                    LyricsPreviewSlot(
+                        lyrics = lyrics,
+                        clock = morph.clock,
                         onOpen = onOpenLyrics,
                         held = morph.travellingLine,
                         slotModifier = { slot, shown -> Modifier.morphLine(morph, slot, shown) },
+                        modifier = Modifier.padding(top = Spacing.large),
                     )
                 }
                 SeekBar(playback, positionMs, onSeek = player::seekTo)

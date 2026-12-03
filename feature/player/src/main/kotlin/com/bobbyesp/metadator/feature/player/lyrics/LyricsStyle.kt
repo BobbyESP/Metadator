@@ -6,7 +6,11 @@ package com.bobbyesp.metadator.feature.player.lyrics
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
@@ -81,3 +85,15 @@ internal val TrackLyrics?.syncedLines: SongLyrics.Synced?
 
 internal val TrackLyrics?.hasSyncedLines: Boolean
     get() = syncedLines != null
+
+/**
+ * [hasSyncedLines], keeping the last answer while the next song's lyrics are read. Between two
+ * songs that both have them, what depends on it then stays as it is.
+ */
+@Composable
+internal fun rememberHasSyncedLines(lyrics: TrackLyrics?): Boolean {
+    var last by remember { mutableStateOf(lyrics.hasSyncedLines) }
+    if (lyrics == null) return last
+    SideEffect { last = lyrics.hasSyncedLines }
+    return lyrics.hasSyncedLines
+}

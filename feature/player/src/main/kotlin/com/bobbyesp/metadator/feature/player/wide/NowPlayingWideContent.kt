@@ -28,7 +28,7 @@ import com.bobbyesp.metadator.feature.player.backdrop.PlayerBackdrop
 import com.bobbyesp.metadator.feature.player.immersive.ImmersiveSystemBars
 import com.bobbyesp.metadator.feature.player.immersive.wakeOnPointerActivity
 import com.bobbyesp.metadator.feature.player.immersive.wakeOnTapWhenImmersive
-import com.bobbyesp.metadator.feature.player.lyrics.hasSyncedLines
+import com.bobbyesp.metadator.feature.player.lyrics.rememberHasSyncedLines
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -72,7 +72,7 @@ internal fun NowPlayingWideContent(
     initialImmersive: Boolean = false,
 ) {
     val source = rememberBlurSource()
-    val hasSyncedLyrics = lyrics.hasSyncedLines
+    val hasSyncedLyrics = rememberHasSyncedLines(lyrics)
     val state =
         rememberWidePlayerState(
             settled = settled,

@@ -9,8 +9,10 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -142,6 +144,21 @@ internal fun SharedTransitionScope.rememberSheetPieces(
                 .skipToLookaheadPosition()
                 .nestedScroll(sheet.nestedScrollConnection),
     )
+}
+
+/**
+ * How much of their glow the sheet's covers have: all of it for the playing song's with the sheet
+ * open, and none in the bar.
+ */
+@Composable
+internal fun rememberCoverGlow(sheet: PlayerSheetState, isPlaying: Boolean): () -> Float {
+    val playing =
+        animateFloatAsState(
+            targetValue = if (isPlaying) 1f else 0f,
+            animationSpec = MaterialTheme.motionScheme.slowEffectsSpec(),
+            label = "CoverGlow",
+        )
+    return remember(sheet, playing) { { playing.value * sheet.fraction } }
 }
 
 private enum class SheetKey {
