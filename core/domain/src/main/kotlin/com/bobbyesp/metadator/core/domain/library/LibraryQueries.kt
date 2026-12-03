@@ -32,23 +32,32 @@ data class LibraryFilter(
 val Track.needsFixing: Boolean
     get() = needsAttention && isEditable
 
-fun List<Track>.filtered(filter: LibraryFilter): List<Track> {
+fun List<Track>.filtered(filter: LibraryFilter): List<Track> = filtered(filter) { it.searchText() }
+
+/**
+ * Same result as [filtered] without an index, reading each song's text from [index] instead of
+ * normalizing it again. A song the index does not know is normalized on the spot.
+ */
+fun List<Track>.filtered(filter: LibraryFilter, index: LibrarySearchIndex): List<Track> =
+    filtered(filter) { index.textOf(it) }
+
+/** Every term must appear in one of the fields: "beatles abbey" finds Come Together. */
+private inline fun List<Track>.filtered(
+    filter: LibraryFilter,
+    searchText: (Track) -> String,
+): List<Track> {
     val terms = filter.search.normalizedForComparison().split(' ').filter { it.isNotEmpty() }
     return filter { track ->
         (!filter.needsAttention || track.needsFixing) &&
             (filter.formats.isEmpty() || track.fileExtension in filter.formats) &&
-            (terms.isEmpty() || track.matches(terms))
+            (terms.isEmpty() || searchText(track).let { text -> terms.all { it in text } })
     }
 }
 
-/** Every term must appear in one of the fields: "beatles abbey" finds Come Together. */
-private fun Track.matches(terms: List<String>): Boolean {
-    val haystack =
-        listOfNotNull(title, artist, album, albumArtist, displayName, genre)
-            .joinToString(" ")
-            .normalizedForComparison()
-    return terms.all { it in haystack }
-}
+internal fun Track.searchText(): String =
+    listOfNotNull(title, artist, album, albumArtist, displayName, genre)
+        .joinToString(" ")
+        .normalizedForComparison()
 
 /**
  * The songs in [order]. A missing value goes last in both directions, so it never crowds the top,

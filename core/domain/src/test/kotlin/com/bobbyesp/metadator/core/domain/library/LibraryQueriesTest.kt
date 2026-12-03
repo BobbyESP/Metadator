@@ -366,4 +366,48 @@ class LibraryQueriesTest {
         assertEquals(2, albums.size)
         assertEquals(albums.size, albums.map { it.key }.distinct().size)
     }
+
+    @Test
+    fun `filtering with an index gives the same songs as filtering without`() {
+        val library =
+            tracks +
+                listOf(
+                    track(4, "Tagless", artist = null),
+                    track(5, "Melody", artist = null, name = "melody.mid", mime = "audio/midi"),
+                    track(6, "BEYONCÉ Live", artist = "Beyoncé Knowles", name = "live.FLAC"),
+                )
+        val index = LibrarySearchIndex(library)
+        val filters =
+            listOf(
+                LibraryFilter(),
+                LibraryFilter(search = "beyonce"),
+                LibraryFilter(search = "BEYONCÉ"),
+                LibraryFilter(search = "  beatles   abbey "),
+                LibraryFilter(search = "under pressure"),
+                LibraryFilter(search = "beatles queen"),
+                LibraryFilter(search = ".flac"),
+                LibraryFilter(search = "!!!"),
+                LibraryFilter(search = "rock", needsAttention = true),
+                LibraryFilter(needsAttention = true),
+                LibraryFilter(formats = setOf("flac")),
+                LibraryFilter(search = "beyonce", formats = setOf("flac", "mp3")),
+                LibraryFilter(search = "live", needsAttention = true, formats = setOf("flac")),
+            )
+        for (filter in filters) {
+            assertEquals(
+                filter.toString(),
+                library.filtered(filter).map { it.id.value },
+                library.filtered(filter, index).map { it.id.value },
+            )
+        }
+    }
+
+    @Test
+    fun `an index finds a song it was not built from`() {
+        val index = LibrarySearchIndex(tracks.take(1))
+        assertEquals(
+            listOf(3L),
+            tracks.filtered(LibraryFilter(search = "pressure"), index).map { it.id.value },
+        )
+    }
 }
