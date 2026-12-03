@@ -14,6 +14,7 @@ import com.bobbyesp.metadator.analytics.api.SaveKind
 import com.bobbyesp.metadator.analytics.api.SaveResult
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.analytics.api.ValueOrigin
+import com.bobbyesp.metadator.core.common.groupingKey
 import com.bobbyesp.metadator.core.domain.editor.LoadedTrack
 import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
@@ -164,10 +165,10 @@ private val TagSnapshot.hasLyrics: Boolean
     get() = !tags.first(TagField.Lyrics.key).isNullOrBlank()
 
 private fun TagMap.album(): List<String>? {
-    val title = first(TagField.Album.key)?.trim()?.lowercase()
+    val title = first(TagField.Album.key)?.groupingKey()
     if (title.isNullOrEmpty()) return null
     val artist = first(TagField.AlbumArtist.key) ?: first(TagField.Artist.key)
-    return listOf(title, artist.orEmpty().trim().lowercase())
+    return listOf(title, artist.orEmpty().groupingKey())
 }
 
 /** Null when there was nothing to save, which is not an attempt. */
