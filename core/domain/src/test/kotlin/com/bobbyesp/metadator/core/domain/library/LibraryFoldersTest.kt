@@ -84,7 +84,7 @@ class LibraryFoldersTest {
     fun `folders are listed in the order of a collator, not of code points`() {
         val entries =
             folderEntries(
-                listOf(AudioFolder("Music/Zed/", 1), AudioFolder("Music/Éclair/", 1)),
+                listOf(AudioFolder("Music/Zed/", 1, 1), AudioFolder("Music/Éclair/", 1, 1)),
                 emptySet(),
             )
 
