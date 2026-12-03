@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -34,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 
 object GroupedItemDefaults {
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     fun colors(): ListItemColors =
         ListItemDefaults.segmentedColors(
@@ -61,7 +59,6 @@ fun ItemIcon(icon: ImageVector, modifier: Modifier = Modifier, enabled: Boolean 
 }
 
 /** A row that opens something: a settings page, a picker. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NavigationItem(
     title: String,
@@ -90,7 +87,6 @@ fun NavigationItem(
 }
 
 /** A setting turned on and off. The whole row is the control; the switch only shows it. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SwitchItem(
     title: String,
@@ -132,7 +128,6 @@ fun SwitchItem(
 }
 
 /** One choice among several. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun RadioItem(
     title: String,

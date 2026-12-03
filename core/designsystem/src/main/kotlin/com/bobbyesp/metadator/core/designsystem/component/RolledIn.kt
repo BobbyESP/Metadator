@@ -24,27 +24,32 @@ import com.bobbyesp.metadator.core.designsystem.blur.dissolved
 import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 
 /**
- * The pace of one thing replacing another through focus: what leaves starts slowly and is quickest
- * as it goes, and what arrives does the opposite, quick at first and slowing to a stop. The one
- * arriving waits for the other to be on its way.
+ * Timing for one element replacing another by passing through focus. The outgoing element starts
+ * slowly and accelerates as it leaves; the incoming one starts fast and decelerates to a stop, and
+ * begins only once the outgoing one is underway.
  *
- * Tweens, where the app otherwise animates with the theme's springs: a spring cannot start slowly
- * and end at its quickest, which is the whole of the way out. The curves are Material's emphasized
- * accelerate and decelerate.
+ * These are tweens, while the rest of the app animates with the theme's springs: a spring cannot
+ * start slowly and end at its fastest, which is exactly how an element leaves. The curves are
+ * Material's emphasized accelerate and emphasized decelerate.
  */
 object ThroughFocus {
+    /** Timing for the outgoing element: slow start, fastest at the end. */
     fun <T> leaving(delayMillis: Int = 0): FiniteAnimationSpec<T> =
         tween(LEAVE_MS, delayMillis = delayMillis, easing = EmphasizedAccelerate)
 
+    /** Timing for the incoming element: fast start, slowing to a stop, after the outgoing one. */
     fun <T> arriving(delayMillis: Int = 0): FiniteAnimationSpec<T> =
         tween(ARRIVE_MS, delayMillis = ARRIVE_AFTER_MS + delayMillis, easing = EmphasizedDecelerate)
 
-    /** The pace of one picture coming into focus over another, which only waits beneath it. */
+    /**
+     * Timing for one image coming into focus over another that stays still underneath, so there is
+     * no outgoing motion to wait for.
+     */
     fun <T> replacing(): FiniteAnimationSpec<T> = tween(ARRIVE_MS, easing = EmphasizedDecelerate)
 
     /**
-     * The pace of one picture melting into another. It starts and ends slowly, so that the two are
-     * seen mixed for most of the way rather than one taking over at once.
+     * Timing for one image blending into another. It eases in and out, so the two are seen mixed
+     * for most of the transition instead of one taking over at once.
      */
     fun <T> merging(): FiniteAnimationSpec<T> = tween(MERGE_MS, easing = Standard)
 
@@ -58,14 +63,19 @@ object ThroughFocus {
 }
 
 /**
- * Something that turns up like a figure on a counter: it rolls in from under its place, out of
- * focus from the speed and sharp as it stops. It rolls out over the top the same way, and a new one
- * rolls the old one out. Nothing clips it on the way: it is faint enough there to pass over what is
- * next to it.
+ * Content that rolls into place like the digits of a counter: it slides up from below its slot,
+ * blurred by the motion, and comes into focus as it stops. It leaves the same way, rolling out over
+ * the top, and a new value rolls the previous one out.
  *
- * @param target what to show, or `null` for nothing
- * @param delayMillis how much later than its neighbours this one moves, for several in a row
- * @param room how far past its bounds [content] draws, for a glow not to be cut while it rolls
+ * Nothing is clipped along the way: by the time the content passes over its neighbors, it is
+ * blurred and faint enough not to get in their way.
+ *
+ * @param target the value to show, or `null` to show nothing.
+ * @param modifier the modifier to apply to this layout.
+ * @param delayMillis extra delay before this one moves, to stagger several placed in a row.
+ * @param room how far [content] draws beyond its bounds, so effects such as a glow are not cut off
+ *   while it rolls.
+ * @param content the content to show for a given value.
  */
 @Composable
 fun <T : Any> RolledIn(
@@ -75,12 +85,13 @@ fun <T : Any> RolledIn(
     room: Dp = 0.dp,
     content: @Composable (T) -> Unit,
 ) {
-    // A width fixed on the AnimatedContent itself would slide what leaves for nothing sideways.
+    // The caller's modifier goes on a wrapper, not on AnimatedContent. A fixed width there would
+    // make content leaving for `null` slide sideways as well as up.
     Box(modifier, contentAlignment = Alignment.CenterStart) {
         AnimatedContent(
             targetState = target,
             transitionSpec = {
-                // No fade of its own: going through focus is one.
+                // No fade here since the focus effect below already fades the content in and out.
                 slideInVertically(ThroughFocus.arriving(delayMillis)) { it } togetherWith
                     slideOutVertically(ThroughFocus.leaving(delayMillis)) { -it } using
                     SizeTransform(clip = false)
@@ -88,19 +99,23 @@ fun <T : Any> RolledIn(
             contentAlignment = Alignment.CenterStart,
             label = "RolledIn",
         ) { shown ->
-            val focus =
-                transition.animateFloat(
-                    transitionSpec = {
-                        if (targetState == EnterExitState.Visible)
-                            ThroughFocus.arriving(delayMillis)
-                        else ThroughFocus.leaving(delayMillis)
-                    },
-                    label = "Focus",
-                ) {
-                    if (it == EnterExitState.Visible) 1f else 0f
-                }
-            val presence = remember(focus) { { focus.value } }
+            // `shown` never changes within one slot, so this branch is stable. An empty slot
+            // skips the focus animation entirely.
             if (shown != null) {
+                // Same timing as the slide, so the content sharpens exactly as it settles.
+                val focus =
+                    transition.animateFloat(
+                        transitionSpec = {
+                            if (targetState == EnterExitState.Visible)
+                                ThroughFocus.arriving(delayMillis)
+                            else ThroughFocus.leaving(delayMillis)
+                        },
+                        label = "Focus",
+                    ) {
+                        if (it == EnterExitState.Visible) 1f else 0f
+                    }
+                // Read only inside the effect, so focus changes skip recomposition.
+                val presence = remember(focus) { { focus.value } }
                 Box(Modifier.withRoom({ room }) { dissolved(presence) }) { content(shown) }
             }
         }

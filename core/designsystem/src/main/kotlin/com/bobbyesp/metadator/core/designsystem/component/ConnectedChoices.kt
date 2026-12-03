@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,13 +35,12 @@ import androidx.compose.ui.unit.IntSize
 
 /**
  * A few exclusive options as Material's connected button group: the chosen one rounds out and shows
- * its icon, its neighbours keep the tight inner corners. For what a tab row or a short radio list
+ * its icon, its neighbors keep the tight inner corners. For what a tab row or a short radio list
  * would otherwise be.
  *
  * @param fill whether the options share the width; otherwise each is as wide as its label, for a
  *   row that scrolls.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> ConnectedChoices(
     choices: List<Choice<T>>,

@@ -7,7 +7,6 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
@@ -39,7 +38,11 @@ import com.materialkolor.dynamiccolor.ColorSpec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Whether the theme is dark, as the screens that draw their own surfaces need to know. */
+/**
+ * Whether the theme currently shown is dark, for screens that draw their own surfaces. It follows
+ * the color scheme on screen rather than the setting, so the two never disagree while a new scheme
+ * is still being built.
+ */
 val LocalDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
@@ -53,12 +56,13 @@ fun ThemeMode.isDark(): Boolean =
 fun isDynamicColorSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /**
- * The app's theme: Material 3 Expressive, with the expressive motion scheme, colored from the
+ * The app's theme: Material 3 Expressive with the expressive motion scheme, colored from the
  * wallpaper or from the user's seed color.
  *
- * Color schemes are built only when their inputs change, off the main thread, and cached: every new
- * scheme recomposes everything under the theme. The first one is built in composition, because the
- * first frame needs it.
+ * A new color scheme recomposes everything under the theme, so schemes are built only when their
+ * inputs change, off the main thread, and kept in a cache. Two exceptions run in composition: the
+ * very first scheme, because the first frame needs it, and any scheme already in the cache, which
+ * is used in the same frame instead of waiting for the next one.
  */
 @Composable
 fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable () -> Unit) {
@@ -78,7 +82,6 @@ fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable
         )
 
     val motionScheme = remember { MotionScheme.expressive() }
-
     val themeColors = remember(built, cache) { ThemeColors(built, cache) }
 
     CompositionLocalProvider(
@@ -97,10 +100,10 @@ fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable
 }
 
 /**
- * A theme seeded from [accent] (a cover's color) for one destination, harmonized with the app's.
- * Only what is inside recomposes; the app's theme is untouched.
+ * A theme for a single destination, seeded from [accent] (typically a color taken from a cover) and
+ * harmonized with the app's primary color. Only the content inside recomposes; the app's theme is
+ * unaffected. Until the accent's scheme is ready, the content keeps the app's scheme.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetadatorAccentTheme(accent: Color?, content: @Composable () -> Unit) {
     val appScheme = MaterialTheme.colorScheme
@@ -128,6 +131,7 @@ fun MetadatorAccentTheme(accent: Color?, content: @Composable () -> Unit) {
     )
 }
 
+/** Everything a color scheme is built from. Also the key of [ColorSchemeCache]. */
 @Immutable
 internal data class ColorSchemeSource(
     val isDark: Boolean,
@@ -137,8 +141,16 @@ internal data class ColorSchemeSource(
     val pureBlack: Boolean,
 )
 
-@Immutable internal class BuiltColorScheme(val source: ColorSchemeSource, val scheme: ColorScheme)
+/**
+ * A color scheme together with the source it was built from. Equal when the source is equal and the
+ * scheme is the same instance, so rebuilding this wrapper around a cached scheme changes nothing.
+ */
+@Immutable
+internal data class BuiltColorScheme(val source: ColorSchemeSource, val scheme: ColorScheme)
 
+/**
+ * The app's scheme and the shared cache, passed down so [MetadatorAccentTheme] can build on them.
+ */
 @Immutable internal class ThemeColors(val built: BuiltColorScheme, val cache: ColorSchemeCache)
 
 private val LocalThemeColors = staticCompositionLocalOf<ThemeColors?> { null }
@@ -161,10 +173,10 @@ private fun ColorSchemeSource.build(context: Context): ColorScheme =
     }
 
 /**
- * The system's dark scheme on black. The platform has no pure black of its own, so it is made here,
- * of the same roles MaterialKolor turns black for a seeded scheme: the two choices of color must
- * not differ in what "pure black" means. The containers keep their tones, or nothing would stand
- * out from the screen.
+ * The system's dark scheme on a pure black background. The platform has no pure black variant, so
+ * it is built here by turning black the same roles MaterialKolor turns black for a seeded scheme:
+ * "pure black" must mean the same with wallpaper colors as with a seed color. Containers keep their
+ * tones; otherwise nothing would stand out from the background.
  */
 private fun ColorScheme.pureBlack(): ColorScheme =
     copy(
@@ -194,6 +206,13 @@ private fun PaletteStyle.toKolor(): KolorPaletteStyle =
         PaletteStyle.Content -> KolorPaletteStyle.Content
     }
 
+/**
+ * The color scheme for [source]. When it changes, the previous scheme stays on screen while the new
+ * one is built in the background, unless the new one is already cached.
+ *
+ * @param placeholder what to show the first time, while the scheme is built in the background. If
+ *   null, the first scheme is built synchronously in composition.
+ */
 @Composable
 private fun rememberColorScheme(
     source: ColorSchemeSource,
@@ -207,17 +226,27 @@ private fun rememberColorScheme(
                 cache[source] ?: placeholder ?: source.build(context).also { cache[source] = it }
             mutableStateOf(BuiltColorScheme(source, scheme))
         }
+
+    // A scheme already in the cache is shown in this frame, not one frame later through the
+    // effect. Built from the same cached instance, it equals what the effect then stores, so that
+    // store triggers no further recomposition.
+    val cached = if (built.source != source) cache[source] else null
+
     LaunchedEffect(cache, source) {
         val scheme =
             cache[source]
                 ?: withContext(Dispatchers.Default) { source.build(context) }
                     .also { cache[source] = it }
-        if (built.source != source || built.scheme !== scheme)
-            built = BuiltColorScheme(source, scheme)
+        built = BuiltColorScheme(source, scheme)
     }
-    return built
+
+    return if (cached != null) BuiltColorScheme(source, cached) else built
 }
 
+/**
+ * The most recently used color schemes, so switching back to a theme or an accent is instant. Only
+ * touched on the main thread: schemes are built off it, but stored and read back on it.
+ */
 internal class ColorSchemeCache :
     LinkedHashMap<ColorSchemeSource, ColorScheme>(CACHED_SCHEMES, 0.75f, true) {
     override fun removeEldestEntry(

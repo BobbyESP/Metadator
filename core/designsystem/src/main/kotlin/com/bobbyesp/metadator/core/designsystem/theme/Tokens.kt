@@ -6,18 +6,17 @@ package com.bobbyesp.metadator.core.designsystem.theme
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
-/** The 8 dp spacing scale. Screens use these instead of numbers. */
 object Spacing {
     val extraSmall = 4.dp
     val small = 8.dp
@@ -26,21 +25,27 @@ object Spacing {
     val extraLarge = 24.dp
     val huge = 32.dp
 
-    /** The side margin of a screen's content. */
+    /** The horizontal margin of a screen's content. */
     val screen = 16.dp
 
-    /** Room left at the bottom of a list for whatever floats over it (toolbar, mini player). */
+    /**
+     * Space left at the bottom of a list so its last items can scroll clear of whatever floats over
+     * it, such as the toolbar or the mini player.
+     */
     val floatingClearance = 112.dp
 
-    /** Readable width for forms and settings on wide windows. */
+    /** The maximum width of forms and settings on wide windows, to keep them readable. */
     val contentMaxWidth = 720.dp
 }
 
-/** Shapes for grouped lists: rounded outer corners, tight inner ones, as Material groups rows. */
+/**
+ * Shapes for items in a group, following Material's grouped lists: the group's outer corners are
+ * rounded, and the corners where items meet are tight.
+ */
 object GroupShapes {
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private val top: RoundedCornerShape
         @Composable
+        @ReadOnlyComposable
         get() =
             RoundedCornerShape(
                 topStart = shapes.largeIncreased.topStart,
@@ -50,11 +55,11 @@ object GroupShapes {
             )
 
     private val middle: RoundedCornerShape
-        @Composable get() = RoundedCornerShape(shapes.extraSmall.topStart)
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(shapes.extraSmall.topStart)
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private val bottom: RoundedCornerShape
         @Composable
+        @ReadOnlyComposable
         get() =
             RoundedCornerShape(
                 topStart = shapes.extraSmall.topStart,
@@ -63,12 +68,12 @@ object GroupShapes {
                 bottomEnd = shapes.largeIncreased.bottomEnd,
             )
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     private val single: RoundedCornerShape
-        @Composable get() = RoundedCornerShape(shapes.largeIncreased.topStart)
+        @Composable @ReadOnlyComposable get() = RoundedCornerShape(shapes.largeIncreased.topStart)
 
-    /** The shape of the item at [index] of [count] in a group. */
+    /** The shape of the item at [index] out of [count] items in a vertical group. */
     @Composable
+    @ReadOnlyComposable
     fun itemShape(index: Int, count: Int): RoundedCornerShape =
         when {
             count == 1 -> single
@@ -78,14 +83,16 @@ object GroupShapes {
         }
 
     /**
-     * [itemShape] for a group that has columns too: a corner is round where it is one of the
-     * group's own, and tight where it meets another cell.
+     * Like [itemShape], for a group laid out in rows and columns: each corner is rounded where it
+     * is an outer corner of the group, and tight where it meets another cell.
      *
-     * @param first whether the cell is in the group's first row, and [last] in its last one
-     * @param start whether it is the first cell of its row, and [end] the last one
+     * @param first whether the cell is in the group's first row.
+     * @param last whether the cell is in the group's last row.
+     * @param start whether the cell is the first in its row.
+     * @param end whether the cell is the last in its row.
      */
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
+    @ReadOnlyComposable
     fun cellShape(
         first: Boolean = false,
         last: Boolean = false,
@@ -104,11 +111,12 @@ object GroupShapes {
     }
 
     /**
-     * [shape] at rest, and round on every side while [focused]: the item of a group being worked on
-     * comes out of it by its shape, as Material's selected list items do. For what is not a list
-     * item and so gets none of [listItemShapes]: a text field.
+     * [shape] while unfocused, animating to fully rounded corners while [focused], so the item
+     * being edited stands out from its group, as Material's selected list items do. For group items
+     * that are not list items and so cannot use [listItemShapes], such as text fields.
+     *
+     * The caller recomposes on each frame of the animation, which only lasts while focus changes.
      */
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class)
     @Composable
     fun focusedShape(shape: RoundedCornerShape, focused: Boolean): RoundedCornerShape {
         val fraction by
@@ -118,25 +126,40 @@ object GroupShapes {
                 label = "GroupFocus",
             )
         if (fraction == 0f) return shape
-        val density = LocalDensity.current
         val round = shapes.largeIncreased
-
-        // The spring overshoots, and a corner cannot be less than square.
-        fun corner(from: CornerSize, to: CornerSize): CornerSize {
-            val rest = from.toPx(Size.Zero, density)
-            val target = to.toPx(Size.Zero, density)
-            return CornerSize((rest + (target - rest) * fraction).coerceAtLeast(0f))
-        }
         return RoundedCornerShape(
-            topStart = corner(shape.topStart, round.topStart),
-            topEnd = corner(shape.topEnd, round.topEnd),
-            bottomEnd = corner(shape.bottomEnd, round.bottomEnd),
-            bottomStart = corner(shape.bottomStart, round.bottomStart),
+            topStart = LerpCornerSize(shape.topStart, round.topStart, fraction),
+            topEnd = LerpCornerSize(shape.topEnd, round.topEnd, fraction),
+            bottomEnd = LerpCornerSize(shape.bottomEnd, round.bottomEnd, fraction),
+            bottomStart = LerpCornerSize(shape.bottomStart, round.bottomStart, fraction),
         )
     }
 
-    /** [itemShape] with the list's pressed, selected and focused shapes on top. */
+    /**
+     * [itemShape] combined with the list item's own shapes for its pressed, selected and focused
+     * states.
+     */
     @Composable
     fun listItemShapes(index: Int, count: Int): ListItemShapes =
         ListItemDefaults.shapes(shape = itemShape(index, count))
+}
+
+/**
+ * A corner [fraction] of the way from [from] to [to], resolved against the shape's real size, so
+ * corners given as a percentage interpolate correctly too.
+ *
+ * A data class, so equal fractions give equal shapes: once the animation settles, recomposing the
+ * caller (on every keystroke in a text field, say) does not hand it a "new" shape each time.
+ */
+private data class LerpCornerSize(
+    private val from: CornerSize,
+    private val to: CornerSize,
+    private val fraction: Float,
+) : CornerSize {
+    override fun toPx(shapeSize: Size, density: Density): Float {
+        val start = from.toPx(shapeSize, density)
+        val end = to.toPx(shapeSize, density)
+        // The spring overshoots, and a corner cannot be less than square.
+        return (start + (end - start) * fraction).coerceAtLeast(0f)
+    }
 }

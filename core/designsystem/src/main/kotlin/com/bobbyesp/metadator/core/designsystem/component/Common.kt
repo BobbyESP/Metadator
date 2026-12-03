@@ -72,9 +72,9 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 /**
- * Keeps this clear of what is at the sides of the window: the camera's cutout with the phone held
- * sideways, a navigation bar on its side. For content that takes only the top of a scaffold's
- * [padding] to scroll under its bars, and would drop the sides along with the bottom.
+ * Keeps this clear of what is at the sides of the window, for example the camera's cutout with the
+ * phone held sideways, a navigation bar on its side... For content that takes only the top of a
+ * scaffold's [padding] to scroll under its bars, and would drop the sides along with the bottom.
  */
 @Composable
 fun Modifier.sidesOf(padding: PaddingValues): Modifier {
@@ -85,7 +85,7 @@ fun Modifier.sidesOf(padding: PaddingValues): Modifier {
     )
 }
 
-/** Full width on a phone; centered at a readable width on a wide window. */
+/** Full width on a phone. Centered at a readable width on a wide window. */
 fun Modifier.readableWidth(): Modifier =
     fillMaxWidth()
         .wrapContentWidth(Alignment.CenterHorizontally)

@@ -16,7 +16,6 @@ import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ButtonGroupMenuState
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -47,7 +46,7 @@ class GroupAction(
 
 /**
  * What to do with everything a screen shows, as Material's expressive button group: one row of tall
- * buttons that fills the width, where the one being pressed grows and squeezes its neighbours.
+ * buttons that fills the width, where the one being pressed grows and squeezes its neighbors.
  *
  * The [primary] action is filled and always keeps its label. The [secondary] ones are tonal, and
  * fall back to their icon where the row is too narrow for every label: a label cut short says less
@@ -58,7 +57,6 @@ class GroupAction(
  *   is somewhere else, and this group is only the first thing to do with one part of it (the
  *   editor's cover, on a screen that saves from its toolbar).
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ActionButtonGroup(
     primary: GroupAction,
@@ -104,7 +102,6 @@ fun ActionButtonGroup(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LabeledAction(
     action: GroupAction,
@@ -152,7 +149,6 @@ private fun LabeledAction(
 }
 
 /** Square where the labeled buttons are round: told apart by shape, as an expressive group is. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun IconAction(
     action: GroupAction,
@@ -177,7 +173,6 @@ private fun IconAction(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MenuAction(action: GroupAction, menuState: ButtonGroupMenuState) {
     DropdownMenuItem(

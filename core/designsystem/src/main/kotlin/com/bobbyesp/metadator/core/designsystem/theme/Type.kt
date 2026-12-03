@@ -3,7 +3,6 @@
  */
 package com.bobbyesp.metadator.core.designsystem.theme
 
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -65,7 +64,6 @@ val LogotypeStyle: TextStyle =
  * does. Everything a user reads at length (lyrics, song titles, fields, the emphasized roles) stays
  * upright.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal val MetadatorTypography: Typography =
     Typography().run {
         copy(

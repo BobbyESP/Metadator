@@ -85,7 +85,7 @@ fun Modifier.dissolved(presence: () -> Float): Modifier {
 @Composable
 fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier {
     if (LocalBlurLevel.current != BlurLevel.Full) return this
-    // Only on the way: sharp there is nothing to blur, and no layer to pay for.
+
     val blurring by remember(amount) { derivedStateOf { amount() > 0f } }
     if (!blurring) return this
     return blur {
