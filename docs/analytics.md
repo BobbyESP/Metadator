@@ -30,12 +30,15 @@ Firebase in it and reports nothing.
 ### The user's choice
 
 It is on by default. *Settings → Share usage data* (`UserSettings.shareUsageData`) turns it off; the
-switch only shows in a build that reports. `UsageTracker` passes the choice on to the SDK, which
-remembers it, so a later launch collects nothing before the settings are read. The exception is the
-first launch after the settings are restored on a new device: the SDK does not know yet, and may
-log its own first events (`first_open`, `session_start`) before it is told.
+switch only shows in a build that reports. Collection starts off (`firebase_analytics_collection_enabled`
+is false in `:analytics:firebase`'s manifest), and `UsageTracker` turns it on from the setting
+once the settings are read, so a user who said no is never collected, not even on the first launch
+after their settings are restored on a new device.
 
-Turning it off stops the collection. It does not delete what was already sent. Crash reports
+Turning it off stops the collection and resets the installation's analytics id
+(`resetAnalyticsData`), so turning it on again later starts as a new user instead of joining the
+old history. It does not delete what was already sent. While it is off, `LibraryProfiler` does not
+count its weekly event as sent, so the next one is not held back once it is on again. Crash reports
 (Crashlytics) are separate, and the switch does not change them.
 
 The SDK's advertising ID permissions and settings are the defaults.
@@ -122,8 +125,10 @@ publishing the version**. In [Google Analytics](https://analytics.google.com), u
    `failed_count`, `proposed_count`, `success_count` and `synced_count` (standard unit), and
    `duration_ms` (milliseconds).
 5. **Key events**: mark `first_save` and `save_complete`.
-6. **Debug builds** report too, as `com.bobbyesp.metadator.debug`. Filter reports by the release
-   app's stream.
+6. **Debug builds** send nothing (`BuildConfig.COLLECTS_USAGE_DATA`), though they show the switch,
+   so test runs stay out of the reports. To check events on a device, build one that sends, as
+   `com.bobbyesp.metadator.debug`, and filter it out of the reports by its stream:
+   `./gradlew :app:installPlaystoreDebug -Pmetadator.debugUsageData=true`.
 
 In the **Play Console**, update *Data safety* and the privacy policy to match: app interactions, and
 device or other IDs, both collected for analytics. Check Firebase's
@@ -133,6 +138,7 @@ what its SDKs collect.
 ### Checking it on a device
 
 ```powershell
+# A debug build sends nothing unless built with -Pmetadator.debugUsageData=true
 # Every event, in the log
 adb shell setprop log.tag.FA VERBOSE
 adb shell setprop log.tag.FA-SVC VERBOSE

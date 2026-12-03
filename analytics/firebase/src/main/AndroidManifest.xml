@@ -6,6 +6,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application>
+        <!-- Off until the user's choice is read, so a user who said no is never collected. -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
         <!-- Screens are destinations of one activity: the app reports them itself. -->
         <meta-data
             android:name="google_analytics_automatic_screen_reporting_enabled"

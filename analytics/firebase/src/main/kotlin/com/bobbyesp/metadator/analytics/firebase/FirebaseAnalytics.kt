@@ -13,12 +13,25 @@ import com.bobbyesp.metadator.analytics.api.UserProperty
 import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics as FirebaseSdk
 
-class FirebaseAnalytics private constructor(private val sdk: FirebaseSdk) : Analytics {
+/**
+ * @param collects whether this build sends anything at all. A debug build keeps the switch, so its
+ *   screen can be tried, but sends nothing unless it was built to: test runs would otherwise mix
+ *   with real use in the reports.
+ */
+class FirebaseAnalytics
+private constructor(private val sdk: FirebaseSdk, private val collects: Boolean) : Analytics {
 
     override val isAvailable = true
 
-    /** The SDK remembers it across launches. */
-    override fun setEnabled(enabled: Boolean) = sdk.setAnalyticsCollectionEnabled(enabled)
+    /**
+     * The manifest starts collection off, so nothing is sent before this is called. Turning it off
+     * also drops the installation's analytics id, so turning it on again later starts afresh
+     * instead of joining what was sent before.
+     */
+    override fun setEnabled(enabled: Boolean) {
+        sdk.setAnalyticsCollectionEnabled(enabled && collects)
+        if (!enabled) sdk.resetAnalyticsData()
+    }
 
     override fun log(event: AnalyticsEvent) {
         event.feature?.let { set(UserProperty.Used(it)) }
@@ -36,8 +49,8 @@ class FirebaseAnalytics private constructor(private val sdk: FirebaseSdk) : Anal
 
     companion object {
         /** [NoAnalytics] in a build without `google-services.json`, where Firebase never starts. */
-        fun create(context: Context): Analytics =
+        fun create(context: Context, collects: Boolean = true): Analytics =
             if (FirebaseApp.getApps(context).isEmpty()) NoAnalytics
-            else FirebaseAnalytics(FirebaseSdk.getInstance(context))
+            else FirebaseAnalytics(FirebaseSdk.getInstance(context), collects)
     }
 }

@@ -44,10 +44,18 @@ android {
                 "proguard-rules.pro",
             )
             if (signingStorePath != null) signingConfig = signingConfigs.getByName("release")
+            buildConfigField("boolean", "COLLECTS_USAGE_DATA", "true")
         }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Test runs stay out of the reports unless built to check them:
+            // ./gradlew :app:installPlaystoreDebug -Pmetadator.debugUsageData=true
+            buildConfigField(
+                "boolean",
+                "COLLECTS_USAGE_DATA",
+                providers.gradleProperty("metadator.debugUsageData").getOrElse("false"),
+            )
         }
     }
 
