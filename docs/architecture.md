@@ -86,6 +86,15 @@ a line of its own, cut in the middle so the extension stays visible. It is a lin
 replacement of the title: the title is what the song is called, the name is what the file is.
 The library's sort and search survive process death in the `SavedStateHandle`.
 
+Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
+Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
+artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,
+the smallest one when they tie. Orders never depend on the order of the input: every sort ends on
+the song id, a missing value goes last in both directions, and equal titles of albums, artists and
+folders are told apart by the album artist and then the key. Sorting songs by album goes album,
+album artist, year, disc, track, so two albums with one title are not interleaved; by artist it
+adds the year after the album for the same reason.
+
 `LookupService` asks every enabled provider at once and merges their candidates into one ranked
 list, each candidate once by provider and id: the results sheet keys its rows by them, and a
 provider can repeat one (MusicBrainz lists a release once per disc the recording is on).

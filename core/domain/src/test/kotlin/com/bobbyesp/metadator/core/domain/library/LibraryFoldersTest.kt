@@ -78,6 +78,20 @@ class LibraryFoldersTest {
     }
 
     @Test
+    fun `folders are listed in the order of a collator, not of code points`() {
+        val entries =
+            folderEntries(
+                listOf(AudioFolder("Music/Zed/", 1), AudioFolder("Music/Éclair/", 1)),
+                emptySet(),
+            )
+
+        assertEquals(
+            listOf("Music", "Éclair", "Zed"),
+            entries.map { it.label },
+        )
+    }
+
+    @Test
     fun `a branching folder is listed with its subfolders indented under it`() {
         val entries =
             folderEntries(

@@ -178,6 +178,171 @@ class LibraryQueriesTest {
     }
 
     @Test
+    fun `sorting by album keeps the tracks of each album together`() {
+        val songs =
+            listOf(
+                track(1, "Dancing Queen", artist = "Queen", album = "Greatest Hits", track = 1),
+                track(2, "Waterloo", artist = "ABBA", album = "Greatest Hits", track = 1),
+                track(3, "Bohemian", artist = "Queen", album = "Greatest Hits", track = 2),
+                track(4, "Mamma Mia", artist = "ABBA", album = "Greatest Hits", track = 2),
+            )
+
+        val sorted = songs.sorted(SortOrder(TrackSort.Album), Locale.ENGLISH)
+
+        assertEquals(listOf(2L, 4L, 1L, 3L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `sorting by artist keeps same-titled albums of one artist together`() {
+        val songs =
+            listOf(
+                track(1, "A", artist = "Weezer", album = "Weezer", year = 2001, track = 1),
+                track(2, "B", artist = "Weezer", album = "Weezer", year = 1994, track = 1),
+                track(3, "C", artist = "Weezer", album = "Weezer", year = 2001, track = 2),
+                track(4, "D", artist = "Weezer", album = "Weezer", year = 1994, track = 2),
+            )
+
+        val sorted = songs.sorted(SortOrder(TrackSort.Artist), Locale.ENGLISH)
+
+        assertEquals(listOf(2L, 4L, 1L, 3L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `a missing year goes last in both directions`() {
+        val songs =
+            listOf(
+                track(1, "A", year = 2000, track = 1),
+                track(2, "B", year = null, track = 2),
+                track(3, "C", year = 1990, track = 3),
+            )
+
+        fun years(ascending: Boolean) =
+            songs.sorted(SortOrder(TrackSort.Album, ascending), Locale.ENGLISH).map { it.year }
+
+        assertEquals(listOf(1990, 2000, null), years(ascending = true))
+        assertEquals(listOf(2000, 1990, null), years(ascending = false))
+    }
+
+    @Test
+    fun `descending still puts songs without a value last`() {
+        val songs =
+            listOf(
+                track(1, "A", album = "Zeta"),
+                track(2, "B", album = null),
+                track(3, "C", album = "Alpha"),
+            )
+
+        val sorted = songs.sorted(SortOrder(TrackSort.Album, ascending = false), Locale.ENGLISH)
+
+        assertEquals(listOf(1L, 3L, 2L), sorted.map { it.id.value })
+    }
+
+    @Test
+    fun `songs with equal values are ordered by id whatever the input order`() {
+        val songs = listOf(track(1, "Same"), track(2, "Same"), track(3, "Same"))
+
+        assertEquals(
+            listOf(1L, 2L, 3L),
+            songs.reversed().sorted(SortOrder(TrackSort.Title), Locale.ENGLISH).map {
+                it.id.value
+            },
+        )
+    }
+
+    @Test
+    fun `artist and album names that differ in case make one album and one artist`() {
+        val songs =
+            listOf(
+                track(1, "One", artist = "The Beatles", album = "Abbey Road"),
+                track(2, "Two", artist = "The Beatles", album = "Abbey Road"),
+                track(3, "Three", artist = "The beatles", album = "Abbey Road"),
+            )
+
+        val albums = songs.albums()
+        val artists = songs.artists()
+
+        assertEquals(1, albums.size)
+        assertEquals("The Beatles", albums.single().artist)
+        assertEquals("Abbey Road", albums.single().title)
+        assertEquals(3, albums.single().tracks.size)
+        assertEquals(1, artists.size)
+        assertEquals("The Beatles", artists.single().title)
+    }
+
+    @Test
+    fun `the spelling shown does not depend on the order of the input`() {
+        val songs =
+            listOf(
+                track(1, "One", artist = "queen", album = "x"),
+                track(2, "Two", artist = "Queen", album = "x"),
+            )
+
+        assertEquals("Queen", songs.artists().single().title)
+        assertEquals("Queen", songs.reversed().artists().single().title)
+        assertEquals("Queen", songs.albums().single().artist)
+        assertEquals("Queen", songs.reversed().albums().single().artist)
+    }
+
+    @Test
+    fun `stray spaces do not split an album or an artist`() {
+        val songs =
+            listOf(
+                track(1, "One", artist = "Queen ", album = "Jazz"),
+                track(2, "Two", artist = "Queen", album = "Jazz"),
+            )
+
+        assertEquals(1, songs.albums().size)
+        assertEquals(1, songs.artists().size)
+    }
+
+    @Test
+    fun `the same accented name in two Unicode forms is one artist and one album`() {
+        val composed = "Beyoncé"
+        val decomposed = "Beyoncé"
+        val songs =
+            listOf(
+                track(1, "One", artist = composed, album = "Lemonade"),
+                track(2, "Two", artist = decomposed, album = "Lemonade"),
+            )
+
+        assertEquals(1, songs.artists().size)
+        assertEquals(1, songs.albums().size)
+    }
+
+    @Test
+    fun `names that differ by an accent stay apart`() {
+        val songs =
+            listOf(
+                track(1, "One", artist = "Artist", album = "Café"),
+                track(2, "Two", artist = "Artist", album = "Cafe"),
+            )
+
+        assertEquals(2, songs.albums().size)
+    }
+
+    @Test
+    fun `collections with the same title come out in the same order for any input order`() {
+        val folderSongs =
+            listOf(
+                track(1, "One").copy(folder = "Music/Queen/CD1/"),
+                track(2, "Two").copy(folder = "Music/ABBA/CD1/"),
+            )
+        assertEquals(
+            folderSongs.folders().map { it.key },
+            folderSongs.reversed().folders().map { it.key },
+        )
+
+        val albumSongs =
+            listOf(
+                track(1, "One", artist = "Queen", album = "Greatest Hits"),
+                track(2, "Two", artist = "ABBA", album = "Greatest Hits"),
+            )
+        val albums = albumSongs.albums()
+        assertEquals(albums.map { it.key }, albumSongs.reversed().albums().map { it.key })
+        assertEquals(listOf("ABBA", "Queen"), albums.map { it.artist })
+    }
+
+    @Test
     fun `an untagged folder album shared by several artists gives each artist its own key`() {
         val download =
             listOf(

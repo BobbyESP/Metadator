@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.domain.library
 
 import com.bobbyesp.metadator.library.api.AudioFolder
+import java.text.Collator
 
 /*
  * Folders are told apart by their path relative to the storage volume, as MediaStore spells it
@@ -74,7 +75,8 @@ fun folderEntries(folders: List<AudioFolder>, excluded: Set<String>): List<Folde
     }
     for (path in excluded) root.nodeAt(path).forced = true
     root.countTracks()
-    return buildList { root.listChildren(this, excluded, "", 0, false) }
+    val collator = Collator.getInstance()
+    return buildList { root.listChildren(this, excluded, "", 0, false, collator) }
 }
 
 private class FolderNode(val path: String) {
@@ -108,8 +110,17 @@ private class FolderNode(val path: String) {
         listedAbove: String,
         depth: Int,
         excludedAbove: Boolean,
+        collator: Collator,
     ) {
-        for (child in children.values.sortedBy { it.path.lowercase() }) {
+        // The tabs sort names with a collator too, so a folder is in the same place in both.
+        val ordered =
+            children.entries
+                .sortedWith(
+                    compareBy<Map.Entry<String, FolderNode>, String>(collator) { it.key }
+                        .thenBy { it.value.path }
+                )
+                .map { it.value }
+        for (child in ordered) {
             val exclusion =
                 when {
                     excludedAbove -> FolderExclusion.ExcludedByParent
@@ -129,6 +140,7 @@ private class FolderNode(val path: String) {
                 if (listed) child.path else listedAbove,
                 if (listed) depth + 1 else depth,
                 exclusion != FolderExclusion.Included,
+                collator,
             )
         }
     }

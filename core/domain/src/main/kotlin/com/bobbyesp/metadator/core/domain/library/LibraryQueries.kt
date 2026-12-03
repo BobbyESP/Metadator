@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.core.domain.library
 
+import com.bobbyesp.metadator.core.common.groupingKey
 import com.bobbyesp.metadator.core.common.normalizedForComparison
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.model.SortOrder
@@ -49,43 +50,63 @@ private fun Track.matches(terms: List<String>): Boolean {
     return terms.all { it in haystack }
 }
 
-fun List<Track>.sorted(order: SortOrder, locale: Locale = Locale.getDefault()): List<Track> {
-    val collator = Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
+/**
+ * The songs in [order]. A missing value goes last in both directions, so it never crowds the top,
+ * and ties end on the song id, so the order never depends on the order of the input.
+ */
+fun List<Track>.sorted(order: SortOrder, locale: Locale = Locale.getDefault()): List<Track> =
+    sorted(order, trackCollator(locale))
+
+private fun trackCollator(locale: Locale = Locale.getDefault()): Collator =
+    Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
+
+/** Takes the collator so a caller that sorts many lists builds only one. */
+private fun List<Track>.sorted(order: SortOrder, collator: Collator): List<Track> {
     val text =
         Comparator<String?> { a, b ->
             when {
                 a.isNullOrBlank() && b.isNullOrBlank() -> 0
-                // Missing values last, whichever the direction, so they never crowd the top.
                 a.isNullOrBlank() -> if (order.ascending) 1 else -1
                 b.isNullOrBlank() -> if (order.ascending) -1 else 1
                 else -> collator.compare(a, b)
             }
         }
+    val year =
+        Comparator<Int?> { a, b ->
+            when {
+                a == null && b == null -> 0
+                a == null -> if (order.ascending) 1 else -1
+                b == null -> if (order.ascending) -1 else 1
+                else -> a.compareTo(b)
+            }
+        }
     val comparator: Comparator<Track> =
         when (order.sort) {
-            TrackSort.Title -> compareBy(text) { it.title }
+            TrackSort.Title -> compareBy<Track, String?>(text) { it.title }
             TrackSort.Artist ->
                 compareBy<Track, String?>(text) { it.artist }
                     .thenBy(text) { it.album }
+                    .thenBy(year) { it.year }
                     .thenBy { it.discNumber ?: 0 }
                     .thenBy { it.trackNumber ?: 0 }
 
+            // The album artist and year keep albums with the same title apart.
             TrackSort.Album ->
                 compareBy<Track, String?>(text) { it.album }
+                    .thenBy(text) { it.albumArtist ?: it.artist }
+                    .thenBy(year) { it.year }
                     .thenBy { it.discNumber ?: 0 }
                     .thenBy { it.trackNumber ?: 0 }
 
             TrackSort.FileName ->
                 Comparator<Track> { a, b ->
-                        naturalCompare(a.displayName, b.displayName, collator)
-                    }
-                    .thenBy { it.displayName }
-                    .thenBy { it.id.value }
+                    naturalCompare(a.displayName, b.displayName, collator)
+                }
 
-            TrackSort.DateAdded -> compareBy { it.dateAddedEpochSeconds }
-            TrackSort.DateModified -> compareBy { it.dateModifiedEpochSeconds }
-            TrackSort.Duration -> compareBy { it.durationMs }
-        }
+            TrackSort.DateAdded -> compareBy<Track> { it.dateAddedEpochSeconds }
+            TrackSort.DateModified -> compareBy<Track> { it.dateModifiedEpochSeconds }
+            TrackSort.Duration -> compareBy<Track> { it.durationMs }
+        }.thenBy { it.id.value }
     return sortedWith(if (order.ascending) comparator else comparator.reversed())
 }
 
@@ -146,53 +167,95 @@ private fun Char.isZeroDigit(): Boolean = isDigit() && digitToInt() == 0
  * Albums by album artist and title, so two albums called "Greatest Hits" stay apart. MediaStore
  * names an untagged album after its folder and gives it one id for every artist in it, so neither
  * the id nor the title alone tells albums apart.
+ *
+ * Names are told apart as [groupingKey] does, the same way [artists] does. An album shows the
+ * spelling most of its songs use.
  */
-fun List<Track>.albums(): List<TrackCollection.Album> = filter {
-    !it.album.isNullOrBlank()
-}
-    .groupBy { albumKey(it) }
-    .map { (key, tracks) ->
-        val ordered = tracks.sortedWith(compareBy({ it.discNumber ?: 0 }, { it.trackNumber ?: 0 }))
-        val first = ordered.first()
-        TrackCollection.Album(
-            key = key,
-            title = first.album!!,
-            artist = first.albumArtist ?: first.artist,
-            year = ordered.firstNotNullOfOrNull { it.year },
-            tracks = ordered,
+fun List<Track>.albums(): List<TrackCollection.Album> {
+    val collator = Collator.getInstance()
+    return filter { !it.album.isNullOrBlank() }
+        .groupBy { albumKey(it) }
+        .map { (key, tracks) ->
+            val ordered =
+                tracks.sortedWith(
+                    compareBy<Track>(
+                        { it.discNumber ?: 0 },
+                        { it.trackNumber ?: 0 },
+                        { it.id.value },
+                    )
+                )
+            TrackCollection.Album(
+                key = key,
+                title = ordered.mapNotNull { it.album }.commonSpelling().orEmpty(),
+                artist = ordered.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling(),
+                year = ordered.firstNotNullOfOrNull { it.year },
+                tracks = ordered,
+            )
+        }
+        .sortedWith(
+            compareBy<TrackCollection.Album, String>(collator) { it.title }
+                .thenBy(nullsLast(collator)) { it.artist }
+                .thenBy { it.key }
         )
-    }
-    .sortedWith(compareBy(Collator.getInstance()) { it.title })
+}
 
 private fun albumKey(track: Track): String =
     ItemKey.of(
         "album",
-        (track.albumArtist ?: track.artist).orEmpty().lowercase(),
-        track.album!!.lowercase(),
+        (track.albumArtist ?: track.artist).orEmpty().groupingKey(),
+        track.album!!.groupingKey(),
     )
 
-/** Artists by album artist when there is one, so features do not split an album's artist. */
-fun List<Track>.artists(): List<TrackCollection.Artist> = filter {
-    !(it.albumArtist ?: it.artist).isNullOrBlank()
-}
-    .groupBy { (it.albumArtist ?: it.artist)!!.trim() }
-    .map { (name, tracks) ->
-        TrackCollection.Artist(
-            key = ItemKey.of("artist", name),
-            title = name,
-            tracks = tracks.sorted(SortOrder(TrackSort.Album)),
+/**
+ * Artists by album artist when there is one, so features do not split an album's artist. An artist
+ * shows the spelling most of its songs use.
+ */
+fun List<Track>.artists(): List<TrackCollection.Artist> {
+    val titles = Collator.getInstance()
+    val trackCollator = trackCollator()
+    return filter { !(it.albumArtist ?: it.artist).isNullOrBlank() }
+        .groupBy { (it.albumArtist ?: it.artist)!!.groupingKey() }
+        .map { (name, tracks) ->
+            TrackCollection.Artist(
+                key = ItemKey.of("artist", name),
+                title =
+                    tracks.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling().orEmpty(),
+                tracks = tracks.sorted(SortOrder(TrackSort.Album), trackCollator),
+            )
+        }
+        .sortedWith(
+            compareBy<TrackCollection.Artist, String>(titles) { it.title }.thenBy { it.key }
         )
-    }
-    .sortedWith(compareBy(Collator.getInstance()) { it.title })
+}
 
-fun List<Track>.folders(): List<TrackCollection.Folder> = groupBy {
-    it.folder.orEmpty()
-}
-    .map { (folder, tracks) ->
-        TrackCollection.Folder(
-            key = ItemKey.of("folder", folder),
-            title = folder.trimEnd('/').substringAfterLast('/').ifEmpty { folder.ifEmpty { "/" } },
-            tracks = tracks.sorted(SortOrder(TrackSort.Title)),
+fun List<Track>.folders(): List<TrackCollection.Folder> {
+    val titles = Collator.getInstance()
+    val trackCollator = trackCollator()
+    return groupBy { it.folder.orEmpty() }
+        .map { (folder, tracks) ->
+            TrackCollection.Folder(
+                key = ItemKey.of("folder", folder),
+                title =
+                    folder.trimEnd('/').substringAfterLast('/').ifEmpty {
+                        folder.ifEmpty { "/" }
+                    },
+                tracks = tracks.sorted(SortOrder(TrackSort.Title), trackCollator),
+            )
+        }
+        .sortedWith(
+            compareBy<TrackCollection.Folder, String>(titles) { it.title }.thenBy { it.key }
         )
-    }
-    .sortedWith(compareBy(Collator.getInstance()) { it.title })
+}
+
+/**
+ * The trimmed spelling most of [this] use. A tie goes to the smallest, so the result never depends
+ * on the order of the input.
+ */
+private fun List<String>.commonSpelling(): String? = map {
+    it.trim()
+}
+    .groupingBy { it }
+    .eachCount()
+    .entries
+    .minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+    ?.key
