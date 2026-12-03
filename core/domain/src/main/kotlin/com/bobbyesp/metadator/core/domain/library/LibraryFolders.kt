@@ -11,7 +11,7 @@ import com.bobbyesp.metadator.library.api.AudioFolder
  * compare: it never opens a file.
  */
 
-/** [path] without the slashes around it, the form folders are compared and stored in. */
+/** [path] without the surrounding slashes, the form folders are compared and stored in. */
 fun normalizedFolder(path: String): String = path.trim('/')
 
 /**
@@ -68,7 +68,7 @@ data class FolderEntry(
  */
 fun folderEntries(folders: List<AudioFolder>, excluded: Set<String>): List<FolderEntry> {
     val root = FolderNode("")
-    for (folder in folders) {
+    folders.forEach { folder ->
         val path = normalizedFolder(folder.path)
         if (path.isNotEmpty()) root.nodeAt(path).ownTracks += folder.trackCount
     }

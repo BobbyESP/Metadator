@@ -26,7 +26,7 @@ data class LibraryFilter(
 
 /**
  * Missing essential tags on a file the app can write to. A file in a format it cannot edit would
- * stay under "Needs attention" for ever.
+ * stay under "Needs attention" forever.
  */
 val Track.needsFixing: Boolean
     get() = needsAttention && isEditable
@@ -90,32 +90,57 @@ fun List<Track>.sorted(order: SortOrder, locale: Locale = Locale.getDefault()): 
 }
 
 /**
- * Text with the numbers in it read as numbers, so "2 - B.mp3" comes before "10 - A.mp3" and "Track
- * 02" next to "Track 2", which is how file names are numbered.
+ * Compares text treating each run of digits as a number, the way file names are usually numbered:
+ * "2 - B.mp3" sorts before "10 - A.mp3", and "Track 02" right after "Track 2". The text between
+ * numbers is compared with [collator].
+ *
+ * Never returns 0 for different strings, so it is safe as the comparator of a sorted set or map.
  */
 internal fun naturalCompare(a: String, b: String, collator: Collator): Int {
     var i = 0
     var j = 0
+    // Differences that only decide the order when nothing else does, such as "2" against "02".
+    var tieBreak = 0
     while (i < a.length && j < b.length) {
-        val startI = i
-        val startJ = j
         if (a[i].isDigit() && b[j].isDigit()) {
+            // Leading zeros do not change a number's value, only the tie-break.
+            val zerosStartI = i
+            val zerosStartJ = j
+            while (i < a.length && a[i].isZeroDigit()) i++
+            while (j < b.length && b[j].isZeroDigit()) j++
+            if (tieBreak == 0) tieBreak = (i - zerosStartI) - (j - zerosStartJ)
+
+            val startI = i
+            val startJ = j
             while (i < a.length && a[i].isDigit()) i++
             while (j < b.length && b[j].isDigit()) j++
-            val x = a.substring(startI, i).trimStart('0')
-            val y = b.substring(startJ, j).trimStart('0')
-            // Digit runs have no sign or limit: a longer run without leading zeros is larger.
-            val byValue = if (x.length != y.length) x.length - y.length else x.compareTo(y)
-            if (byValue != 0) return byValue
+            // Without leading zeros, a longer number is a larger one, however long it is.
+            val byLength = (i - startI) - (j - startJ)
+            if (byLength != 0) return byLength
+            // Same length: the first differing digit decides. Compared by value, not by code
+            // point, so digits from different scripts compare correctly.
+            for (k in 0 until i - startI) {
+                val byDigit = a[startI + k].digitToInt() - b[startJ + k].digitToInt()
+                if (byDigit != 0) return byDigit
+            }
         } else {
+            val startI = i
+            val startJ = j
             while (i < a.length && !a[i].isDigit()) i++
             while (j < b.length && !b[j].isDigit()) j++
             val byText = collator.compare(a.substring(startI, i), b.substring(startJ, j))
             if (byText != 0) return byText
         }
     }
-    return (a.length - i) - (b.length - j)
+    // One of them ran out first: the shorter comes first.
+    val byRest = (a.length - i) - (b.length - j)
+    if (byRest != 0) return byRest
+    if (tieBreak != 0) return tieBreak
+    // Equal to the collator (by case or accents, depending on its strength) but not identical.
+    return a.compareTo(b)
 }
+
+private fun Char.isZeroDigit(): Boolean = isDigit() && digitToInt() == 0
 
 /**
  * Albums by album artist and title, so two albums called "Greatest Hits" stay apart. MediaStore
