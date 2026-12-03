@@ -16,6 +16,7 @@ import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
+import com.bobbyesp.metadator.tags.api.isEditable
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -94,8 +95,11 @@ class TagCompletedAudioLibrary(
         }
     }
 
+    /**
+     * A format the app cannot edit is one TagLib cannot read either, so its file is never opened.
+     */
     private fun isUnread(track: Track): Boolean =
-        track.missingFields.isNotEmpty() && tagsOf(track) == null
+        track.isEditable && track.missingFields.isNotEmpty() && tagsOf(track) == null
 
     private fun tagsOf(track: Track): FileTrackTags? =
         known[track.id]

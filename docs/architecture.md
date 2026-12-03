@@ -81,8 +81,8 @@ is only a way to tell them apart and never opens a file. The order of the wrappe
 when the song leaves its source, so it must see every song on the device: were it above the
 narrowing, leaving a folder out would delete its rows from `track_tags`, and putting it back would
 read every file again while "Needs attention" jumped up and down. The cost is that files in
-excluded folders and files the app cannot edit are read once too, in the background (a format
-TagLib refuses is remembered as such and not opened again).
+excluded folders are read once too, in the background. A file in a format the app cannot edit is
+never opened: `EditableFormats` lists what TagLib can read, so there would be nothing to fill.
 
 When every folder with songs is left out, the library is empty by the user's choice, not because
 there is nothing to list, and says so instead of "No songs yet": `ObserveAllFoldersHiddenUseCase`
@@ -115,8 +115,8 @@ Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): 
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
 artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,
 the smallest one when they tie. Orders never depend on the order of the input: every sort ends on
-the song id, a missing value goes last in both directions, and equal titles of albums, artists and
-folders are told apart by the album artist and then the key. Sorting songs by album goes album,
+the song id, a missing value goes last in both directions, equal album titles are told apart by
+the album artist and then the key, and equal artist and folder titles by the key. Sorting songs by album goes album,
 album artist, year, disc, track, so two albums with one title are not interleaved; by artist it
 adds the year after the album for the same reason.
 

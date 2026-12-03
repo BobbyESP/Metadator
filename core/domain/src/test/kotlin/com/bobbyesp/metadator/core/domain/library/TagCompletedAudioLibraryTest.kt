@@ -66,6 +66,20 @@ class TagCompletedAudioLibraryTest {
     }
 
     @Test
+    fun `a file in a format the app cannot edit is never opened`() = runTest {
+        val song = track(1).copy(displayName = "1.mid", mimeType = "audio/midi")
+        val files = FakeTagFiles(mapOf(song.ref to file("DATE" to listOf("2025"))))
+        val library =
+            TagCompletedAudioLibrary(FakeLibrary(listOf(song)), files, FakeTrackTagCache())
+
+        library.observeTracks().test {
+            assertEquals(null, awaitItem().single().year)
+            expectNoEvents()
+        }
+        assertTrue(files.reads.isEmpty())
+    }
+
+    @Test
     fun `a field the file lacks too stays missing`() = runTest {
         val song = track(1)
         val files = FakeTagFiles(mapOf(song.ref to file("TITLE" to listOf("Song"))))
