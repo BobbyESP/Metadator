@@ -17,6 +17,9 @@ interface AudioLibrary {
      * The folders that hold songs, with how many each holds, re-emitted whenever the library
      * changes. Counts what the library lists before the user's exclusions: a folder left out must
      * stay in this list, or it could not be put back.
+     *
+     * It is a count of its own and never a collection of [observeTracks]: a wrapper that does work
+     * per song (reading tags) must not do it again to count folders.
      */
     fun observeFolders(): Flow<List<AudioFolder>>
 
@@ -32,8 +35,11 @@ interface AudioLibrary {
 /**
  * A folder of songs. [path] is relative to the storage volume (`Music/Podcasts/`) and only tells
  * folders apart: it is never used to open a file.
+ *
+ * [editableTrackCount] is how many of its [trackCount] songs the app can edit. The source counts
+ * both, so a library that hides the others can count its folders without listing every song.
  */
-data class AudioFolder(val path: String, val trackCount: Int)
+data class AudioFolder(val path: String, val trackCount: Int, val editableTrackCount: Int)
 
 /**
  * Which audio the library lists. It is the one place that says what counts as a song, so a new way

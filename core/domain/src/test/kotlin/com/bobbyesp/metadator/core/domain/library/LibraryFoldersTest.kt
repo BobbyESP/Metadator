@@ -67,7 +67,10 @@ class LibraryFoldersTest {
     fun `a folder that only leads to another is not listed`() {
         val entries =
             folderEntries(
-                listOf(AudioFolder("Android/media/app/Voice/", 3), AudioFolder("Music/", 10)),
+                listOf(
+                    AudioFolder("Android/media/app/Voice/", 3, 3),
+                    AudioFolder("Music/", 10, 10),
+                ),
                 emptySet(),
             )
 
@@ -96,8 +99,8 @@ class LibraryFoldersTest {
         val entries =
             folderEntries(
                 listOf(
-                    AudioFolder("Android/media/app/Voice/2024-01/", 2),
-                    AudioFolder("Android/media/app/Voice/2024-02/", 3),
+                    AudioFolder("Android/media/app/Voice/2024-01/", 2, 2),
+                    AudioFolder("Android/media/app/Voice/2024-02/", 3, 3),
                 ),
                 emptySet(),
             )
@@ -116,7 +119,7 @@ class LibraryFoldersTest {
     fun `a folder with songs and subfolders counts them all`() {
         val entries =
             folderEntries(
-                listOf(AudioFolder("Music/", 4), AudioFolder("Music/Live/", 6)),
+                listOf(AudioFolder("Music/", 4, 4), AudioFolder("Music/Live/", 6, 6)),
                 emptySet(),
             )
 
@@ -127,7 +130,7 @@ class LibraryFoldersTest {
     fun `subfolders of an excluded folder cannot be put back alone`() {
         val entries =
             folderEntries(
-                listOf(AudioFolder("Music/", 4), AudioFolder("Music/Live/", 6)),
+                listOf(AudioFolder("Music/", 4, 4), AudioFolder("Music/Live/", 6, 6)),
                 setOf("Music"),
             )
 
@@ -139,7 +142,7 @@ class LibraryFoldersTest {
 
     @Test
     fun `an excluded folder with no songs left is still listed so it can be put back`() {
-        val entries = folderEntries(listOf(AudioFolder("Music/", 4)), setOf("Gone/Away"))
+        val entries = folderEntries(listOf(AudioFolder("Music/", 4, 4)), setOf("Gone/Away"))
 
         assertEquals(
             listOf("Gone/Away" to 0, "Music" to 4),
@@ -151,7 +154,7 @@ class LibraryFoldersTest {
     @Test
     fun `folders are told apart without regard to the slashes around them`() {
         val entries =
-            folderEntries(listOf(AudioFolder("/Music/", 1), AudioFolder("Music", 2)), setOf())
+            folderEntries(listOf(AudioFolder("/Music/", 1, 1), AudioFolder("Music", 2, 2)), setOf())
 
         assertEquals(listOf("Music" to 3), entries.map { it.label to it.trackCount })
     }
@@ -191,7 +194,7 @@ class LibraryFoldersTest {
         val library = ScopedAudioLibrary(FakeLibrary(listOf(track(2, "Recordings/"))), settings)
 
         library.observeFolders().test {
-            assertEquals(listOf(AudioFolder("Recordings/", 1)), awaitItem())
+            assertEquals(listOf(AudioFolder("Recordings/", 1, 1)), awaitItem())
         }
     }
 

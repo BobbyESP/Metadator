@@ -26,6 +26,7 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.AudioQuery
+import com.bobbyesp.metadator.tags.api.EditableFormats
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
@@ -114,20 +115,34 @@ class MediaStoreAudioLibrary(
         }
     }
 
+    /**
+     * Reads only what a count needs: the folder, and the name and MIME type that say whether the
+     * app can edit the file, by the same rule the song lists follow.
+     */
     private fun queryFolders(selection: String): List<AudioFolder> {
-        val column =
+        val projection = buildList {
+            add(MediaStore.Audio.Media.DISPLAY_NAME)
+            add(MediaStore.Audio.Media.MIME_TYPE)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                MediaStore.Audio.Media.RELATIVE_PATH
+                add(MediaStore.Audio.Media.RELATIVE_PATH)
             } else {
-                DATA_COLUMN
-            }
-        val counts = mutableMapOf<String, Int>()
-        resolver.query(AudioCollection, arrayOf(column), selection, null, null)?.use { cursor ->
-            while (cursor.moveToNext()) {
-                cursor.folder()?.let { counts.merge(it, 1, Int::plus) }
+                add(DATA_COLUMN)
             }
         }
-        return counts.map { (path, count) -> AudioFolder(path, count) }
+        val all = mutableMapOf<String, Int>()
+        val editable = mutableMapOf<String, Int>()
+        resolver.query(AudioCollection, projection.toTypedArray(), selection, null, null)?.use {
+            cursor ->
+            while (cursor.moveToNext()) {
+                val folder = cursor.folder() ?: continue
+                all.merge(folder, 1, Int::plus)
+                val name = cursor.string(MediaStore.Audio.Media.DISPLAY_NAME).orEmpty()
+                val mimeType = cursor.string(MediaStore.Audio.Media.MIME_TYPE)
+                if (EditableFormats.canEditFile(name, mimeType))
+                    editable.merge(folder, 1, Int::plus)
+            }
+        }
+        return all.map { (path, count) -> AudioFolder(path, count, editable[path] ?: 0) }
     }
 
     private fun queryTracks(selection: String, args: Array<String>?): List<Track> {
