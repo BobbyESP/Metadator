@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.common
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -14,6 +15,13 @@ class TextTest {
             "beyonce halo remastered",
             "Beyoncé – Halo (Remastered)".normalizedForComparison(),
         )
+    }
+
+    @Test
+    fun `grouping ignores case, outer spaces and Unicode form but keeps accents`() {
+        assertEquals("the beatles", " The Beatles ".groupingKey())
+        assertEquals("Beyoncé".groupingKey(), "Beyoncé".groupingKey())
+        assertNotEquals("Café".groupingKey(), "Cafe".groupingKey())
     }
 
     @Test

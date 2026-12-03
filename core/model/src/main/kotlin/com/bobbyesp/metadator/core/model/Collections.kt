@@ -24,10 +24,7 @@ sealed interface TrackCollection {
         override val key: String,
         override val title: String,
         override val tracks: List<Track>,
-    ) : TrackCollection {
-        val albumCount: Int
-            get() = tracks.mapNotNull { it.album }.distinct().size
-    }
+    ) : TrackCollection
 
     data class Folder(
         override val key: String,

@@ -18,6 +18,13 @@ fun String.normalizedForComparison(): String =
         .trim()
         .replace(WHITESPACE, " ")
 
+/**
+ * What makes two names the same artist or album: trimmed, in one Unicode form and in lower case.
+ * Accents and punctuation stay, since "Café" and "Cafe" can be different albums.
+ */
+fun String.groupingKey(): String =
+    Normalizer.normalize(trim(), Normalizer.Form.NFC).lowercase(Locale.ROOT)
+
 private val DIACRITICS = Regex("\\p{Mn}+")
 private val NON_ALPHANUMERIC = Regex("[^\\p{L}\\p{N}]+")
 private val WHITESPACE = Regex("\\s+")
