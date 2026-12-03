@@ -153,7 +153,7 @@ private val domainModule = module {
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }
-    factory { LoadLyricsTargetsUseCase(get(), get(), get()) }
+    factory { LoadLyricsTargetsUseCase(get(), get()) }
     factory { FindBatchLyricsUseCase(get()) }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
     single { BatchRunner(get(AppScope), get()) }

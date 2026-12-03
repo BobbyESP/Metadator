@@ -6,7 +6,6 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AudioFileInfo
-import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.tags.api.TagField
@@ -24,7 +23,6 @@ import kotlinx.coroutines.sync.withPermit
  * own title, first artist and album, and its duration.
  */
 class LoadLyricsTargetsUseCase(
-    private val library: AudioLibrary,
     private val fileInfo: AudioFileInfo,
     private val reader: TagReader,
 ) {
@@ -38,11 +36,7 @@ class LoadLyricsTargetsUseCase(
         val snapshot =
             (reader.read(ref, includePictures = false) as? TagReadResult.Success)?.snapshot
         snapshot ?: return null
-        val track = library.findByRef(ref)
-        val name =
-            track?.displayName
-                ?: fileInfo.describe(ref)?.displayName
-                ?: ref.uri.substringAfterLast('/')
+        val name = fileInfo.describe(ref)?.displayName ?: ref.uri.substringAfterLast('/')
         val tags = snapshot.tags
         val title = tags.first(TagField.Title.key).orEmpty()
         val artist = tags.first(TagField.Artist.key).orEmpty()
@@ -53,12 +47,12 @@ class LoadLyricsTargetsUseCase(
                     title = title,
                     artist = artist,
                     album = tags.first(TagField.Album.key),
-                    durationMs = reader.readAudioProperties(ref)?.durationMs ?: track?.durationMs,
+                    durationMs = reader.readAudioProperties(ref)?.durationMs,
                 )
         return LyricsTarget(
             item = BatchItem(ref, name),
-            title = title.ifBlank { track?.title ?: name },
-            artist = artist.ifBlank { track?.artist },
+            title = title.ifBlank { name.substringBeforeLast('.') },
+            artist = artist.ifBlank { null },
             query = query,
             existing = existingLyrics(tags.first(TagField.Lyrics.key)),
         )

@@ -6,7 +6,6 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeFileInfo
 import com.bobbyesp.metadator.core.domain.FakeIndexer
-import com.bobbyesp.metadator.core.domain.FakeLibrary
 import com.bobbyesp.metadator.core.domain.FakeLyricsProvider
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
 import com.bobbyesp.metadator.core.domain.FakeWriteAccess
@@ -269,8 +268,7 @@ class BatchLyricsTest {
                         ),
                 )
             )
-        val load =
-            LoadLyricsTargetsUseCase(FakeLibrary(), FakeFileInfo(mapOf(full to "halo.flac")), files)
+        val load = LoadLyricsTargetsUseCase(FakeFileInfo(mapOf(full to "halo.flac")), files)
 
         val targets = load(listOf(full, noArtist, unreadable, synced))
 
