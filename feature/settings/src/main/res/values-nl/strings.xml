@@ -83,6 +83,11 @@
     <string name="provider_deezer_description">Grote catalogus van commerciële releases, hoezen tot 1000 px</string>
     <string name="provider_other_description">Onlinemetadata</string>
 
+    <!-- Privacy -->
+    <string name="privacy">Privacy</string>
+    <string name="share_usage_data">Gebruiksgegevens delen</string>
+    <string name="share_usage_data_description">Welke functies je gebruikt en wat er misgaat, om te weten wat beter kan. Nooit je nummers, hun tags, bestandsnamen of waar je naar zoekt.</string>
+
     <!-- About -->
     <string name="version">Versie %1$s</string>
     <string name="source_code">Broncode</string>

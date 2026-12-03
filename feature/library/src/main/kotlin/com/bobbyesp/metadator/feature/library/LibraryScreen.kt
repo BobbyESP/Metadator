@@ -150,7 +150,9 @@ internal fun LibraryScreen(
     onOpenFile: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val permission = rememberAudioPermissionState()
+    val permission = rememberAudioPermissionState { answer ->
+        onIntent(LibraryIntent.PermissionAnswered(answer.reported()))
+    }
     LaunchedEffect(permission.status) {
         if (permission.status == PermissionStatus.Granted) onIntent(LibraryIntent.Start)
     }

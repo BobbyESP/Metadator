@@ -85,6 +85,11 @@
     <string name="provider_deezer_description">Большой каталог коммерческих релизов, обложки до 1000 пикс.</string>
     <string name="provider_other_description">Метаданные из интернета</string>
 
+    <!-- Privacy -->
+    <string name="privacy">Конфиденциальность</string>
+    <string name="share_usage_data">Отправлять данные об использовании</string>
+    <string name="share_usage_data_description">Какими функциями вы пользуетесь и что не работает, чтобы понять, что улучшить. Ваши песни, их теги, имена файлов и поисковые запросы никогда не отправляются.</string>
+
     <!-- About -->
     <string name="version">Версия %1$s</string>
     <string name="source_code">Исходный код</string>

@@ -3,6 +3,10 @@
  */
 package com.bobbyesp.metadator.feature.player
 
+import com.bobbyesp.metadator.analytics.api.Analytics
+import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.LyricsKind
+import com.bobbyesp.metadator.analytics.api.LyricsLayout
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
@@ -11,6 +15,7 @@ import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
+import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -41,15 +46,21 @@ internal sealed interface NowPlayingIntent {
 
     /** Chooses whether and where the song's cover, title and artist stay visible in fullscreen. */
     data class SetImmersiveLyricsInfo(val info: ImmersiveLyricsInfo) : NowPlayingIntent
+
+    /** How the lyrics are on screen, or null when they no longer are. */
+    data class LyricsShown(val layout: LyricsLayout?) : NowPlayingIntent
 }
 
 internal class NowPlayingViewModel(
     private val loadLyrics: LoadLyricsUseCase,
     private val accents: ArtworkAccentSource,
     private val settings: SettingsRepository,
+    private val analytics: Analytics,
 ) : BaseViewModel<NowPlayingIntent, NowPlayingState, Nothing>(NowPlayingState()) {
 
     private var loading: Job? = null
+    private var lyricsLayout: LyricsLayout? = null
+    private var reportedLayout: LyricsLayout? = null
 
     init {
         launch {
@@ -65,6 +76,11 @@ internal class NowPlayingViewModel(
             is NowPlayingIntent.Show -> show(intent.track)
             is NowPlayingIntent.SetImmersiveLyricsInfo ->
                 launch { settings.update { it.copy(immersiveLyricsInfo = intent.info) } }
+
+            is NowPlayingIntent.LyricsShown -> {
+                lyricsLayout = intent.layout
+                reportLyrics()
+            }
         }
     }
 
@@ -75,13 +91,41 @@ internal class NowPlayingViewModel(
         // through the app's own between two covers would flash.
         if (currentState.ref != track.ref) setState { copy(ref = track.ref, lyrics = null) }
         loading =
-            launch(onError = { setState { copy(lyrics = TrackLyrics.Unreadable) } }) {
+            launch(
+                onError = {
+                    setState { copy(lyrics = TrackLyrics.Unreadable) }
+                    reportLyrics()
+                }
+            ) {
                 this.launch {
                     val color = track.artworkRef?.let { accents.fromUri(it.uri) }
                     setState { copy(accent = color) }
                 }
                 val lyrics = loadLyrics(track.ref)
                 setState { copy(lyrics = lyrics) }
+                reportLyrics()
             }
     }
+
+    /** Once each time they are opened, when they are known: not for every song that plays. */
+    private fun reportLyrics() {
+        val layout = lyricsLayout
+        if (layout == null) reportedLayout = null
+        if (layout == null || layout == reportedLayout) return
+        val lyrics = currentState.lyrics ?: return
+        reportedLayout = layout
+        analytics.log(AnalyticsEvent.LyricsView(lyrics.reported(), layout))
+    }
+
+    private fun TrackLyrics.reported(): LyricsKind =
+        when (this) {
+            TrackLyrics.None -> LyricsKind.None
+            TrackLyrics.Unreadable -> LyricsKind.Unreadable
+            is TrackLyrics.Available ->
+                when (val lyrics = lyrics) {
+                    is SongLyrics.Plain -> LyricsKind.Plain
+                    is SongLyrics.Synced ->
+                        if (lyrics.isWordByWord) LyricsKind.WordSynced else LyricsKind.LineSynced
+                }
+        }
 }

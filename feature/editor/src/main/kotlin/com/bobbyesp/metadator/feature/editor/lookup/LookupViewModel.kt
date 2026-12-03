@@ -5,14 +5,22 @@ package com.bobbyesp.metadator.feature.editor.lookup
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.Analytics
+import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.LookupSearchResult
+import com.bobbyesp.metadator.analytics.api.Provider
+import com.bobbyesp.metadator.analytics.api.SearchKind
 import com.bobbyesp.metadator.core.domain.editor.PositionStyle
 import com.bobbyesp.metadator.core.domain.lookup.FieldProposal
 import com.bobbyesp.metadator.core.domain.lookup.LookupOutcome
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
 import com.bobbyesp.metadator.core.domain.lookup.proposalsFor
+import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.lookup.api.LookupCandidate
 import com.bobbyesp.metadator.lookup.api.LookupQuery
 import com.bobbyesp.metadator.tags.api.TagMap
+import kotlin.time.Duration
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +69,10 @@ data class LookupState(
  * The "Find metadata" sheet. It proposes; the editor applies. Nothing here touches a file: applying
  * copies the chosen values into the editor's draft, and only Save writes.
  */
-class LookupViewModel(private val service: LookupService) : ViewModel() {
+class LookupViewModel(
+    private val service: LookupService,
+    private val analytics: Analytics,
+) : ViewModel() {
     private val _state = MutableStateFlow(LookupState())
     val state: StateFlow<LookupState> = _state.asStateFlow()
     private var search: Job? = null
@@ -69,7 +80,7 @@ class LookupViewModel(private val service: LookupService) : ViewModel() {
     /** Fills the query from the song, once, and searches. */
     fun start(title: String, artist: String, album: String, durationMs: Long?) {
         _state.update { LookupState(title, artist, album, durationMs) }
-        search()
+        search(SearchKind.Automatic)
     }
 
     fun setQuery(
@@ -80,20 +91,23 @@ class LookupViewModel(private val service: LookupService) : ViewModel() {
         _state.update { it.copy(title = title, artist = artist, album = album) }
     }
 
-    fun search() {
+    fun search() = search(SearchKind.Manual)
+
+    private fun search(kind: SearchKind) {
         val query = _state.value
         search?.cancel()
         search = viewModelScope.launch {
             _state.update { it.copy(status = LookupStatus.Searching, comparison = null) }
-            val outcome =
-                service.search(
-                    LookupQuery(
-                        title = query.title.trim(),
-                        artist = query.artist.trim().ifEmpty { null },
-                        album = query.album.trim().ifEmpty { null },
-                        durationMs = query.durationMs,
-                    )
+            val lookupQuery =
+                LookupQuery(
+                    title = query.title.trim(),
+                    artist = query.artist.trim().ifEmpty { null },
+                    album = query.album.trim().ifEmpty { null },
+                    durationMs = query.durationMs,
                 )
+            val startedAt = TimeSource.Monotonic.markNow()
+            val outcome = service.search(lookupQuery)
+            if (!lookupQuery.isBlank) report(outcome, kind, startedAt.elapsedNow())
             _state.update {
                 it.copy(
                     status =
@@ -154,4 +168,53 @@ class LookupViewModel(private val service: LookupService) : ViewModel() {
     }
 
     fun closeComparison() = _state.update { it.copy(comparison = null) }
+
+    /** The open comparison was applied to the song. */
+    fun onApplied() {
+        val state = _state.value
+        val comparison = state.comparison ?: return
+        val candidate = comparison.candidate
+        val position =
+            (state.status as? LookupStatus.Results)?.candidates.orEmpty().indexOfFirst {
+                it.providerId == candidate.providerId && it.id == candidate.id
+            }
+        if (position < 0) return
+        analytics.log(
+            AnalyticsEvent.LookupApply(
+                provider =
+                    when (candidate.providerId) {
+                        UserSettings.PROVIDER_MUSICBRAINZ -> Provider.MusicBrainz
+                        UserSettings.PROVIDER_DEEZER -> Provider.Deezer
+                        else -> Provider.Other
+                    },
+                position = position + 1,
+                fields = comparison.selectedFields.size,
+                proposed = comparison.proposals.count { it.differs },
+                withCover = comparison.includeCover && candidate.artworkUrl != null,
+            )
+        )
+    }
+
+    private fun report(outcome: LookupOutcome, kind: SearchKind, duration: Duration) {
+        val results = outcome as? LookupOutcome.Results
+        analytics.log(
+            AnalyticsEvent.LookupSearch(
+                kind = kind,
+                result =
+                    when (outcome) {
+                        is LookupOutcome.Results ->
+                            if (outcome.candidates.isEmpty()) LookupSearchResult.Empty
+                            else LookupSearchResult.Found
+
+                        LookupOutcome.NoProviders -> LookupSearchResult.NoProviders
+                        LookupOutcome.Offline -> LookupSearchResult.Offline
+                        LookupOutcome.RateLimited -> LookupSearchResult.RateLimited
+                        LookupOutcome.Failed -> LookupSearchResult.Failed
+                    },
+                results = results?.candidates?.size ?: 0,
+                failedProviders = results?.failedProviders?.size ?: 0,
+                duration = duration,
+            )
+        )
+    }
 }

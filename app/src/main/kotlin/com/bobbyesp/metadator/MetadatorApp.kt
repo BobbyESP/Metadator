@@ -28,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.bobbyesp.metadator.analytics.api.Screen
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
@@ -94,6 +96,12 @@ fun MetadatorApp(onExit: () -> Unit) {
         }
     val playerExpansion = rememberPlayerSheetExpansion()
 
+    TrackScreens {
+        if (playerExpansion.fraction == 1f) Screen.Player
+        // On its way, so neither: a finger can still take it back to where it was.
+        else if (playerExpansion.fraction > 0f) null else backStack.lastOrNull()?.screen
+    }
+
     val backdrop = rememberBlurSource()
 
     val behindPlayer =
@@ -138,7 +146,7 @@ fun MetadatorApp(onExit: () -> Unit) {
 
             PlayerSheet(
                 visible = showPlayer,
-                onEdit = { uri -> navigator.goTo(Editor(uri)) },
+                onEdit = { uri -> navigator.goTo(Editor(uri, Source.Player)) },
                 layout = playerLayout,
                 expansion = playerExpansion,
                 backdrop = backdrop,

@@ -12,6 +12,9 @@
 | JVM unit | Ranking, LRC parsing, text normalization | `lookup/api`, `lyrics/api`, `core/common` |
 | JVM unit | Which formats can be edited, by extension and MIME type (`EditableFormatsTest`) | `tags/api` |
 | JVM unit | The order of the queue, shuffled and back (`PlayQueueTest`) | `player/media3` |
+| JVM unit | Usage data: names, values and parameters within Google Analytics' limits, and no event that could hold text (`AnalyticsContractTest`) | `analytics/api` |
+| JVM unit | What is reported of saves, batches, the library, settings and playback (`SaveReportsTest`, `UsageReportsTest`) | `core/domain` |
+| JVM unit | One file is one editor destination, wherever it was opened from (`EditorKeyTest`) | `core/navigation` |
 | JVM unit | A back gesture reported after its input is removed does not crash (`RemovedBackInputTest`) | `core/navigation` |
 
 Run them all with `./gradlew test`. CI runs them on every pull request (see [ci.md](ci.md)).

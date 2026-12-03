@@ -4,7 +4,11 @@
 package com.bobbyesp.metadator.feature.batch
 
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.SaveKind
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.common.StringProvider
+import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
+import com.bobbyesp.metadator.core.domain.analytics.ReportedBatch
 import com.bobbyesp.metadator.core.domain.batch.BatchEdit
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
@@ -117,6 +121,7 @@ sealed interface BatchEffect {
 
 class BatchViewModel(
     private val refs: List<String>,
+    private val source: Source,
     private val reader: TagReader,
     private val library: AudioLibrary,
     private val fileInfo: AudioFileInfo,
@@ -126,6 +131,7 @@ class BatchViewModel(
     private val settings: SettingsRepository,
     private val images: CoverReader,
     private val strings: StringProvider,
+    private val reporter: BatchReporter,
 ) : BaseViewModel<BatchIntent, BatchState, BatchEffect>(BatchState()) {
 
     init {
@@ -226,12 +232,14 @@ class BatchViewModel(
         if (!state.canApply) return
         launch {
             val refs = state.files.map { it.item.ref }
+            val run = reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
             if (!writeAccess.canWrite(refs) && writeAccess.request(refs) != AccessResult.Granted) {
+                run.notAllowed()
                 showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
                 return@launch
             }
             val current = settings.settings.first()
-            runner.start(state.files.map { it.item }, state.edit) { changes ->
+            runner.start(state.files.map { it.item }, state.edit, run.writing()) { changes ->
                 changes.withMultiValueMode(current.multiValueMode, current.multiValueSeparator)
             }
         }
@@ -241,6 +249,7 @@ class BatchViewModel(
         val backups = currentState.progress?.backups.orEmpty()
         launch {
             val restored = backups.count { restore(it) is RestoreOutcome.Restored }
+            reporter.undone(SaveKind.BatchTags, songs = backups.size, restored = restored)
             showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
             runner.clear()
             sendEffect(BatchEffect.Close)

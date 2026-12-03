@@ -82,6 +82,11 @@
     <string name="provider_deezer_description">庞大的商业发行曲库，封面最大 1000 像素</string>
     <string name="provider_other_description">在线元数据</string>
 
+    <!-- Privacy -->
+    <string name="privacy">隐私</string>
+    <string name="share_usage_data">共享使用数据</string>
+    <string name="share_usage_data_description">你使用了哪些功能、哪里出了错，以便了解需要改进的地方。绝不包含你的歌曲、标签、文件名或搜索内容。</string>
+
     <!-- About -->
     <string name="version">版本 %1$s</string>
     <string name="source_code">源代码</string>

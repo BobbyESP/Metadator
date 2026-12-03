@@ -50,7 +50,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">Ваша музыка готова к редактированию</string>
-    <string name="permission_description">Чтобы показать вашу музыку, Metadator нужен доступ к ней. Ничего не покидает устройство, и ни один файл не меняется, пока вы его не сохраните.</string>
+    <string name="permission_description">Чтобы показать вашу музыку, Metadator нужен доступ к ней. Ваши файлы никогда не покидают устройство, и ни один из них не меняется, пока вы его не сохраните.</string>
     <string name="permission_grant">Разрешить доступ</string>
     <string name="permission_denied_description">Доступ к музыке отключён. Его можно включить в настройках приложения или открыть отдельный файл без него.</string>
     <string name="permission_open_settings">Открыть настройки</string>

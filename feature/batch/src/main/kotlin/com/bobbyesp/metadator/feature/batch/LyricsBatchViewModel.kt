@@ -4,7 +4,11 @@
 package com.bobbyesp.metadator.feature.batch
 
 import androidx.lifecycle.viewModelScope
+import com.bobbyesp.metadator.analytics.api.SaveKind
+import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.common.StringProvider
+import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
+import com.bobbyesp.metadator.core.domain.analytics.ReportedBatch
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
@@ -19,6 +23,7 @@ import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.WriteAccess
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -90,15 +95,18 @@ sealed interface LyricsBatchEffect {
 
 class LyricsBatchViewModel(
     private val refs: List<String>,
+    private val source: Source,
     private val loadTargets: LoadLyricsTargetsUseCase,
     private val findLyrics: FindBatchLyricsUseCase,
     private val runner: BatchRunner,
     private val restore: RestoreBackupUseCase,
     private val writeAccess: WriteAccess,
     private val strings: StringProvider,
+    private val reporter: BatchReporter,
 ) : BaseViewModel<LyricsBatchIntent, LyricsBatchState, LyricsBatchEffect>(LyricsBatchState()) {
 
     private var searching: Job? = null
+    private var searchStartedAt = TimeSource.Monotonic.markNow()
 
     /** Waiting for the write permission: a second tap must not ask again. */
     private var saveRequest: Job? = null
@@ -167,6 +175,7 @@ class LyricsBatchViewModel(
         if (state.stage != LyricsStage.Setup || state.plan.toSearch == 0) return
         val plan = state.plan
         setState { copy(stage = LyricsStage.Searching, search = plan) }
+        searchStartedAt = TimeSource.Monotonic.markNow()
         searching =
             launch(onError = { stopSearching() }) {
                 findLyrics(plan, state.replaceSynced).collect { event ->
@@ -183,6 +192,8 @@ class LyricsBatchViewModel(
 
     /** Whatever was not answered is given up on; what was found waits in the review. */
     private fun stopSearching() {
+        if (currentState.stage != LyricsStage.Searching) return
+        reporter.lyricsSearched(currentState.search, source, searchStartedAt.elapsedNow())
         setState {
             val search = search.stopped()
             copy(stage = LyricsStage.Review, search = search, chosen = search.writableIndices())
@@ -195,14 +206,16 @@ class LyricsBatchViewModel(
         val entries = state.chosen.sorted().map { state.search.entries[it] }
         val files = entries.map { it.target.item.ref }
         saveRequest = launch {
+            val run = reporter.start(ReportedBatch.lyrics(source, songs = files.size))
             if (
                 !writeAccess.canWrite(files) && writeAccess.request(files) != AccessResult.Granted
             ) {
+                run.notAllowed()
                 showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
                 return@launch
             }
             setState { copy(stage = LyricsStage.Saving) }
-            runner.startWritingLyrics(entries)
+            runner.startWritingLyrics(entries, run.writing())
         }
     }
 
@@ -210,6 +223,7 @@ class LyricsBatchViewModel(
         val backups = currentState.saving?.backups.orEmpty()
         launch {
             val restored = backups.count { restore(it) is RestoreOutcome.Restored }
+            reporter.undone(SaveKind.BatchLyrics, songs = backups.size, restored = restored)
             showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
             runner.clear()
             sendEffect(LyricsBatchEffect.Close)

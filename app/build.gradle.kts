@@ -3,8 +3,8 @@ plugins {
     id("metadator.android.compose")
 }
 
-// Firebase (crash reports) only where its configuration is: a FOSS build, or a fork without the
-// file, builds and runs without it.
+// Firebase (analytics and crash reports) only where its configuration is: a FOSS build, or a fork
+// without the file, builds and runs without it.
 val hasGoogleServices =
     file("google-services.json").exists() || file("src/playstore/google-services.json").exists()
 
@@ -44,10 +44,18 @@ android {
                 "proguard-rules.pro",
             )
             if (signingStorePath != null) signingConfig = signingConfigs.getByName("release")
+            buildConfigField("boolean", "COLLECTS_USAGE_DATA", "true")
         }
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            // Test runs stay out of the reports unless built to check them:
+            // ./gradlew :app:installPlaystoreDebug -Pmetadator.debugUsageData=true
+            buildConfigField(
+                "boolean",
+                "COLLECTS_USAGE_DATA",
+                providers.gradleProperty("metadator.debugUsageData").getOrElse("false"),
+            )
         }
     }
 
@@ -107,7 +115,7 @@ dependencies {
     implementation(libs.androidx.profileinstaller)
 
     "playstoreImplementation"(platform(libs.firebase.bom))
-    "playstoreImplementation"(libs.firebase.analytics)
+    "playstoreImplementation"(project(":analytics:firebase"))
     "playstoreImplementation"(libs.firebase.crashlytics)
     "playstoreImplementation"(libs.play.review)
 

@@ -44,7 +44,7 @@
 
     <!-- Access to the music -->
     <string name="permission_title">你的音乐，随时可编辑</string>
-    <string name="permission_description">Metadator 需要访问你的音乐才能将其列出。任何数据都不会离开你的设备，在你保存之前也不会更改任何文件。</string>
+    <string name="permission_description">Metadator 需要访问你的音乐才能将其列出。你的文件绝不会离开你的设备，在你保存之前也不会更改任何文件。</string>
     <string name="permission_grant">允许访问</string>
     <string name="permission_denied_description">访问音乐的权限已关闭。你可以在应用设置中开启，也可以在没有该权限的情况下打开单个文件。</string>
     <string name="permission_open_settings">打开设置</string>

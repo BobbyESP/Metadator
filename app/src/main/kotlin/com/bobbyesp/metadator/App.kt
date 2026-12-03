@@ -4,7 +4,9 @@
 package com.bobbyesp.metadator
 
 import android.app.Application
+import com.bobbyesp.metadator.core.domain.analytics.UsageTracker
 import com.bobbyesp.metadator.di.appModules
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.core.context.startKoin
@@ -18,5 +20,6 @@ class App : Application() {
             androidContext(this@App)
             modules(appModules)
         }
+        get<UsageTracker>().start()
     }
 }

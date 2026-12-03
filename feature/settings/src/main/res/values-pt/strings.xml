@@ -84,6 +84,11 @@
     <string name="provider_deezer_description">Grande catálogo de lançamentos comerciais, capas de até 1000 px</string>
     <string name="provider_other_description">Metadados online</string>
 
+    <!-- Privacy -->
+    <string name="privacy">Privacidade</string>
+    <string name="share_usage_data">Compartilhar dados de uso</string>
+    <string name="share_usage_data_description">Quais recursos você usa e o que falha, para saber o que melhorar. Nunca suas músicas, as tags delas, nomes de arquivos ou o que você busca.</string>
+
     <!-- About -->
     <string name="version">Versão %1$s</string>
     <string name="source_code">Código-fonte</string>

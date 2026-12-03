@@ -63,6 +63,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.ShowUnsupportedFormats] = updated.showUnsupportedFormats
             preferences[Keys.ShowFileNames] = updated.showFileNames
             preferences[Keys.ImmersiveLyricsInfo] = updated.immersiveLyricsInfo.name
+            preferences[Keys.ShareUsageData] = updated.shareUsageData
         }
     }
 
@@ -95,6 +96,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             showFileNames = this[Keys.ShowFileNames] ?: defaults.showFileNames,
             immersiveLyricsInfo =
                 enumOrDefault(this[Keys.ImmersiveLyricsInfo], defaults.immersiveLyricsInfo),
+            shareUsageData = this[Keys.ShareUsageData] ?: defaults.shareUsageData,
         )
     }
 
@@ -125,6 +127,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val ShowUnsupportedFormats = booleanPreferencesKey("show_unsupported_formats")
         val ShowFileNames = booleanPreferencesKey("show_file_names")
         val ImmersiveLyricsInfo = stringPreferencesKey("immersive_lyrics_info")
+        val ShareUsageData = booleanPreferencesKey("share_usage_data")
     }
 
     companion object {

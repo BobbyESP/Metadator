@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bobbyesp.metadator.analytics.api.LyricsLayout
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
@@ -164,6 +165,17 @@ fun PlayerSheet(
         if (track != null && (expanded || nowPlaying.ref != track.ref)) {
             viewModel.onIntent(NowPlayingIntent.Show(track))
         }
+    }
+
+    val lyricsLayout =
+        when {
+            !expanded || track == null -> null
+            layout != PlayerLayout.Stacked -> LyricsLayout.SideBySide
+            showPortraitLyrics -> LyricsLayout.Stacked
+            else -> null
+        }
+    LaunchedEffect(lyricsLayout) {
+        viewModel.onIntent(NowPlayingIntent.LyricsShown(lyricsLayout))
     }
 
     val barHeight = remember { mutableIntStateOf(0) }

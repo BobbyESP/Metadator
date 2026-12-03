@@ -3,17 +3,27 @@
  */
 package com.bobbyesp.metadator.di
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import com.bobbyesp.metadator.BuildConfig
+import com.bobbyesp.metadator.ScreenReporter
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.AppInfo
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.data.AndroidStringProvider
 import com.bobbyesp.metadator.core.data.DataStoreSettingsRepository
+import com.bobbyesp.metadator.core.data.DataStoreUsageStore
 import com.bobbyesp.metadator.core.data.createSettingsDataStore
 import com.bobbyesp.metadator.core.database.MetadatorDatabase
 import com.bobbyesp.metadator.core.database.RoomTagBackupStore
 import com.bobbyesp.metadator.core.database.RoomTrackTagCache
 import com.bobbyesp.metadator.core.database.TagBackupFiles
+import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
+import com.bobbyesp.metadator.core.domain.analytics.EditReporter
+import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
+import com.bobbyesp.metadator.core.domain.analytics.SaveRecorder
+import com.bobbyesp.metadator.core.domain.analytics.UsageStore
+import com.bobbyesp.metadator.core.domain.analytics.UsageTracker
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
 import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
@@ -66,6 +76,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -91,9 +102,10 @@ private val appModule = module {
     }
     single<StringProvider> { AndroidStringProvider(androidContext()) }
     single<ArtworkAccentSource> { AndroidArtworkAccentSource(androidContext(), get()) }
-    single<SettingsRepository> {
-        DataStoreSettingsRepository(createSettingsDataStore(androidContext()))
-    }
+    single<DataStore<Preferences>> { createSettingsDataStore(androidContext()) }
+    single<SettingsRepository> { DataStoreSettingsRepository(get()) }
+    single<UsageStore> { DataStoreUsageStore(get()) }
+    viewModelOf(::ScreenReporter)
 }
 
 /*
@@ -153,6 +165,12 @@ private val domainModule = module {
     factory { FindBatchLyricsUseCase(get()) }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
     single { BatchRunner(get(AppScope), get()) }
+
+    single { SaveRecorder(get(), get(), get(), get(AppScope)) }
+    single { EditReporter(get(), get()) }
+    single { BatchReporter(get(), get()) }
+    single { LibraryProfiler(get(), get(), get(), get(AppScope)) }
+    single { UsageTracker(get(), get(), get(), get(AppScope)) }
 }
 
 val appModules =
@@ -160,6 +178,7 @@ val appModules =
         appModule,
         engineModule,
         domainModule,
+        analyticsModule,
         libraryModule,
         editorModule,
         batchModule,

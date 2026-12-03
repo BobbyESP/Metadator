@@ -83,6 +83,11 @@
     <string name="provider_deezer_description">व्यावसायिक रिलीज़ का बड़ा कैटलॉग, 1000 px तक के कवर</string>
     <string name="provider_other_description">ऑनलाइन मेटाडेटा</string>
 
+    <!-- Privacy -->
+    <string name="privacy">निजता</string>
+    <string name="share_usage_data">इस्तेमाल का डेटा शेयर करें</string>
+    <string name="share_usage_data_description">आप कौन-सी सुविधाएँ इस्तेमाल करते हैं और क्या काम नहीं करता, ताकि पता चले कि क्या बेहतर करना है। आपके गाने, उनके टैग, फ़ाइलों के नाम या आपकी खोजें कभी शेयर नहीं होतीं।</string>
+
     <!-- About -->
     <string name="version">वर्शन %1$s</string>
     <string name="source_code">सोर्स कोड</string>

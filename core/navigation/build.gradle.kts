@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     api(project(":core:model"))
+    api(project(":analytics:api"))
     api(libs.bundles.navigation3)
     api(libs.androidx.navigationevent.compose)
     api(libs.kotlinx.serialization.json)

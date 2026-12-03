@@ -70,6 +70,10 @@ include(":player:api")
 
 include(":player:media3")
 
+include(":analytics:api")
+
+include(":analytics:firebase")
+
 // Features: what the user sees
 include(":feature:library")
 

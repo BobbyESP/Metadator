@@ -347,7 +347,7 @@ internal fun EditorScreen(
                 TextButton(
                     onClick = {
                         confirmDiscard = false
-                        onIntent(EditorIntent.RevertAll)
+                        onIntent(EditorIntent.Discard)
                         onClose()
                     }
                 ) {

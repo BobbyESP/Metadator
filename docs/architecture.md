@@ -8,7 +8,8 @@ plain Kotlin) and one or more implementations; features see the contracts only.
 ```
 app ──────────────► every module (the only place implementations are named)
 feature:* ────────► core:*, *:api
-core:domain ──────► core:model, core:common, tags:api, library:api, lookup:api, lyrics:api
+core:domain ──────► core:model, core:common, tags:api, library:api, lookup:api, lyrics:api,
+                    player:api, analytics:api
 tags:taglib ──────► tags:api, library:api (opens files through AudioFileOpener)
 lookup:* , lyrics:lrclib ─► their api, core:network
 ```
@@ -29,8 +30,9 @@ or on another feature fails the build.
   `FileNamePattern`, library filtering and grouping.
 - **Ports** (`*:api`): `TagReader`, `TagWriter`, `TagBackupStore`, `AudioLibrary`, `TrackTagCache`,
   `AudioFileOpener`, `AudioFileInfo`, `WriteAccess`, `MediaIndexer`, `MetadataProvider`,
-  `ArtworkDownloader`, `LyricsProvider`, `PlayerController`.
-- **Implementations**: TagLib, MediaStore, Room, DataStore, Ktor, Media3.
+  `ArtworkDownloader`, `LyricsProvider`, `PlayerController`, `Analytics`.
+- **Implementations**: TagLib, MediaStore, Room, DataStore, Ktor, Media3, Firebase Analytics (Play
+  only, see [analytics.md](analytics.md)).
 - **Presentation** (`feature:*`): screens and ViewModels.
 
 The library is MediaStore's, completed from the files (`TagCompletedAudioLibrary`). Android's
@@ -169,6 +171,9 @@ The back stack is saved instance state, which crosses a Binder transaction of at
 batch keys can hold the whole library, so they keep it as a `FileList`: each shared prefix once and
 8 bytes per file. Its `toString` is a digest, because Navigation 3 names an entry's saved state
 after its key's text. A key that carries a list must do the same.
+
+The editor's and the batch keys also say where they were opened from (`Source`, for usage data). The
+editor's leaves it out of `equals`, `hashCode` and `toString`: the same file is the same destination.
 
 Every transition between screens is in `NavigationMotion`:
 
