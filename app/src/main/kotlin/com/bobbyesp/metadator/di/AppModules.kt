@@ -17,9 +17,8 @@ import com.bobbyesp.metadator.core.database.TagBackupFiles
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
 import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
-import com.bobbyesp.metadator.core.domain.library.ScopedAudioLibrary
-import com.bobbyesp.metadator.core.domain.library.TagCompletedAudioLibrary
 import com.bobbyesp.metadator.core.domain.library.audioQuery
+import com.bobbyesp.metadator.core.domain.library.deviceLibrary
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
 import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
@@ -116,17 +115,14 @@ private val engineModule = module {
     single<AudioFileOpener> { ContentResolverFileOpener(androidContext(), get()) }
     single<TrackTagCache> { RoomTrackTagCache(get<MetadatorDatabase>().trackTags()) }
     single<AudioLibrary> {
-        TagCompletedAudioLibrary(
+        deviceLibrary(
             source =
-                ScopedAudioLibrary(
-                    source =
-                        MediaStoreAudioLibrary(
-                            androidContext(),
-                            get(),
-                            get<SettingsRepository>().audioQuery(),
-                        ),
-                    settings = get(),
+                MediaStoreAudioLibrary(
+                    androidContext(),
+                    get(),
+                    get<SettingsRepository>().audioQuery(),
                 ),
+            settings = get(),
             reader = get(),
             cache = get(),
         )
