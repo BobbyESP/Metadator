@@ -38,7 +38,10 @@ scanner does not index every tag of every format: a FLAC's `DATE` never becomes 
 Android 11 there is no album artist or genre at all. A song with a field MediaStore has no value
 for has its tags read once, and what was read is cached in Room (`track_tags`) against the file's
 modification date and size. MediaStore's values always win; the file only fills the gaps, so
-"Needs attention" means the file itself lacks the field.
+"Needs attention" means the file itself lacks the field. The first scan of a large library reads
+thousands of files: the list is shown at once, then emitted again at most once a second while
+files are read and once when the pass ends, since every emission re-runs the library's filtering,
+sorting and grouping. A change to MediaStore's list cancels the pass and starts a new one.
 
 What the library lists is the user's to narrow or widen (Settings, Library), in two separate
 places. `AudioQuery` (`library:api`) says which audio counts as a song: music always, plus, each
@@ -48,7 +51,7 @@ alarm or notification sound (`includeNonMusic`), and ringtones, alarms and notif
 an option re-queries without waiting for MediaStore to change; the `WHERE` it becomes is built in
 one place, `audioSelection`, a pure function tested on the JVM, so another way to narrow or widen
 the query is a field of `AudioQuery` and a clause there. Excluded folders are not part of
-the query: `ScopedAudioLibrary` (`core:domain`) wraps the MediaStore source and filters its lists
+the query: `ScopedAudioLibrary` (`core:domain`) wraps the library and filters its lists
 by `UserSettings.excludedFolders`, so every tab, the search, "Needs attention" and the batch
 selection lose a folder together and get it back with no new query. Excluding a folder excludes
 its subfolders.
@@ -62,15 +65,24 @@ filter in `ScopedAudioLibrary` and not a clause of the query so that it is one K
 tested on the JVM, instead of a second spelling of the list in SQL that only a device exercises,
 and so that turning it on needs no new query. The cost is that MediaStore still returns the rows
 of those files. `observeFolders()` leaves them out of its counts too (a folder of MIDI files is not
-a folder of songs) unless they are shown. A file that is shown anyway says "Can't be edited" with
+a folder of songs) unless they are shown: `AudioFolder` carries both counts, all the files and
+the ones the app can edit, and `MediaStoreAudioLibrary` counts them with a query of its own that
+reads only the folder, the file name and the MIME type, deciding by the same
+`EditableFormats.canEditFile`. Counting folders never lists the songs, so it starts no second
+pass of tag reading. A file that is shown anyway says "Can't be edited" with
 its format in its row, and never counts under "Needs attention" (`Track.needsFixing`), since
 nothing could be done about it. Only lists are filtered: a song asked for by id or by file (opened from another
 app, or reached through a batch) is still found. The settings page lists folders from
 `AudioLibrary.observeFolders()`, which counts before the exclusions so a folder left out can be
 put back; folders are keyed by their path relative to the volume, as MediaStore spells it, which
 is only a way to tell them apart and never opens a file. The order of the wrappers is
-`TagCompletedAudioLibrary(ScopedAudioLibrary(MediaStoreAudioLibrary))`, so tags are never read
-for a song that is left out.
+`ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))`, set in one place,
+`deviceLibrary` (`core:domain`). The completing library forgets what it read from a file only
+when the song leaves its source, so it must see every song on the device: were it above the
+narrowing, leaving a folder out would delete its rows from `track_tags`, and putting it back would
+read every file again while "Needs attention" jumped up and down. The cost is that files in
+excluded folders and files the app cannot edit are read once too, in the background (a format
+TagLib refuses is remembered as such and not opened again).
 
 When every folder with songs is left out, the library is empty by the user's choice, not because
 there is nothing to list, and says so instead of "No songs yet": `ObserveAllFoldersHiddenUseCase`

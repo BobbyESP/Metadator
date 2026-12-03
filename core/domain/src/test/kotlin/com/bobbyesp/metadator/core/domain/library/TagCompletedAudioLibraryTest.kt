@@ -13,7 +13,10 @@ import com.bobbyesp.metadator.core.model.TrackField
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.FileTrackTags
 import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagSnapshot
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TestTimeSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -130,6 +133,39 @@ class TagCompletedAudioLibraryTest {
             awaitItem()
         }
         assertEquals(setOf(kept.id), cache.entries.keys)
+    }
+
+    @Test
+    fun `a long first scan rebuilds the list about once a second`() = runTest {
+        val songs = (1L..1000L).map { track(it) }
+        val files = FakeTagFiles(songs.associate { it.ref to file("DATE" to listOf("2020")) })
+        val time = TestTimeSource()
+        // 3 ms a file: a chunk of 50 takes 150 ms, so a second passes every seventh chunk.
+        val slowReader =
+            object : TagReader by files {
+                override suspend fun read(ref: ContentRef, includePictures: Boolean) =
+                    files.read(ref, includePictures).also { time += 3.milliseconds }
+            }
+        val library =
+            TagCompletedAudioLibrary(
+                FakeLibrary(songs),
+                slowReader,
+                FakeTrackTagCache(),
+                timeSource = time,
+            )
+
+        val emitted = mutableListOf<List<Track>>()
+        library.observeTracks().test {
+            do {
+                val list = awaitItem()
+                emitted += list
+            } while (list.any { it.year == null })
+            expectNoEvents()
+        }
+        // The first list, after the 7th and the 14th chunk, and after the 20th, the last.
+        assertEquals(4, emitted.size)
+        assertTrue(emitted.first().all { it.year == null })
+        assertEquals(1000, files.reads.size)
     }
 
     @Test

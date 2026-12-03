@@ -17,6 +17,9 @@ import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.transformLatest
@@ -27,11 +30,21 @@ import kotlinx.coroutines.sync.withLock
  * A library whose gaps are filled from the files themselves. The system's scanner does not index
  * every tag of every format (a FLAC's `DATE` never becomes a year), so a field the library has no
  * value for only counts as missing once the file has none either.
+ *
+ * What was read is forgotten only when a song leaves [source], so the source must list every song
+ * on the device: one the user hides is narrowed out above this library (see [ScopedAudioLibrary]),
+ * or hiding it would throw away its tags.
+ *
+ * While files are read the list is emitted at most once per [emitInterval], and always once the
+ * pass ends: everything downstream (filters, sorting, grouping) runs again on every emission, and a
+ * first scan of thousands of files would otherwise rebuild the library hundreds of times.
  */
 class TagCompletedAudioLibrary(
     private val source: AudioLibrary,
     private val reader: TagReader,
     private val cache: TrackTagCache,
+    private val timeSource: TimeSource = TimeSource.Monotonic,
+    private val emitInterval: Duration = 1.seconds,
 ) : AudioLibrary {
 
     private val known = ConcurrentHashMap<TrackId, CachedTrackTags>()
@@ -45,10 +58,18 @@ class TagCompletedAudioLibrary(
             // An empty library is more often a permission not granted yet than every song gone.
             if (tracks.isNotEmpty()) forget(known.keys - tracks.mapTo(HashSet()) { it.id })
             emit(tracks.map(::completed))
+            var lastEmit = timeSource.markNow()
+            var behind = false
             tracks.filter(::isUnread).chunked(READ_CHUNK).forEach { chunk ->
                 read(chunk)
-                emit(tracks.map(::completed))
+                behind = true
+                if (lastEmit.elapsedNow() >= emitInterval) {
+                    emit(tracks.map(::completed))
+                    lastEmit = timeSource.markNow()
+                    behind = false
+                }
             }
+            if (behind) emit(tracks.map(::completed))
         }
 
     override fun observeFolders(): Flow<List<AudioFolder>> = source.observeFolders()
