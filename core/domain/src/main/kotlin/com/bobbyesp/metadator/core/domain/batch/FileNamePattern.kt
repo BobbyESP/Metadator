@@ -87,9 +87,9 @@ class FileNamePattern(val pattern: String) {
     }
 
     companion object {
-        // Both braces escaped: Android's regex engine (ICU) rejects a bare closing one, which
-        // the JVM the tests run on accepts.
-        private val PLACEHOLDER = Regex("""\{([^{}]+)\}""")
+        // Every brace is escaped, also inside the class: Android's regex engine (ICU) rejects a
+        // bare one, which the JVM the tests run on accepts.
+        private val PLACEHOLDER = Regex("""\{([^\{\}]+)\}""")
         private val ILLEGAL_FILE_NAME_CHARS = Regex("""[\\/:*?"<>|]""")
 
         val Suggestions =
