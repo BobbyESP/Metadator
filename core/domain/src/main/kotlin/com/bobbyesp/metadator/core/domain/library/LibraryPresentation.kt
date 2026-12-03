@@ -89,8 +89,11 @@ class LibraryPresenter {
 
     private suspend fun build(snapshot: LibrarySnapshot, filter: LibraryFilter): Visible {
         val tracks =
-            if (filter.isActive) snapshot.tracks.filtered(filter, snapshot.searchIndex)
-            else snapshot.tracks
+            when {
+                !filter.isActive -> snapshot.tracks
+                filter.search.isBlank() -> snapshot.tracks.filtered(filter)
+                else -> snapshot.tracks.filtered(filter, snapshot.searchIndex)
+            }
         coroutineContext.ensureActive()
         val albums = tracks.albums()
         coroutineContext.ensureActive()
