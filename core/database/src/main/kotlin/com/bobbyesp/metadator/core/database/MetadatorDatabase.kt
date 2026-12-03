@@ -38,7 +38,7 @@ interface TagBackupDao {
 
     @Query("SELECT * FROM tag_backups WHERE id = :id") suspend fun get(id: Long): TagBackupEntity?
 
-    @Query("SELECT * FROM tag_backups WHERE uri = :uri ORDER BY created_at DESC")
+    @Query("SELECT * FROM tag_backups WHERE uri = :uri ORDER BY created_at DESC, id DESC")
     suspend fun forUri(uri: String): List<TagBackupEntity>
 
     @Query("DELETE FROM tag_backups WHERE id = :id") suspend fun delete(id: Long)

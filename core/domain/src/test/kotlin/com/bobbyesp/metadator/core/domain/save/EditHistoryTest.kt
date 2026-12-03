@@ -54,6 +54,20 @@ class EditHistoryTest {
     private fun current() = files.files.getValue(ref)
 
     @Test
+    fun `backups made in the same millisecond are ordered by id`() = runTest {
+        fun titled(title: String) = TagSnapshot(TagMap.of("TITLE" to listOf(title)), emptyList())
+        val first = backups.save(ref, titled("One"), createdAtMillis = 5)
+        val second = backups.save(ref, titled("Two"), createdAtMillis = 5)
+
+        val entries = history(ref, titled("Three"))
+
+        assertEquals(listOf(second, first), entries.map { it.id })
+        assertEquals(listOf("Two"), entries[0].fields.single().before)
+        assertEquals(listOf("Three"), entries[0].fields.single().after)
+        assertEquals(listOf("Two"), entries[1].fields.single().after)
+    }
+
+    @Test
     fun `each entry says what its save changed, newest first`() = runTest {
         saveFields("TITLE" to listOf("Halo (Live)"))
         saveFields("ARTIST" to listOf("Beyoncé", "Jay-Z"), "MOOD" to emptyList())

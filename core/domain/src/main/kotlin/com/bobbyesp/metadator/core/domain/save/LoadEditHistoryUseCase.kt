@@ -7,6 +7,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.tags.api.BackupId
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.PictureType
+import com.bobbyesp.metadator.tags.api.TagBackup
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagSnapshot
@@ -14,11 +15,18 @@ import com.bobbyesp.metadator.tags.api.TagSnapshot
 /**
  * A song's saves, newest first, each with what it changed. A backup holds the file as it was before
  * a save, so what that save changed is the difference to the version that followed it: the next
- * backup, or the file as it is now for the newest one.
+ * backup, or the file as it is now for the newest one. Backups made in the same millisecond are
+ * told apart by id, as ids only grow.
  */
 class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
     suspend operator fun invoke(ref: ContentRef, current: TagSnapshot): List<EditHistoryEntry> {
-        val history = backups.history(ref).sortedByDescending { it.createdAtMillis }
+        val history =
+            backups
+                .history(ref)
+                .sortedWith(
+                    compareByDescending<TagBackup> { it.createdAtMillis }
+                        .thenByDescending { it.id.value }
+                )
         return history.mapIndexed { index, backup ->
             val after = if (index == 0) current else history[index - 1].snapshot
             EditHistoryEntry(
