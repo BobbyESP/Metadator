@@ -3,10 +3,13 @@
  */
 package com.bobbyesp.metadator.feature.player.backdrop
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.util.lerp
 import kotlin.math.pow
 
@@ -48,6 +51,19 @@ internal fun BackdropPalette.tonedForBackdrop(dark: Boolean): BackdropPalette {
         c2 = c2.tonedForDarkBackdrop(),
         c3 = c3.tonedForDarkBackdrop(),
     )
+}
+
+/**
+ * The whole wash toned as [tonedForBackdrop] tones its four colors, for what is drawn from the wash
+ * itself and has to agree with the backdrop. Done pixel by pixel: the curve depends on each one's
+ * luminance, which a color matrix cannot express.
+ */
+internal fun ImageBitmap.tonedForBackdrop(dark: Boolean): ImageBitmap {
+    if (!dark) return this
+    val pixels = IntArray(width * height)
+    readPixels(pixels)
+    for (i in pixels.indices) pixels[i] = Color(pixels[i]).tonedForDarkBackdrop().toArgb()
+    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
 private fun Color.tonedForDarkBackdrop(): Color {

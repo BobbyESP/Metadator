@@ -117,12 +117,17 @@ fun rememberArtworkWash(model: Any?, cacheKey: String? = null): ImageBitmap? {
     val context = LocalContext.current
     val wash by
         produceState<ImageBitmap?>(initialValue = null, model, cacheKey) {
-            value =
-                if (model == null) null
-                else withContext(Dispatchers.Default) { loadWash(context, model, cacheKey) }
+            value = if (model == null) null else loadArtworkWash(context, model, cacheKey)
         }
     return wash
 }
+
+/**
+ * The wash of [rememberArtworkWash], for a caller that has to tell a cover still loading from one
+ * that cannot be read: this returns `null` only for the latter.
+ */
+suspend fun loadArtworkWash(context: Context, model: Any, cacheKey: String? = null): ImageBitmap? =
+    withContext(Dispatchers.Default) { loadWash(context, model, cacheKey) }
 
 private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): ImageBitmap? {
     val request =
