@@ -296,8 +296,9 @@ same everywhere:
   the library's selection).
 - `ActionButtonGroup`: what to do with everything a screen shows, as an expressive button group of
   medium buttons across the width (an album, an artist, a folder: play, edit all, shuffle). The
-  primary action keeps its label; the others fall back to their icon where the row is narrow. The
-  primary one is filled unless the screen's main action is elsewhere (`prominent = false`: the
+  primary action keeps its label; the others fall back to their icon where their labels do not all
+  fit, which is measured from the text (language and font size change it), and the labeled buttons
+  share the row by the length of their labels. The primary one is filled unless the screen's main action is elsewhere (`prominent = false`: the
   editor's cover, on a screen that saves from its toolbar).
 - `ShapedIcon`: an icon on a slowly turning Material shape, for empty states and the About page
   (there, the brand glyph, `MetadatorGlyph`).
