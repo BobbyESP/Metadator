@@ -884,6 +884,7 @@ private fun SongList(
     onOpenTrack: (Track) -> Unit,
 ) {
     val selecting = selection.isNotEmpty()
+    val shapes = GroupShapes.listItemShapeSet()
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -936,7 +937,7 @@ private fun SongList(
                 isPlaying = isPlaying,
                 isPlaybackRunning = isPlaying && playbackRunning,
                 showFileName = showFileNames,
-                shapes = GroupShapes.listItemShapes(index, tracks.size),
+                shapes = shapes.of(index, tracks.size),
                 onClick = {
                     if (selecting) onIntent(LibraryIntent.ToggleSelection(track.id))
                     else onOpenTrack(track)
@@ -991,6 +992,7 @@ private fun CollectionList(
     icon: ImageVector,
     onOpen: (TrackCollection) -> Unit,
 ) {
+    val shapes = GroupShapes.listItemShapeSet()
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -1005,7 +1007,7 @@ private fun CollectionList(
             SegmentedListItem(
                 onClick = { onOpen(collection) },
                 modifier = Modifier.animateItem(),
-                shapes = GroupShapes.listItemShapes(index, collections.size),
+                shapes = shapes.of(index, collections.size),
                 verticalAlignment = Alignment.CenterVertically,
                 colors =
                     ListItemDefaults.segmentedColors(
