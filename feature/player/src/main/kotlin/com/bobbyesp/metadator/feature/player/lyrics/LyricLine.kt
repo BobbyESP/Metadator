@@ -28,10 +28,8 @@ import androidx.compose.ui.util.lerp
 import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
 import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.feature.player.lyrics.motion.EDGE_OPTICAL_BLUR_DP
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricFocusEnterSpring
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricFocusExitSpring
-import com.bobbyesp.metadator.feature.player.lyrics.motion.MAX_LYRIC_BLUR_DP
 import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricBlurDp
 import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricRestAlpha
 import com.bobbyesp.metadator.feature.player.lyrics.motion.smoothBlurDp
@@ -115,13 +113,7 @@ internal fun LyricLine(
                 if ((signedDistance == 0 || !following) && smoothBlurDp(base) <= 0f) {
                     0.dp
                 } else {
-                    val edgeBlur =
-                        if (following && signedDistance != 0) {
-                            frame.edgeFactor(index) * EDGE_OPTICAL_BLUR_DP
-                        } else {
-                            0f
-                        }
-                    smoothBlurDp((base + edgeBlur).coerceAtMost(MAX_LYRIC_BLUR_DP)).dp
+                    smoothBlurDp(base).dp
                 }
             }
         }

@@ -85,7 +85,6 @@ internal fun SyncedLyrics(
                 measurer = measurer,
                 wave = wave,
                 textScale = textScale,
-                edgeFactor = listState::edgeFactorOf,
             )
         }
     val motion = MaterialTheme.motionScheme

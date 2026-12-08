@@ -14,9 +14,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
+import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 
 /*
@@ -94,6 +96,29 @@ fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier 
         edgeTreatment =
             if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
     }
+}
+
+/**
+ * Blurs the top and bottom [fraction] of this more and more toward its edge, for what scrolls out
+ * of sight there: it leaves out of focus rather than being cut. The middle is left sharp. Only at
+ * [BlurLevel.Full], and only from Android 13: below, the content stays sharp at the edges.
+ */
+@Composable
+fun Modifier.blurredEdges(fraction: Float, radius: Dp = BlurDefaults.EdgeRadius): Modifier {
+    if (LocalBlurLevel.current != BlurLevel.Full) return this
+    // Made once, since two specs with the same stops are not equal and would redo the layer.
+    val spec =
+        remember(fraction, radius) {
+            BlurRadiusSpec.verticalGradient(
+                listOf(
+                    BlurStop(fraction = 0f, radius = radius),
+                    BlurStop(fraction = fraction, radius = 0.dp),
+                    BlurStop(fraction = 1f - fraction, radius = 0.dp),
+                    BlurStop(fraction = 1f, radius = radius),
+                )
+            )
+        }
+    return blur(blurRadiusSpec = spec, edgeTreatment = BlurredEdgeTreatment.Rectangle)
 }
 
 /**
