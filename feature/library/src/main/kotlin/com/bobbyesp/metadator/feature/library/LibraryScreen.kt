@@ -17,6 +17,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,10 +115,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -133,7 +137,6 @@ import com.bobbyesp.metadator.core.designsystem.blur.ClearEdge
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.fadingFrost
-import com.bobbyesp.metadator.core.designsystem.blur.frosted
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.ActionChip
 import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
@@ -160,6 +163,7 @@ import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Composable
@@ -565,8 +569,14 @@ private fun rememberLibraryLists(): LibraryLists {
     }
 }
 
-/** How far below the header the list goes out of focus as it scrolls under it. */
+/** How far below the header the list fades into it as it scrolls under it. */
 private val TopFade = 32.dp
+
+/**
+ * The most of the list's height the blur toward the navigation bar takes. In portrait it never
+ * reaches it; in landscape the clearance under the player would leave a single sharp row.
+ */
+private const val BottomFadeMaxFraction = 0.2f
 
 /** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
 private fun selectionToolbarLift(playerActive: Boolean): Dp =
@@ -740,7 +750,14 @@ private fun LibraryContent(
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(bottomClearance)
+                .layout { measurable, constraints ->
+                    val height =
+                        min(bottomFadePx, constraints.maxHeight * BottomFadeMaxFraction)
+                            .roundToInt()
+                    val placeable =
+                        measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+                    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
+                }
                 .fadingFrost(
                     source = listSource,
                     containerColor = surface,
@@ -749,26 +766,25 @@ private fun LibraryContent(
                     amount = { lists.fromEnd(currentTab, bottomFadePx) },
                 )
         )
-        // And as it nears the header, once it has left its top: at its top the first row is
-        // right under the header, and stays sharp.
+        // And into the header, once it has left its top: at its top the first row is right under
+        // the header, and stays sharp.
         Box(
             Modifier.fillMaxWidth()
                 .height(TopFade)
                 .offset { IntOffset(0, header.heightPx + header.offsetPx.roundToInt()) }
-                .fadingFrost(
-                    source = listSource,
-                    containerColor = surface,
-                    clearEdge = ClearEdge.Bottom,
-                    fade = TopFade,
-                    amount = { lists.fromTop(currentTab, topFadePx) },
-                )
+                .drawWithCache {
+                    val brush = Brush.verticalGradient(listOf(surface, surface.copy(alpha = 0f)))
+                    onDrawBehind {
+                        drawRect(brush, alpha = lists.fromTop(currentTab, topFadePx))
+                    }
+                }
         )
         // Over the list, which scrolls under it, and moved while placing as the list scrolls.
         Column(
             Modifier.fillMaxWidth()
                 .onSizeChanged { header.heightPx = it.height }
                 .offset { IntOffset(0, header.offsetPx.roundToInt()) }
-                .frosted(listSource, containerColor = surface)
+                .background(surface)
                 // Reached by keyboard or TalkBack while hidden, it comes back.
                 .onFocusChanged { if (it.hasFocus) header.show() }
         ) {

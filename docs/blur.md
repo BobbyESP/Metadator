@@ -48,7 +48,10 @@ role, only translucent.
 - **`Modifier.fadingFrost(source, containerColor, clearEdge, fade, amount = { … })`** is a frost
   that thins out toward one edge over its last `fade`, blur and tint together, so a list goes out
   of focus gradually where it passes under a bar instead of being cut by its edge (the library's
-  lists, under their header and toward the navigation bar). Only where the halo is
+  lists toward the navigation bar, over at most a fifth of their height, so a short landscape
+  window keeps its rows sharp). The library's header is not frosted: it is opaque, one surface
+  with the search bar above it, and the list fades into it through a gradient of its color, which
+  costs no blur. Only where the halo is
   (`BlurDefaults.isHaloAvailable`): from Android 13 Haze varies the radius in one pass, and below
   it would draw one blur per step of the gradient. Elsewhere it draws nothing. `amount` takes it
   away where there is nothing under it yet (a list at its top or at its end).
