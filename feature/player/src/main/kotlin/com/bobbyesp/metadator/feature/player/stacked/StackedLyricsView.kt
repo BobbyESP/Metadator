@@ -18,7 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -86,7 +86,7 @@ internal fun StackedLyricsView(
             label = "PortraitLyricsChrome",
         )
     val presence = remember(hidden) { { 1f - hidden.value } }
-    val controlsShown by remember(hidden) { derivedStateOf { hidden.value < CONTROLS_GONE } }
+    val controlsShown by remember(hidden) { computedStateOf { hidden.value < CONTROLS_GONE } }
     val slidePx = with(LocalDensity.current) { Spacing.huge.toPx() }
     // Hidden controls are still laid out, slid down, and the button would come up from there: it
     // is tied only if they were all there as the switch began, and otherwise leaves with the view.

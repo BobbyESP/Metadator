@@ -6,7 +6,7 @@ package com.bobbyesp.metadator.feature.player.sheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,7 +87,7 @@ private fun CollapseOnBack(
         }
             .collect { progress -> if (progress != null) sheet.previewCollapse(progress) }
     }
-    val expanded by remember(sheet) { derivedStateOf { sheet.isExpanded } }
+    val expanded by remember(sheet) { computedStateOf { sheet.isExpanded } }
     NavigationBackHandler(
         state = backState,
         isBackEnabled = expanded,

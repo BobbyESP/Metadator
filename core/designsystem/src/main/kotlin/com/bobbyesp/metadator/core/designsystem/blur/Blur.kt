@@ -7,7 +7,7 @@ package com.bobbyesp.metadator.core.designsystem.blur
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -152,7 +152,7 @@ private fun frostStyle(
 @Composable
 fun Modifier.outOfFocus(bounded: Boolean = true, radius: () -> Dp): Modifier {
     if (LocalBlurLevel.current != BlurLevel.Full) return this
-    val blurring by remember(radius) { derivedStateOf { radius() > 0.dp } }
+    val blurring by remember(radius) { computedStateOf { radius() > 0.dp } }
     if (!blurring) return this
     val treatment = if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
     return blur {

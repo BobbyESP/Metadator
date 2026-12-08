@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -120,7 +120,7 @@ internal fun LyricLine(
 
     // The blur's layer is the size of the text, and a line arriving or leaving glows while blurred.
     val glowing =
-        remember(focus, active) { derivedStateOf { active || focus.value > FOCUS_EPSILON } }
+        remember(focus, active) { computedStateOf { active || focus.value > FOCUS_EPSILON } }
     val glowRoom = remember(glowing) { { if (glowing.value) GlowReach else 0.dp } }
 
     Text(

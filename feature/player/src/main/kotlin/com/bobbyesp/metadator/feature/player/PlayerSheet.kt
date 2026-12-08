@@ -25,7 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -133,7 +133,7 @@ fun PlayerSheet(
     var immersiveExitSignal by remember { mutableIntStateOf(0) }
     var showPortraitLyrics by rememberSaveable { mutableStateOf(false) }
 
-    val expanded by remember(sheet) { derivedStateOf { sheet.isExpanded } }
+    val expanded by remember(sheet) { computedStateOf { sheet.isExpanded } }
     LaunchedEffect(expanded) {
         if (!expanded) {
             wideImmersive = false

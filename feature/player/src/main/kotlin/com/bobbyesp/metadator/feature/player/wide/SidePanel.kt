@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -75,9 +75,9 @@ internal fun SidePanel(
     val barSlidePx = with(density) { Spacing.large.toPx() }
     val controlsSlidePx = with(density) { Spacing.huge.toPx() }
     val bottomClearance = if (compact) FloatingControlsClearance else 0.dp
-    val chromeVisible by remember(state) { derivedStateOf { state.progress.value < CHROME_GONE } }
+    val chromeVisible by remember(state) { computedStateOf { state.progress.value < CHROME_GONE } }
     val immersiveVisible by
-        remember(state) { derivedStateOf { state.progress.value > IMMERSIVE_GONE } }
+        remember(state) { computedStateOf { state.progress.value > IMMERSIVE_GONE } }
 
     Box(modifier) {
         PaneSwitch(state.pane, Modifier.fillMaxSize()) { shown ->

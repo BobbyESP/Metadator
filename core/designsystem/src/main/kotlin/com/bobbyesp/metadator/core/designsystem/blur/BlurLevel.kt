@@ -10,14 +10,13 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
-import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -25,12 +24,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.isCrossWindowBlurEnabled
 import dev.chrisbanes.haze.HazePerformanceMode
 import dev.chrisbanes.haze.LocalHazePerformanceMode
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
 import java.util.concurrent.Executor
-import java.util.function.Consumer
 
 /**
  * How much this device blurs, right now. Every blur in the app reads it, so none decides alone
@@ -114,6 +114,7 @@ fun rememberBlurLevel(preferred: BlurLevel = BlurLevel.Full): BlurLevel =
 fun rememberDeviceBlurLevel(): BlurLevel {
     if (LocalInspectionMode.current) return BlurLevel.Full
     val context = LocalContext.current
+    val windowInfo = LocalWindowInfo.current
     val signals = remember(context) { DeviceBlurSignals(context) }
     DisposableEffect(signals) {
         signals.start()
@@ -121,7 +122,10 @@ fun rememberDeviceBlurLevel(): BlurLevel {
     }
     // A signal that moves without moving the level (a phone getting a little warm) recomposes
     // nothing.
-    val level by remember(signals) { derivedStateOf { signals.level } }
+    val level by
+        remember(signals, windowInfo) {
+            computedStateOf { signals.levelWith(windowInfo.isCrossWindowBlurEnabled) }
+        }
     return level
 }
 
@@ -159,14 +163,14 @@ internal fun blurLevelOf(
 private const val EntryLevelMemoryBytes = 3L * 1024 * 1024 * 1024
 
 /**
- * The device's signals, each a snapshot state, so a change recomposes whoever read [level] and
- * nothing else. Listens only between [start] and [stop].
+ * The device's signals, each a snapshot state, so a change recomposes whoever read the level and
+ * nothing else. Listens only between [start] and [stop]. The window blur setting is Compose's to
+ * listen for ([isCrossWindowBlurEnabled]), and is given.
  */
 @Stable
 private class DeviceBlurSignals(private val context: Context) {
     private val powerManager = context.getSystemService(PowerManager::class.java)
     private val activityManager = context.getSystemService(ActivityManager::class.java)
-    private val windowManager = context.getSystemService(WindowManager::class.java)
 
     private val isLowRamDevice = activityManager?.isLowRamDevice ?: false
     private val totalMemoryBytes =
@@ -176,18 +180,16 @@ private class DeviceBlurSignals(private val context: Context) {
 
     private var isPowerSaveMode by mutableStateOf(powerManager?.isPowerSaveMode ?: false)
     private var thermalStatus by mutableIntStateOf(PowerManager.THERMAL_STATUS_NONE)
-    private var isWindowBlurEnabled by mutableStateOf(true)
 
-    val level: BlurLevel
-        get() =
-            blurLevelOf(
-                sdkInt = Build.VERSION.SDK_INT,
-                isLowRamDevice = isLowRamDevice,
-                totalMemoryBytes = totalMemoryBytes,
-                isPowerSaveMode = isPowerSaveMode,
-                thermalStatus = thermalStatus,
-                isWindowBlurEnabled = isWindowBlurEnabled,
-            )
+    fun levelWith(isWindowBlurEnabled: Boolean): BlurLevel =
+        blurLevelOf(
+            sdkInt = Build.VERSION.SDK_INT,
+            isLowRamDevice = isLowRamDevice,
+            totalMemoryBytes = totalMemoryBytes,
+            isPowerSaveMode = isPowerSaveMode,
+            thermalStatus = thermalStatus,
+            isWindowBlurEnabled = isWindowBlurEnabled,
+        )
 
     private val powerSaveReceiver =
         object : BroadcastReceiver() {
@@ -197,9 +199,6 @@ private class DeviceBlurSignals(private val context: Context) {
         }
 
     private var thermalSubscription: ThermalStatusSubscription? = null
-
-    // Called at once with the current value, then on every change.
-    private val windowBlurListener = Consumer<Boolean> { enabled -> isWindowBlurEnabled = enabled }
 
     /** Below Android 12, or on Android Go, the level is Off whatever they say: none is heard. */
     fun start() {
@@ -216,7 +215,6 @@ private class DeviceBlurSignals(private val context: Context) {
             thermalSubscription =
                 ThermalStatusSubscription(manager, context.mainExecutor) { thermalStatus = it }
         }
-        windowManager?.addCrossWindowBlurEnabledListener(context.mainExecutor, windowBlurListener)
     }
 
     fun stop() {
@@ -224,7 +222,6 @@ private class DeviceBlurSignals(private val context: Context) {
         context.unregisterReceiver(powerSaveReceiver)
         thermalSubscription?.cancel()
         thermalSubscription = null
-        windowManager?.removeCrossWindowBlurEnabledListener(windowBlurListener)
     }
 }
 

@@ -39,7 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -139,7 +139,7 @@ fun TagChipsField(
             }
     }
 
-    val inputEmpty by remember(input) { derivedStateOf { input.text.isEmpty() } }
+    val inputEmpty by remember(input) { computedStateOf { input.text.isEmpty() } }
     val resting = !focused && values.isEmpty() && inputEmpty && placeholder == null
     val lift by
         animateFloatAsState(

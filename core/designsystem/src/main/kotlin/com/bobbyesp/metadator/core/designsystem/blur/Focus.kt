@@ -4,7 +4,7 @@
 package com.bobbyesp.metadator.core.designsystem.blur
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -88,7 +88,7 @@ fun Modifier.dissolved(presence: () -> Float): Modifier {
 fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier {
     if (LocalBlurLevel.current != BlurLevel.Full) return this
 
-    val blurring by remember(amount) { derivedStateOf { amount() > 0f } }
+    val blurring by remember(amount) { computedStateOf { amount() > 0f } }
     if (!blurring) return this
     return blur {
         blurRadiusSpec =

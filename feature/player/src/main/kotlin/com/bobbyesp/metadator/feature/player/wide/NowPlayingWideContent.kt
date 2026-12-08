@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -84,7 +84,7 @@ internal fun NowPlayingWideContent(
         )
     val canEnterFullscreen = settled && state.pane == SidePane.Lyrics && hasSyncedLyrics
     val info = immersiveLyricsInfo
-    val headerShown by remember(state) { derivedStateOf { state.progress.value > HEADER_GONE } }
+    val headerShown by remember(state) { computedStateOf { state.progress.value > HEADER_GONE } }
     val slots = remember { HeaderSlotHolder() }
     val onEditTrack = { onEdit(track.ref.uri) }
 

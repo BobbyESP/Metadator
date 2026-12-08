@@ -90,7 +90,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -377,7 +377,7 @@ private fun SelectionToolbar(
         )
     // Whether there is a halo at all changes twice per fade; its strength, every frame, is read
     // while drawing.
-    val haloed by remember(selecting) { derivedStateOf { selecting || halo.value > 0f } }
+    val haloed by remember(selecting) { computedStateOf { selecting || halo.value > 0f } }
     AnimatedVisibility(
         visible = selecting,
         enter = slideInVertically { it } + fadeIn(),

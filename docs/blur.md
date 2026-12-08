@@ -32,7 +32,7 @@ role, only translucent.
   (`bounded = false`, so blurred letters spill softly past the text box; what the item itself draws
   past it, such as a glow, is still cut, and needs `withRoom`). For
   both bounded and unbounded content, the blur layer is detached completely whenever `radius` is
-  `0.dp` (via `derivedStateOf`), so sharp content—such as active lyric lines or all lines while
+  `0.dp` (via `computedStateOf`), so sharp content—such as active lyric lines or all lines while
   manually browsing—carries zero `RenderEffect` layer overhead, keeps crisp subpixel rendering, and
   avoids clipping glows while still animating continuously in the draw phase once `radius > 0.dp`.
   Metadator's `outOfFocus(fraction, scrim)` is the same blur, taking
@@ -70,8 +70,9 @@ back on its own, so a screen never checks the device:
 | `Reduced` | under 3 GB of memory, a warm phone (thermal *moderate*), the system's window blur off | frosted surfaces only, at Haze's lowest input resolution |
 | `Full` | otherwise | everything, at Haze's balanced resolution |
 
-`rememberDeviceBlurLevel()` listens for battery saver, the thermal status and the system's window
-blur setting while the theme is shown, so the level changes as the phone does.
+`rememberDeviceBlurLevel()` listens for battery saver and the thermal status while the theme is
+shown, and reads the system's window blur setting from Compose (`LocalWindowInfo`'s
+`isCrossWindowBlurEnabled`, which follows it), so the level changes as the phone does.
 `rememberBlurLevel(preferred)` caps it with the user's choice: less blur than the device allows,
 never more. A phone in battery saver or too hot stops blurring whatever was chosen.
 
@@ -110,7 +111,7 @@ surfaces renders once for both.
 
 - A halo that is not showing is taken off the chain rather than left at strength zero, because a
   source records its content only while something blurs it. Whether it is on the chain is decided
-  by a `derivedStateOf`, which changes twice per fade; its strength is read from the animation's
+  by a `computedStateOf`, which changes twice per fade; its strength is read from the animation's
   `State` inside the lambda.
 - **Out of the element's own enter and exit animation**, which would scale, slide and clip the halo
   with the element. Animate its `strength` instead.
