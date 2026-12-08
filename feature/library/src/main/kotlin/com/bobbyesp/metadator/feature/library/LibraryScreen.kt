@@ -24,10 +24,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -73,6 +78,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -80,6 +86,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
@@ -105,6 +112,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
@@ -163,6 +171,11 @@ internal fun LibraryScreen(
 
     Scaffold(
         modifier = modifier,
+        // The lists run under the navigation bar and leave room for it themselves.
+        contentWindowInsets =
+            ScaffoldDefaults.contentWindowInsets.only(
+                WindowInsetsSides.Horizontal + WindowInsetsSides.Top
+            ),
         topBar = {
             AnimatedContent(targetState = state.selecting, label = "LibraryTopBar") { selecting ->
                 if (selecting) {
@@ -199,6 +212,7 @@ internal fun LibraryScreen(
                     else ->
                         LibraryContent(
                             state = state,
+                            bottomClearance = listBottomClearance(state),
                             onIntent = onIntent,
                             onOpenTrack = onOpenTrack,
                             onOpenCollection = onOpenCollection,
@@ -385,7 +399,7 @@ private fun SelectionToolbar(
         modifier =
             modifier
                 .navigationBarsPadding()
-                .padding(bottom = if (playerActive) 104.dp else Spacing.large)
+                .padding(bottom = selectionToolbarLift(playerActive))
                 .then(
                     if (haloed) {
                         Modifier.blurHalo(
@@ -452,10 +466,35 @@ private fun PermissionNeeded(
     }
 }
 
+/** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
+private fun selectionToolbarLift(playerActive: Boolean): Dp =
+    if (playerActive) Spacing.floatingClearance - Spacing.small else Spacing.large
+
+/**
+ * The room a list leaves at its bottom: the navigation bar, which it runs under, and whatever
+ * floats over its end, so the last item can scroll clear of it.
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun listBottomClearance(state: LibraryState): Dp {
+    val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val floating =
+        when {
+            state.selecting ->
+                selectionToolbarLift(state.playerActive) +
+                    FloatingToolbarDefaults.ContainerSize +
+                    Spacing.small
+            state.playerActive -> Spacing.floatingClearance
+            else -> Spacing.large
+        }
+    return navigationBar + floating
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LibraryContent(
     state: LibraryState,
+    bottomClearance: Dp,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
     onOpenCollection: (TrackCollection) -> Unit,
@@ -468,6 +507,8 @@ private fun LibraryContent(
         remember(tabLabels) {
             LibraryTab.entries.mapIndexed { index, tab -> Choice(tab, tabLabels[index], tab.icon) }
         }
+    val listPadding =
+        PaddingValues(start = Spacing.screen, end = Spacing.screen, bottom = bottomClearance)
     Column(Modifier.fillMaxSize()) {
         ConnectedChoices(
             choices = tabs,
@@ -494,7 +535,7 @@ private fun LibraryContent(
         ) {
             when {
                 state.totalTracks == 0 && state.allFoldersHidden ->
-                    CenteredPlaceholder {
+                    CenteredPlaceholder(listPadding) {
                         PlaceholderCard(
                             title = stringResource(R.string.all_folders_hidden_title),
                             description = stringResource(R.string.all_folders_hidden_description),
@@ -506,7 +547,7 @@ private fun LibraryContent(
                     }
 
                 state.totalTracks == 0 ->
-                    CenteredPlaceholder {
+                    CenteredPlaceholder(listPadding) {
                         PlaceholderCard(
                             title = stringResource(R.string.empty_library_title),
                             description = stringResource(R.string.empty_library_description),
@@ -518,7 +559,7 @@ private fun LibraryContent(
                     }
 
                 state.tracks.isEmpty() ->
-                    CenteredPlaceholder {
+                    CenteredPlaceholder(listPadding) {
                         PlaceholderCard(
                             title = stringResource(R.string.no_results_title),
                             description = stringResource(R.string.no_results_description),
@@ -548,6 +589,7 @@ private fun LibraryContent(
                         when (tab) {
                             LibraryTab.Songs ->
                                 SongList(
+                                    contentPadding = listPadding,
                                     tracks = state.tracks,
                                     selection = state.selection,
                                     playingId = state.playingId,
@@ -557,10 +599,12 @@ private fun LibraryContent(
                                     onOpenTrack = onOpenTrack,
                                 )
 
-                            LibraryTab.Albums -> AlbumGrid(state.albums, onOpenCollection)
+                            LibraryTab.Albums ->
+                                AlbumGrid(state.albums, listPadding, onOpenCollection)
                             LibraryTab.Artists ->
                                 CollectionList(
                                     state.artists,
+                                    listPadding,
                                     Icons.Rounded.Person,
                                     onOpenCollection,
                                 )
@@ -568,6 +612,7 @@ private fun LibraryContent(
                             LibraryTab.Folders ->
                                 CollectionList(
                                     state.folders,
+                                    listPadding,
                                     Icons.Rounded.FolderOpen,
                                     onOpenCollection,
                                 )
@@ -579,11 +624,17 @@ private fun LibraryContent(
 }
 
 @Composable
-private fun CenteredPlaceholder(content: @Composable () -> Unit) {
+private fun CenteredPlaceholder(listPadding: PaddingValues, content: @Composable () -> Unit) {
     // Scrollable, so pull-to-refresh still works on an empty library.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(Spacing.extraLarge),
+        contentPadding =
+            PaddingValues(
+                start = Spacing.extraLarge,
+                end = Spacing.extraLarge,
+                top = listPadding.calculateTopPadding() + Spacing.extraLarge,
+                bottom = listPadding.calculateBottomPadding(),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -683,6 +734,7 @@ private fun FilterRow(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun SongList(
+    contentPadding: PaddingValues,
     tracks: List<Track>,
     selection: Set<TrackId>,
     playingId: TrackId?,
@@ -694,12 +746,7 @@ private fun SongList(
     val selecting = selection.isNotEmpty()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(
-                start = Spacing.screen,
-                end = Spacing.screen,
-                bottom = Spacing.floatingClearance,
-            ),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         item(key = "header", contentType = "header") {
@@ -762,16 +809,15 @@ private fun SongList(
 }
 
 @Composable
-private fun AlbumGrid(albums: List<TrackCollection.Album>, onOpen: (TrackCollection) -> Unit) {
+private fun AlbumGrid(
+    albums: List<TrackCollection.Album>,
+    contentPadding: PaddingValues,
+    onOpen: (TrackCollection) -> Unit,
+) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 156.dp),
         modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(
-                start = Spacing.screen,
-                end = Spacing.screen,
-                bottom = Spacing.floatingClearance,
-            ),
+        contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         verticalArrangement = Arrangement.spacedBy(Spacing.medium),
     ) {
@@ -797,17 +843,13 @@ private fun AlbumGrid(albums: List<TrackCollection.Album>, onOpen: (TrackCollect
 @Composable
 private fun CollectionList(
     collections: List<TrackCollection>,
+    contentPadding: PaddingValues,
     icon: ImageVector,
     onOpen: (TrackCollection) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding =
-            PaddingValues(
-                start = Spacing.screen,
-                end = Spacing.screen,
-                bottom = Spacing.floatingClearance,
-            ),
+        contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
     ) {
         itemsIndexed(

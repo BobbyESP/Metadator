@@ -108,7 +108,8 @@ internal fun CollectionScreen(
                     top = padding.calculateTopPadding(),
                     start = Spacing.screen,
                     end = Spacing.screen,
-                    bottom = Spacing.floatingClearance,
+                    // The list runs under the navigation bar, and its end clears it and the player.
+                    bottom = padding.calculateBottomPadding() + Spacing.floatingClearance,
                 ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
