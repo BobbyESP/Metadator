@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.feature.library
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -32,17 +33,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -95,18 +101,28 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -144,6 +160,8 @@ import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 internal fun LibraryScreen(
@@ -168,6 +186,13 @@ internal fun LibraryScreen(
 
     val source = rememberBlurSource()
     val latestState by rememberUpdatedState(state)
+    val lists = rememberLibraryLists()
+    val listShown =
+        permission.status == PermissionStatus.Granted &&
+            !state.loading &&
+            state.totalTracks > 0 &&
+            state.tracks.isNotEmpty()
+    val barColor = rememberBarColor(lists) { if (listShown) state.tab else null }
 
     Scaffold(
         modifier = modifier,
@@ -186,6 +211,7 @@ internal fun LibraryScreen(
                     )
                 } else {
                     SearchTopBar(
+                        modifier = Modifier.drawBehind { drawRect(barColor()) },
                         query = state.filter.search,
                         onQueryChange = { onIntent(LibraryIntent.Search(it)) },
                         enabled = permission.status == PermissionStatus.Granted,
@@ -212,6 +238,8 @@ internal fun LibraryScreen(
                     else ->
                         LibraryContent(
                             state = state,
+                            lists = lists,
+                            barColor = barColor,
                             bottomClearance = listBottomClearance(state),
                             onIntent = onIntent,
                             onOpenTrack = onOpenTrack,
@@ -243,6 +271,7 @@ internal fun LibraryScreen(
  */
 @Composable
 private fun SearchTopBar(
+    modifier: Modifier,
     query: String,
     onQueryChange: (String) -> Unit,
     enabled: Boolean,
@@ -254,7 +283,8 @@ private fun SearchTopBar(
     var menuOpen by remember { mutableStateOf(false) }
     Box(
         modifier =
-            Modifier.fillMaxWidth()
+            modifier
+                .fillMaxWidth()
                 .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                 .padding(horizontal = Spacing.screen, vertical = Spacing.small)
     ) {
@@ -466,6 +496,78 @@ private fun PermissionNeeded(
     }
 }
 
+/** Each tab's scroll position, kept while the library is shown, so switching tabs keeps it. */
+@Stable
+private class LibraryLists(
+    val songs: LazyListState,
+    val albums: LazyGridState,
+    val artists: LazyListState,
+    val folders: LazyListState,
+) {
+    fun canScrollBackward(tab: LibraryTab): Boolean =
+        when (tab) {
+            LibraryTab.Songs -> songs.canScrollBackward
+            LibraryTab.Albums -> albums.canScrollBackward
+            LibraryTab.Artists -> artists.canScrollBackward
+            LibraryTab.Folders -> folders.canScrollBackward
+        }
+
+    /** Whether [tab]'s list is scrolled further than [px]. */
+    fun scrolledPast(tab: LibraryTab, px: Int): Boolean {
+        val index: Int
+        val offset: Int
+        when (tab) {
+            LibraryTab.Albums -> {
+                index = albums.firstVisibleItemIndex
+                offset = albums.firstVisibleItemScrollOffset
+            }
+            else -> {
+                val list =
+                    when (tab) {
+                        LibraryTab.Artists -> artists
+                        LibraryTab.Folders -> folders
+                        else -> songs
+                    }
+                index = list.firstVisibleItemIndex
+                offset = list.firstVisibleItemScrollOffset
+            }
+        }
+        return index > 0 || offset >= px
+    }
+}
+
+@Composable
+private fun rememberLibraryLists(): LibraryLists {
+    val songs = rememberLazyListState()
+    val albums = rememberLazyGridState()
+    val artists = rememberLazyListState()
+    val folders = rememberLazyListState()
+    return remember(songs, albums, artists, folders) {
+        LibraryLists(songs, albums, artists, folders)
+    }
+}
+
+/**
+ * The color of the search bar and the header under it, for the list of [shownTab] (`null` while no
+ * list is shown): a tone darker while the list has content above its top, as Material's top bar
+ * does once scrolled. Animated by an effect watching the list, and read while drawing, so scrolling
+ * recomposes nothing.
+ */
+@Composable
+private fun rememberBarColor(lists: LibraryLists, shownTab: () -> LibraryTab?): () -> Color {
+    val colors = MaterialTheme.colorScheme
+    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
+    val shown by rememberUpdatedState(shownTab)
+    val color = remember { Animatable(colors.surface) }
+    LaunchedEffect(lists, colors.surface, colors.surfaceContainer, spec) {
+        snapshotFlow { shown()?.let(lists::canScrollBackward) ?: false }
+            .collectLatest { scrolled ->
+                color.animateTo(if (scrolled) colors.surfaceContainer else colors.surface, spec)
+            }
+    }
+    return remember(color) { { color.value } }
+}
+
 /** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
 private fun selectionToolbarLift(playerActive: Boolean): Dp =
     if (playerActive) Spacing.floatingClearance - Spacing.small else Spacing.large
@@ -494,6 +596,8 @@ private fun listBottomClearance(state: LibraryState): Dp {
 @Composable
 private fun LibraryContent(
     state: LibraryState,
+    lists: LibraryLists,
+    barColor: () -> Color,
     bottomClearance: Dp,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
@@ -507,31 +611,35 @@ private fun LibraryContent(
         remember(tabLabels) {
             LibraryTab.entries.mapIndexed { index, tab -> Choice(tab, tabLabels[index], tab.icon) }
         }
+    val currentTab by rememberUpdatedState(state.tab)
+    val header = rememberQuickReturnHeader { heightPx -> lists.scrolledPast(currentTab, heightPx) }
+    // A list that has just been replaced starts at its top, which the header must not cover.
+    LaunchedEffect(state.tab, state.filter, state.sort) { header.show() }
+    val headerHeight = with(LocalDensity.current) { header.heightPx.toDp() }
     val listPadding =
-        PaddingValues(start = Spacing.screen, end = Spacing.screen, bottom = bottomClearance)
-    Column(Modifier.fillMaxSize()) {
-        ConnectedChoices(
-            choices = tabs,
-            selected = state.tab,
-            onSelect = { onIntent(LibraryIntent.SelectTab(it)) },
-            modifier =
-                Modifier.fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.screen),
+        PaddingValues(
+            start = Spacing.screen,
+            end = Spacing.screen,
+            top = headerHeight,
+            bottom = bottomClearance,
         )
-        FilterRow(
-            sort = state.sort,
-            needsAttention = state.filter.needsAttention,
-            needsAttentionCount = state.needsAttentionCount,
-            formats = state.formats,
-            selectedFormats = state.filter.formats,
-            onIntent = onIntent,
-        )
-
+    val pullState = rememberPullToRefreshState()
+    Box(Modifier.fillMaxSize().clipToBounds().nestedScroll(header.connection)) {
         PullToRefreshBox(
             isRefreshing = state.refreshing,
             onRefresh = { onIntent(LibraryIntent.Refresh) },
             modifier = Modifier.fillMaxSize(),
+            state = pullState,
+            indicator = {
+                PullToRefreshDefaults.Indicator(
+                    state = pullState,
+                    isRefreshing = state.refreshing,
+                    modifier =
+                        Modifier.align(Alignment.TopCenter).offset {
+                            IntOffset(0, header.visiblePx)
+                        },
+                )
+            },
         ) {
             when {
                 state.totalTracks == 0 && state.allFoldersHidden ->
@@ -589,6 +697,7 @@ private fun LibraryContent(
                         when (tab) {
                             LibraryTab.Songs ->
                                 SongList(
+                                    listState = lists.songs,
                                     contentPadding = listPadding,
                                     tracks = state.tracks,
                                     selection = state.selection,
@@ -600,10 +709,11 @@ private fun LibraryContent(
                                 )
 
                             LibraryTab.Albums ->
-                                AlbumGrid(state.albums, listPadding, onOpenCollection)
+                                AlbumGrid(state.albums, lists.albums, listPadding, onOpenCollection)
                             LibraryTab.Artists ->
                                 CollectionList(
                                     state.artists,
+                                    lists.artists,
                                     listPadding,
                                     Icons.Rounded.Person,
                                     onOpenCollection,
@@ -612,6 +722,7 @@ private fun LibraryContent(
                             LibraryTab.Folders ->
                                 CollectionList(
                                     state.folders,
+                                    lists.folders,
                                     listPadding,
                                     Icons.Rounded.FolderOpen,
                                     onOpenCollection,
@@ -619,6 +730,34 @@ private fun LibraryContent(
                         }
                     }
             }
+        }
+
+        // Over the list, which scrolls under it, and moved while placing as the list scrolls.
+        Column(
+            Modifier.fillMaxWidth()
+                .onSizeChanged { header.heightPx = it.height }
+                .offset { IntOffset(0, header.offsetPx.roundToInt()) }
+                .drawBehind { drawRect(barColor()) }
+                // Reached by keyboard or TalkBack while hidden, it comes back.
+                .onFocusChanged { if (it.hasFocus) header.show() }
+        ) {
+            ConnectedChoices(
+                choices = tabs,
+                selected = state.tab,
+                onSelect = { onIntent(LibraryIntent.SelectTab(it)) },
+                modifier =
+                    Modifier.fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.screen),
+            )
+            FilterRow(
+                sort = state.sort,
+                needsAttention = state.filter.needsAttention,
+                needsAttentionCount = state.needsAttentionCount,
+                formats = state.formats,
+                selectedFormats = state.filter.formats,
+                onIntent = onIntent,
+            )
         }
     }
 }
@@ -734,6 +873,7 @@ private fun FilterRow(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 private fun SongList(
+    listState: LazyListState,
     contentPadding: PaddingValues,
     tracks: List<Track>,
     selection: Set<TrackId>,
@@ -745,6 +885,7 @@ private fun SongList(
 ) {
     val selecting = selection.isNotEmpty()
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -811,11 +952,13 @@ private fun SongList(
 @Composable
 private fun AlbumGrid(
     albums: List<TrackCollection.Album>,
+    gridState: LazyGridState,
     contentPadding: PaddingValues,
     onOpen: (TrackCollection) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 156.dp),
+        state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
@@ -843,11 +986,13 @@ private fun AlbumGrid(
 @Composable
 private fun CollectionList(
     collections: List<TrackCollection>,
+    listState: LazyListState,
     contentPadding: PaddingValues,
     icon: ImageVector,
     onOpen: (TrackCollection) -> Unit,
 ) {
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),

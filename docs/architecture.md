@@ -113,6 +113,19 @@ callers that filter once. The view model runs the presenter in `mapLatest`, and 
 checks for cancellation between steps, so fast typing drops the work for the older text instead of
 queuing it.
 
+On screen, the library's lists run under the navigation bar: the Scaffold's content takes only the
+top bar and the sides, and each list leaves room at its end for the bar and for what floats there
+(the player's bar, the selection toolbar), so its last item scrolls clear of them. Each tab keeps
+its own scroll state, hoisted above the tabs, so switching tabs keeps the place in each. The search
+bar stays; the tabs and the filters under it are a header over the list (`QuickReturnHeader`) that
+leaves as the list scrolls down and comes back as soon as it scrolls up. It moves only by what the
+list scrolled, through nested scroll, so a list too short to scroll never hides it, and it is moved
+while placing: scrolling recomposes nothing. A header left half hidden settles to the nearer end,
+but hides only once the list has scrolled past it, never leaving a gap above the first item. It
+shows again when the tab, the filters or the sort change, and when focus reaches it. The search
+bar and the header take a darker tone (`surfaceContainer`) while the list has content above its
+top, animated by an effect that watches the list and read while drawing.
+
 Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
 artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,
