@@ -260,7 +260,10 @@ harmonized with the app's. That color comes from `ArtworkAccentSource` (`:core:u
 bitmaps out of ViewModels. The editor and the collection pages follow the same setting
 (`colorEditorFromArtwork`, *Color from the cover*); a folder has no cover and keeps the app's
 colors. The collection pages keep the last accents they found, so going back to one shows its
-colors at once.
+colors at once. The editor finds its cover's color before the song shows, and holds the song behind
+its loading screen (`MetadatorAccentTheme`'s `pending`) for the moment the scheme takes to build:
+composing every field in the app's colors and then again in the cover's cost a long frame on every
+opening.
 
 A new scheme costs one recomposition of what is under its theme, and nothing else does: what the
 theme provides keeps its instance until the scheme changes, so saving an unrelated setting
