@@ -11,8 +11,14 @@ import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 
 /**
  * Material's expressive shapes, beyond the corner scale, on Compose's own `PolygonShape`.
@@ -49,13 +55,52 @@ object ExpressiveShapes {
 }
 
 /**
+ * A polygon shape on its way to another, at [progress]: a [MorphPolygonShape]. Filled with
+ * `background`, it follows the progress on its own. To clip to it, use [clipMorphing].
+ */
+@Stable
+class MorphingShape
+internal constructor(start: PolygonShape, end: PolygonShape, internal val progress: () -> Float) :
+    Shape {
+    private val morph = MorphPolygonShape(start, end, progress)
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
+        morph.createOutline(size, layoutDirection, density)
+}
+
+/** A [MorphingShape] from [start] to [end] at [progress], read while drawing. */
+@Composable
+fun rememberMorphingShape(
+    start: PolygonShape,
+    end: PolygonShape,
+    progress: () -> Float,
+): MorphingShape = remember(start, end) { MorphingShape(start, end, progress) }
+
+/**
  * [end], grown out of [start] as it first shows, with the theme's spatial motion, then still: it
- * costs nothing once it has settled. The progress is read while drawing, so it never recomposes.
+ * costs nothing once it has settled.
  */
 @Composable
-fun rememberEntranceMorph(start: PolygonShape, end: PolygonShape): Shape {
+fun rememberEntranceMorph(start: PolygonShape, end: PolygonShape): MorphingShape {
     val progress = remember { Animatable(0f) }
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(progress) { progress.animateTo(1f, spec) }
-    return remember(start, end) { MorphPolygonShape(start, end) { progress.value } }
+    return rememberMorphingShape(start, end) { progress.value }
+}
+
+/**
+ * Clips this content to [shape] as it morphs. `Modifier.clip` keeps the outline it built while the
+ * size stays the same, so a picture stays cut to wherever the morph was on its first frames. This
+ * layer reads the progress, and builds the outline again on each frame it moves: none once it
+ * rests.
+ */
+fun Modifier.clipMorphing(shape: MorphingShape): Modifier = graphicsLayer {
+    this.shape = MorphFrame(shape, shape.progress())
+    clip = true
+}
+
+/** [shape] at [at]: a new frame is a new shape to the layer, which then asks for its outline. */
+private data class MorphFrame(val shape: Shape, val at: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
+        shape.createOutline(size, layoutDirection, density)
 }

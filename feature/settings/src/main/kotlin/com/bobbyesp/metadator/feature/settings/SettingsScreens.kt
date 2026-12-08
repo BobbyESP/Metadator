@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.MorphPolygonShape
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -63,7 +64,6 @@ import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -87,7 +87,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -109,7 +108,9 @@ import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.LogotypeStyle
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorGlyph
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.designsystem.theme.clipMorphing
 import com.bobbyesp.metadator.core.designsystem.theme.isDynamicColorSupported
+import com.bobbyesp.metadator.core.designsystem.theme.rememberMorphingShape
 import com.bobbyesp.metadator.core.domain.library.FolderEntry
 import com.bobbyesp.metadator.core.domain.library.FolderExclusion
 import com.bobbyesp.metadator.core.model.BlurPreference
@@ -615,36 +616,32 @@ private fun SeedColor(color: Int, selected: Boolean, onClick: () -> Unit) {
             animationSpec = motion.fastSpatialSpec(),
             label = "SeedShape",
         )
-    val shape = remember {
-        MorphPolygonShape(PolygonShape.circle(), ExpressiveShapes.cookie(9)) { toCookie.value }
-    }
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = swatch,
+    val circle = remember { PolygonShape.circle() }
+    val cookie = remember { ExpressiveShapes.cookie(9) }
+    val shape = rememberMorphingShape(circle, cookie) { toCookie.value }
+    // A layer of its own rather than a Surface's clip, which would keep the shape it first had.
+    Box(
+        contentAlignment = Alignment.Center,
         modifier =
             Modifier.size(52.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
-                .semantics {
-                    role = Role.RadioButton
-                    this.selected = selected
-                },
+                .clipMorphing(shape)
+                .background(swatch)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
-        Box(contentAlignment = Alignment.Center) {
-            AnimatedVisibility(
-                visible = selected,
-                enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
-                exit = scaleOut(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
-            ) {
-                Icon(
-                    Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = if (swatch.luminance() > 0.5f) Color.Black else Color.White,
-                )
-            }
+        AnimatedVisibility(
+            visible = selected,
+            enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+            exit = scaleOut(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            Icon(
+                Icons.Rounded.Check,
+                contentDescription = null,
+                tint = if (swatch.luminance() > 0.5f) Color.Black else Color.White,
+            )
         }
     }
 }

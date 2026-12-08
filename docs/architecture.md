@@ -315,7 +315,9 @@ same everywhere:
 - `ShapedIcon`: an icon on a Material cookie that grows out of a circle as it shows, then stays
   still, for empty states, notices and the About page (there, the brand glyph, `MetadatorGlyph`).
 - `ExpressiveShapes` (`theme`): the cookies, as Compose's `PolygonShape`, and
-  `rememberEntranceMorph`, a `MorphPolygonShape` that settles once. They go on solid fills and on
+  `rememberEntranceMorph`, a `MorphPolygonShape` that settles once. A morph is filled with
+  `background`, which follows it, or clipped with `clipMorphing`: `Modifier.clip` and a `Surface`
+  keep the outline of their first frames while the size stays the same. They go on solid fills and on
   one prominent picture (an artist on their page, a cookie from the list's circle; a circle below
   Android 13, where a clipped path is not smooth). Never on rows of a scrolling list or on covers.
 - `PlayingBars`: the three bars on the row of the song that is playing; still while paused.

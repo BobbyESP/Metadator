@@ -34,7 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -47,6 +47,7 @@ import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.theme.ExpressiveShapes
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.designsystem.theme.clipMorphing
 import com.bobbyesp.metadator.core.designsystem.theme.rememberEntranceMorph
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
@@ -163,14 +164,16 @@ private fun CollectionHeader(
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
         if (collection !is TrackCollection.Folder) {
-            ArtworkImage(
-                model = collection.artworkRef?.uri,
-                contentDescription = null,
-                modifier = Modifier.size(220.dp),
-                shape =
-                    if (collection is TrackCollection.Artist) artistShape()
-                    else MaterialTheme.shapes.extraLarge,
-            )
+            if (collection is TrackCollection.Artist) {
+                ArtistPicture(collection.artworkRef?.uri, Modifier.size(220.dp))
+            } else {
+                ArtworkImage(
+                    model = collection.artworkRef?.uri,
+                    contentDescription = null,
+                    modifier = Modifier.size(220.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                )
+            }
         }
         ActionButtonGroup(
             primary =
@@ -214,9 +217,18 @@ private val ActionsMaxWidth = 520.dp
  * the circle.
  */
 @Composable
-private fun artistShape(): Shape {
-    if (!ExpressiveShapes.isPictureClipSmooth) return CircleShape
+private fun ArtistPicture(model: Any?, modifier: Modifier) {
+    if (!ExpressiveShapes.isPictureClipSmooth) {
+        ArtworkImage(model, contentDescription = null, modifier = modifier, shape = CircleShape)
+        return
+    }
     val circle = remember { PolygonShape.circle() }
     val cookie = remember { ExpressiveShapes.cookie(12) }
-    return rememberEntranceMorph(circle, cookie)
+    val shape = rememberEntranceMorph(circle, cookie)
+    ArtworkImage(
+        model,
+        contentDescription = null,
+        modifier = modifier.clipMorphing(shape),
+        shape = RectangleShape,
+    )
 }
