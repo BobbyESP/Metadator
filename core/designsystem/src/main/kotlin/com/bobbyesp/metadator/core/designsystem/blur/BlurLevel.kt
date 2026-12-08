@@ -114,7 +114,9 @@ fun rememberBlurLevel(preferred: BlurLevel = BlurLevel.Full): BlurLevel =
 fun rememberDeviceBlurLevel(): BlurLevel {
     if (LocalInspectionMode.current) return BlurLevel.Full
     val context = LocalContext.current
-    val windowInfo = LocalWindowInfo.current
+    // Read here and never inside a state's calculation: the first read registers Compose's
+    // listener, which writes its state at once, and a calculation runs in a read-only snapshot.
+    val windowBlurEnabled = LocalWindowInfo.current.isCrossWindowBlurEnabled
     val signals = remember(context) { DeviceBlurSignals(context) }
     DisposableEffect(signals) {
         signals.start()
@@ -123,8 +125,8 @@ fun rememberDeviceBlurLevel(): BlurLevel {
     // A signal that moves without moving the level (a phone getting a little warm) recomposes
     // nothing.
     val level by
-        remember(signals, windowInfo) {
-            computedStateOf { signals.levelWith(windowInfo.isCrossWindowBlurEnabled) }
+        remember(signals, windowBlurEnabled) {
+            computedStateOf { signals.levelWith(windowBlurEnabled) }
         }
     return level
 }
