@@ -17,7 +17,6 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -130,8 +129,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
+import com.bobbyesp.metadator.core.designsystem.blur.ClearEdge
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
+import com.bobbyesp.metadator.core.designsystem.blur.fadingFrost
+import com.bobbyesp.metadator.core.designsystem.blur.frosted
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.ActionChip
 import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
@@ -513,6 +515,43 @@ private class LibraryLists(
         }
         return index > 0 || offset >= px
     }
+
+    /** How far [tab]'s list is from its top, as a fraction of [px]: 1 from there on. */
+    fun fromTop(tab: LibraryTab, px: Float): Float {
+        val (index, offset) =
+            when (tab) {
+                LibraryTab.Albums ->
+                    albums.firstVisibleItemIndex to albums.firstVisibleItemScrollOffset
+                else ->
+                    list(tab).let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
+            }
+        return if (index > 0) 1f else (offset / px).coerceIn(0f, 1f)
+    }
+
+    /** How much of [tab]'s list is left below what shows, as a fraction of [px]. */
+    fun fromEnd(tab: LibraryTab, px: Float): Float {
+        val hidden: Int
+        if (tab == LibraryTab.Albums) {
+            val info = albums.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
+            if (last.index < info.totalItemsCount - 1) return 1f
+            val bottom = info.visibleItemsInfo.maxOf { it.offset.y + it.size.height }
+            hidden = bottom - (info.viewportEndOffset - info.afterContentPadding)
+        } else {
+            val info = list(tab).layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
+            if (last.index < info.totalItemsCount - 1) return 1f
+            hidden = last.offset + last.size - (info.viewportEndOffset - info.afterContentPadding)
+        }
+        return (hidden / px).coerceIn(0f, 1f)
+    }
+
+    private fun list(tab: LibraryTab): LazyListState =
+        when (tab) {
+            LibraryTab.Artists -> artists
+            LibraryTab.Folders -> folders
+            else -> songs
+        }
 }
 
 @Composable
@@ -525,6 +564,9 @@ private fun rememberLibraryLists(): LibraryLists {
         LibraryLists(songs, albums, artists, folders)
     }
 }
+
+/** How far below the header the list goes out of focus as it scrolls under it. */
+private val TopFade = 32.dp
 
 /** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
 private fun selectionToolbarLift(playerActive: Boolean): Dp =
@@ -581,11 +623,16 @@ private fun LibraryContent(
             bottom = bottomClearance,
         )
     val pullState = rememberPullToRefreshState()
+    val listSource = rememberBlurSource()
+    val surface = MaterialTheme.colorScheme.surface
+    val density = LocalDensity.current
+    val topFadePx = with(density) { TopFade.toPx() }
+    val bottomFadePx = with(density) { bottomClearance.toPx() }
     Box(Modifier.fillMaxSize().clipToBounds().nestedScroll(header.connection)) {
         PullToRefreshBox(
             isRefreshing = state.refreshing,
             onRefresh = { onIntent(LibraryIntent.Refresh) },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().blurSource(listSource),
             state = pullState,
             indicator = {
                 PullToRefreshDefaults.Indicator(
@@ -689,12 +736,39 @@ private fun LibraryContent(
             }
         }
 
+        // The list goes out of focus as it nears the navigation bar, until its end shows.
+        Box(
+            Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(bottomClearance)
+                .fadingFrost(
+                    source = listSource,
+                    containerColor = surface,
+                    clearEdge = ClearEdge.Top,
+                    fade = bottomClearance,
+                    amount = { lists.fromEnd(currentTab, bottomFadePx) },
+                )
+        )
+        // And as it nears the header, once it has left its top: at its top the first row is
+        // right under the header, and stays sharp.
+        Box(
+            Modifier.fillMaxWidth()
+                .height(TopFade)
+                .offset { IntOffset(0, header.heightPx + header.offsetPx.roundToInt()) }
+                .fadingFrost(
+                    source = listSource,
+                    containerColor = surface,
+                    clearEdge = ClearEdge.Bottom,
+                    fade = TopFade,
+                    amount = { lists.fromTop(currentTab, topFadePx) },
+                )
+        )
         // Over the list, which scrolls under it, and moved while placing as the list scrolls.
         Column(
             Modifier.fillMaxWidth()
                 .onSizeChanged { header.heightPx = it.height }
                 .offset { IntOffset(0, header.offsetPx.roundToInt()) }
-                .background(MaterialTheme.colorScheme.surface)
+                .frosted(listSource, containerColor = surface)
                 // Reached by keyboard or TalkBack while hidden, it comes back.
                 .onFocusChanged { if (it.hasFocus) header.show() }
         ) {

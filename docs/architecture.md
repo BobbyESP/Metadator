@@ -124,7 +124,12 @@ while placing: scrolling recomposes nothing. A header left half hidden settles t
 but hides only once the list has scrolled past it, never leaving a gap above the first item. It
 shows again when the tab, the filters or the sort change, and when focus reaches it. The header
 keeps the screen's surface color when the list is scrolled: Material's scrolled tone
-(`surfaceContainer`) is the color of the tabs and the search field, which would melt into it.
+(`surfaceContainer`) is the color of the tabs and the search field, which would melt into it. It is
+frosted over the list, and the list goes out of focus gradually at both ends (`fadingFrost`): under
+the header once it has left its top, so its first row is sharp there, and toward the navigation bar
+until its end shows. The list is a blur source of its own, a sibling of the header and the strips.
+Measured on a phone, the blur adds about 3 ms of GPU to a frame while the list moves and nothing
+while it is still.
 
 Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album

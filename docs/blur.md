@@ -45,6 +45,13 @@ role, only translucent.
   `Modifier.blur`, not Haze, so unlike a frosted surface they can run during a shared element
   transition. `Focus.kt` holds these and `outOfFocus(fraction, scrim)`: they are Metadator's, and
   not in Sona's package.
+- **`Modifier.fadingFrost(source, containerColor, clearEdge, fade, amount = { … })`** is a frost
+  that thins out toward one edge over its last `fade`, blur and tint together, so a list goes out
+  of focus gradually where it passes under a bar instead of being cut by its edge (the library's
+  lists, under their header and toward the navigation bar). Only where the halo is
+  (`BlurDefaults.isHaloAvailable`): from Android 13 Haze varies the radius in one pass, and below
+  it would draw one blur per step of the gradient. Elsewhere it draws nothing. `amount` takes it
+  away where there is nothing under it yet (a list at its top or at its end).
 - **`blurBehindDialogProperties()`** is what every dialog passes as its `properties`. A dialog is
   a window of its own, which nothing the app records reaches under, so the screen behind it is
   blurred by the system (`DialogProperties.blurBehindRadius`, `BlurDefaults.BehindOverlayRadius`)

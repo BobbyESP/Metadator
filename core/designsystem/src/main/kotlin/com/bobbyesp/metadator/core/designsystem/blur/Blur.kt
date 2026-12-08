@@ -5,11 +5,14 @@
 
 package com.bobbyesp.metadator.core.designsystem.blur
 
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
@@ -20,11 +23,14 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.chrisbanes.haze.ExperimentalHazeApi
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeInputSharing
+import dev.chrisbanes.haze.HazeProgressive
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
@@ -112,11 +118,75 @@ fun Modifier.frosted(
 
 private val FullAmount = { 1f }
 
+/** The edge of a [fadingFrost] where what passes beneath is sharp again. */
+enum class ClearEdge {
+    Top,
+    Bottom,
+}
+
+/**
+ * A frost that thins out toward [clearEdge] over its last [fade], blur and tint together, so what
+ * scrolls under a bar goes out of focus gradually instead of being cut by the bar's edge.
+ *
+ * Only where [BlurDefaults.isHaloAvailable]: from Android 13 Haze varies the radius in one pass,
+ * and below it would draw a band of blur per step of the gradient. Elsewhere it draws nothing, and
+ * what is beneath passes the edge as it did. It costs only while what is beneath moves: a still
+ * list redraws nothing.
+ *
+ * @param amount How much of it shows, read while drawing: none where nothing is beneath to blur.
+ */
+@Composable
+fun Modifier.fadingFrost(
+    source: BlurSource,
+    containerColor: Color,
+    clearEdge: ClearEdge,
+    fade: Dp,
+    containerOpacity: Float? = null,
+    amount: () -> Float = FullAmount,
+): Modifier {
+    if (!BlurDefaults.isHaloAvailable) return this
+    var height by remember { mutableIntStateOf(0) }
+    val fadePx = with(LocalDensity.current) { fade.toPx() }
+    val style =
+        remember(containerColor, containerOpacity, amount, clearEdge, height, fadePx) {
+            val solid = (height - fadePx).coerceAtLeast(0f)
+            val progressive =
+                when (clearEdge) {
+                    ClearEdge.Bottom ->
+                        HazeProgressive.verticalGradient(
+                            easing = LinearEasing,
+                            startY = solid,
+                            startIntensity = 1f,
+                            endY = height.toFloat(),
+                            endIntensity = 0f,
+                        )
+                    ClearEdge.Top ->
+                        HazeProgressive.verticalGradient(
+                            easing = LinearEasing,
+                            startY = 0f,
+                            startIntensity = 0f,
+                            endY = fadePx.coerceAtMost(height.toFloat()),
+                            endIntensity = 1f,
+                        )
+                }
+            frostStyle(
+                containerColor,
+                BlurDefaults.SurfaceRadius,
+                containerOpacity,
+                amount,
+                progressive,
+            )
+        }
+    return onSizeChanged { height = it.height }
+        .hazeBlur(input = HazeInput.Sources(source.state), style = style)
+}
+
 private fun frostStyle(
     containerColor: Color,
     radius: Dp,
     containerOpacity: Float?,
     amount: () -> Float,
+    progressive: HazeProgressive? = null,
 ): HazeBlurStyle {
     val opacity =
         containerOpacity?.coerceIn(0f, 1f)
@@ -131,6 +201,7 @@ private fun frostStyle(
         backgroundColor(containerColor)
         colorEffects(tint)
         fallbackColorEffect(fallback)
+        progressive?.let { progressive(it) }
         alpha(amount())
     }
 }
