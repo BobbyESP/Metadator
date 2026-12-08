@@ -3,6 +3,9 @@
  */
 package com.bobbyesp.metadator.feature.player.components
 
+import android.content.Context
+import android.graphics.Matrix
+import android.util.LruCache
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.material3.MaterialTheme
@@ -13,35 +16,35 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ImageShader
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.layer.CompositingStrategy
-import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.theme.LocalDarkTheme
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.component.loadArtworkWash
 import com.bobbyesp.metadator.feature.player.backdrop.tonedForBackdrop
-import kotlin.math.ceil
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
@@ -56,108 +59,118 @@ internal val LocalCoverGlow = staticCompositionLocalOf<() -> Float> { { 0f } }
  * in the colors beside it, and the glow agrees with the backdrop it falls on. A glow of one color
  * taken from the theme matched neither.
  *
- * The wash is faded out by rings rather than blurred: how far a blur spreads past its radius is the
- * platform's business, and this must end where it says, on every version. [CoverGlowTop] is the
- * room a layout that clips has to leave above the cover. It is drawn as part of the cover, so it
- * takes the cover's size and place through every move, and a small cover has a small one.
+ * Drawn as rings that fade out, each painted with the wash, and not as a blurred shadow or through
+ * a layer: how far a blur spreads is the platform's business and this must end where it says, and a
+ * layer would hold a buffer larger than the cover for as long as the player is open. [CoverGlowTop]
+ * is the room a layout that clips has to leave above the cover. It is drawn as part of the cover,
+ * so it takes the cover's size and place through every move, and a small cover has a small one.
  */
 @Composable
 internal fun Modifier.coverGlow(track: Track, shape: Shape): Modifier {
     val context = LocalContext.current
     val dark = LocalDarkTheme.current
-    val fallback = MaterialTheme.colorScheme.primaryContainer
+    val fallback by rememberUpdatedState(MaterialTheme.colorScheme.primaryContainer)
     val spec = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
-    val presence = LocalCoverGlow.current
+    val presence by rememberUpdatedState(LocalCoverGlow.current)
     val fills = remember { GlowFills() }
 
     val uri = track.artworkRef?.uri
     val cacheKey = track.artworkCacheKey
-    LaunchedEffect(uri, cacheKey, dark, fallback) {
-        val wash =
-            uri?.let { loadArtworkWash(context, it, cacheKey) }
-                ?.let { withContext(Dispatchers.Default) { it.tonedForBackdrop(dark) } }
-        fills.show(GlowFill(wash, fallback), spec)
+    LaunchedEffect(uri, cacheKey, dark) {
+        // A cover whose glow cannot show (the bar's, a paused song's) loads nothing until it can.
+        snapshotFlow { presence() > 0f }.first { it }
+        val wash = uri?.let { glowWash(context, it, cacheKey, dark) }
+        fills.show(GlowFill(wash), spec)
     }
 
     return drawWithCache {
+        if (size.minDimension <= 0f) return@drawWithCache onDrawBehind {}
         val outline = shape.createOutline(size, layoutDirection, this)
         val corner = (outline as? Outline.Rounded)?.roundRect?.topLeftCornerRadius?.x ?: 0f
         val scale = (size.minDimension / FullGlowCover.toPx()).coerceAtMost(1f)
         val drop = CoverGlowDrop.toPx() * scale
         val reach = CoverGlowSpread.toPx() * scale
-        val ringWidth = (reach + drop) / GLOW_RINGS
-        // The glow's layer has to hold all of it, and an offscreen layer cuts what is outside.
-        val margin = ceil(reach + drop).toInt()
-        val layerSize = IntSize(size.width.toInt() + 2 * margin, size.height.toInt() + 2 * margin)
-        val washOffset = IntOffset((margin - reach).toInt(), (margin + drop - reach).toInt())
-        val washSize = IntSize((size.width + 2 * reach).toInt(), (size.height + 2 * reach).toInt())
-
-        val mask = obtainGraphicsLayer().apply { blendMode = BlendMode.DstIn }
-        mask.record(size = layerSize) {
-            translate(margin.toFloat(), margin.toFloat()) {
-                // Rings around a cover a little lower than this one. This one hides the innermost,
-                // all but at its foot, so the light fades from there with no step.
-                val ring = Stroke(ringWidth)
-                repeat(GLOW_RINGS) { index ->
-                    // The middle of the ring, which is as far out as its stroke is centered.
-                    val out = (index + 0.5f) * ringWidth - drop
-                    val fade = 1f - (index + 0.5f) / GLOW_RINGS
-                    drawRoundRect(
-                        color = Color.Black,
-                        topLeft = Offset(-out, drop - out),
-                        size = Size(size.width + 2 * out, size.height + 2 * out),
-                        cornerRadius = CornerRadius((corner + out).coerceAtLeast(0f)),
-                        alpha = fade * fade,
-                        style = ring,
-                    )
-                }
-            }
-        }
-        val glow =
-            obtainGraphicsLayer().apply {
-                compositingStrategy = CompositingStrategy.Offscreen
-                topLeft = IntOffset(-margin, -margin)
-            }
+        val rings = GlowRings(size, corner, drop, ringWidth = (reach + drop) / GLOW_RINGS)
+        val brushes =
+            GlowBrushes(
+                topLeft = Offset(-reach, drop - reach),
+                size = Size(size.width + 2 * reach, size.height + 2 * reach),
+            )
 
         onDrawBehind {
             val strength = presence().coerceIn(0f, 1f)
             val to = fills.to
             if (strength == 0f || to == null) return@onDrawBehind
             val from = fills.from
-            val arrival = fills.arrival.value
-            glow.alpha = GLOW_ALPHA * strength
-            glow.record(size = layerSize) {
-                if (from != null) fill(from, washOffset, washSize, alpha = 1f)
-                fill(to, washOffset, washSize, alpha = if (from != null) arrival else 1f)
-                drawLayer(mask)
-            }
-            drawLayer(glow)
+            val arrival = if (from == null) 1f else fills.arrival.value.coerceIn(0f, 1f)
+            val alpha = GLOW_ALPHA * strength
+            if (from != null) rings.draw(this, brushes.of(from, fallback), alpha * (1f - arrival))
+            rings.draw(this, brushes.of(to, fallback), alpha * arrival)
         }
     }
 }
 
-private fun DrawScope.fill(fill: GlowFill, offset: IntOffset, size: IntSize, alpha: Float) {
-    val wash = fill.wash
-    if (wash != null) {
-        drawImage(
-            image = wash,
-            dstOffset = offset,
-            dstSize = size,
-            alpha = alpha,
-            filterQuality = FilterQuality.Low,
-        )
-    } else {
-        drawRect(
-            color = fill.color,
-            topLeft = Offset(offset.x.toFloat(), offset.y.toFloat()),
-            size = Size(size.width.toFloat(), size.height.toFloat()),
-            alpha = alpha,
-        )
+/**
+ * Rings around a cover a little lower than this one, which hides the innermost all but at its foot.
+ */
+private class GlowRings(
+    private val cover: Size,
+    private val corner: Float,
+    private val drop: Float,
+    private val ringWidth: Float,
+) {
+    private val stroke = Stroke(ringWidth)
+
+    fun draw(scope: DrawScope, brush: Brush, alpha: Float) {
+        if (alpha <= 0f) return
+        repeat(GLOW_RINGS) { index ->
+            // The middle of the ring, which is as far out as its stroke is centered.
+            val out = (index + 0.5f) * ringWidth - drop
+            val fade = 1f - (index + 0.5f) / GLOW_RINGS
+            scope.drawRoundRect(
+                brush = brush,
+                topLeft = Offset(-out, drop - out),
+                size = Size(cover.width + 2 * out, cover.height + 2 * out),
+                cornerRadius = CornerRadius((corner + out).coerceAtLeast(0f)),
+                alpha = alpha * fade * fade,
+                style = stroke,
+            )
+        }
     }
 }
 
-/** What a glow is drawn from: the cover's wash, or a color where the cover has none. */
-@Immutable private class GlowFill(val wash: ImageBitmap?, val color: Color)
+/**
+ * The wash spread over the glow's bounds, as a brush each ring paints with. Kept for the two washes
+ * a crossfade draws, so a frame makes none.
+ */
+private class GlowBrushes(private val topLeft: Offset, private val size: Size) {
+    private val made = ArrayList<Pair<ImageBitmap, Brush>>(2)
+
+    fun of(fill: GlowFill, fallback: Color): Brush {
+        val wash = fill.wash ?: return SolidColor(fallback)
+        made
+            .firstOrNull { it.first === wash }
+            ?.let {
+                return it.second
+            }
+        val shader =
+            ImageShader(wash, TileMode.Clamp, TileMode.Clamp).apply {
+                setLocalMatrix(
+                    Matrix().apply {
+                        setScale(size.width / wash.width, size.height / wash.height)
+                        postTranslate(topLeft.x, topLeft.y)
+                    }
+                )
+            }
+        val brush = ShaderBrush(shader)
+        if (made.size == 2) made.removeAt(0)
+        made += wash to brush
+        return brush
+    }
+}
+
+/** What a glow is drawn from: the cover's wash, or the theme's color where the cover has none. */
+@Immutable private class GlowFill(val wash: ImageBitmap?)
 
 /**
  * The glow being shown, and the one it replaces while the new one comes in over it, so the glow
@@ -186,6 +199,29 @@ private class GlowFills {
         from = null
     }
 }
+
+/**
+ * The cover's wash, toned for the theme. Kept for the last few songs: the bar's cover and the full
+ * player's each glow, and opening the player again would otherwise tone it again.
+ */
+private suspend fun glowWash(
+    context: Context,
+    model: Any,
+    cacheKey: String?,
+    dark: Boolean,
+): ImageBitmap? {
+    val key = cacheKey?.let { "$it#glow-$dark" }
+    key?.let(GlowWashes::get)?.let {
+        return it
+    }
+    val wash = loadArtworkWash(context, model, cacheKey) ?: return null
+    val toned = withContext(Dispatchers.Default) { wash.tonedForBackdrop(dark) }
+    key?.let { GlowWashes.put(it, toned) }
+    return toned
+}
+
+/** A wash is 128 px at most, 64 KB: these few cost next to nothing. */
+private val GlowWashes = LruCache<String, ImageBitmap>(4)
 
 private val CoverGlowSpread = 40.dp
 private val CoverGlowDrop = 16.dp
