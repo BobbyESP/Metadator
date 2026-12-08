@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
@@ -141,6 +142,7 @@ internal fun LyricsBatchScreen(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
+            properties = blurBehindDialogProperties(),
             icon = { Icon(Icons.Rounded.Warning, null) },
             title = { Text(stringResource(R.string.lyrics_batch_discard_title)) },
             text = { Text(stringResource(R.string.lyrics_batch_discard_description)) },

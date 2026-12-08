@@ -51,6 +51,12 @@ role, only translucent.
   out of the pane, together with the fade (`fadingEdges`). It is one blur over the whole list, not
   a blur per line, so a line half past the edge is blurred along its height and the edges stay soft
   while the user scrolls by hand. Only at `Full`; Compose blurs gradients from Android 13 only.
+- **`blurBehindDialogProperties()`** is what every dialog passes as its `properties`. A dialog is
+  a window of its own, which nothing the app records reaches under, so the screen behind it is
+  blurred by the system (`DialogProperties.blurBehindRadius`, `BlurDefaults.BehindOverlayRadius`)
+  under the lighter scrim blur allows (`BlurredScrimOpacity`). Below `Full` it is Material's dialog
+  as it is. Menus don't blur the screen behind them: their halo already lifts them, and a menu is
+  too small and too brief to take the whole screen out of focus.
 
 - **`Modifier.withRoom(room) { effect }`** applies a blur or a fade to bounds larger than the
   element, without changing its layout. Either one draws through a layer the size of what it is on,

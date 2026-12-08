@@ -92,6 +92,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
@@ -340,6 +341,7 @@ internal fun EditorScreen(
     if (confirmDiscard) {
         AlertDialog(
             onDismissRequest = { confirmDiscard = false },
+            properties = blurBehindDialogProperties(),
             icon = { Icon(Icons.Rounded.Warning, null) },
             title = { Text(stringResource(R.string.unsaved_title)) },
             text = { Text(stringResource(R.string.unsaved_description)) },
@@ -757,6 +759,7 @@ private fun AddFieldDialog(onAdd: (key: String, value: String) -> Unit, onDismis
     val normalized = key.trim().uppercase().replace(' ', '_')
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = blurBehindDialogProperties(),
         title = { Text(stringResource(R.string.add_field)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {

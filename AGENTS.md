@@ -101,7 +101,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - Use Material components through the design system; don't restyle them per screen. Spacing comes
   from `Spacing`, grouped-list shapes from `GroupShapes`. Menus are `ActionMenu`/`PopupMenu`,
   exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),
-  chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`.
+  chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`,
+  a dialog takes `properties = blurBehindDialogProperties()`.
 - Blur only through `core/designsystem`'s `blur` modifiers; no other module names Haze. It stands
   in for shadows: `Modifier.frosted` for a surface floating over content, `Modifier.blurHalo` to
   lift what floats (it keeps its shadow only where `BlurDefaults.isHaloAvailable` is false),
