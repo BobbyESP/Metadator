@@ -45,12 +45,6 @@ role, only translucent.
   `Modifier.blur`, not Haze, so unlike a frosted surface they can run during a shared element
   transition. `Focus.kt` holds these and `outOfFocus(fraction, scrim)`: they are Metadator's, and
   not in Sona's package.
-- **`Modifier.blurredEdges(fraction)`** blurs the top and bottom `fraction` of what it is on, more
-  toward the edge (`BlurDefaults.EdgeRadius` there, nothing past `fraction`), with Compose's
-  progressive blur (`BlurRadiusSpec.verticalGradient`). The lyrics go out of focus as they scroll
-  out of the pane, together with the fade (`fadingEdges`). It is one blur over the whole list, not
-  a blur per line, so a line half past the edge is blurred along its height and the edges stay soft
-  while the user scrolls by hand. Only at `Full`; Compose blurs gradients from Android 13 only.
 - **`blurBehindDialogProperties()`** is what every dialog passes as its `properties`. A dialog is
   a window of its own, which nothing the app records reaches under, so the screen behind it is
   blurred by the system (`DialogProperties.blurBehindRadius`, `BlurDefaults.BehindOverlayRadius`)
@@ -95,8 +89,7 @@ from Android 13, where Haze can vary a blur's radius):
   shell's scrim is darker there (`BlurDefaults.SharpScrimOpacity`). The full player's backdrop does
   not depend on blur at all: the cover is averaged down to 16 px (`rememberArtworkWash`), smoothed back up by doubling, and
   stretched over the screen with a cubic filter, which turns it into a smooth wash of the cover's
-  colors at every level. The cover's glow is that same wash, stretched just past the cover and
-  faded out by rings (`coverGlow`), so it ends where it says and is drawn at every level too.
+  colors at every level.
 - `LocalBackdropSource` is what the shell records of every screen for what floats over all of them:
   the player's bar, which is its sibling there, and the menus, which are windows of their own. It
   is `null` where nothing is recorded (a preview, an overlay in a window of its own), and a menu

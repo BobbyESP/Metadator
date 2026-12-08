@@ -10,8 +10,9 @@ import org.junit.Test
 class LyricDepthTest {
 
     @Test
-    fun `signed optical blur recedes faster above active and clears when browsing`() {
+    fun `signed optical blur recedes faster above active, deepens with edgeFactor, and clears when browsing`() {
         assertEquals(0f, lyricBlurDp(signedDistance = 0, following = true), 0.001f)
+        assertEquals(0f, lyricBlurDp(signedDistance = 0, following = true, edgeFactor = 1f), 0.001f)
 
         val past1 = lyricBlurDp(signedDistance = -1, following = true)
         val past2 = lyricBlurDp(signedDistance = -2, following = true)
@@ -33,14 +34,24 @@ class LyricDepthTest {
         assertTrue(past2 > next2)
         assertTrue(past3 > next3)
 
+        val next1MidEdge = lyricBlurDp(signedDistance = 1, following = true, edgeFactor = 0.5f)
+        val next1FullEdge = lyricBlurDp(signedDistance = 1, following = true, edgeFactor = 1f)
+        assertTrue(next1MidEdge > next1)
+        assertTrue(next1FullEdge > next1MidEdge)
+        assertEquals(
+            MAX_LYRIC_BLUR_DP,
+            lyricBlurDp(signedDistance = -3, following = true, edgeFactor = 1f),
+            0.001f,
+        )
+
         assertEquals(
             0f,
-            lyricBlurDp(signedDistance = -2, following = false),
+            lyricBlurDp(signedDistance = -2, following = false, edgeFactor = 1f),
             0.001f,
         )
         assertEquals(
             0f,
-            lyricBlurDp(signedDistance = 4, following = false),
+            lyricBlurDp(signedDistance = 4, following = false, edgeFactor = 1f),
             0.001f,
         )
     }

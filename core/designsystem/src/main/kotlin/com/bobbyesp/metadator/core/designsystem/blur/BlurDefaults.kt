@@ -57,9 +57,6 @@ object BlurDefaults {
      */
     val DissolveRadius: Dp = 12.dp
 
-    /** What [blurredEdges] blurs the very edge by: a touch, as the fade there does the rest. */
-    val EdgeRadius: Dp = 6.dp
-
     /**
      * How dark content out of focus gets. Where it is also blurred a touch is enough; where it
      * cannot be, the dim is all that sets it back, and has to be Material's scrim.
