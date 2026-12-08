@@ -58,7 +58,6 @@ fun PlaceholderCard(
                 icon = icon,
                 containerColor = shapeColor,
                 contentColor = onShapeColor,
-                turnMillis = if (isError) 20_000 else 12_000,
             )
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

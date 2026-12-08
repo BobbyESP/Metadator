@@ -22,7 +22,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.MorphPolygonShape
+import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BlurLinear
@@ -60,13 +61,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -105,6 +104,7 @@ import com.bobbyesp.metadator.core.designsystem.component.ToggleChip
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.theme.ExpressiveShapes
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.LogotypeStyle
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorGlyph
@@ -341,7 +341,7 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
                     ShapedIcon(
                         icon = MetadatorGlyph,
                         size = 120.dp,
-                        polygon = MaterialShapes.Cookie12Sided,
+                        lobes = 12,
                         modifier = Modifier.padding(bottom = Spacing.small),
                     )
                     Text(APP_NAME, style = LogotypeStyle)
@@ -609,9 +609,18 @@ private fun SeedColor(color: Int, selected: Boolean, onClick: () -> Unit) {
             animationSpec = motion.fastSpatialSpec(),
             label = "SeedScale",
         )
+    val toCookie =
+        animateFloatAsState(
+            targetValue = if (selected) 1f else 0f,
+            animationSpec = motion.fastSpatialSpec(),
+            label = "SeedShape",
+        )
+    val shape = remember {
+        MorphPolygonShape(PolygonShape.circle(), ExpressiveShapes.cookie(9)) { toCookie.value }
+    }
     Surface(
         onClick = onClick,
-        shape = if (selected) MaterialShapes.Cookie9Sided.toShape() else CircleShape,
+        shape = shape,
         color = swatch,
         modifier =
             Modifier.size(52.dp)

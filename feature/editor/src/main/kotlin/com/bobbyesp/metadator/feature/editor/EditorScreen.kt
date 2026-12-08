@@ -650,7 +650,6 @@ private fun AttentionNotice(missing: List<TagField>, modifier: Modifier = Modifi
                 size = 56.dp,
                 containerColor = MaterialTheme.colorScheme.errorContainer,
                 contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                turnMillis = 20_000,
             )
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
                 Text(

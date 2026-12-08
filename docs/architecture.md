@@ -312,8 +312,12 @@ same everywhere:
   fit, which is measured from the text (language and font size change it), and the labeled buttons
   share the row by the length of their labels. The primary one is filled unless the screen's main action is elsewhere (`prominent = false`: the
   editor's cover, on a screen that saves from its toolbar).
-- `ShapedIcon`: an icon on a slowly turning Material shape, for empty states and the About page
-  (there, the brand glyph, `MetadatorGlyph`).
+- `ShapedIcon`: an icon on a Material cookie that grows out of a circle as it shows, then stays
+  still, for empty states, notices and the About page (there, the brand glyph, `MetadatorGlyph`).
+- `ExpressiveShapes` (`theme`): the cookies, as Compose's `PolygonShape`, and
+  `rememberEntranceMorph`, a `MorphPolygonShape` that settles once. They go on solid fills and on
+  one prominent picture (an artist on their page, a cookie from the list's circle; a circle below
+  Android 13, where a clipped path is not smooth). Never on rows of a scrolling list or on covers.
 - `PlayingBars`: the three bars on the row of the song that is playing; still while paused.
 - `SectionHeader`, `NavigationItem`, `SwitchItem`, `RadioItem`, `PlaceholderCard`: grouped lists
   and what a screen shows instead of content.

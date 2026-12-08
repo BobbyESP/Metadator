@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
@@ -29,8 +31,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,8 +44,10 @@ import com.bobbyesp.metadator.core.designsystem.component.ActionButtonGroup
 import com.bobbyesp.metadator.core.designsystem.component.GroupAction
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.theme.ExpressiveShapes
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.designsystem.theme.rememberEntranceMorph
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
@@ -161,7 +167,9 @@ private fun CollectionHeader(
                 model = collection.artworkRef?.uri,
                 contentDescription = null,
                 modifier = Modifier.size(220.dp),
-                shape = MaterialTheme.shapes.extraLarge,
+                shape =
+                    if (collection is TrackCollection.Artist) artistShape()
+                    else MaterialTheme.shapes.extraLarge,
             )
         }
         ActionButtonGroup(
@@ -199,3 +207,16 @@ private fun CollectionHeader(
 }
 
 private val ActionsMaxWidth = 520.dp
+
+/**
+ * An artist's picture, grown out of the circle it has in the list into a cookie, which tells an
+ * artist's page from an album's. Where a picture cannot be clipped to a polygon smoothly, it stays
+ * the circle.
+ */
+@Composable
+private fun artistShape(): Shape {
+    if (!ExpressiveShapes.isPictureClipSmooth) return CircleShape
+    val circle = remember { PolygonShape.circle() }
+    val cookie = remember { ExpressiveShapes.cookie(12) }
+    return rememberEntranceMorph(circle, cookie)
+}

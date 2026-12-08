@@ -104,6 +104,9 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),
   chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`,
   a dialog takes `properties = blurBehindDialogProperties()`.
+- Polygon shapes come from `ExpressiveShapes` (Compose's `PolygonShape`), only on a solid fill or one
+  prominent picture, and they morph with `MorphPolygonShape`, its progress read while drawing.
+  Never on rows of a scrolling list or on covers: see its KDoc.
 - Blur only through `core/designsystem`'s `blur` modifiers; no other module names Haze. It stands
   in for shadows: `Modifier.frosted` for a surface floating over content, `Modifier.blurHalo` to
   lift what floats (it keeps its shadow only where `BlurDefaults.isHaloAvailable` is false),
