@@ -4,7 +4,6 @@
 package com.bobbyesp.metadator.feature.library
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Animatable
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -18,6 +17,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -112,11 +112,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -161,7 +159,6 @@ import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.collectLatest
 
 @Composable
 internal fun LibraryScreen(
@@ -187,12 +184,6 @@ internal fun LibraryScreen(
     val source = rememberBlurSource()
     val latestState by rememberUpdatedState(state)
     val lists = rememberLibraryLists()
-    val listShown =
-        permission.status == PermissionStatus.Granted &&
-            !state.loading &&
-            state.totalTracks > 0 &&
-            state.tracks.isNotEmpty()
-    val barColor = rememberBarColor(lists) { if (listShown) state.tab else null }
 
     Scaffold(
         modifier = modifier,
@@ -211,7 +202,6 @@ internal fun LibraryScreen(
                     )
                 } else {
                     SearchTopBar(
-                        modifier = Modifier.drawBehind { drawRect(barColor()) },
                         query = state.filter.search,
                         onQueryChange = { onIntent(LibraryIntent.Search(it)) },
                         enabled = permission.status == PermissionStatus.Granted,
@@ -239,7 +229,6 @@ internal fun LibraryScreen(
                         LibraryContent(
                             state = state,
                             lists = lists,
-                            barColor = barColor,
                             bottomClearance = listBottomClearance(state),
                             onIntent = onIntent,
                             onOpenTrack = onOpenTrack,
@@ -271,7 +260,6 @@ internal fun LibraryScreen(
  */
 @Composable
 private fun SearchTopBar(
-    modifier: Modifier,
     query: String,
     onQueryChange: (String) -> Unit,
     enabled: Boolean,
@@ -283,8 +271,7 @@ private fun SearchTopBar(
     var menuOpen by remember { mutableStateOf(false) }
     Box(
         modifier =
-            modifier
-                .fillMaxWidth()
+            Modifier.fillMaxWidth()
                 .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                 .padding(horizontal = Spacing.screen, vertical = Spacing.small)
     ) {
@@ -504,14 +491,6 @@ private class LibraryLists(
     val artists: LazyListState,
     val folders: LazyListState,
 ) {
-    fun canScrollBackward(tab: LibraryTab): Boolean =
-        when (tab) {
-            LibraryTab.Songs -> songs.canScrollBackward
-            LibraryTab.Albums -> albums.canScrollBackward
-            LibraryTab.Artists -> artists.canScrollBackward
-            LibraryTab.Folders -> folders.canScrollBackward
-        }
-
     /** Whether [tab]'s list is scrolled further than [px]. */
     fun scrolledPast(tab: LibraryTab, px: Int): Boolean {
         val index: Int
@@ -547,27 +526,6 @@ private fun rememberLibraryLists(): LibraryLists {
     }
 }
 
-/**
- * The color of the search bar and the header under it, for the list of [shownTab] (`null` while no
- * list is shown): a tone darker while the list has content above its top, as Material's top bar
- * does once scrolled. Animated by an effect watching the list, and read while drawing, so scrolling
- * recomposes nothing.
- */
-@Composable
-private fun rememberBarColor(lists: LibraryLists, shownTab: () -> LibraryTab?): () -> Color {
-    val colors = MaterialTheme.colorScheme
-    val spec = MaterialTheme.motionScheme.defaultEffectsSpec<Color>()
-    val shown by rememberUpdatedState(shownTab)
-    val color = remember { Animatable(colors.surface) }
-    LaunchedEffect(lists, colors.surface, colors.surfaceContainer, spec) {
-        snapshotFlow { shown()?.let(lists::canScrollBackward) ?: false }
-            .collectLatest { scrolled ->
-                color.animateTo(if (scrolled) colors.surfaceContainer else colors.surface, spec)
-            }
-    }
-    return remember(color) { { color.value } }
-}
-
 /** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
 private fun selectionToolbarLift(playerActive: Boolean): Dp =
     if (playerActive) Spacing.floatingClearance - Spacing.small else Spacing.large
@@ -597,7 +555,6 @@ private fun listBottomClearance(state: LibraryState): Dp {
 private fun LibraryContent(
     state: LibraryState,
     lists: LibraryLists,
-    barColor: () -> Color,
     bottomClearance: Dp,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
@@ -737,7 +694,7 @@ private fun LibraryContent(
             Modifier.fillMaxWidth()
                 .onSizeChanged { header.heightPx = it.height }
                 .offset { IntOffset(0, header.offsetPx.roundToInt()) }
-                .drawBehind { drawRect(barColor()) }
+                .background(MaterialTheme.colorScheme.surface)
                 // Reached by keyboard or TalkBack while hidden, it comes back.
                 .onFocusChanged { if (it.hasFocus) header.show() }
         ) {

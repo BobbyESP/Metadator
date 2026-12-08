@@ -122,9 +122,9 @@ leaves as the list scrolls down and comes back as soon as it scrolls up. It move
 list scrolled, through nested scroll, so a list too short to scroll never hides it, and it is moved
 while placing: scrolling recomposes nothing. A header left half hidden settles to the nearer end,
 but hides only once the list has scrolled past it, never leaving a gap above the first item. It
-shows again when the tab, the filters or the sort change, and when focus reaches it. The search
-bar and the header take a darker tone (`surfaceContainer`) while the list has content above its
-top, animated by an effect that watches the list and read while drawing.
+shows again when the tab, the filters or the sort change, and when focus reaches it. The header
+keeps the screen's surface color when the list is scrolled: Material's scrolled tone
+(`surfaceContainer`) is the color of the tabs and the search field, which would melt into it.
 
 Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
