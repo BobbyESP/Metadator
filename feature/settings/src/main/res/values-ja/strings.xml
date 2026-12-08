@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You（Android 12 以降）</string>
     <string name="pure_black">ピュアブラック</string>
     <string name="pure_black_description">より暗いダークテーマ。OLED 画面に適しています</string>
-    <string name="color_from_cover">カバー画像の色をエディタに反映</string>
-    <string name="color_from_cover_description">各曲のエディタがカバー画像の色合いになります</string>
+    <string name="color_from_cover">カバー画像の色を反映</string>
+    <string name="color_from_cover_description">エディタ、アルバム、アーティストがカバー画像の色合いになります</string>
     <string name="seed_color">アクセントカラー</string>
     <string name="palette_style">パレットのスタイル</string>
     <string name="palette_tonal_spot">トーナルスポット</string>

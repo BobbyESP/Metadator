@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, a partir do Android 12</string>
     <string name="pure_black">Preto puro</string>
     <string name="pure_black_description">Tema escuro mais escuro, melhor para telas OLED</string>
-    <string name="color_from_cover">Colorir o editor com a capa</string>
-    <string name="color_from_cover_description">O editor de cada música assume os tons da capa</string>
+    <string name="color_from_cover">Colorir com a capa</string>
+    <string name="color_from_cover_description">O editor, os álbuns e os artistas assumem os tons da capa</string>
     <string name="seed_color">Cor de destaque</string>
     <string name="palette_style">Estilo da paleta</string>
     <string name="palette_tonal_spot">Tonal</string>

@@ -65,6 +65,8 @@ data class LibraryState(
     val filter: LibraryFilter = LibraryFilter(),
     val sort: SortOrder = SortOrder(),
     val showFileNames: Boolean = false,
+    /** Whether an album's or an artist's page takes the colors of its cover. */
+    val colorFromCover: Boolean = true,
     val formats: List<String> = emptyList(),
     val needsAttentionCount: Int = 0,
     val selection: Set<TrackId> = emptySet(),
@@ -163,9 +165,11 @@ class LibraryViewModel(
             }
             .launchIn(viewModelScope)
         settings.settings
-            .map { it.showFileNames }
+            .map { it.showFileNames to it.colorEditorFromArtwork }
             .distinctUntilChanged()
-            .onEach { show -> setState { copy(showFileNames = show) } }
+            .onEach { (show, color) ->
+                setState { copy(showFileNames = show, colorFromCover = color) }
+            }
             .launchIn(viewModelScope)
     }
 

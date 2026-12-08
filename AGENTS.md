@@ -97,7 +97,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 
 - `MetadatorTheme` is Material 3 Expressive with one `MotionScheme.expressive()` instance for the
   app's lifetime. Color schemes are built off the main thread and cached.
-- A destination with its own color nests `MetadatorAccentTheme` (the editor, from the cover).
+- A destination with its own color nests `MetadatorAccentTheme` (the editor, an album's or an artist's
+  page, from the cover).
 - Use Material components through the design system; don't restyle them per screen. Spacing comes
   from `Spacing`, grouped-list shapes from `GroupShapes`. Menus are `ActionMenu`/`PopupMenu`,
   exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),

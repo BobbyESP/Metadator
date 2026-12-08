@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, vanaf Android 12</string>
     <string name="pure_black">Puur zwart</string>
     <string name="pure_black_description">Donkerder donker thema, prettiger op OLED-schermen</string>
-    <string name="color_from_cover">De editor kleuren naar de hoes</string>
-    <string name="color_from_cover_description">De editor van elk nummer neemt de tinten van de hoes over</string>
+    <string name="color_from_cover">Kleuren naar de hoes</string>
+    <string name="color_from_cover_description">De editor, albums en artiesten nemen de tinten van hun hoes over</string>
     <string name="seed_color">Accentkleur</string>
     <string name="palette_style">Paletstijl</string>
     <string name="palette_tonal_spot">Tonaal</string>

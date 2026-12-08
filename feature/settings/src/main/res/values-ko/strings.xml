@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, Android 12 이상</string>
     <string name="pure_black">순수 검정</string>
     <string name="pure_black_description">더 어두운 어두운 테마로 OLED 화면에 적합합니다</string>
-    <string name="color_from_cover">커버 색상을 편집기에 적용</string>
-    <string name="color_from_cover_description">각 곡의 편집기가 커버의 색조를 따릅니다</string>
+    <string name="color_from_cover">커버 색상 적용</string>
+    <string name="color_from_cover_description">편집기, 앨범, 아티스트가 커버의 색조를 따릅니다</string>
     <string name="seed_color">강조 색상</string>
     <string name="palette_style">팔레트 스타일</string>
     <string name="palette_tonal_spot">토널 스폿</string>

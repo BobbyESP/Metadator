@@ -254,9 +254,13 @@ A modal sheet or dialog is a window of its own and covers the host.
 
 `MetadatorTheme` is `MaterialExpressiveTheme` with `MotionScheme.expressive()` (one instance:
 Material keys running shape morphs by their spec) and a color scheme from the wallpaper or a seed
-(MaterialKolor). Schemes are cached and built off the main thread. The editor and the player nest
-`MetadatorAccentTheme`, seeded from the cover's dominant color and harmonized with the app's. That
-color comes from `ArtworkAccentSource` (`:core:ui`), which keeps bitmaps out of ViewModels.
+(MaterialKolor). Schemes are cached and built off the main thread. The editor, the player and an
+album's or an artist's page nest `MetadatorAccentTheme`, seeded from the cover's dominant color and
+harmonized with the app's. That color comes from `ArtworkAccentSource` (`:core:ui`), which keeps
+bitmaps out of ViewModels. The editor and the collection pages follow the same setting
+(`colorEditorFromArtwork`, *Color from the cover*); a folder has no cover and keeps the app's
+colors. The collection pages keep the last accents they found, so going back to one shows its
+colors at once.
 
 A new scheme costs one recomposition of what is under its theme, and nothing else does: what the
 theme provides keeps its instance until the scheme changes, so saving an unrelated setting

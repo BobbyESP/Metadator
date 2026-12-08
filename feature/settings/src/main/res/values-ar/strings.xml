@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You، من Android 12</string>
     <string name="pure_black">أسود خالص</string>
     <string name="pure_black_description">مظهر داكن أكثر قتامة، أنسب لشاشات OLED</string>
-    <string name="color_from_cover">تلوين المحرّر من الغلاف</string>
-    <string name="color_from_cover_description">يأخذ محرّر كل أغنية درجات ألوان غلافها</string>
+    <string name="color_from_cover">التلوين من الغلاف</string>
+    <string name="color_from_cover_description">يأخذ المحرّر والألبومات والفنانون درجات ألوان أغلفتهم</string>
     <string name="seed_color">لون التمييز</string>
     <string name="palette_style">نمط لوحة الألوان</string>
     <string name="palette_tonal_spot">درجات متناسقة</string>

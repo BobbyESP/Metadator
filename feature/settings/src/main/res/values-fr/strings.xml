@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, à partir d\'Android 12</string>
     <string name="pure_black">Noir pur</string>
     <string name="pure_black_description">Thème sombre plus profond, idéal pour les écrans OLED</string>
-    <string name="color_from_cover">Colorer l\'éditeur d\'après la pochette</string>
-    <string name="color_from_cover_description">L\'éditeur de chaque morceau reprend les tons de sa pochette</string>
+    <string name="color_from_cover">Colorer d\'après la pochette</string>
+    <string name="color_from_cover_description">L\'éditeur, les albums et les artistes reprennent les tons de leur pochette</string>
     <string name="seed_color">Couleur d\'accentuation</string>
     <string name="palette_style">Style de palette</string>
     <string name="palette_tonal_spot">Ton sur ton</string>
