@@ -37,6 +37,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
@@ -308,6 +309,9 @@ class LibraryViewModel(
                 // A newer query drops the presentation still running for an older one.
                 .mapLatest { present(it) }
                 .flowOn(dispatchers.default)
+                // Each presentation holds the whole library, so only the newest may wait for the
+                // main thread.
+                .conflate()
                 .catch {
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
