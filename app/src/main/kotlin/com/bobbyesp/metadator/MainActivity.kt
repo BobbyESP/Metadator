@@ -49,4 +49,9 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (BuildConfig.DEBUG) SavedStateSizes.log(outState)
+    }
 }
