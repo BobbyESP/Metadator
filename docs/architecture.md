@@ -43,7 +43,9 @@ modification date and size. MediaStore's values always win; the file only fills 
 "Needs attention" means the file itself lacks the field. The first scan of a large library reads
 thousands of files: the list is shown at once, then emitted again at most once a second while
 files are read and once when the pass ends, since every emission re-runs the library's filtering,
-sorting and grouping. A change to MediaStore's list cancels the pass and starts a new one.
+sorting and grouping. A change to MediaStore's list cancels the pass and starts a new one. A song
+completed once is the same object in every later list until its tags, its file or MediaStore's row
+for it change, so two lists alive at once do not hold two copies of the library.
 
 What the library lists is the user's to narrow or widen (Settings, Library), in two separate
 places. `AudioQuery` (`library:api`) says which audio counts as a song: music always, plus, each
@@ -111,7 +113,10 @@ snapshot; they depend on which songs are visible and never on their order, so a 
 reorders the songs. `filtered(filter)` without an index gives the same result and stays for
 callers that filter once. The view model runs the presenter in `mapLatest`, and the presenter
 checks for cancellation between steps, so fast typing drops the work for the older text instead of
-queuing it.
+queuing it. A finished presentation waiting for the main thread is replaced by a newer one
+(`conflate`): each holds the whole library, and a queue of them filled the heap on large libraries
+in 2.2.1. The state keeps the presented lists in one `LibraryView`, compared by identity, since the
+state is compared on every change on the main thread.
 
 On screen, the library's lists run under the navigation bar: the Scaffold's content takes only the
 top bar and the sides, and each list leaves room at its end for the bar and for what floats there

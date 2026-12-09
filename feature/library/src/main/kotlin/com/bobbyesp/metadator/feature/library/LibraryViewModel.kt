@@ -22,6 +22,7 @@ import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
 import com.bobbyesp.metadator.core.domain.library.LibraryFilter
 import com.bobbyesp.metadator.core.domain.library.LibraryPresenter
 import com.bobbyesp.metadator.core.domain.library.LibrarySnapshot
+import com.bobbyesp.metadator.core.domain.library.LibraryView
 import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.SortOrder
@@ -61,10 +62,11 @@ data class LibraryState(
     val totalTracks: Int = 0,
     /** The device has songs, but every folder that holds them is left out of the library. */
     val allFoldersHidden: Boolean = false,
-    val tracks: List<Track> = emptyList(),
-    val albums: List<TrackCollection.Album> = emptyList(),
-    val artists: List<TrackCollection.Artist> = emptyList(),
-    val folders: List<TrackCollection.Folder> = emptyList(),
+    /**
+     * The visible songs and collections. It compares by identity: the state is compared on every
+     * change, on the main thread, and walking a large library each time stalled it.
+     */
+    val view: LibraryView = EmptyView,
     val tab: LibraryTab = LibraryTab.Songs,
     val filter: LibraryFilter = LibraryFilter(),
     val sort: SortOrder = SortOrder(),
@@ -79,12 +81,26 @@ data class LibraryState(
     val playerActive: Boolean = false,
     val playbackRunning: Boolean = false,
 ) {
+    val tracks: List<Track>
+        get() = view.tracks
+
+    val albums: List<TrackCollection.Album>
+        get() = view.albums
+
+    val artists: List<TrackCollection.Artist>
+        get() = view.artists
+
+    val folders: List<TrackCollection.Folder>
+        get() = view.folders
+
     val selecting: Boolean
         get() = selection.isNotEmpty()
 
     val selectedTracks: List<Track>
         get() = tracks.filter { it.id in selection }
 }
+
+private val EmptyView = LibraryView(emptyList(), emptyList(), emptyList(), emptyList())
 
 sealed interface LibraryIntent {
     data object Start : LibraryIntent
@@ -338,10 +354,7 @@ class LibraryViewModel(
                 loading = false,
                 totalTracks = snapshot.tracks.size,
                 allFoldersHidden = hidden,
-                tracks = view.tracks,
-                albums = view.albums,
-                artists = view.artists,
-                folders = view.folders,
+                view = view,
                 formats = snapshot.formats,
                 needsAttentionCount = snapshot.needsAttentionCount,
                 selection = selection.filterTo(mutableSetOf()) { it in visibleIds },
