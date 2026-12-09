@@ -44,7 +44,9 @@ added or renamed, and a job that was skipped or cancelled does not count as pass
 Started by hand from the Actions tab, on the branch or tag to release. It runs the CI workflow
 first, then builds `:app:assembleFossRelease` and `:app:bundlePlaystoreRelease` and keeps the FOSS
 APK and the playstore app bundle (`.aab`, the only format Google Play takes) as the
-`metadator-release` artifact.
+`metadator-release` artifact. It builds without the Gradle build and configuration caches: a
+release is rare, and what it stamps into the app (the git revision, the Crashlytics mapping id)
+must come from this commit, not from a cached task of an older run.
 
 | Secret | What |
 |---|---|
