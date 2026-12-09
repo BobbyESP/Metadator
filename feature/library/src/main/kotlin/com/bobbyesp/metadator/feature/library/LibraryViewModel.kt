@@ -332,7 +332,9 @@ class LibraryViewModel(
                 // Each presentation holds the whole library, so only the newest may wait for the
                 // main thread.
                 .conflate()
-                .catch {
+                .catch { error ->
+                    // Caught, a full heap left the library stopped halfway with no report.
+                    if (error is VirtualMachineError) throw error
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
                 }
