@@ -24,13 +24,9 @@ import kotlinx.serialization.json.Json
 class TagBackupFiles(private val root: File) {
     fun directory(id: Long): File = File(root, id.toString())
 
-    /** A small copy of the picture in [file], made the first time it is asked for and kept. */
-    fun preview(id: Long, file: String): EmbeddedPicture? {
-        val directory = directory(id)
-        val preview = File(directory, "$file$PREVIEW_SUFFIX")
-        if (!preview.exists() && !PicturePreviews.write(File(directory, file), preview)) return null
-        return EmbeddedPicture(preview.readBytes(), PicturePreviews.MIME_TYPE)
-    }
+    /** A small copy of the picture in [file], or null when none can be made or read. */
+    fun preview(id: Long, file: String): EmbeddedPicture? =
+        PicturePreviews.of(File(directory(id), file))
 
     fun delete(id: Long) {
         directory(id).deleteRecursively()
@@ -38,10 +34,6 @@ class TagBackupFiles(private val root: File) {
 
     fun deleteAll() {
         root.deleteRecursively()
-    }
-
-    private companion object {
-        const val PREVIEW_SUFFIX = ".preview"
     }
 }
 
