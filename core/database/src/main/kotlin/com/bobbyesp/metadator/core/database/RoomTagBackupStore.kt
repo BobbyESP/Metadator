@@ -92,7 +92,9 @@ class RoomTagBackupStore(
         withContext(dispatchers.io) { dao.get(id.value)?.toBackup() }
 
     override suspend fun history(ref: ContentRef): List<BackupSummary> =
-        withContext(dispatchers.io) { dao.forUri(ref.uri).mapNotNull { it.toSummary() } }
+        withContext(dispatchers.io) {
+            dao.forUri(ref.uri).mapNotNull { it.withDigests()?.toSummary() }
+        }
 
     override suspend fun delete(id: BackupId) =
         withContext(dispatchers.io) {
@@ -113,6 +115,28 @@ class RoomTagBackupStore(
         }
     }
 
+    /**
+     * Backups made before 2.2.2 kept no digest of their pictures: it is read from the files once,
+     * then kept, so opening the history again does not read every copy of the cover again. Null
+     * when the pictures of the backup are gone, as [toSummary] would be.
+     */
+    private suspend fun TagBackupEntity.withDigests(): TagBackupEntity? {
+        val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
+        if (stored.all { it.digest != null && it.sizeBytes != null }) return this
+        val directory = files.directory(id)
+        val completed = stored.map { picture ->
+            val file = File(directory, picture.file)
+            if (!file.exists()) return null
+            picture.copy(
+                sizeBytes = picture.sizeBytes ?: file.length(),
+                digest = picture.digest ?: file.inputStream().use(PictureDigest::of),
+            )
+        }
+        val updated = json.encodeToString(completed)
+        dao.setPictures(id, updated)
+        return copy(picturesJson = updated)
+    }
+
     /** Null when the pictures of the backup are gone, as [toBackup] would be. */
     private fun TagBackupEntity.toSummary(): BackupSummary? {
         val tags = json.decodeFromString<Map<String, List<String>>>(tagsJson)
@@ -126,7 +150,6 @@ class RoomTagBackupStore(
                 description = picture.description,
                 type = picture.pictureType,
                 sizeBytes = picture.sizeBytes ?: file.length(),
-                // Backups made before 2.2.2 kept no digest.
                 digest = picture.digest ?: file.inputStream().use(PictureDigest::of),
             )
         }
