@@ -13,17 +13,12 @@ fun isOfflineError(error: Throwable): Boolean =
         error::class.simpleName in
             setOf("UnresolvedAddressException", "HttpRequestTimeoutException")
 
-/**
- * Runs [block], letting cancellation and a full heap through and handing every other failure to
- * [onError].
- */
+/** Runs [block], letting cancellation through and handing every other failure to [onError]. */
 inline fun <T> networkCall(onError: (Throwable) -> T, block: () -> T): T =
     try {
         block()
     } catch (cancellation: CancellationException) {
         throw cancellation
-    } catch (error: VirtualMachineError) {
-        throw error
     } catch (error: Throwable) {
         onError(error)
     }

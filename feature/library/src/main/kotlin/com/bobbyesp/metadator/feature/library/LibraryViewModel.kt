@@ -333,8 +333,9 @@ class LibraryViewModel(
                 // main thread.
                 .conflate()
                 .catch { error ->
-                    // Caught, a full heap left the library stopped halfway with no report.
-                    if (error is VirtualMachineError) throw error
+                    // Every allocation here grows with the library, so running out of memory means
+                    // the heap is full: caught, it left the scan stopped halfway with no report.
+                    if (error is OutOfMemoryError) throw error
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
                 }
