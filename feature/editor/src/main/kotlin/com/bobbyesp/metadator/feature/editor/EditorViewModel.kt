@@ -255,11 +255,15 @@ class EditorViewModel(
                     visit.opened(loaded)
                     var draft = TagDraft(loaded.snapshot)
                     if (restorePending) restorePendingFields()?.let { draft = draft.setAll(it) }
+                    // Before the song shows, so the editor is composed once, in its cover's colors:
+                    // a color arriving after it recomposed and measured every field again.
+                    val coverInfo = draft.cover?.let { images.inspect(it.data) }
                     setState {
                         copy(
                             status = EditorStatus.Ready,
                             loaded = loaded,
                             draft = draft,
+                            coverInfo = coverInfo,
                             positionStyle =
                                 TrackPositions.detectStyle(
                                     loaded.snapshot.tags,
@@ -267,7 +271,6 @@ class EditorViewModel(
                                 ),
                         )
                     }
-                    inspectCover()
                 }
 
                 LoadTrackResult.NotFound -> {

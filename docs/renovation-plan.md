@@ -165,7 +165,7 @@ defined. Feature modules use Material components through it and never restyle th
 | **Color** | Dynamic color on Android 12+; otherwise a seed color through MaterialKolor (`rememberDynamicColorScheme`, without `animate = true`). Light, dark and system modes, plus standard, medium and high contrast. Schemes are built only when their inputs change, off the main thread, except the first one. Same rule as Docucraft. |
 | **Per-song color** | The editor can nest a theme seeded from the cover art (Palette → MaterialKolor), as Docucraft does with `LabelColorTheme`. Only that destination recomposes. This can be turned off in settings. |
 | **Typography** | The M3 type scale plus the *emphasized* styles for headlines and key labels (the song title in the editor header, section titles). No more monospace uppercase title on Home. |
-| **Shape** | The expressive corner scale (from extra-small up to extra-extra-large). `MaterialShapes` (for example Cookie or Sunny) are used sparingly for artwork placeholders and empty states, not as decoration everywhere. |
+| **Shape** | The expressive corner scale (from extra-small up to extra-extra-large). Polygon shapes (Material's cookies, built with Compose's `PolygonShape` in `ExpressiveShapes`) are used sparingly: empty states, the chosen color, an artist's picture on their page. Not as decoration everywhere, never on list rows or covers. |
 | **Spacing** | An 8 dp grid with named spacing tokens (`Spacing.small`, `Spacing.medium`…) instead of numbers scattered across screens. |
 | **Elevation** | Tonal surfaces (`surfaceContainer*`). Shadows are reserved for floating elements. |
 

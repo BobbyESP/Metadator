@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
@@ -29,8 +31,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -40,8 +44,11 @@ import com.bobbyesp.metadator.core.designsystem.component.ActionButtonGroup
 import com.bobbyesp.metadator.core.designsystem.component.GroupAction
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.theme.ExpressiveShapes
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.designsystem.theme.clipMorphing
+import com.bobbyesp.metadator.core.designsystem.theme.rememberEntranceMorph
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
@@ -108,7 +115,8 @@ internal fun CollectionScreen(
                     top = padding.calculateTopPadding(),
                     start = Spacing.screen,
                     end = Spacing.screen,
-                    bottom = Spacing.floatingClearance,
+                    // The list runs under the navigation bar, and its end clears it and the player.
+                    bottom = padding.calculateBottomPadding() + Spacing.floatingClearance,
                 ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
@@ -156,12 +164,16 @@ private fun CollectionHeader(
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
         if (collection !is TrackCollection.Folder) {
-            ArtworkImage(
-                model = collection.artworkRef?.uri,
-                contentDescription = null,
-                modifier = Modifier.size(220.dp),
-                shape = MaterialTheme.shapes.extraLarge,
-            )
+            if (collection is TrackCollection.Artist) {
+                ArtistPicture(collection.artworkRef?.uri, Modifier.size(220.dp))
+            } else {
+                ArtworkImage(
+                    model = collection.artworkRef?.uri,
+                    contentDescription = null,
+                    modifier = Modifier.size(220.dp),
+                    shape = MaterialTheme.shapes.extraLarge,
+                )
+            }
         }
         ActionButtonGroup(
             primary =
@@ -198,3 +210,25 @@ private fun CollectionHeader(
 }
 
 private val ActionsMaxWidth = 520.dp
+
+/**
+ * An artist's picture, grown out of the circle it has in the list into a cookie, which tells an
+ * artist's page from an album's. Where a picture cannot be clipped to a polygon smoothly, it stays
+ * the circle.
+ */
+@Composable
+private fun ArtistPicture(model: Any?, modifier: Modifier) {
+    if (!ExpressiveShapes.isPictureClipSmooth) {
+        ArtworkImage(model, contentDescription = null, modifier = modifier, shape = CircleShape)
+        return
+    }
+    val circle = remember { PolygonShape.circle() }
+    val cookie = remember { ExpressiveShapes.cookie(12) }
+    val shape = rememberEntranceMorph(circle, cookie)
+    ArtworkImage(
+        model,
+        contentDescription = null,
+        modifier = modifier.clipMorphing(shape),
+        shape = RectangleShape,
+    )
+}

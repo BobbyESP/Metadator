@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, начиная с Android 12</string>
     <string name="pure_black">Чистый чёрный</string>
     <string name="pure_black_description">Более тёмная тёмная тема, бережнее к OLED-экранам</string>
-    <string name="color_from_cover">Окрашивать редактор по обложке</string>
-    <string name="color_from_cover_description">Редактор каждой песни перенимает оттенки её обложки</string>
+    <string name="color_from_cover">Окрашивать по обложке</string>
+    <string name="color_from_cover_description">Редактор, альбомы и исполнители перенимают оттенки обложки</string>
     <string name="seed_color">Акцентный цвет</string>
     <string name="palette_style">Стиль палитры</string>
     <string name="palette_tonal_spot">Тональный</string>

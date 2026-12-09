@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, ab Android 12</string>
     <string name="pure_black">Reines Schwarz</string>
     <string name="pure_black_description">Dunkleres dunkles Design, schont OLED-Displays</string>
-    <string name="color_from_cover">Editor nach dem Cover einfärben</string>
-    <string name="color_from_cover_description">Der Editor jedes Songs übernimmt die Farbtöne seines Covers</string>
+    <string name="color_from_cover">Nach dem Cover einfärben</string>
+    <string name="color_from_cover_description">Editor, Alben und Interpreten übernehmen die Farbtöne ihres Covers</string>
     <string name="seed_color">Akzentfarbe</string>
     <string name="palette_style">Palettenstil</string>
     <string name="palette_tonal_spot">Tonal</string>

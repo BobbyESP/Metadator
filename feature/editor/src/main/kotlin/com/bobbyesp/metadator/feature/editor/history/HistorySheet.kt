@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
@@ -477,6 +478,7 @@ private fun RestoreDialog(
         }
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = blurBehindDialogProperties(),
         icon = { Icon(Icons.Rounded.Restore, null) },
         title = { Text(stringResource(R.string.history_restore_title)) },
         text = {

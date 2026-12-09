@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.feature.library
 
 import android.content.Intent
 import android.net.Uri
+import android.util.LruCache
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -17,9 +18,11 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,6 +32,7 @@ import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.CollectionType
 import com.bobbyesp.metadator.core.model.Track
@@ -41,6 +45,7 @@ import com.bobbyesp.metadator.core.navigation.Library
 import com.bobbyesp.metadator.core.navigation.LibrarySettings
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
+import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
@@ -101,29 +106,56 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             }
         val collection =
             remember(collections, key) { collections.firstOrNull { it.key == key.key } }
+        val coverUri =
+            collection
+                ?.takeIf { state.colorFromCover && it !is TrackCollection.Folder }
+                ?.artworkRef
+                ?.uri
+        val accent = rememberCoverAccent(coverUri)
 
-        CollectionScreen(
-            title = key.title,
-            collection = collection.takeUnless { state.loading },
-            playingId = state.playingId,
-            isPlaybackRunning = state.playbackRunning,
-            showFileNames = state.showFileNames,
-            showBack = true,
-            onBack = navigator::goBack,
-            onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
-            onPlay = { tracks, index, shuffle ->
-                player.play(tracks, index, shuffle)
-                analytics.log(AnalyticsEvent.PlaybackStart(source, tracks.size, shuffle))
-            },
-            onEditAll = { tracks: List<Track> ->
-                navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, source))
-            },
-            onFindLyrics = { tracks: List<Track> ->
-                navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }, source))
-            },
-        )
+        MetadatorAccentTheme(accent = accent) {
+            CollectionScreen(
+                title = key.title,
+                collection = collection.takeUnless { state.loading },
+                playingId = state.playingId,
+                isPlaybackRunning = state.playbackRunning,
+                showFileNames = state.showFileNames,
+                showBack = true,
+                onBack = navigator::goBack,
+                onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
+                onPlay = { tracks, index, shuffle ->
+                    player.play(tracks, index, shuffle)
+                    analytics.log(AnalyticsEvent.PlaybackStart(source, tracks.size, shuffle))
+                },
+                onEditAll = { tracks: List<Track> ->
+                    navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, source))
+                },
+                onFindLyrics = { tracks: List<Track> ->
+                    navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }, source))
+                },
+            )
+        }
     }
 }
+
+/**
+ * The color [uri]'s cover gives an album's or an artist's page, as the editor takes its song's.
+ * Kept for the last pages opened, so going back to one shows it in its colors at once.
+ */
+@Composable
+private fun rememberCoverAccent(uri: String?): Color? {
+    val accents: ArtworkAccentSource = koinInject()
+    val accent by
+        produceState(initialValue = uri?.let { CoverAccents[it] }, uri) {
+            value = uri?.let { key ->
+                CoverAccents[key] ?: accents.fromUri(key)?.also { CoverAccents.put(key, it) }
+            }
+        }
+    return accent?.let { Color(it) }
+}
+
+/** An accent is an int: these cost nothing to keep. */
+private val CoverAccents = LruCache<String, Int>(32)
 
 internal val TrackCollection.type: CollectionType
     get() =

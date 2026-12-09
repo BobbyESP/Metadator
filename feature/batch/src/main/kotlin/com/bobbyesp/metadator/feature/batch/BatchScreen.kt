@@ -53,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
@@ -394,6 +395,7 @@ private fun ProgressDialog(
 ) {
     AlertDialog(
         onDismissRequest = {},
+        properties = blurBehindDialogProperties(),
         icon =
             if (!progress.isRunning) {
                 { Icon(Icons.Rounded.CheckCircle, null) }

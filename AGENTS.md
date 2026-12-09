@@ -97,11 +97,17 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 
 - `MetadatorTheme` is Material 3 Expressive with one `MotionScheme.expressive()` instance for the
   app's lifetime. Color schemes are built off the main thread and cached.
-- A destination with its own color nests `MetadatorAccentTheme` (the editor, from the cover).
+- A destination with its own color nests `MetadatorAccentTheme` (the editor, an album's or an artist's
+  page, from the cover).
 - Use Material components through the design system; don't restyle them per screen. Spacing comes
   from `Spacing`, grouped-list shapes from `GroupShapes`. Menus are `ActionMenu`/`PopupMenu`,
   exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),
-  chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`.
+  chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`,
+  a dialog takes `properties = blurBehindDialogProperties()`.
+- Polygon shapes come from `ExpressiveShapes` (Compose's `PolygonShape`), only on a solid fill or one
+  prominent picture, and they morph with `MorphPolygonShape`, its progress read while drawing; clip to
+  one with `clipMorphing`, never `Modifier.clip` or a `Surface`'s shape, which freeze it.
+  Never on rows of a scrolling list or on covers: see its KDoc.
 - Blur only through `core/designsystem`'s `blur` modifiers; no other module names Haze. It stands
   in for shadows: `Modifier.frosted` for a surface floating over content, `Modifier.blurHalo` to
   lift what floats (it keeps its shadow only where `BlurDefaults.isHaloAvailable` is false),
@@ -119,6 +125,9 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   names into a key by hand: two items with the same key crash the list. Items that come from
   outside the app (a network response) are made distinct by that key where they enter the domain:
   services repeat items (MusicBrainz lists a release once per disc a recording is on).
+- A scrolling list runs under the navigation bar: its bottom `contentPadding` carries the bar's
+  inset plus what floats over its end, and the Scaffold's padding never wraps it as a
+  `Modifier.padding` (that stops the list above the bar).
 - A control a screen keeps at the bottom (toolbar, action bar) is marked `Modifier.bottomControl()`
   (`:core:ui`): the snackbar stays above everything marked. See [docs/architecture.md](docs/architecture.md).
 - Regular expressions run on Android's engine (ICU), stricter than the JVM's the tests use: escape

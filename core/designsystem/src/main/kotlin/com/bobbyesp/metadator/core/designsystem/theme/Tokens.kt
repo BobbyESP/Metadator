@@ -11,6 +11,7 @@ import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MaterialTheme.shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Size
@@ -142,6 +143,38 @@ object GroupShapes {
     @Composable
     fun listItemShapes(index: Int, count: Int): ListItemShapes =
         ListItemDefaults.shapes(shape = itemShape(index, count))
+
+    /**
+     * [listItemShapes] for each of the four places an item can have, made once for a whole list: a
+     * long list's rows then share them rather than each making its own as it scrolls in.
+     */
+    @Composable
+    fun listItemShapeSet(): ListItemShapeSet =
+        ListItemShapeSet(
+            single = ListItemDefaults.shapes(shape = single),
+            top = ListItemDefaults.shapes(shape = top),
+            middle = ListItemDefaults.shapes(shape = middle),
+            bottom = ListItemDefaults.shapes(shape = bottom),
+        )
+}
+
+/** The shapes of [GroupShapes.listItemShapeSet], picked by an item's place in its group. */
+@Immutable
+class ListItemShapeSet
+internal constructor(
+    private val single: ListItemShapes,
+    private val top: ListItemShapes,
+    private val middle: ListItemShapes,
+    private val bottom: ListItemShapes,
+) {
+    /** The shapes of the item at [index] out of [count]. */
+    fun of(index: Int, count: Int): ListItemShapes =
+        when {
+            count == 1 -> single
+            index == 0 -> top
+            index == count - 1 -> bottom
+            else -> middle
+        }
 }
 
 /**

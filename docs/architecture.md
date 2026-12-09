@@ -113,6 +113,24 @@ callers that filter once. The view model runs the presenter in `mapLatest`, and 
 checks for cancellation between steps, so fast typing drops the work for the older text instead of
 queuing it.
 
+On screen, the library's lists run under the navigation bar: the Scaffold's content takes only the
+top bar and the sides, and each list leaves room at its end for the bar and for what floats there
+(the player's bar, the selection toolbar), so its last item scrolls clear of them. Each tab keeps
+its own scroll state, hoisted above the tabs, so switching tabs keeps the place in each. The search
+bar stays; the tabs and the filters under it are a header over the list (`QuickReturnHeader`) that
+leaves as the list scrolls down and comes back as soon as it scrolls up. It moves only by what the
+list scrolled, through nested scroll, so a list too short to scroll never hides it, and it is moved
+while placing: scrolling recomposes nothing. A header left half hidden settles to the nearer end,
+but hides only once the list has scrolled past it, never leaving a gap above the first item. It
+shows again when the tab, the filters or the sort change, and when focus reaches it. The header
+keeps the screen's surface color when the list is scrolled: Material's scrolled tone
+(`surfaceContainer`) is the color of the tabs and the search field, which would melt into it. It is
+frosted over the list, and the list goes out of focus gradually at both ends (`fadingFrost`): under
+the header once it has left its top, so its first row is sharp there, and toward the navigation bar
+until its end shows. The list is a blur source of its own, a sibling of the header and the strips.
+Measured on a phone, the blur adds about 3 ms of GPU to a frame while the list moves and nothing
+while it is still.
+
 Albums and artists tell names apart by one rule, `groupingKey` (`core:common`): trimmed, in one
 Unicode form and in lower case, so "The Beatles" and "The beatles" are one artist and one album
 artist, and "Café" and "Cafe" stay apart. A collection shows the spelling most of its songs use,
@@ -236,9 +254,16 @@ A modal sheet or dialog is a window of its own and covers the host.
 
 `MetadatorTheme` is `MaterialExpressiveTheme` with `MotionScheme.expressive()` (one instance:
 Material keys running shape morphs by their spec) and a color scheme from the wallpaper or a seed
-(MaterialKolor). Schemes are cached and built off the main thread. The editor and the player nest
-`MetadatorAccentTheme`, seeded from the cover's dominant color and harmonized with the app's. That
-color comes from `ArtworkAccentSource` (`:core:ui`), which keeps bitmaps out of ViewModels.
+(MaterialKolor). Schemes are cached and built off the main thread. The editor, the player and an
+album's or an artist's page nest `MetadatorAccentTheme`, seeded from the cover's dominant color and
+harmonized with the app's. That color comes from `ArtworkAccentSource` (`:core:ui`), which keeps
+bitmaps out of ViewModels. The editor and the collection pages follow the same setting
+(`colorEditorFromArtwork`, *Color from the cover*); a folder has no cover and keeps the app's
+colors. The collection pages keep the last accents they found, so going back to one shows its
+colors at once. The editor finds its cover's color before the song shows, and holds the song behind
+its loading screen (`MetadatorAccentTheme`'s `pending`) for the moment the scheme takes to build:
+composing every field in the app's colors and then again in the cover's cost a long frame on every
+opening.
 
 A new scheme costs one recomposition of what is under its theme, and nothing else does: what the
 theme provides keeps its instance until the scheme changes, so saving an unrelated setting
@@ -283,11 +308,18 @@ same everywhere:
   the library's selection).
 - `ActionButtonGroup`: what to do with everything a screen shows, as an expressive button group of
   medium buttons across the width (an album, an artist, a folder: play, edit all, shuffle). The
-  primary action keeps its label; the others fall back to their icon where the row is narrow. The
-  primary one is filled unless the screen's main action is elsewhere (`prominent = false`: the
+  primary action keeps its label; the others fall back to their icon where their labels do not all
+  fit, which is measured from the text (language and font size change it), and the labeled buttons
+  share the row by the length of their labels. The primary one is filled unless the screen's main action is elsewhere (`prominent = false`: the
   editor's cover, on a screen that saves from its toolbar).
-- `ShapedIcon`: an icon on a slowly turning Material shape, for empty states and the About page
-  (there, the brand glyph, `MetadatorGlyph`).
+- `ShapedIcon`: an icon on a Material cookie that grows out of a circle as it shows, then stays
+  still, for empty states, notices and the About page (there, the brand glyph, `MetadatorGlyph`).
+- `ExpressiveShapes` (`theme`): the cookies, as Compose's `PolygonShape`, and
+  `rememberEntranceMorph`, a `MorphPolygonShape` that settles once. A morph is filled with
+  `background`, which follows it, or clipped with `clipMorphing`: `Modifier.clip` and a `Surface`
+  keep the outline of their first frames while the size stays the same. They go on solid fills and on
+  one prominent picture (an artist on their page, a cookie from the list's circle; a circle below
+  Android 13, where a clipped path is not smooth). Never on rows of a scrolling list or on covers.
 - `PlayingBars`: the three bars on the row of the song that is playing; still while paused.
 - `SectionHeader`, `NavigationItem`, `SwitchItem`, `RadioItem`, `PlaceholderCard`: grouped lists
   and what a screen shows instead of content.

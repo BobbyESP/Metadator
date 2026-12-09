@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You，需要 Android 12 及以上版本</string>
     <string name="pure_black">纯黑</string>
     <string name="pure_black_description">更暗的深色主题，更适合 OLED 屏幕</string>
-    <string name="color_from_cover">根据封面为编辑器着色</string>
-    <string name="color_from_cover_description">每首歌曲的编辑器会采用其封面的色调</string>
+    <string name="color_from_cover">根据封面着色</string>
+    <string name="color_from_cover_description">编辑器、专辑和艺术家页面会采用其封面的色调</string>
     <string name="seed_color">强调色</string>
     <string name="palette_style">调色板风格</string>
     <string name="palette_tonal_spot">色调点缀</string>

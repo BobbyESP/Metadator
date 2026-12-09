@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, from Android 12</string>
     <string name="pure_black">Pure black</string>
     <string name="pure_black_description">Darker dark theme, easier on OLED screens</string>
-    <string name="color_from_cover">Color the editor from the cover</string>
-    <string name="color_from_cover_description">Each song\'s editor takes the tones of its artwork</string>
+    <string name="color_from_cover">Color from the cover</string>
+    <string name="color_from_cover_description">The editor, albums and artists take the tones of their artwork</string>
     <string name="seed_color">Accent color</string>
     <string name="palette_style">Palette style</string>
     <string name="palette_tonal_spot">Tonal spot</string>

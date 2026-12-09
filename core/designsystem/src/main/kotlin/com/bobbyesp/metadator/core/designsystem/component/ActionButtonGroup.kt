@@ -27,7 +27,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
@@ -50,8 +54,10 @@ class GroupAction(
  *
  * The [primary] action is filled and always keeps its label. The [secondary] ones are tonal, and
  * fall back to their icon where the row is too narrow for every label: a label cut short says less
- * than an icon. For the header of a collection; a screen whose actions float over a list uses
- * [FloatingActionToolbar].
+ * than an icon. Whether they fit is measured, not guessed from the width: it depends on the
+ * language, the font size and how many buttons are icons. The labeled buttons share the row as
+ * their labels do, so a longer label never gets cut while a shorter one has room to spare. For the
+ * header of a collection; a screen whose actions float over a list uses [FloatingActionToolbar].
  *
  * @param prominent whether the [primary] action is filled. Not where the screen's own main action
  *   is somewhere else, and this group is only the first thing to do with one part of it (the
@@ -64,8 +70,11 @@ fun ActionButtonGroup(
     modifier: Modifier = Modifier,
     prominent: Boolean = true,
 ) {
+    val actions = listOf(primary) + secondary
+    val widths = rememberNaturalWidths(actions)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val roomForLabels = maxWidth >= LabelsMinWidth
+        val spacing = ButtonGroupDefaults.HorizontalArrangement.spacing * (actions.size - 1)
+        val roomForLabels = widths.sum() + spacing <= maxWidth
         ButtonGroup(
             // Never shown at the widths the labels are dropped for, but the group asks for one.
             overflowIndicator = { menuState ->
@@ -74,7 +83,7 @@ fun ActionButtonGroup(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            (listOf(primary) + secondary).forEachIndexed { index, action ->
+            actions.forEachIndexed { index, action ->
                 val isPrimary = index == 0
                 val showLabel = isPrimary || (action.labeled && roomForLabels)
                 customItem(
@@ -85,7 +94,9 @@ fun ActionButtonGroup(
                                 action = action,
                                 filled = isPrimary && prominent,
                                 interactions = interactions,
-                                modifier = Modifier.weight(1f).animateWidth(interactions),
+                                modifier =
+                                    Modifier.weight(widths.labeled[index].value)
+                                        .animateWidth(interactions),
                             )
                         } else {
                             IconAction(
@@ -189,7 +200,38 @@ private fun MenuAction(action: GroupAction, menuState: ButtonGroupMenuState) {
 private val Height = ButtonDefaults.MediumContainerHeight
 
 /**
- * The width from which two labeled buttons and an icon fit with their labels whole, in the app's
- * longer language. Below it only the primary action keeps its label.
+ * How wide each action is with nothing cut: with its label where it may show one, otherwise as its
+ * icon. Text is measured once per label and font, not per frame.
  */
-private val LabelsMinWidth = 400.dp
+@Immutable
+private class NaturalWidths(val labeled: List<Dp>) {
+    fun sum(): Dp = labeled.fold(0.dp) { total, width -> total + width }
+}
+
+@Composable
+private fun rememberNaturalWidths(actions: List<GroupAction>): NaturalWidths {
+    val measurer = rememberTextMeasurer()
+    val style = ButtonDefaults.textStyleFor(Height)
+    val density = LocalDensity.current
+    val padding = ButtonDefaults.contentPaddingFor(Height, hasStartIcon = true)
+    val iconButton = IconButtonDefaults.mediumContainerSize().width
+    val labels = actions.map { it.label }
+    val shown = actions.mapIndexed { index, action -> index == 0 || action.labeled }
+    return remember(labels, shown, style, density, padding, iconButton) {
+        val chrome =
+            padding.calculateLeftPadding(LayoutDirection.Ltr) +
+                padding.calculateRightPadding(LayoutDirection.Ltr) +
+                ButtonDefaults.iconSizeFor(Height) +
+                ButtonDefaults.iconSpacingFor(Height)
+        val labeled = labels.mapIndexed { index, label ->
+            if (!shown[index]) {
+                iconButton
+            } else {
+                val text = measurer.measure(label, style, maxLines = 1, softWrap = false)
+                // A pixel of slack, so rounding never cuts the last letter.
+                chrome + with(density) { (text.size.width + 1).toDp() }
+            }
+        }
+        NaturalWidths(labeled)
+    }
+}

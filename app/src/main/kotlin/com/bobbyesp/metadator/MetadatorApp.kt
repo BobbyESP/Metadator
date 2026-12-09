@@ -15,7 +15,7 @@ import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -86,7 +86,7 @@ fun MetadatorApp(onExit: () -> Unit) {
     val top = backStack.lastOrNull()
     val showPlayer = top == Library || top is Collection
     val playback = koinInject<PlayerController>().state.collectAsStateWithLifecycle()
-    val playerActive by remember(playback) { derivedStateOf { playback.value.isActive } }
+    val playerActive by remember(playback) { computedStateOf { playback.value.isActive } }
     val bottomControls = remember { BottomControls() }
 
     val window = LocalWindowInfo.current.containerSize

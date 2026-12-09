@@ -103,9 +103,18 @@ fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable
  * A theme for a single destination, seeded from [accent] (typically a color taken from a cover) and
  * harmonized with the app's primary color. Only the content inside recomposes; the app's theme is
  * unaffected. Until the accent's scheme is ready, the content keeps the app's scheme.
+ *
+ * @param pending shown instead of [content] until the accent's scheme is first ready, for a screen
+ *   heavy enough that composing it in the app's colors and again in the accent's costs a visible
+ *   frame. Pass it once the accent is known (null while the screen loads it). Only the first time:
+ *   a new accent later on recolors what is shown.
  */
 @Composable
-fun MetadatorAccentTheme(accent: Color?, content: @Composable () -> Unit) {
+fun MetadatorAccentTheme(
+    accent: Color?,
+    pending: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
     val appScheme = MaterialTheme.colorScheme
     val themeColors = LocalThemeColors.current
     val scheme =
@@ -121,6 +130,14 @@ fun MetadatorAccentTheme(accent: Color?, content: @Composable () -> Unit) {
                 )
                 .scheme
         } else appScheme
+    // A plain flag, not state: it only changes in a composition that is already running.
+    val revealed = remember { BooleanArray(1) }
+    val ready = accent == null || themeColors == null || scheme !== appScheme
+    if (ready && pending != null) revealed[0] = true
+    if (pending != null && !revealed[0]) {
+        pending()
+        return
+    }
 
     MaterialExpressiveTheme(
         colorScheme = scheme,

@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -63,7 +63,7 @@ internal fun BarHalo(
     if (backdrop == null || !BlurDefaults.isHaloAvailable) return
 
     val wanted by rememberUpdatedState(available && barHeight > 0)
-    val atRest by remember(sheet) { derivedStateOf { sheet.fraction == 0f } }
+    val atRest by remember(sheet) { computedStateOf { sheet.fraction == 0f } }
     val strength =
         animateFloatAsState(
             targetValue = if (wanted && atRest) 1f else 0f,
@@ -72,7 +72,7 @@ internal fun BarHalo(
         )
     // A source records its content only while something blurs it, so a halo that does not show is
     // taken off rather than left at zero.
-    val drawn by remember { derivedStateOf { wanted || strength.value > 0f } }
+    val drawn by remember { computedStateOf { wanted || strength.value > 0f } }
     if (!drawn) return
 
     val height = with(LocalDensity.current) { barHeight.toDp() }

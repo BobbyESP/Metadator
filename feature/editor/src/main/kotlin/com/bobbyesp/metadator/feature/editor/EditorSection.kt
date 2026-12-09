@@ -85,7 +85,24 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
             ?.takeIf { state.settings.colorEditorFromArtwork }
             ?.let { Color(it) }
 
-    MetadatorAccentTheme(accent = accent) {
+    val showClose = !LocalPaneContext.current.isSolePane
+    MetadatorAccentTheme(
+        accent = accent,
+        // The song is held behind the loading screen for the moment its colors take to build.
+        pending =
+            if (state.status == EditorStatus.Ready) {
+                {
+                    EditorScreen(
+                        state = state.copy(status = EditorStatus.Loading),
+                        onIntent = {},
+                        onFindMetadata = {},
+                        onOpenHistory = {},
+                        onClose = onClose,
+                        showClose = showClose,
+                    )
+                }
+            } else null,
+    ) {
         EditorScreen(
             state = state,
             onIntent = viewModel::onIntent,
@@ -106,7 +123,7 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
             },
             onOpenHistory = { showHistory = true },
             onClose = onClose,
-            showClose = !LocalPaneContext.current.isSolePane,
+            showClose = showClose,
         )
 
         if (showHistory) {

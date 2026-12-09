@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.core.ui.component
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.LruCache
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -117,12 +118,27 @@ fun rememberArtworkWash(model: Any?, cacheKey: String? = null): ImageBitmap? {
     val context = LocalContext.current
     val wash by
         produceState<ImageBitmap?>(initialValue = null, model, cacheKey) {
-            value =
-                if (model == null) null
-                else withContext(Dispatchers.Default) { loadWash(context, model, cacheKey) }
+            value = if (model == null) null else loadArtworkWash(context, model, cacheKey)
         }
     return wash
 }
+
+/**
+ * The wash of [rememberArtworkWash], for a caller that has to tell a cover still loading from one
+ * that cannot be read: this returns `null` only for the latter. A wash with a [cacheKey] is kept
+ * for the last few covers, since the player's backdrop and its cover's glow each ask for it.
+ */
+suspend fun loadArtworkWash(context: Context, model: Any, cacheKey: String? = null): ImageBitmap? {
+    cacheKey?.let(Washes::get)?.let {
+        return it
+    }
+    val wash = withContext(Dispatchers.Default) { loadWash(context, model, cacheKey) }
+    if (wash != null && cacheKey != null) Washes.put(cacheKey, wash)
+    return wash
+}
+
+/** A wash is 128 px at most, 64 KB: these few cost next to nothing. */
+private val Washes = LruCache<String, ImageBitmap>(4)
 
 private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): ImageBitmap? {
     val request =

@@ -22,8 +22,8 @@
     <string name="dynamic_color_description">Material You, Android 12 और उसके बाद के वर्शन पर</string>
     <string name="pure_black">पूरा काला</string>
     <string name="pure_black_description">और गहरी थीम, OLED स्क्रीन के लिए बेहतर</string>
-    <string name="color_from_cover">एडिटर को कवर के रंग दें</string>
-    <string name="color_from_cover_description">हर गाने का एडिटर उसके कवर के रंग ले लेता है</string>
+    <string name="color_from_cover">कवर के रंग दें</string>
+    <string name="color_from_cover_description">एडिटर, एल्बम और कलाकार अपने कवर के रंग ले लेते हैं</string>
     <string name="seed_color">एक्सेंट रंग</string>
     <string name="palette_style">पैलेट की स्टाइल</string>
     <string name="palette_tonal_spot">टोनल स्पॉट</string>
