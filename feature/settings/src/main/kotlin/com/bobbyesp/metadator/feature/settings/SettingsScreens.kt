@@ -364,10 +364,13 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
                             supportingText = stringResource(link.description),
                             icon = link.icon,
                             onClick = {
-                                // Music players often ship without a browser.
+                                // Music players often ship without a browser (IllegalArgument),
+                                // and a work profile can forbid the one there is (Security).
                                 try {
                                     uriHandler.openUri(link.to)
                                 } catch (_: IllegalArgumentException) {
+                                    scope.launch { snackbar.showSnackbar(noBrowser) }
+                                } catch (_: SecurityException) {
                                     scope.launch { snackbar.showSnackbar(noBrowser) }
                                 }
                             },
