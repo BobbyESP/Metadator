@@ -116,7 +116,7 @@ reports themselves, they do not follow the usage data switch. FOSS sets nothing 
 | Key | Value | Set |
 |---|---|---|
 | `library_size` | The ranges of the user property | Each time the library is presented |
-| `heap_used` | How full the heap is, in percent: `0` … `100`, as `attention_share` | Each time the library is presented |
+| `heap_used` | How full the heap is, in percent: `0` … `100`, as `attention_share`. It counts garbage not yet collected, the previous presentation included, so it reads high on a healthy library: only a high value on a crash with an unrelated stack points at a full heap | Each time the library is presented |
 | `heap_limit_mb` | The most the heap can grow to, in MB | Once, at launch |
 | `low_ram_device` | `true`, `false` | Once, at launch |
 | `batch_size` | The songs of the last batch started, as `SizeRange` | When a batch starts |

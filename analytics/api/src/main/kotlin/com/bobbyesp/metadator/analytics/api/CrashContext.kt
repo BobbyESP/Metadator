@@ -21,7 +21,11 @@ object NoCrashContext : CrashContext {
 sealed class CrashKey(val param: Param) {
     data class Library(val size: LibrarySize) : CrashKey(Param.Text("library_size", size.wire))
 
-    /** How full the heap was when the library was last presented. */
+    /**
+     * How full the heap was when the library was last presented. It counts what the collector has
+     * not freed yet, and the previous presentation is still there, so it reads high on a healthy
+     * library: only `76_99` or `100` on a crash with an unrelated stack points at a full heap.
+     */
     data class HeapUsed(val share: ShareRange) : CrashKey(Param.Text("heap_used", share.wire)) {
         companion object {
             fun now(): HeapUsed {
