@@ -8,8 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.AudioFormat
+import com.bobbyesp.metadator.analytics.api.CrashContext
+import com.bobbyesp.metadator.analytics.api.CrashKey
 import com.bobbyesp.metadator.analytics.api.LibraryFilterKind
 import com.bobbyesp.metadator.analytics.api.LibrarySearchResult
+import com.bobbyesp.metadator.analytics.api.LibrarySize
 import com.bobbyesp.metadator.analytics.api.LibrarySortKind
 import com.bobbyesp.metadator.analytics.api.PermissionResult
 import com.bobbyesp.metadator.analytics.api.Source
@@ -126,6 +129,7 @@ class LibraryViewModel(
     private val strings: StringProvider,
     private val analytics: Analytics,
     private val profiler: LibraryProfiler,
+    private val crashContext: CrashContext,
     private val dispatchers: AppDispatchers,
     private val savedState: SavedStateHandle,
 ) :
@@ -326,6 +330,8 @@ class LibraryViewModel(
     private suspend fun present(inputs: Inputs): LibraryState.() -> LibraryState {
         val (snapshot, hidden, query) = inputs
         val view = presenter.present(snapshot, query.filter, query.sort)
+        crashContext.set(CrashKey.Library(LibrarySize.of(snapshot.tracks.size)))
+        crashContext.set(CrashKey.HeapUsed.now())
         val visibleIds = view.tracks.mapTo(mutableSetOf()) { it.id }
         return {
             copy(
