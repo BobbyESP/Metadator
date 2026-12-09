@@ -61,7 +61,10 @@ abstract class BaseViewModel<Intent : Any, State : Any, Effect : Any>(initialSta
         viewModelScope.launch { _messages.send(message) }
     }
 
-    /** Launches [block]; a failure goes to [onError] instead of crashing the app. */
+    /**
+     * Launches [block]; a failure goes to [onError] instead of crashing the app, except a full
+     * heap, which would only crash it later somewhere unrelated.
+     */
     protected fun launch(
         onError: (Throwable) -> Unit = {},
         block: suspend CoroutineScope.() -> Unit,
@@ -70,6 +73,8 @@ abstract class BaseViewModel<Intent : Any, State : Any, Effect : Any>(initialSta
             block()
         } catch (cancellation: CancellationException) {
             throw cancellation
+        } catch (error: VirtualMachineError) {
+            throw error
         } catch (error: Throwable) {
             onError(error)
         }

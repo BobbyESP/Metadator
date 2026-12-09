@@ -149,12 +149,17 @@ class TagLibTagFiles(
             null
         }
 
-    /** Native code throws whatever it likes; none of it may crash the app. */
+    /**
+     * Native code throws whatever it likes; none of it may crash the app. A full heap is the
+     * exception: reported as a failed file, it would crash later somewhere unrelated.
+     */
     private inline fun <T> guarded(onError: (String) -> T, block: () -> T): T =
         try {
             block()
         } catch (cancellation: CancellationException) {
             throw cancellation
+        } catch (error: VirtualMachineError) {
+            throw error
         } catch (error: Throwable) {
             onError(error.message ?: error::class.java.simpleName)
         }
