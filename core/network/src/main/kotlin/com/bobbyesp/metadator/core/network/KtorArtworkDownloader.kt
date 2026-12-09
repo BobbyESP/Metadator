@@ -6,24 +6,31 @@ package com.bobbyesp.metadator.core.network
 import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
 import com.bobbyesp.metadator.lookup.api.DownloadedImage
 import io.ktor.client.HttpClient
-import io.ktor.client.request.get
-import io.ktor.client.statement.bodyAsBytes
+import io.ktor.client.request.prepareGet
+import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
+import io.ktor.http.contentLength
 import io.ktor.http.isSuccess
+import io.ktor.utils.io.readRemaining
+import kotlinx.io.readByteArray
 
 class KtorArtworkDownloader(private val client: HttpClient) : ArtworkDownloader {
     override suspend fun download(url: String): DownloadedImage? =
         networkCall(onError = { null }) {
-            val response = client.get(url)
-            if (!response.status.isSuccess()) return@networkCall null
-            val bytes = response.bodyAsBytes()
-            if (bytes.size > MAX_BYTES) return@networkCall null
-            val mime =
-                response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
-                    ?: sniffMimeType(bytes)
-                    ?: return@networkCall null
-            if (!mime.startsWith("image/")) return@networkCall null
-            DownloadedImage(bytes, mime)
+            // Streamed, so a body larger than any cover is refused before it is all in memory.
+            client.prepareGet(url).execute { response ->
+                if (!response.status.isSuccess()) return@execute null
+                val length = response.contentLength()
+                if (length != null && length > MAX_BYTES) return@execute null
+                val bytes = response.bodyAsChannel().readRemaining(MAX_BYTES + 1L).readByteArray()
+                if (bytes.size > MAX_BYTES) return@execute null
+                val mime =
+                    response.headers[HttpHeaders.ContentType]?.substringBefore(';')?.trim()
+                        ?: sniffMimeType(bytes)
+                        ?: return@execute null
+                if (!mime.startsWith("image/")) return@execute null
+                DownloadedImage(bytes, mime)
+            }
         }
 
     private companion object {
