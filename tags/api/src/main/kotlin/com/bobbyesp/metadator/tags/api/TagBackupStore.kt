@@ -14,7 +14,8 @@ interface TagBackupStore {
 
     suspend fun load(id: BackupId): TagBackup?
 
-    suspend fun history(ref: ContentRef): List<TagBackup>
+    /** The backups of [ref], without their pictures' bytes. */
+    suspend fun history(ref: ContentRef): List<BackupSummary>
 
     suspend fun delete(id: BackupId)
 

@@ -22,7 +22,9 @@ import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.tags.api.AudioProperties
 import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.BackupSummary
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.PictureSummary
 import com.bobbyesp.metadator.tags.api.TagBackup
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagMap
@@ -103,7 +105,19 @@ class FakeBackupStore : TagBackupStore {
 
     override suspend fun load(id: BackupId) = backups[id]
 
-    override suspend fun history(ref: ContentRef) = backups.values.filter { it.ref == ref }
+    override suspend fun history(ref: ContentRef) =
+        backups.values
+            .filter { it.ref == ref }
+            .map { backup ->
+                BackupSummary(
+                    id = backup.id,
+                    ref = backup.ref,
+                    tags = backup.snapshot.tags,
+                    pictures = backup.snapshot.pictures.map(PictureSummary::of),
+                    createdAtMillis = backup.createdAtMillis,
+                    coverPreview = backup.snapshot.frontCover,
+                )
+            }
 
     override suspend fun delete(id: BackupId) {
         backups.remove(id)
