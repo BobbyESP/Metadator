@@ -95,6 +95,7 @@
     <string name="report_issue_description">GitHub で Issue を作成</string>
     <string name="rate">Metadator を評価</string>
     <string name="rate_description">Google Play で</string>
+    <string name="link_open_failed">このデバイスにはリンクを開けるアプリがありません</string>
     <string name="credits">使用技術</string>
     <string name="credits_description">TagLib、Jetpack Compose、Media3、Koin、Ktor、Coil、MaterialKolor、MusicBrainz、Deezer、LRCLIB</string>
     <string name="made_by">作者: BobbyESP</string>

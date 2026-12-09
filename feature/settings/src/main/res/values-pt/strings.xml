@@ -97,6 +97,7 @@
     <string name="report_issue_description">Abrir uma issue no GitHub</string>
     <string name="rate">Avaliar o Metadator</string>
     <string name="rate_description">No Google Play</string>
+    <string name="link_open_failed">Nenhum app neste dispositivo pode abrir links</string>
     <string name="credits">Feito com</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer e LRCLIB</string>
     <string name="made_by">Feito por BobbyESP</string>

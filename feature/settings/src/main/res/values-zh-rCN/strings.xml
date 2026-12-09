@@ -95,6 +95,7 @@
     <string name="report_issue_description">在 GitHub 上提交 Issue</string>
     <string name="rate">为 Metadator 评分</string>
     <string name="rate_description">前往 Google Play</string>
+    <string name="link_open_failed">此设备上没有可以打开链接的应用</string>
     <string name="credits">构建工具</string>
     <string name="credits_description">TagLib、Jetpack Compose、Media3、Koin、Ktor、Coil、MaterialKolor、MusicBrainz、Deezer 和 LRCLIB</string>
     <string name="made_by">由 BobbyESP 制作</string>

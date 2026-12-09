@@ -330,6 +330,9 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
     entry<About> {
         val viewModel: SettingsViewModel = koinViewModel()
         val uriHandler = LocalUriHandler.current
+        val snackbar = LocalSnackbarHostState.current
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val noBrowser = stringResource(R.string.link_open_failed)
         val info = viewModel.appInfo
         val links = remember(info.isPlayStoreBuild) { aboutLinks(info.isPlayStoreBuild) }
         SettingsPage(stringResource(R.string.about), onBack = navigator::goBack) {
@@ -360,7 +363,14 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
                             title = stringResource(link.title),
                             supportingText = stringResource(link.description),
                             icon = link.icon,
-                            onClick = { uriHandler.openUri(link.to) },
+                            onClick = {
+                                // Music players often ship without a browser.
+                                try {
+                                    uriHandler.openUri(link.to)
+                                } catch (_: IllegalArgumentException) {
+                                    scope.launch { snackbar.showSnackbar(noBrowser) }
+                                }
+                            },
                             shapes = GroupShapes.listItemShapes(index, links.size),
                             showChevron = false,
                         )

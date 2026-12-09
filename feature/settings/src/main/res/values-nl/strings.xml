@@ -96,6 +96,7 @@
     <string name="report_issue_description">Open een issue op GitHub</string>
     <string name="rate">Metadator beoordelen</string>
     <string name="rate_description">Op Google Play</string>
+    <string name="link_open_failed">Geen app op dit apparaat kan links openen</string>
     <string name="credits">Gemaakt met</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer en LRCLIB</string>
     <string name="made_by">Gemaakt door BobbyESP</string>
