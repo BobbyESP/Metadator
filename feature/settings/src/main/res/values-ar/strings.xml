@@ -100,6 +100,7 @@
     <string name="report_issue_description">فتح بلاغ على GitHub</string>
     <string name="rate">تقييم Metadator</string>
     <string name="rate_description">على Google Play</string>
+    <string name="link_open_failed">لا يوجد تطبيق على هذا الجهاز يمكنه فتح الروابط</string>
     <string name="credits">مبنيّ باستخدام</string>
     <string name="credits_description">TagLib وJetpack Compose وMedia3 وKoin وKtor وCoil وMaterialKolor وMusicBrainz وDeezer وLRCLIB</string>
     <string name="made_by">من تطوير BobbyESP</string>

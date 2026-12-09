@@ -41,6 +41,12 @@ then dropped. Write access is asked for first, as for a save. Three places resto
   next version (the next backup, or the file now). The sheet shows the cover the song had, the
   fields before and after, and whether the cover was added, replaced or removed. Going back to
   before a save restores that backup, which undoes every later save as well; the dialog says so.
+  The history never reads a backup's pictures (`TagBackupStore.history` gives `BackupSummary`s):
+  they are told apart by their SHA-256, kept with each backup since 2.2.2 and read from the file in
+  chunks for older ones, and the sheet shows a small copy of the front cover (JPEG, or PNG when it
+  has transparency), made the first time it is shown and kept next to the picture. A preview that
+  cannot be made or read only leaves its row without a cover. A song saved many times would
+  otherwise hold every copy of its cover at once. Restoring reads the backup whole.
 - Settings only clears the history (*Clear edit history*).
 
 ## Batches

@@ -99,6 +99,15 @@ class AnalyticsContractTest {
             UserProperty.MainFormat(AudioFormat.Mp3) +
             UserProperty.Saves(SaveLevel.First)
 
+    private val crashKeys: List<CrashKey> =
+        listOf(
+            CrashKey.Library(LibrarySize.UpTo1000),
+            CrashKey.HeapUsed(ShareRange.UpTo50),
+            CrashKey.HeapLimit(256),
+            CrashKey.LowRamDevice(false),
+            CrashKey.Batch(SizeRange.UpTo10),
+        )
+
     private val values: List<List<WireValue>> =
         WireValue::class.java.permittedSubclasses.map { type ->
             type.enumConstants.map { it as WireValue }
@@ -143,6 +152,28 @@ class AnalyticsContractTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `crash keys hold only closed values and numbers`() {
+        assertEquals(
+            CrashKey::class.java.permittedSubclasses.map { it.simpleName }.toSet(),
+            crashKeys.map { it.javaClass.simpleName }.toSet(),
+        )
+        val numbers = setOf<Type>(Long::class.java, Boolean::class.java)
+        crashKeys.forEach { key ->
+            key.javaClass.declaredFields
+                .filterNot { java.lang.reflect.Modifier.isStatic(it.modifiers) }
+                .forEach { field ->
+                    assertTrue(
+                        "${key.javaClass.simpleName}.${field.name} is a ${field.genericType}",
+                        field.type in numbers || WireValue::class.java.isAssignableFrom(field.type),
+                    )
+                }
+        }
+        val valid = Regex("[a-z][a-z0-9_]*")
+        crashKeys.forEach { assertTrue(it.param.key, valid.matches(it.param.key)) }
+        assertEquals(crashKeys.size, crashKeys.map { it.param.key }.distinct().size)
     }
 
     @Test

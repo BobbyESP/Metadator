@@ -7,6 +7,7 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.core.net.toUri
 import com.bobbyesp.metadator.core.common.AppDispatchers
+import com.bobbyesp.metadator.core.common.readAtMost
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import kotlinx.coroutines.withContext
 
@@ -42,9 +43,8 @@ class AndroidImageSource(
                 val parsed = uri.toUri()
                 val resolver = context.contentResolver
                 val bytes =
-                    resolver.openInputStream(parsed)?.use { it.readBytes() }
+                    resolver.openInputStream(parsed)?.use { it.readAtMost(MAX_BYTES) }
                         ?: return@runCatching null
-                if (bytes.size > MAX_BYTES) return@runCatching null
                 val mime = resolver.getType(parsed) ?: sniff(bytes) ?: return@runCatching null
                 PickedImage(bytes, mime)
             }

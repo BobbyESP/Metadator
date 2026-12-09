@@ -49,6 +49,19 @@ class TagCompletedAudioLibrary(
 ) : AudioLibrary {
 
     private val known = ConcurrentHashMap<TrackId, CachedTrackTags>()
+
+    /**
+     * Each emission rebuilds the whole list, and a song completed again for each would keep one
+     * more copy of the library alive while the previous list is still shown.
+     */
+    private val completions = ConcurrentHashMap<TrackId, Completion>()
+
+    private class Completion(
+        @Volatile var source: Track,
+        val tags: CachedTrackTags,
+        val completed: Track,
+    )
+
     private val restoring = Mutex()
     private var restored = false
 
@@ -102,16 +115,28 @@ class TagCompletedAudioLibrary(
         track.isEditable && track.missingFields.isNotEmpty() && tagsOf(track) == null
 
     private fun tagsOf(track: Track): FileTrackTags? =
-        known[track.id]
-            ?.takeIf {
-                it.dateModifiedEpochSeconds == track.dateModifiedEpochSeconds &&
-                    it.sizeBytes == track.sizeBytes
-            }
-            ?.tags
+        known[track.id]?.takeIf { it.matches(track) }?.tags
+
+    private fun CachedTrackTags.matches(track: Track): Boolean =
+        dateModifiedEpochSeconds == track.dateModifiedEpochSeconds && sizeBytes == track.sizeBytes
 
     private fun completed(track: Track): Track {
-        val tags = tagsOf(track) ?: return track
-        return track.copy(
+        val entry = known[track.id]?.takeIf { it.matches(track) }
+        if (entry == null) {
+            completions.remove(track.id)
+            return track
+        }
+        val reused = completions[track.id]
+        if (reused != null && reused.tags === entry && reused.source == track) {
+            // Holding the newest copy lets the list of an older query be collected.
+            reused.source = track
+            return reused.completed
+        }
+        return fill(track, entry.tags).also { completions[track.id] = Completion(track, entry, it) }
+    }
+
+    private fun fill(track: Track, tags: FileTrackTags): Track =
+        track.copy(
             artist = track.artist ?: tags.artist,
             album = track.album ?: tags.album,
             albumArtist = track.albumArtist ?: tags.albumArtist,
@@ -120,7 +145,6 @@ class TagCompletedAudioLibrary(
             discNumber = track.discNumber ?: tags.discNumber,
             genre = track.genre ?: tags.genre,
         )
-    }
 
     private suspend fun read(tracks: List<Track>) {
         val settled = mutableListOf<CachedTrackTags>()
@@ -143,7 +167,10 @@ class TagCompletedAudioLibrary(
 
     private suspend fun forget(ids: Set<TrackId>) {
         if (ids.isEmpty()) return
-        ids.forEach(known::remove)
+        ids.forEach {
+            known.remove(it)
+            completions.remove(it)
+        }
         cache.remove(ids)
     }
 

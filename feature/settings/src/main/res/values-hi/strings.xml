@@ -96,6 +96,7 @@
     <string name="report_issue_description">GitHub पर इशू खोलें</string>
     <string name="rate">Metadator को रेटिंग दें</string>
     <string name="rate_description">Google Play पर</string>
+    <string name="link_open_failed">इस डिवाइस पर कोई ऐप लिंक नहीं खोल सकता</string>
     <string name="credits">इनसे बनाया गया</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer और LRCLIB</string>
     <string name="made_by">BobbyESP ने बनाया</string>

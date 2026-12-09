@@ -5,11 +5,13 @@ package com.bobbyesp.metadator.core.domain.save
 
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.BackupSummary
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.PictureSummary
 import com.bobbyesp.metadator.tags.api.PictureType
-import com.bobbyesp.metadator.tags.api.TagBackup
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 
 /**
@@ -24,17 +26,19 @@ class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
             backups
                 .history(ref)
                 .sortedWith(
-                    compareByDescending<TagBackup> { it.createdAtMillis }
+                    compareByDescending<BackupSummary> { it.createdAtMillis }
                         .thenByDescending { it.id.value }
                 )
+        val currentPictures = current.pictures.map(PictureSummary::of)
         return history.mapIndexed { index, backup ->
-            val after = if (index == 0) current else history[index - 1].snapshot
+            val afterTags = if (index == 0) current.tags else history[index - 1].tags
+            val afterPictures = if (index == 0) currentPictures else history[index - 1].pictures
             EditHistoryEntry(
                 id = backup.id,
                 savedAtMillis = backup.createdAtMillis,
-                cover = backup.snapshot.frontCover,
-                fields = fieldChanges(backup.snapshot, after),
-                coverChange = coverChange(backup.snapshot.ownCover, after.ownCover),
+                cover = backup.coverPreview,
+                fields = fieldChanges(backup.tags, afterTags),
+                coverChange = coverChange(backup.pictures.ownCover, afterPictures.ownCover),
             )
         }
     }
@@ -43,18 +47,18 @@ class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
      * The picture a cover change replaces or removes, as writing tells it: no stand-in from the
      * other pictures, or removing the cover would read as replacing it with the back cover.
      */
-    private val TagSnapshot.ownCover: EmbeddedPicture?
+    private val List<PictureSummary>.ownCover: PictureSummary?
         get() =
-            pictures.firstOrNull { it.type == PictureType.FrontCover }
-                ?: pictures.singleOrNull()?.takeIf { it.type == PictureType.Other }
+            firstOrNull { it.type == PictureType.FrontCover }
+                ?: singleOrNull()?.takeIf { it.type == PictureType.Other }
 
-    private fun fieldChanges(before: TagSnapshot, after: TagSnapshot): List<FieldChange> =
-        (before.tags.keys + after.tags.keys)
-            .filter { before.tags[it] != after.tags[it] }
+    private fun fieldChanges(before: TagMap, after: TagMap): List<FieldChange> =
+        (before.keys + after.keys)
+            .filter { before[it] != after[it] }
             .sortedWith(compareBy({ FieldOrder[it] ?: Int.MAX_VALUE }, { it }))
-            .map { FieldChange(it, before.tags[it], after.tags[it]) }
+            .map { FieldChange(it, before[it], after[it]) }
 
-    private fun coverChange(before: EmbeddedPicture?, after: EmbeddedPicture?): CoverChange? =
+    private fun coverChange(before: PictureSummary?, after: PictureSummary?): CoverChange? =
         when {
             before == after -> null
             before == null -> CoverChange.Added
@@ -70,8 +74,8 @@ class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
 }
 
 /**
- * One save of a song. [cover] is the front cover the song had before it, the one restoring brings
- * back; [fields] and [coverChange] are what the save changed.
+ * One save of a song. [cover] is a small copy of the front cover the song had before it, the one
+ * restoring brings back; [fields] and [coverChange] are what the save changed.
  */
 data class EditHistoryEntry(
     val id: BackupId,

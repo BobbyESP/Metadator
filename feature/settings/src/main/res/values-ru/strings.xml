@@ -98,6 +98,7 @@
     <string name="report_issue_description">Создать issue на GitHub</string>
     <string name="rate">Оценить Metadator</string>
     <string name="rate_description">В Google Play</string>
+    <string name="link_open_failed">На этом устройстве нет приложения для открытия ссылок</string>
     <string name="credits">Создано с помощью</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer и LRCLIB</string>
     <string name="made_by">Автор: BobbyESP</string>

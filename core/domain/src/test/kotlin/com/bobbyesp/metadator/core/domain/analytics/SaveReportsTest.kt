@@ -267,7 +267,7 @@ class SaveReportsTest {
             )
         val runner = BatchRunner(this, save)
         val run =
-            BatchReporter(analytics, saves, time)
+            BatchReporter(analytics, saves, time = time)
                 .start(ReportedBatch.tags(edit, Source.Selection, refs.size))
         runner.start(refs.map { BatchItem(it, "song.mp3") }, edit, run.writing())
         whileRunning(runner)
@@ -277,7 +277,7 @@ class SaveReportsTest {
 
     @Test
     fun `the wait for the user's permission is not part of a batch's duration`() = runTest {
-        val reporter = BatchReporter(analytics, saves, time)
+        val reporter = BatchReporter(analytics, saves, time = time)
         val batch = ReportedBatch.lyrics(Source.Album, songs = 2)
 
         val denied = reporter.start(batch)

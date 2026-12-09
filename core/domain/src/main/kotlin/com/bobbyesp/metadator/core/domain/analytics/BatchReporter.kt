@@ -8,8 +8,12 @@ import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.BatchOperation
 import com.bobbyesp.metadator.analytics.api.BatchResult
 import com.bobbyesp.metadator.analytics.api.BatchSearchResult
+import com.bobbyesp.metadator.analytics.api.CrashContext
+import com.bobbyesp.metadator.analytics.api.CrashKey
 import com.bobbyesp.metadator.analytics.api.Field
+import com.bobbyesp.metadator.analytics.api.NoCrashContext
 import com.bobbyesp.metadator.analytics.api.SaveKind
+import com.bobbyesp.metadator.analytics.api.SizeRange
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.analytics.api.ValueOrigin
 import com.bobbyesp.metadator.core.domain.batch.BatchEdit
@@ -63,10 +67,12 @@ data class ReportedBatch(
 class BatchReporter(
     private val analytics: Analytics,
     private val saves: SaveRecorder,
+    private val crashContext: CrashContext = NoCrashContext,
     private val time: TimeSource = TimeSource.Monotonic,
 ) {
     /** Reports that [batch] starts. How it ends is reported on what this returns. */
     fun start(batch: ReportedBatch): Run {
+        crashContext.set(CrashKey.Batch(SizeRange.of(batch.songs)))
         analytics.log(
             AnalyticsEvent.BatchStart(batch.kind, batch.source, batch.operations, batch.songs)
         )

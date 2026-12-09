@@ -8,8 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.AudioFormat
+import com.bobbyesp.metadator.analytics.api.CrashContext
+import com.bobbyesp.metadator.analytics.api.CrashKey
 import com.bobbyesp.metadator.analytics.api.LibraryFilterKind
 import com.bobbyesp.metadator.analytics.api.LibrarySearchResult
+import com.bobbyesp.metadator.analytics.api.LibrarySize
 import com.bobbyesp.metadator.analytics.api.LibrarySortKind
 import com.bobbyesp.metadator.analytics.api.PermissionResult
 import com.bobbyesp.metadator.analytics.api.Source
@@ -19,6 +22,7 @@ import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
 import com.bobbyesp.metadator.core.domain.library.LibraryFilter
 import com.bobbyesp.metadator.core.domain.library.LibraryPresenter
 import com.bobbyesp.metadator.core.domain.library.LibrarySnapshot
+import com.bobbyesp.metadator.core.domain.library.LibraryView
 import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.SortOrder
@@ -37,6 +41,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.launchIn
@@ -57,10 +62,11 @@ data class LibraryState(
     val totalTracks: Int = 0,
     /** The device has songs, but every folder that holds them is left out of the library. */
     val allFoldersHidden: Boolean = false,
-    val tracks: List<Track> = emptyList(),
-    val albums: List<TrackCollection.Album> = emptyList(),
-    val artists: List<TrackCollection.Artist> = emptyList(),
-    val folders: List<TrackCollection.Folder> = emptyList(),
+    /**
+     * The visible songs and collections. It compares by identity: the state is compared on every
+     * change, on the main thread, and walking a large library each time stalled it.
+     */
+    val view: LibraryView = EmptyView,
     val tab: LibraryTab = LibraryTab.Songs,
     val filter: LibraryFilter = LibraryFilter(),
     val sort: SortOrder = SortOrder(),
@@ -75,12 +81,26 @@ data class LibraryState(
     val playerActive: Boolean = false,
     val playbackRunning: Boolean = false,
 ) {
+    val tracks: List<Track>
+        get() = view.tracks
+
+    val albums: List<TrackCollection.Album>
+        get() = view.albums
+
+    val artists: List<TrackCollection.Artist>
+        get() = view.artists
+
+    val folders: List<TrackCollection.Folder>
+        get() = view.folders
+
     val selecting: Boolean
         get() = selection.isNotEmpty()
 
     val selectedTracks: List<Track>
         get() = tracks.filter { it.id in selection }
 }
+
+private val EmptyView = LibraryView(emptyList(), emptyList(), emptyList(), emptyList())
 
 sealed interface LibraryIntent {
     data object Start : LibraryIntent
@@ -125,6 +145,7 @@ class LibraryViewModel(
     private val strings: StringProvider,
     private val analytics: Analytics,
     private val profiler: LibraryProfiler,
+    private val crashContext: CrashContext,
     private val dispatchers: AppDispatchers,
     private val savedState: SavedStateHandle,
 ) :
@@ -308,7 +329,13 @@ class LibraryViewModel(
                 // A newer query drops the presentation still running for an older one.
                 .mapLatest { present(it) }
                 .flowOn(dispatchers.default)
-                .catch {
+                // Each presentation holds the whole library, so only the newest may wait for the
+                // main thread.
+                .conflate()
+                .catch { error ->
+                    // Every allocation here grows with the library, so running out of memory means
+                    // the heap is full: caught, it left the scan stopped halfway with no report.
+                    if (error is OutOfMemoryError) throw error
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
                 }
@@ -322,16 +349,15 @@ class LibraryViewModel(
     private suspend fun present(inputs: Inputs): LibraryState.() -> LibraryState {
         val (snapshot, hidden, query) = inputs
         val view = presenter.present(snapshot, query.filter, query.sort)
+        crashContext.set(CrashKey.Library(LibrarySize.of(snapshot.tracks.size)))
+        crashContext.set(CrashKey.HeapUsed.now())
         val visibleIds = view.tracks.mapTo(mutableSetOf()) { it.id }
         return {
             copy(
                 loading = false,
                 totalTracks = snapshot.tracks.size,
                 allFoldersHidden = hidden,
-                tracks = view.tracks,
-                albums = view.albums,
-                artists = view.artists,
-                folders = view.folders,
+                view = view,
                 formats = snapshot.formats,
                 needsAttentionCount = snapshot.needsAttentionCount,
                 selection = selection.filterTo(mutableSetOf()) { it in visibleIds },

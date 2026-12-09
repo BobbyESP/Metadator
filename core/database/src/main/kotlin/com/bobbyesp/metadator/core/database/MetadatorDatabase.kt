@@ -43,6 +43,9 @@ interface TagBackupDao {
 
     @Query("DELETE FROM tag_backups WHERE id = :id") suspend fun delete(id: Long)
 
+    @Query("UPDATE tag_backups SET pictures_json = :picturesJson WHERE id = :id")
+    suspend fun setPictures(id: Long, picturesJson: String)
+
     @Query("SELECT id FROM tag_backups ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET :keep")
     suspend fun idsBeyond(keep: Int): List<Long>
 

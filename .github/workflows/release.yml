@@ -66,9 +66,11 @@ jobs:
             echo "::warning::GOOGLE_SERVICES_JSON_BASE64 is not set: the playstore bundle is built without Crashlytics or Analytics."
           fi
 
-      # Google Play only takes an app bundle.
+      # Google Play only takes an app bundle. Built without the Gradle caches: 2.2.1's crash
+      # reports carried the git revision of an older run and were deobfuscated with the wrong
+      # mapping, which is what a cached version-control or Crashlytics mapping task would give.
       - name: Build
-        run: ./gradlew :app:assembleFossRelease :app:bundlePlaystoreRelease
+        run: ./gradlew --no-build-cache --no-configuration-cache :app:assembleFossRelease :app:bundlePlaystoreRelease
 
       # An unsigned bundle keeps its name, so it is told apart by its missing signature file.
       - name: Check that the APK and the bundle are signed

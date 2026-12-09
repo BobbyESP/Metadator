@@ -97,6 +97,7 @@
     <string name="report_issue_description">Ouvrir un ticket sur GitHub</string>
     <string name="rate">Noter Metadator</string>
     <string name="rate_description">Sur Google Play</string>
+    <string name="link_open_failed">Aucune application de cet appareil ne peut ouvrir les liens</string>
     <string name="credits">Conçu avec</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer et LRCLIB</string>
     <string name="made_by">Créé par BobbyESP</string>

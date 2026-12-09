@@ -105,6 +105,22 @@ Besides these, the SDK reports its own: `first_open`, `session_start`, `user_eng
 A property is set from the moment it is known, and does not change earlier events. It is missing
 (`(not set)`) until then: whoever has no `used_batch` has not run a batch since this was released.
 
+## Crash report keys
+
+A full heap crashes wherever the next allocation happens, so a crash report alone cannot tell a large
+library from a leak. `CrashContext` (`:analytics:api`) adds Crashlytics custom keys, under the same
+rule as events: ranges, numbers and booleans, never a `String` from the user's data
+(`AnalyticsContractTest` checks it). Each key keeps its latest value until the process ends. Like crash
+reports themselves, they do not follow the usage data switch. FOSS sets nothing (`NoCrashContext`).
+
+| Key | Value | Set |
+|---|---|---|
+| `library_size` | The ranges of the user property | Each time the library is presented |
+| `heap_used` | How full the heap is, in percent: `0` … `100`, as `attention_share`. It counts garbage not yet collected, the previous presentation included, so it reads high on a healthy library: only a high value on a crash with an unrelated stack points at a full heap | Each time the library is presented |
+| `heap_limit_mb` | The most the heap can grow to, in MB | Once, at launch |
+| `low_ram_device` | `true`, `false` | Once, at launch |
+| `batch_size` | The songs of the last batch started, as `SizeRange` | When a batch starts |
+
 ## Setting up Google Analytics
 
 GA4 only reports on a custom parameter from the day it is registered, so **do this before

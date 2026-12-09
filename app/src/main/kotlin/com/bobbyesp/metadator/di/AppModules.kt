@@ -168,7 +168,7 @@ private val domainModule = module {
 
     single { SaveRecorder(get(), get(), get(), get(AppScope)) }
     single { EditReporter(get(), get()) }
-    single { BatchReporter(get(), get()) }
+    single { BatchReporter(get(), get(), get()) }
     single { LibraryProfiler(get(), get(), get(), get(AppScope)) }
     single { UsageTracker(get(), get(), get(), get(AppScope)) }
 }

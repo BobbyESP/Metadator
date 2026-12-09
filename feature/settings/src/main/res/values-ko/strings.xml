@@ -95,6 +95,7 @@
     <string name="report_issue_description">GitHub에서 이슈 열기</string>
     <string name="rate">Metadator 평가</string>
     <string name="rate_description">Google Play에서</string>
+    <string name="link_open_failed">이 기기에 링크를 열 수 있는 앱이 없습니다</string>
     <string name="credits">사용된 기술</string>
     <string name="credits_description">TagLib, Jetpack Compose, Media3, Koin, Ktor, Coil, MaterialKolor, MusicBrainz, Deezer, LRCLIB</string>
     <string name="made_by">제작: BobbyESP</string>

@@ -20,6 +20,7 @@ import kotlin.time.TestTimeSource
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -124,6 +125,29 @@ class TagCompletedAudioLibraryTest {
             assertEquals(2021, awaitItem().single().year)
         }
         assertEquals(2, files.reads.size)
+    }
+
+    @Test
+    fun `a song completed once is the same song in the next list`() = runTest {
+        val song = track(1)
+        val other = track(2, year = 2000)
+        val files = FakeTagFiles(mapOf(song.ref to file("DATE" to listOf("2020"))))
+        val source = FakeLibrary(listOf(song, other))
+        val library = TagCompletedAudioLibrary(source, files, FakeTrackTagCache())
+
+        library.observeTracks().test {
+            awaitItem()
+            val first = awaitItem().first()
+            assertEquals(2020, first.year)
+
+            source.tracks.value = listOf(song.copy(), other.copy(title = "Renamed"))
+            assertSame(first, awaitItem().first())
+
+            source.tracks.value = listOf(song.copy(title = "Renamed"), other)
+            val renamed = awaitItem().first()
+            assertEquals("Renamed", renamed.title)
+            assertEquals(2020, renamed.year)
+        }
     }
 
     @Test
