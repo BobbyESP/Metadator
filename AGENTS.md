@@ -81,7 +81,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - A ViewModel never holds a `Context`. Text comes from `StringProvider`; Android work goes through
   a port (`ImageSource`, `ArtworkAccentSource`, `WriteAccess`).
 - What must survive process death goes in the `SavedStateHandle` (the editor's unsaved text
-  changes, the library's tab and search).
+  changes, the library's tab and search). Keep saved state well under the 1 MB Binder limit and
+  follow memory/battery rules in [docs/performance.md](docs/performance.md).
 
 ### Navigation
 
