@@ -32,10 +32,11 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
- * The app's side of [PlaybackService]: a [MediaController] connected on first use. Commands issued
- * before the connection is ready are queued, so the first "play" is never lost.
+ * Client-side [PlayerController] that connects a [MediaController] to [PlaybackService] on first
+ * use. Commands issued before the connection completes are queued so the initial play action is
+ * never lost.
  *
- * Must be called on the main thread, as every Media3 controller.
+ * Must be called on the main thread, like every Media3 controller.
  */
 class Media3PlayerController(
     private val context: Context,
@@ -94,7 +95,7 @@ class Media3PlayerController(
         val first =
             if (shuffle) Random.nextInt(tracks.size) else startIndex.coerceIn(tracks.indices)
         withController { player ->
-            // Off first: the service shuffles a queue when the mode turns on.
+            // Reset shuffle first so enabling it below triggers the service to reshuffle the queue.
             player.shuffleModeEnabled = false
             player.setMediaItems(tracks.map { it.toMediaItem() }, first, 0L)
             player.shuffleModeEnabled = shuffle

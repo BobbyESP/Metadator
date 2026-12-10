@@ -74,8 +74,7 @@ internal fun LyricLine(
             animationSpec = if (active) LyricFocusEnterSpring else LyricFocusExitSpring,
             label = "LyricFocus",
         )
-    // A line timed by word goes straight to how unsung words look, without passing through fully
-    // opaque on the way, which would flash.
+    // Jump word-synced lines directly to the unsung alpha so they do not flash opaque first.
     val restAlpha =
         animateFloatAsState(
             targetValue =
@@ -107,7 +106,7 @@ internal fun LyricLine(
     val sweep = remember(line) { SweepScratch() }
     val latch = remember(line) { PositionLatch() }
 
-    // Exactly zero once the line is sharp, which is what takes the blur layer away.
+    // Return exactly 0.dp when sharp so the blur render layer is removed.
     val blurRadius =
         remember(blurDp, frame, index, signedDistance, following) {
             {
@@ -126,7 +125,7 @@ internal fun LyricLine(
             }
         }
 
-    // The blur's layer is the size of the text, and a line arriving or leaving glows while blurred.
+    // Expand the blur layer while glowing so blur and glow are not clipped to the text bounds.
     val glowing =
         remember(focus, active) { computedStateOf { active || focus.value > FOCUS_EPSILON } }
     val glowRoom = remember(glowing) { { if (glowing.value) GlowReach else 0.dp } }
@@ -145,20 +144,20 @@ internal fun LyricLine(
         modifier =
             modifier
                 .fillMaxWidth()
-                // The line growing and the song jumping to it are the response; a ripple is not.
+                // Omit the ripple because the press scale and seek jump already provide feedback.
                 .clickable(
                     enabled = allowClick,
                     interactionSource = interactions,
                     indication = null,
                     onClick = onClick,
                 )
-                // Padded before it is scaled, so it scales from the text's own leading edge and
-                // does not move sideways as it grows.
+                // Apply padding before scaling so the line scales from its leading edge without
+                // shifting sideways.
                 .padding(horizontal = Spacing.large, vertical = Spacing.small)
                 .graphicsLayer {
                     val rawFocus = focus.value
-                    // Kept opaque while it glows, since a layer's alpha would dim the glow twice
-                    // and cut it at the layer's edge.
+                    // Keep the layer opaque while glowing so layer alpha does not double-dim or
+                    // clip the glow.
                     alpha = if (active || rawFocus > FOCUS_EPSILON) 1f else restAlpha.value
                     val scale =
                         lerp(style.restScale, 1f, rawFocus.coerceIn(0f, 1.03f)) *
@@ -206,15 +205,15 @@ internal fun LyricLine(
     )
 }
 
-/** Where the song was the last time this line was drawn being sung. */
+/** Stores the playback position from the last frame this line was active. */
 private class PositionLatch {
     var positionMs: Long = 0L
 }
 
-/** Below this a line leaving is at rest, and drawn as plain text again. */
+/** Threshold below which a departing line is treated as at rest and drawn as plain text. */
 private const val FOCUS_EPSILON = 0.001f
 
 private const val PRESSED_LINE_SCALE = 0.97f
 
-/** How opaque the part of the line being sung that has not been sung yet is. */
+/** Alpha for unsung words within the active line. */
 private const val WAITING_ALPHA = 0.38f

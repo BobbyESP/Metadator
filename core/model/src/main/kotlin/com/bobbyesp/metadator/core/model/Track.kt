@@ -32,7 +32,7 @@ data class Track(
     val folder: String?,
     val dateAddedEpochSeconds: Long,
     val dateModifiedEpochSeconds: Long,
-    /** MediaStore's cached album art. Only for display: it is often a downscaled copy. */
+    /** MediaStore's cached album art. Use only for display because it is often downscaled. */
     val artworkRef: ContentRef?,
 ) {
     /** The fields neither MediaStore nor the file has a value for. */

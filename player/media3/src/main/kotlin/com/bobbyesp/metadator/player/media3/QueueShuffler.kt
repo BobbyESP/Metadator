@@ -11,10 +11,9 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.ShuffleOrder
 
 /**
- * Makes shuffle an order of the queue. ExoPlayer's shuffle mode keeps its random order to itself,
- * so the queue a controller reads would not be the one played. Here the mode plays the queue as it
- * stands, and turning it on or off puts the items themselves in a new order, around the one that
- * plays. Every controller sees the same queue: the app, the notification, a headset.
+ * Reorders the player's actual queue when shuffle toggles. ExoPlayer's built-in shuffle keeps its
+ * random order internal, so controllers would see a different order than what plays; reordering the
+ * items around the current track keeps the app, notification, and headsets in sync.
  */
 @OptIn(UnstableApi::class)
 internal class QueueShuffler(private val player: ExoPlayer) : Player.Listener {

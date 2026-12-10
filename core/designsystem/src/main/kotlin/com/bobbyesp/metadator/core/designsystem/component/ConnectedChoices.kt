@@ -30,16 +30,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 
-/** One of the options of a [ConnectedChoices]. */
+/** Single option in a [ConnectedChoices] group. */
 @Immutable class Choice<T>(val value: T, val label: String, val icon: ImageVector)
 
 /**
- * A few exclusive options as Material's connected button group: the chosen one rounds out and shows
- * its icon, its neighbors keep the tight inner corners. For what a tab row or a short radio list
- * would otherwise be.
+ * Material connected button group for a small set of mutually exclusive options, replacing a tab
+ * row or short radio list. The selected button rounds out and reveals its icon while neighbors keep
+ * tight inner corners.
  *
- * @param fill whether the options share the width; otherwise each is as wide as its label, for a
- *   row that scrolls.
+ * @param fill When `true`, options share the available width equally; otherwise each sizes to its
+ *   label for horizontal scrolling.
  */
 @Composable
 fun <T> ConnectedChoices(

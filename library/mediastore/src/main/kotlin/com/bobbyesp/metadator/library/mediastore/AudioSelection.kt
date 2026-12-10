@@ -19,8 +19,9 @@ private const val IS_NOT_A_SYSTEM_SOUND =
         "${MediaStore.Audio.Media.IS_NOTIFICATION} = 0"
 
 /**
- * The `WHERE` of the songs [query] asks for: music always, plus a clause for each kind of audio the
- * query adds. The flag columns exist since API 1, so no clause depends on the Android version.
+ * Builds the MediaStore `WHERE` clause for [query], always matching music and adding clauses for
+ * any extra audio kinds requested. All flag columns exist since API 1, so no version checks are
+ * needed.
  */
 internal fun audioSelection(query: AudioQuery): String {
     val clauses = buildList {

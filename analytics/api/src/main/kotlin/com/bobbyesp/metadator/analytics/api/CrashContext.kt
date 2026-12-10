@@ -4,9 +4,8 @@
 package com.bobbyesp.metadator.analytics.api
 
 /**
- * What a crash report carries besides its stack trace: the size of what the app was holding, never
- * what it was. A full heap crashes wherever the next allocation happens, so without these the
- * report cannot tell a large library from a leak.
+ * Attaches coarse resource metrics (never user content) to crash reports. Because an OOM crashes at
+ * whichever allocation happens next, these keys help distinguish a large library from a leak.
  */
 interface CrashContext {
     fun set(key: CrashKey)
@@ -22,9 +21,9 @@ sealed class CrashKey(val param: Param) {
     data class Library(val size: LibrarySize) : CrashKey(Param.Text("library_size", size.wire))
 
     /**
-     * How full the heap was when the library was last presented. It counts what the collector has
-     * not freed yet, and the previous presentation is still there, so it reads high on a healthy
-     * library: only `76_99` or `100` on a crash with an unrelated stack points at a full heap.
+     * How full the heap was when the library was last presented. Because uncollected garbage and
+     * the previous presentation are still counted, healthy libraries read high; only `76_99` or
+     * `100` on a crash with an unrelated stack points to heap exhaustion.
      */
     data class HeapUsed(val share: ShareRange) : CrashKey(Param.Text("heap_used", share.wire)) {
         companion object {
@@ -37,7 +36,7 @@ sealed class CrashKey(val param: Param) {
         }
     }
 
-    /** The most the heap can grow to, which the device sets: often 256 MB. */
+    /** The device-imposed maximum heap size in megabytes (often 256 MB). */
     data class HeapLimit(val megabytes: Long) : CrashKey(Param.Number("heap_limit_mb", megabytes))
 
     data class LowRamDevice(val isLowRam: Boolean) :

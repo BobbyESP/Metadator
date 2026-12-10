@@ -137,7 +137,7 @@ private const val SOURCE_URL = "https://github.com/BobbyESP/Metadator"
 private const val ISSUES_URL = "https://github.com/BobbyESP/Metadator/issues"
 private const val PLAY_URL = "https://play.google.com/store/apps/details?id=com.bobbyesp.metadator"
 
-/** Seeds offered when wallpaper colors are off: the default first. */
+/** Preset theme seed colors offered when dynamic color is off, starting with the default. */
 private val SeedColors =
     listOf(
         UserSettings.DEFAULT_SEED_COLOR,
@@ -151,7 +151,7 @@ private val SeedColors =
         0xFF00639B.toInt(),
     )
 
-/** A row that leads somewhere: a page of the settings, or a link. */
+/** Descriptor for a navigation row leading either to a settings page or an external URL. */
 private class SettingsLink<T>(
     val title: Int,
     val description: Int,
@@ -364,8 +364,9 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
                             supportingText = stringResource(link.description),
                             icon = link.icon,
                             onClick = {
-                                // Music players often ship without a browser (IllegalArgument),
-                                // and a work profile can forbid the one there is (Security).
+                                // Dedicated audio players may have no browser
+                                // (IllegalArgumentException), and work profiles can block external
+                                // intents (SecurityException).
                                 try {
                                     uriHandler.openUri(link.to)
                                 } catch (_: IllegalArgumentException) {
@@ -526,7 +527,7 @@ private fun LazyListScope.appearance(
             }
         }
     }
-    // Below Android 12 nothing blurs, so there is nothing to choose.
+    // Hide blur controls below Android 12 because RenderEffect blur is unsupported there.
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         item(key = "blur-header", contentType = "header") {
             SectionHeader(stringResource(R.string.blur), Modifier.readableWidth())
@@ -611,7 +612,7 @@ private fun SeedColorPicker(selected: Int, onSelect: (Int) -> Unit) {
     }
 }
 
-/** A color to pick. The chosen one stops being a circle, so it is found by shape, not by a ring. */
+/** Color swatch that morphs from a circle into a scalloped cookie shape when selected. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SeedColor(color: Int, selected: Boolean, onClick: () -> Unit) {
@@ -632,7 +633,7 @@ private fun SeedColor(color: Int, selected: Boolean, onClick: () -> Unit) {
     val circle = remember { PolygonShape.circle() }
     val cookie = remember { ExpressiveShapes.cookie(9) }
     val shape = rememberMorphingShape(circle, cookie) { toCookie.value }
-    // A layer of its own rather than a Surface's clip, which would keep the shape it first had.
+    // Use clipMorphing on a Box instead of Surface(shape = ...), which freezes the initial shape.
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -690,8 +691,8 @@ private val PaletteStyle.label: Int
         }
 
 /**
- * The separator. While it has the focus the field shows what is typed, not what is saved, which
- * arrives a moment after each key. An empty one is not saved: left so, it goes back to the last.
+ * Multi-value separator input. Keeps local text while focused so asynchronous DataStore writes do
+ * not fight typing, and reverts to the last saved value if left blank on blur.
  */
 @Composable
 private fun SeparatorField(saved: String, onChange: (String) -> Unit, modifier: Modifier) {
@@ -818,7 +819,7 @@ private fun LazyListScope.library(
     }
 }
 
-/** Deeper folders stop moving right: a phone has no room for more. */
+/** Maximum folder nesting indent so deeply nested paths stay readable on narrow screens. */
 private const val MAX_FOLDER_INDENT = 3
 
 private fun LazyListScope.editor(

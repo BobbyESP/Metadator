@@ -25,9 +25,9 @@ data class BatchSummary(
     val changedSongs: Int,
     /** Per key, in the order first met. */
     val perKey: Map<String, Int>,
-    /** Files whose cover changes: all of them, or none. */
+    /** Count of files whose cover changes (either all files or none). */
     val coverSongs: Int,
-    /** Per file, in order: whether anything about it changes. */
+    /** Parallel list indicating whether each file in the batch has any changes. */
     val changed: List<Boolean> = emptyList(),
 ) {
     val unchangedSongs: Int

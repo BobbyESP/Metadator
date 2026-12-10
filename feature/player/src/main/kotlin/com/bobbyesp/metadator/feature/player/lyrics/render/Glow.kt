@@ -15,8 +15,9 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.unit.dp
 
 /*
- * A glow is the text drawn again, faint, with a blurred shadow, into a layer of its own. These hold
- * what that takes between frames, since a line that glows is drawn on every one of them.
+ * Renders lyric glow by redrawing the text faintly with a blurred shadow into an offscreen layer.
+ * These caches reuse paints, bounds, and shadows across frames since glowing lines redraw every
+ * frame.
  */
 
 /**
@@ -63,7 +64,7 @@ private class ShadowCache {
     }
 }
 
-/** The two glows behind lit text: a wide one in the accent and a tight, brighter one. */
+/** Draws the wide accent glow and tighter bright core glow behind active lyric text. */
 internal class GlowLayers {
     private val outer = ShadowCache()
     private val inner = ShadowCache()
@@ -109,7 +110,7 @@ internal const val BLOOM_BOUNDS_PAD_MULTIPLIER = 1.25f
 internal val OuterGlowBlur = 18.dp
 internal val InnerGlowBlur = 5.dp
 
-/** How far past its text a line's glow draws at most: its layer, and the rise of a sung word. */
+/** Maximum distance a line's glow extends past its text bounds, including word rise. */
 internal val GlowReach
     get() = OuterGlowBlur * BLOOM_BOUNDS_PAD_MULTIPLIER + WordRise
 

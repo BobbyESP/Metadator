@@ -42,8 +42,8 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 
 /**
- * Files in memory, read and written like TagLib does: a write replaces the whole property map, and
- * a key the format does not support is silently dropped.
+ * In-memory files mirroring TagLib semantics, where each write replaces the full property map and
+ * keys unsupported by the format are silently dropped.
  */
 class FakeTagFiles(
     initial: Map<ContentRef, TagSnapshot> = emptyMap(),

@@ -4,11 +4,11 @@
 package com.bobbyesp.metadator.core.model
 
 /**
- * Where an audio file is, as a `content://` URI string.
+ * Reference to an audio file stored as a `content://` URI string.
  *
- * Never a file path: since scoped storage a path is neither stable nor something the app may open,
- * and the same file can be reached through MediaStore or through a document another app handed
- * over. Never `android.net.Uri` either, so that domains stay plain Kotlin.
+ * Never holds a file path because scoped storage makes paths unstable and often unreadable, and a
+ * file may arrive through MediaStore or another app's document URI. Uses `String` instead of
+ * `android.net.Uri` so domain modules remain plain Kotlin.
  */
 @JvmInline
 value class ContentRef(val uri: String) {

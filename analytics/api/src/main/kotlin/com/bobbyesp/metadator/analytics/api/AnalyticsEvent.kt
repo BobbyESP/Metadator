@@ -21,7 +21,7 @@ sealed interface Param {
  * reports are aggregated and events cannot be joined afterwards. A number that is also wanted as a
  * distribution is sent twice, exact and as a range.
  *
- * Names and values are the history of the data: see `docs/analytics.md` before changing one.
+ * Names and values are historical; see `docs/analytics.md` before changing one.
  */
 sealed class AnalyticsEvent(val name: String, val params: List<Param>) {
 
@@ -39,7 +39,7 @@ sealed class AnalyticsEvent(val name: String, val params: List<Param>) {
     data class FirstSave(val kind: SaveKind) :
         AnalyticsEvent("first_save", listOf(text(KIND, kind)))
 
-    /** Something was written: one song in the editor, or every song a batch saved. */
+    /** Fired when tags are written for a song in the editor or all saved songs in a batch. */
     data class SaveComplete(val kind: SaveKind, val songs: Int) :
         AnalyticsEvent("save_complete", listOf(text(KIND, kind)) + songCount(songs))
 
@@ -274,7 +274,7 @@ sealed class AnalyticsEvent(val name: String, val params: List<Param>) {
             get() = Feature.Player
     }
 
-    /** A stretch of listening: how long music really played, and how many songs it went through. */
+    /** A listening session recording actual playback duration and how many songs played. */
     data class PlaybackSummary(val songs: Int, val duration: Duration) :
         AnalyticsEvent("playback_summary", songCount(songs) + time(duration))
 
@@ -299,7 +299,7 @@ sealed class UserProperty(val name: String, val value: String) {
 }
 
 private const val OUTCOME = "outcome"
-// Not "source": Google Analytics reads that as where the traffic comes from.
+// Avoid "source" because Google Analytics reserves it for traffic attribution.
 private const val SOURCE = "entry_point"
 private const val KIND = "kind"
 private const val FORMAT = "format"

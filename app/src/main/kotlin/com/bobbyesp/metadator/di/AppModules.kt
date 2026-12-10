@@ -117,10 +117,8 @@ private val appModule = module {
     viewModelOf(::ScreenReporter)
 }
 
-/*
- * Engines. Each contract is bound to its implementation here and nowhere else: swapping TagLib, the
- * library or a metadata source is a change to one line of this file.
- */
+// Binds every engine contract to its implementation in one place so swapping TagLib, the library,
+// or a metadata provider only changes this module.
 private val engineModule = module {
     single { MetadatorDatabase.build(androidContext()) }
     single<TagBackupStore> {

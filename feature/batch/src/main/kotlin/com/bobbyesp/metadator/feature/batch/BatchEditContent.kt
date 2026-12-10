@@ -60,7 +60,7 @@ import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CoverStack
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 
-/** How many songs the edit stage shows; the rest are in the review. */
+/** Number of songs previewed during editing; the full list appears on the review stage. */
 private const val SongsShown = 3
 
 @Composable
@@ -142,7 +142,7 @@ internal fun BatchEditContent(
     }
 }
 
-/** The covers, and what the selection holds: formats, albums. */
+/** Displays stacked artwork and summary chips for the current selection. */
 @Composable
 private fun BatchHeader(state: BatchState, coverSize: Dp, modifier: Modifier = Modifier) {
     val overview = state.overview
@@ -182,9 +182,7 @@ private const val MaxFormats = 3
 
 private val HeaderCoverSize = 200.dp
 
-/**
- * Smaller beside the fields, where the column is narrower and often short (a phone on its side).
- */
+/** Reduced cover size for the narrower side column in two-column layouts. */
 private val SideCoverSize = 160.dp
 
 @Composable
@@ -209,7 +207,9 @@ private fun UnreadableNotice(count: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** The first few songs, in the order they will be numbered, and a way to all of them. */
+/**
+ * Shows the first few target songs in numbering order, followed by a row to open the full review.
+ */
 private fun LazyListScope.songs(state: BatchState, onIntent: (BatchIntent) -> Unit) {
     item(key = "songs-header", contentType = "header-text") {
         SectionHeader(stringResource(R.string.batch_section_songs), Modifier.readableWidth())
@@ -265,7 +265,7 @@ private fun SongRow(file: BatchFile, index: Int, size: Int, modifier: Modifier =
 
 internal val SongArtSize = 44.dp
 
-/** Where the songs' covers stand, and what to do with them. */
+/** Shows the pending cover action and controls to replace, remove, or keep existing artwork. */
 @Composable
 private fun CoverSection(
     cover: ArtworkChange,
@@ -357,7 +357,9 @@ private fun CoverSection(
 
 private val CoverPreviewSize = 88.dp
 
-/** A tool: what it does while off, what it will do while on. */
+/**
+ * Row for a batch tool, showing its description when off or a summary of active settings when on.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ToolRow(
@@ -389,7 +391,6 @@ private fun ToolRow(
     }
 }
 
-/** A short note under a field group. */
 @Composable
 internal fun GroupNote(text: String, modifier: Modifier = Modifier) {
     Text(

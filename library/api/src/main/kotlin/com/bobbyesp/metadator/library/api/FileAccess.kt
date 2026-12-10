@@ -29,16 +29,16 @@ sealed interface OpenResult {
 /** An open file. Close it when done; the descriptors it hands out are the caller's to close. */
 interface OpenedAudioFile : AutoCloseable {
     /**
-     * A new descriptor for the same file, detached from this object: native code takes ownership
+     * Returns a duplicated file descriptor detached from this handle; native code takes ownership
      * and closes it.
      */
     fun detachDuplicateFd(): Int
 }
 
 /**
- * Getting the user's permission to change files the app did not create. The prompt depends on the
- * Android version: a runtime permission up to 9, a per-file prompt on 10, and one prompt for any
- * number of files from 11.
+ * Requests user permission to modify files this app did not create. Uses the storage runtime
+ * permission on Android 9 and below, per-file prompts on Android 10, and a single batch prompt on
+ * Android 11+.
  */
 interface WriteAccess {
     /** Whether [refs] can be written now, without asking. */
@@ -53,8 +53,8 @@ enum class AccessResult {
     Denied,
 
     /**
-     * The file was handed over read-only, and Android has no prompt that could change that: it is
-     * neither a MediaStore file nor one MediaStore knows.
+     * The file was provided read-only and cannot be upgraded because it is neither a MediaStore
+     * entry nor mapped to one.
      */
     ReadOnly,
 

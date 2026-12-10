@@ -61,7 +61,8 @@ enum class PictureType(val label: String) {
 
     companion object {
         /**
-         * Lenient: TagLib's spelling varies by format ("Front Cover", "front cover", "FrontCover").
+         * Parses [value] leniently because TagLib's spelling varies by format ("Front Cover",
+         * "front cover", "FrontCover").
          */
         fun parse(value: String?): PictureType {
             val wanted = value.orEmpty().filter { it.isLetter() }.lowercase()

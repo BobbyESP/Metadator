@@ -150,8 +150,8 @@ class TagLibTagFiles(
         }
 
     /**
-     * Native code throws whatever it likes; none of it may crash the app. That includes an
-     * OutOfMemoryError: one picture too large to allocate is that file's failure, not the app's.
+     * Converts any native or allocation failure (including [OutOfMemoryError] from an oversized
+     * picture) into a per-file error instead of crashing the app.
      */
     private inline fun <T> guarded(onError: (String) -> T, block: () -> T): T =
         try {

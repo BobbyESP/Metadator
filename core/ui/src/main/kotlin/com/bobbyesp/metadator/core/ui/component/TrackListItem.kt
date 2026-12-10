@@ -56,13 +56,13 @@ import com.bobbyesp.metadator.core.ui.R
 import com.bobbyesp.metadator.tags.api.isEditable
 
 /**
- * A song in a list. Tapping edits it, the play button plays it, a long press starts selecting. A
- * song missing essential tags says which under its name, so the library shows what to fix next. A
- * song in a format the app cannot edit says so instead, with the format.
+ * List row for a single track. Tapping opens the editor, the trailing button starts playback, and
+ * long-pressing enters selection mode. Displays missing essential tags or an uneditable-format note
+ * beneath the subtitle when applicable.
  *
- * @param isPlaybackRunning whether the playing song is actually sounding, not paused
- * @param showFileName the file name, extension included, as a line of its own: a song with no tags
- *   is titled after its file, and two of them can only be told apart by the name
+ * @param isPlaybackRunning Whether the playing track is actively playing rather than paused.
+ * @param showFileName Shows the file name with extension on its own line, helping distinguish
+ *   untagged files that share fallback titles.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -136,10 +136,8 @@ fun TrackListItem(
     }
 }
 
-/**
- * The cover, which becomes the row's checkbox while selecting: it rounds into a circle under a
- * check, so the thing the finger is on is the thing that answers.
- */
+// Morphs the cover into a circular check badge when selected so feedback stays under the user's
+// touch.
 @Composable
 private fun TrackArtwork(track: Track, selected: Boolean) {
     val motion = MaterialTheme.motionScheme
@@ -202,7 +200,7 @@ private fun TrackSubtitle(track: Track, showFileName: Boolean) {
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                // The extension is the end of the name, and the part worth seeing.
+                // Middle ellipsis keeps the file extension visible at the end.
                 overflow = TextOverflow.MiddleEllipsis,
             )
         }

@@ -22,8 +22,8 @@ data class FieldProposal(
 }
 
 /**
- * What [candidate] would set in a file whose tags are [current], field by field. Only fields the
- * candidate knows are proposed: a provider without a genre never proposes removing one.
+ * Builds field-by-field proposals comparing [candidate] against [current]. Only fields populated by
+ * the candidate are included, so a provider without a genre never proposes removing one.
  */
 fun proposalsFor(
     candidate: LookupCandidate,

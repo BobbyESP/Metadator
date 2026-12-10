@@ -4,14 +4,14 @@
 package com.bobbyesp.metadator.core.model
 
 /**
- * Keys for lazy list items, built from a namespace and the values that make an item what it is.
+ * Builds collision-free keys for lazy list items from a namespace and identifying values.
  *
- * Every part is escaped before the parts are joined, so two different lists of parts never give the
- * same key: an album "B" by "A:" stays apart from an album ":B" by "A". A key is a plain `String`
- * because a lazy list saves its keys in a `Bundle`.
+ * Each part is escaped before joining so different part tuples never collide (for example, album
+ * "B" by "A:" stays distinct from album ":B" by "A"). Returns a plain `String` because lazy lists
+ * save their keys in a `Bundle`.
  *
- * A key must come from the same values the item is told apart by elsewhere, such as the values a
- * list is grouped by: then two items share a key only when they are the same item.
+ * Pass the same values used to distinguish items elsewhere (such as grouping keys) so two items
+ * share a key only when they represent the same item.
  */
 object ItemKey {
     private const val SEPARATOR = ':'

@@ -37,7 +37,8 @@ data class ReportedBatch(
     companion object {
         fun tags(edit: BatchEdit, source: Source, songs: Int): ReportedBatch {
             val transforms = edit.transforms.filter { it.isValid }
-            // In the order the edit applies them: what is set later wins.
+            // Follow the same application order as BatchEdit so later steps overwrite earlier
+            // origins.
             val fields = buildMap {
                 edit.fileNamePattern?.placeholders?.forEach {
                     put(Field.ofKey(it.key), ValueOrigin.FileName)
@@ -96,14 +97,14 @@ class BatchReporter(
         return Run(batch)
     }
 
-    /** A batch on its way. It is tied to no screen, as the batch itself is not. */
+    /** Tracks an in-progress batch independently of any screen lifecycle. */
     inner class Run internal constructor(private val batch: ReportedBatch) {
         fun notAllowed() =
             report(BatchResult.AccessDenied, saved = 0, failed = 0, duration = Duration.ZERO)
 
         /**
-         * The songs start being written: the wait for the user's permission is not timed. Returns
-         * what to call when it ends.
+         * Starts timing when writes begin so waiting for user permission is excluded, and returns a
+         * callback to report completion.
          */
         fun writing(): (BatchProgress) -> Unit {
             val startedAt = time.markNow()
@@ -150,7 +151,7 @@ class BatchReporter(
     fun undone(kind: SaveKind, songs: Int, restored: Int) =
         analytics.log(AnalyticsEvent.BatchUndo(kind, songs, restored))
 
-    /** [search] as it was when it ended or was stopped, before giving up on what was left. */
+    /** Reports the final state of [search] when it completes or is stopped early. */
     fun lyricsSearched(search: LyricsSearchProgress, source: Source, duration: Duration) {
         val outcomes = search.entries.mapNotNull { it.outcome }
         analytics.log(

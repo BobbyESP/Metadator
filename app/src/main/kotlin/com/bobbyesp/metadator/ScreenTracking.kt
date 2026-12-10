@@ -42,7 +42,9 @@ internal class ScreenReporter(private val analytics: Analytics) : ViewModel() {
         analytics.log(AnalyticsEvent.ScreenView(screen))
     }
 
-    /** The app left the foreground: the screen it comes back to counts again. */
+    /**
+     * Clears the last screen when the app leaves the foreground so returning reports a new view.
+     */
     fun onLeft() {
         last = null
     }

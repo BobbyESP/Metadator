@@ -17,15 +17,15 @@ data class LrcLine(
 )
 
 /**
- * A word timed on its own: the characters from [start] until [end] of its line's text.
+ * A word with its own timestamp, covering characters `[start, end)` of its line's text.
  *
  * @param endMs when it ends, when the file says so; otherwise it lasts until the next word
  */
 data class LrcWord(val timeMs: Long, val endMs: Long?, val start: Int, val end: Int)
 
 /**
- * Reads and writes the LRC format: `[mm:ss.xx] text`, metadata tags ignored. Also its enhanced
- * form, where marks inside the line time each word: `[00:12.00]<00:12.00>Hello <00:12.50>world`.
+ * Reads and writes LRC lyrics (`[mm:ss.xx] text`, ignoring metadata tags), including enhanced LRC
+ * with inline word timestamps (`[00:12.00]<00:12.00>Hello <00:12.50>world`).
  */
 object Lrc {
     private val TIMESTAMP = Regex("""\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]""")
@@ -42,8 +42,8 @@ object Lrc {
                 val stamps = TIMESTAMP.findAll(line).toList()
                 if (stamps.isEmpty()) return@flatMap emptySequence()
                 val lyric = readWords(line.substring(stamps.last().range.last + 1))
-                // The word marks are times in the song, so they can only belong to one of the
-                // places a repeated line is sung at: a repeated line keeps its text alone.
+                // Word timestamps are absolute song times and only fit one occurrence, so drop
+                // them when a line repeats at multiple timestamps.
                 val shared = if (stamps.size > 1) LrcLine(0, lyric.text) else lyric
                 stamps.asSequence().map { shared.copy(timeMs = it.toMillis()) }
             }
@@ -66,9 +66,8 @@ object Lrc {
     }
 
     /**
-     * The text of a line with its word marks taken out, and the words they timed. A mark with
-     * nothing after it is not a word: it is where the word before it ends, and the last one where
-     * the line does.
+     * Strips inline word marks from a line and returns the timed words. A mark followed by nothing
+     * closes the preceding word rather than starting a new one, and a trailing mark ends the line.
      */
     private fun readWords(raw: String): LrcLine {
         val marks = WORD_MARK.findAll(raw).toList()
@@ -91,7 +90,7 @@ object Lrc {
                 }
                 if (index == marks.lastIndex) endMs = time
             } else {
-                // The range is the word alone: the space after it stays in the text, untimed.
+                // Exclude trailing whitespace from the word's range so spaces stay untimed.
                 val start = text.length + (piece.length - piece.trimStart().length)
                 words += LrcWord(time, null, start, text.length + piece.trimEnd().length)
             }

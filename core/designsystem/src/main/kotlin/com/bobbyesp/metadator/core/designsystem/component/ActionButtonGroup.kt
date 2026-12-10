@@ -35,10 +35,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 
 /**
- * One of the things an [ActionButtonGroup] does.
+ * Action displayed inside an [ActionButtonGroup].
  *
- * @param labeled whether it shows its label where there is room for it; one that does not is only
- *   ever its icon, and [label] is then what a screen reader says
+ * @param labeled Whether to show the text label when space permits. When `false`, the action always
+ *   renders as an icon button and [label] is used for accessibility.
  */
 @Immutable
 class GroupAction(
@@ -49,19 +49,19 @@ class GroupAction(
 )
 
 /**
- * What to do with everything a screen shows, as Material's expressive button group: one row of tall
- * buttons that fills the width, where the one being pressed grows and squeezes its neighbors.
+ * Full-width Material Expressive button group for header actions, where pressing a button expands
+ * it and squeezes its neighbors.
  *
- * The [primary] action is filled and always keeps its label. The [secondary] ones are tonal, and
- * fall back to their icon where the row is too narrow for every label: a label cut short says less
- * than an icon. Whether they fit is measured, not guessed from the width: it depends on the
- * language, the font size and how many buttons are icons. The labeled buttons share the row as
- * their labels do, so a longer label never gets cut while a shorter one has room to spare. For the
- * header of a collection; a screen whose actions float over a list uses [FloatingActionToolbar].
+ * [primary] is filled (when [prominent] is `true`) and always shows its label. [secondary] actions
+ * are tonal and collapse to icon buttons when the row is too narrow for every label to fit cleanly.
+ * Fit is measured from actual text widths rather than guessed from screen width because it depends
+ * on locale, font scale, and icon-only items. Labeled buttons share row width proportionally to
+ * their measured widths so long labels are not truncated while shorter ones have spare space.
+ * Screens with actions floating over a list should use [FloatingActionToolbar] instead.
  *
- * @param prominent whether the [primary] action is filled. Not where the screen's own main action
- *   is somewhere else, and this group is only the first thing to do with one part of it (the
- *   editor's cover, on a screen that saves from its toolbar).
+ * @param prominent Whether [primary] uses a filled style. Set to `false` when the screen's main
+ *   action lives elsewhere (for example, saving from a toolbar while this group acts only on cover
+ *   art).
  */
 @Composable
 fun ActionButtonGroup(
@@ -76,7 +76,8 @@ fun ActionButtonGroup(
         val spacing = ButtonGroupDefaults.HorizontalArrangement.spacing * (actions.size - 1)
         val roomForLabels = widths.sum() + spacing <= maxWidth
         ButtonGroup(
-            // Never shown at the widths the labels are dropped for, but the group asks for one.
+            // Required by ButtonGroup even though secondary labels collapse to icons before
+            // overflow occurs.
             overflowIndicator = { menuState ->
                 ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
             },
@@ -159,7 +160,7 @@ private fun LabeledAction(
     }
 }
 
-/** Square where the labeled buttons are round: told apart by shape, as an expressive group is. */
+// Square icon buttons contrast with rounded labeled buttons per Material Expressive button groups.
 @Composable
 private fun IconAction(
     action: GroupAction,
@@ -196,12 +197,12 @@ private fun MenuAction(action: GroupAction, menuState: ButtonGroupMenuState) {
     )
 }
 
-/** Material's medium button: tall enough to be the first thing on the screen under its title. */
+// Medium button height gives header actions prominence directly beneath the screen title.
 private val Height = ButtonDefaults.MediumContainerHeight
 
 /**
- * How wide each action is with nothing cut: with its label where it may show one, otherwise as its
- * icon. Text is measured once per label and font, not per frame.
+ * Uncropped widths for each action (with label when eligible, otherwise icon width), measured once
+ * per label and font configuration rather than every frame.
  */
 @Immutable
 private class NaturalWidths(val labeled: List<Dp>) {
@@ -228,7 +229,7 @@ private fun rememberNaturalWidths(actions: List<GroupAction>): NaturalWidths {
                 iconButton
             } else {
                 val text = measurer.measure(label, style, maxLines = 1, softWrap = false)
-                // A pixel of slack, so rounding never cuts the last letter.
+                // Add 1 px of slack so rounding never truncates the final glyph.
                 chrome + with(density) { (text.size.width + 1).toDp() }
             }
         }

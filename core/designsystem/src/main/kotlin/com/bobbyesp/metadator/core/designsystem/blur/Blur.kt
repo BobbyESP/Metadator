@@ -38,21 +38,21 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 
 /*
- * The app's blur, in four calls. Haze stays behind them: no other module names it.
+ * App-wide blur API backed by Haze, keeping Haze internal to this module.
  *
  *   val behind = rememberBlurSource()
- *   List(Modifier.blurSource(behind))                                  // what passes beneath
- *   Bar(Modifier.frosted(behind, containerColor = surfaceContainer))   // a surface over it
- *   Screen(Modifier.outOfFocus { radius })                             // content itself, blurred
+ *   List(Modifier.blurSource(behind))                                  // content passing beneath
+ *   Bar(Modifier.frosted(behind, containerColor = surfaceContainer))   // floating surface over it
+ *   Screen(Modifier.outOfFocus { radius })                             // content blurred in place
  *
- * Each follows LocalBlurLevel on its own, so a caller never checks the device. What a caller may
- * animate (a frosted surface's amount, a radius) is a lambda read while drawing: an animation then
- * redraws, and never recomposes.
+ * Each modifier follows LocalBlurLevel automatically so callers never inspect device state.
+ * Animated parameters (frost amount, blur radius) are lambdas read in the draw phase so animations
+ * redraw without recomposing.
  */
 
 /**
- * Content that a [frosted] surface or a [blurHalo] can blur, recorded with [blurSource]. One per
- * screen is enough: every surface over it shares it.
+ * Content recorded with [blurSource] so a [frosted] surface or [blurHalo] can blur it. One instance
+ * per screen is enough because every floating surface above it can share the same source.
  */
 @Stable class BlurSource internal constructor(internal val state: HazeState)
 
@@ -60,13 +60,14 @@ import dev.chrisbanes.haze.hazeSource
 @Composable fun rememberBlurSource(): BlurSource = remember { BlurSource(HazeState()) }
 
 /**
- * Records this content for the surfaces that float over it. Must not contain them.
+ * Records this content for floating surfaces above it. The recorded node must not contain those
+ * surfaces.
  *
- * At [BlurLevel.Off] it records nothing, and costs nothing: the surfaces draw their color alone.
- * Where two surfaces blur it (a bar and a halo), it renders once for both rather than once each.
+ * At [BlurLevel.Off] nothing is recorded and surfaces draw their container color alone. When
+ * multiple surfaces blur the same source (such as a bar and a halo), it renders once and is shared.
  *
- * @param zIndex Where it stacks among the other sources of [source]: a higher one is recorded over
- *   a lower one, as it is drawn over it.
+ * @param zIndex Stacking order among other sources sharing [source]. Higher values are recorded
+ *   above lower ones, matching draw order.
  */
 @Composable
 fun Modifier.blurSource(source: BlurSource, zIndex: Float = 0f): Modifier {
@@ -75,25 +76,24 @@ fun Modifier.blurSource(source: BlurSource, zIndex: Float = 0f): Modifier {
 }
 
 /**
- * Frosts this surface: what [source] records beneath it, blurred, under [containerColor] made
- * translucent. Pass the color role the surface would have as a solid one, so the frosted surface
- * keeps its place in the color scheme. The surface's own container must be transparent, and its
- * shadow gone: the frost is what sets it apart.
+ * Frosts this surface by blurring what [source] records beneath it under a translucent
+ * [containerColor]. Pass the color role the surface would use when solid so it preserves its place
+ * in the color scheme. The surface's own container must be transparent and have no shadow, since
+ * the frost provides visual separation.
  *
- * At [BlurLevel.Off] the surface is [containerColor], nearly opaque, as it would be without blur.
+ * At [BlurLevel.Off] this draws [containerColor] nearly opaque as a solid fallback.
  *
- * [HazeInput.Sources] rather than the window's backdrop, because it reaches across windows: a menu
- * is a popup of its own, and still frosts the list it opened over.
+ * Uses [HazeInput.Sources] instead of the window backdrop so blur works across windows (for
+ * example, a popup menu frosting the list it opened over).
  *
- * @param shape The surface's shape; the frost is clipped to it.
- * @param radius How far what is beneath is blurred. Fixed for the surface's life: a new radius
- *   builds the blur again.
- * @param containerOpacity How much of [containerColor] covers the blur, where the default (see
- *   [BlurDefaults.LightContainerOpacity]) hides too much of what is beneath for a surface that is
- *   meant to be seen through. Lower is more see-through; contrast of what is on it suffers.
- * @param amount How much of the frost shows, from 0 (none: what is beneath shows as it is) to 1.
- *   Read while drawing, so animate it freely: unlike the color or the radius, it changes nothing
- *   the blur has to be built again for.
+ * @param shape Shape the frost is clipped to.
+ * @param radius Blur radius for content beneath. Keep this fixed for the surface's lifetime because
+ *   changing it rebuilds the blur.
+ * @param containerOpacity Overrides the default tint opacity (see
+ *   [BlurDefaults.LightContainerOpacity]) when a surface needs to show more of what is beneath.
+ *   Lower values increase translucency at the expense of foreground contrast.
+ * @param amount Frost intensity from 0 (transparent, showing underlying content sharply) to 1. Read
+ *   during the draw phase so it can be animated without rebuilding the blur.
  */
 @Composable
 fun Modifier.frosted(
@@ -125,15 +125,16 @@ enum class ClearEdge {
 }
 
 /**
- * A frost that thins out toward [clearEdge] over its last [fade], blur and tint together, so what
- * scrolls under a bar goes out of focus gradually instead of being cut by the bar's edge.
+ * A frost effect whose blur and tint thin out toward [clearEdge] over the last [fade], letting
+ * scrolling content soften gradually under a bar instead of clipping sharply at its edge.
  *
- * Only where [BlurDefaults.isHaloAvailable]: from Android 13 Haze varies the radius in one pass,
- * and below it would draw a band of blur per step of the gradient. Elsewhere it draws nothing, and
- * what is beneath passes the edge as it did. It costs only while what is beneath moves: a still
- * list redraws nothing.
+ * Active only when [BlurDefaults.isHaloAvailable] is true, because Haze can vary blur radius in a
+ * single pass on Android 13+ whereas older versions would require multiple blur bands. Elsewhere
+ * this is a no-op. Static content redraws nothing; it only costs work while underlying content
+ * moves.
  *
- * @param amount How much of it shows, read while drawing: none where nothing is beneath to blur.
+ * @param amount Frost intensity read during the draw phase. Pass 0 when nothing lies beneath to
+ *   blur.
  */
 @Composable
 fun Modifier.fadingFrost(
@@ -192,7 +193,8 @@ private fun frostStyle(
         containerOpacity?.coerceIn(0f, 1f)
             ?: if (containerColor.luminance() >= 0.5f) BlurDefaults.LightContainerOpacity
             else BlurDefaults.DarkContainerOpacity
-    // Built once here, not in the block because Haze runs it on every frame the amount moves.
+    // Built once here instead of inside the style lambda, which Haze runs every frame while amount
+    // animates.
     val tint = listOf(HazeColorEffect.tint(containerColor.copy(alpha = opacity)))
     val fallback = HazeColorEffect.tint(containerColor.copy(alpha = BlurDefaults.FallbackOpacity))
     return HazeBlurStyle {
@@ -207,18 +209,17 @@ private fun frostStyle(
 }
 
 /**
- * Takes this content out of focus by [radius], read while drawing, so it can be animated without
- * recomposing. Whenever [radius] is zero or less—whether [bounded] is `true` or `false`—the blur
- * modifier is detached completely so the element incurs no offscreen `RenderEffect` graphics layer
- * overhead, preserves crisp subpixel text rendering, and avoids clipping outer glows (for example
- * on active lyric lines or while manually browsing).
+ * Blurs this content by [radius], read during the draw phase so animations redraw without
+ * recomposing. Whenever [radius] is zero or less (regardless of [bounded]), the blur modifier is
+ * detached completely so the element avoids offscreen `RenderEffect` layer overhead, preserves
+ * crisp subpixel text rendering, and does not clip outer glows (such as active lyric lines).
  *
- * For whole screens, pictures and individual defocused elements: only at [BlurLevel.Full]. Below
- * it, and below Android 12, the content stays sharp, so pair it with what sets the thing apart
- * without blur (a scrim, a solid surface, or stepped opacity).
+ * Intended for whole screens, images, and defocused elements, and active only at [BlurLevel.Full].
+ * Below that level—and below Android 12—content stays sharp, so pair it with a non-blur fallback
+ * such as a scrim, solid surface, or stepped opacity.
  *
- * @param bounded whether the blur stops at the edges of this element (`true` for whole screens or
- *   cards; `false` for text lines or glows whose blur should spill softly past their bounds)
+ * @param bounded Whether the blur stops at the element's edges (`true` for whole screens or cards;
+ *   `false` for text lines or glows whose blur should spill softly past their bounds).
  */
 @Composable
 fun Modifier.outOfFocus(bounded: Boolean = true, radius: () -> Dp): Modifier {

@@ -32,7 +32,7 @@ import com.bobbyesp.metadator.tags.api.TagField
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/** The editor's destination: beside the library on a wide window, on its own otherwise. */
+/** Registers the editor destination as a detail pane beside the library on wide screens. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
     entry<Editor>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
@@ -44,7 +44,10 @@ fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
     }
 }
 
-/** The editor for [uri], for any host: the main activity's stack or the external editor's. */
+/**
+ * Hosts the tag editor for [uri] inside either the main app navigation stack or the external editor
+ * activity.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
@@ -57,7 +60,7 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
     var showHistory by rememberSaveable(uri) { mutableStateOf(false) }
     val historySheet = rememberHistorySheetState()
 
-    // Loaded when shown, and again once the song is, if the history outlived the process.
+    // Load edit history when opened, and reload it once track loading finishes after process death.
     val canLoadHistory = state.loaded != null
     LaunchedEffect(showHistory, canLoadHistory) {
         when {
@@ -88,7 +91,8 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
     val showClose = !LocalPaneContext.current.isSolePane
     MetadatorAccentTheme(
         accent = accent,
-        // The song is held behind the loading screen for the moment its colors take to build.
+        // Keep the loading placeholder visible while the cover's dynamic color scheme finishes
+        // building.
         pending =
             if (state.status == EditorStatus.Ready) {
                 {

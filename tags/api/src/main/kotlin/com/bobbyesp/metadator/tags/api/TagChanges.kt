@@ -56,8 +56,8 @@ fun List<EmbeddedPicture>.applying(change: ArtworkChange): List<EmbeddedPicture>
     }
 
 /**
- * A file with a single untyped picture (MP4 has no types) treats it as its cover: otherwise
- * replacing the cover would add a second picture instead.
+ * Treats a single untyped picture (such as in MP4, which lacks picture types) as the front cover so
+ * replacing the cover does not append a second image.
  */
 private fun EmbeddedPicture.isFrontCover(all: List<EmbeddedPicture>): Boolean =
     type == PictureType.FrontCover || (all.size == 1 && type == PictureType.Other)
@@ -71,8 +71,8 @@ fun TagSnapshot.applying(changes: TagChanges): AppliedSnapshot =
     )
 
 /**
- * The changes that turn [original] into [edited]: only the keys whose values differ. Comparing
- * values, not "was the field focused", means typing a title and typing it back is no change.
+ * Returns only the keys whose values differ between [original] and [edited]. Comparing values
+ * instead of field-focus state ensures that editing a value back to its original produces no diff.
  */
 fun diff(original: TagMap, edited: TagMap): Map<String, List<String>> = buildMap {
     (original.keys + edited.keys).forEach { key ->

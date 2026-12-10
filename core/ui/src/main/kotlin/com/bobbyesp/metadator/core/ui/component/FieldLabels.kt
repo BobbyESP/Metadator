@@ -38,8 +38,8 @@ fun fieldLabel(key: String): String =
     }
 
 /**
- * Why a song needs attention, as a sentence: "Missing: album artist, year". Only the tags that make
- * it need it are named, in the order the editor has them. Null when none of them is missing.
+ * Formats a summary of missing essential tags (for example, "Missing: album artist, year") in
+ * editor order, or returns `null` when none are missing.
  */
 @Composable
 fun missingTagsText(missing: Set<TrackField>): String? {
@@ -54,7 +54,7 @@ fun missingTagsText(missing: Set<TrackField>): String? {
                         TrackField.AlbumArtist -> R.string.missing_album_artist
                         TrackField.Year -> R.string.missing_year
                         TrackField.TrackNumber -> R.string.missing_track_number
-                        // Never essential, so never asked for.
+                        // Filtered out above because these are never in TrackField.Essential.
                         TrackField.Title,
                         TrackField.Genre -> return@map ""
                     }

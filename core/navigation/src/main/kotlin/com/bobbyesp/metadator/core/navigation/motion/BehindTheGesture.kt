@@ -19,8 +19,8 @@ import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
 import kotlinx.coroutines.flow.collectLatest
 
 /**
- * Keeps the screen behind out of focus while a back gesture holds the one over it: most at the
- * start, when little of it shows, and sharp by the time the gesture has uncovered it.
+ * Blurs and dims the destination underneath during a predictive back gesture, starting defocused
+ * when little of it is visible and sharpening as the gesture uncovers it.
  */
 @Composable
 internal fun <T : Any> rememberBehindTheGestureNavEntryDecorator(): NavEntryDecorator<T> =
@@ -36,7 +36,8 @@ private fun BehindTheGesture(content: @Composable () -> Unit) {
     val refocus = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     LaunchedEffect(dispatcher, transition) {
         dispatcher?.transitionState?.collectLatest { gesture ->
-            // The screen a gesture is bringing back is the one still on its way in.
+            // Only defocus the underlying destination entering via PreEnter during an active
+            // gesture.
             if (gesture is InProgress && transition.currentState == EnterExitState.PreEnter) {
                 defocus.snapTo(MOST * (1f - gesture.latestEvent.progress))
             } else {

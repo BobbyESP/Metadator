@@ -177,10 +177,10 @@ class PlaybackService : MediaSessionService() {
         )
 
     /**
-     * A media button can start the service with nothing queued: from a notification that outlived
-     * the process, or from a headset up to Android 11. Nothing would play, so Media3 would never
-     * call `startForeground`, and the system crashes the app for that. Refused a session, Media3
-     * calls it itself and stops the service.
+     * Guards against a media button starting the service with an empty queue (for example, from a
+     * stale notification or a headset button on Android 11 and below). With nothing to play, Media3
+     * would never call `startForeground` and the system would crash the app; refusing the session
+     * makes Media3 post a temporary foreground notification and stop the service cleanly.
      */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         refusingSession =
@@ -231,8 +231,8 @@ private fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
             MediaCodecAudioRenderer(context, MediaCodecSelector.DEFAULT, handler, audioListener)
         )
     }
-    // Content URIs carry no extension, so a file is sniffed in this order: the one
-    // DefaultExtractorsFactory uses, strictest first.
+    // Content URIs carry no extension, so sniff files in DefaultExtractorsFactory order, strictest
+    // first.
     val extractors = ExtractorsFactory {
         val noSubtitles = SubtitleParser.Factory.UNSUPPORTED
         arrayOf(

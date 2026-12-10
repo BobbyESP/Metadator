@@ -21,22 +21,21 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 
 /**
- * Material's expressive shapes, beyond the corner scale, on Compose's own `PolygonShape`.
+ * Material Expressive polygon shapes built on Compose's `PolygonShape`.
  *
- * They mark what stands alone: a solid fill (a swatch, the shape behind an empty state's icon) or
- * one prominent picture (an artist on their own page). They stay out of:
- * - rows and cells of a scrolling list: a polygon is clipped as a path, frame after frame, and
- *   below Android 13 a clipped path has no antialiasing;
- * - covers: a polygon hides part of the artwork, which is what the app is about;
- * - buttons, fields, chips and menus: Material already gives them their shapes, and they are told
- *   apart by them.
+ * Reserve these for standalone surfaces—a solid fill (such as a color swatch or empty-state badge)
+ * or a single prominent photo (such as an artist header). Avoid using them on:
+ * - Scrolling list rows or cells, because clipping a polygon path every frame is expensive and
+ *   lacks antialiasing below Android 13.
+ * - Album covers, because non-rectangular clips crop the artwork itself.
+ * - Buttons, text fields, chips, and menus, which rely on Material's standard shape semantics.
  */
 object ExpressiveShapes {
 
     /**
-     * Material's cookie: a circle with [lobes] soft bumps around it, the same as
-     * `MaterialShapes.Cookie9Sided` and `Cookie12Sided`. A new instance each call, since a shape
-     * that morphs needs one of its own.
+     * Creates a Material cookie polygon with [lobes] rounded bumps, matching
+     * `MaterialShapes.Cookie9Sided` and `Cookie12Sided`. Returns a fresh instance per call because
+     * morphing shapes require dedicated instances.
      */
     fun cookie(lobes: Int): PolygonShape =
         PolygonShape.star(
@@ -47,16 +46,16 @@ object ExpressiveShapes {
             .apply { transform { rotate(-90f) } }
 
     /**
-     * Whether a picture can be clipped to a polygon here with smooth edges: from Android 13. A
-     * color filled in one is smooth everywhere.
+     * Whether clipped polygon images render with antialiased edges on this device (Android 13+).
+     * Solid fills render smoothly on all API levels.
      */
     val isPictureClipSmooth: Boolean
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
 }
 
 /**
- * A polygon shape on its way to another, at [progress]: a [MorphPolygonShape]. Filled with
- * `background`, it follows the progress on its own. To clip to it, use [clipMorphing].
+ * [MorphPolygonShape] wrapper interpolating between two polygons at [progress]. Solid backgrounds
+ * follow [progress] automatically; to clip content to a morphing outline, use [clipMorphing].
  */
 @Stable
 class MorphingShape
@@ -68,7 +67,7 @@ internal constructor(start: PolygonShape, end: PolygonShape, internal val progre
         morph.createOutline(size, layoutDirection, density)
 }
 
-/** A [MorphingShape] from [start] to [end] at [progress], read while drawing. */
+/** Remembers a [MorphingShape] from [start] to [end] with [progress] read in the draw phase. */
 @Composable
 fun rememberMorphingShape(
     start: PolygonShape,
@@ -77,8 +76,8 @@ fun rememberMorphingShape(
 ): MorphingShape = remember(start, end) { MorphingShape(start, end, progress) }
 
 /**
- * [end], grown out of [start] as it first shows, with the theme's spatial motion, then still: it
- * costs nothing once it has settled.
+ * Morphs from [start] to [end] once on entrance using the theme's spatial motion, then stops so it
+ * incurs no ongoing draw cost once settled.
  */
 @Composable
 fun rememberEntranceMorph(start: PolygonShape, end: PolygonShape): MorphingShape {
@@ -89,17 +88,17 @@ fun rememberEntranceMorph(start: PolygonShape, end: PolygonShape): MorphingShape
 }
 
 /**
- * Clips this content to [shape] as it morphs. `Modifier.clip` keeps the outline it built while the
- * size stays the same, so a picture stays cut to wherever the morph was on its first frames. This
- * layer reads the progress, and builds the outline again on each frame it moves: none once it
- * rests.
+ * Clips content to a morphing [shape]. Plain `Modifier.clip` caches its outline while the layout
+ * size stays constant, freezing the clip on the first frame. This layer reads
+ * [MorphingShape.progress] during draw and rebuilds the outline only while the morph is in motion.
  */
 fun Modifier.clipMorphing(shape: MorphingShape): Modifier = graphicsLayer {
     this.shape = MorphFrame(shape, shape.progress())
     clip = true
 }
 
-/** [shape] at [at]: a new frame is a new shape to the layer, which then asks for its outline. */
+// Wraps shape and progress as a data class so graphicsLayer sees a new Shape each frame and
+// rebuilds its outline.
 private data class MorphFrame(val shape: Shape, val at: Float) : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
         shape.createOutline(size, layoutDirection, density)

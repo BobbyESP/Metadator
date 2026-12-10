@@ -20,16 +20,14 @@ import com.bobbyesp.metadator.core.ui.component.rememberArtworkWash
 import com.bobbyesp.metadator.feature.player.components.artworkCacheKey
 
 /**
- * What the full player is drawn on, in every layout: the cover's colors flowing slowly into each
- * other under a veil of the surface color, which keeps the lyrics readable. A new song's colors
- * blend into the old ones in place.
+ * Draws the full player's animated backdrop using colors sampled from the track cover under a
+ * surface veil that keeps lyrics readable, blending smoothly between tracks.
  *
- * Android 13 and later draw it in one shader pass; earlier versions, and previews, with large
- * radial gradients. Neither has an edge, so the growing sheet never shows where it cuts it.
+ * Uses a single shader pass on Android 13+ and large radial gradients on earlier versions and in
+ * previews. Neither approach has hard edges, so the expanding sheet never clips a visible seam.
  *
- * @param isPlaying whether the colors flow; pausing brings them slowly to rest
- * @param immersive whether the controls are hidden, which thins the veil a little so the colors
- *   carry more of the screen
+ * @param isPlaying whether the colors drift; pausing eases them to a stop
+ * @param immersive whether controls are hidden, thinning the veil so the backdrop stands out more
  */
 @Composable
 internal fun PlayerBackdrop(
@@ -92,7 +90,7 @@ internal fun PlayerBackdrop(
     }
 }
 
-/** The four colors on their way to the song's, read while drawing. */
+/** Animated backdrop colors read during the draw phase. */
 internal class AnimatedBackdropPalette(
     val c0: State<Color>,
     val c1: State<Color>,

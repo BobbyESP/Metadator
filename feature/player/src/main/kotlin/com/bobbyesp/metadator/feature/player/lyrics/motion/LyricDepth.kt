@@ -4,10 +4,10 @@
 package com.bobbyesp.metadator.feature.player.lyrics.motion
 
 /**
- * How out of focus, in dp, a line [signedDistance] rows from the one being sung is: negative above
- * it, positive below. Lines already sung blur sooner than the ones to come, which keeps the eye
- * reading down, and [edgeFactor] (0 to 1) adds more near the top and bottom of the pane. While the
- * user scrolls by hand every line is sharp, to be read.
+ * Returns the blur radius in dp for a line [signedDistance] rows from the active line (negative
+ * above, positive below). Past lines blur sooner than upcoming ones to guide the eye downward, and
+ * [edgeFactor] (0 to 1) adds extra optical blur near the viewport edges. While the user scrolls
+ * manually, every line stays sharp.
  */
 internal fun lyricBlurDp(signedDistance: Int, following: Boolean, edgeFactor: Float = 0f): Float {
     if (!following || signedDistance == 0) return 0f

@@ -35,8 +35,8 @@ allprojects {
 }
 
 /**
- * The app's version. The code packs the stage in, so an alpha, a beta and the release of one
- * version are ordered: MMMmmPPsBB (major, minor, patch, stage 0-3, build).
+ * The app's version. The version code uses the layout `MMMmmPPsBB` (major, minor, patch, stage 0-3,
+ * build) so alpha, beta, release candidate, and stable builds sort in order.
  */
 sealed class Version(val major: Int, val minor: Int, val patch: Int, val build: Int) {
     abstract val stageCode: Int

@@ -43,15 +43,15 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Where the screen is: each stage hands over to the next, and only writing touches a file. */
+/** Sequential stages of the batch lyrics workflow; only [Saving] modifies files on disk. */
 enum class LyricsStage {
     Loading,
 
-    /** Nothing has been asked yet: the user sees what will be sent, and chooses. */
+    /** Initial stage where the user reviews privacy details and chooses which songs to look up. */
     Setup,
     Searching,
 
-    /** Every answer is in, and nothing is written until the user says so. */
+    /** Search finished or stopped; the user reviews found lyrics before anything is written. */
     Review,
     Saving,
     Done,
@@ -67,8 +67,8 @@ data class LyricsBatchState(
     val colorFromCover: Boolean = true,
     val scope: LyricsScope = LyricsScope.WithoutLyrics,
     /**
-     * Whether plain lyrics may replace synced ones, when every song is looked up: off, a synced
-     * song keeps its lyrics.
+     * Whether plain results may overwrite existing synced lyrics when searching all songs. When
+     * false, existing synced lyrics are preserved.
      */
     val replaceSynced: Boolean = false,
     val search: LyricsSearchProgress = LyricsSearchProgress(emptyList()),
@@ -76,24 +76,24 @@ data class LyricsBatchState(
     val chosen: Set<Int> = emptySet(),
     val saving: BatchProgress? = null,
 ) {
-    /** What the search will ask about, given [scope]. Worked out once per state. */
+    /** Planned lookup entries for the current [scope], computed lazily once per state. */
     val plan: LyricsSearchProgress by lazy { LyricsSearchProgress.plan(targets, scope) }
 
     val canSave: Boolean
         get() = stage == LyricsStage.Review && chosen.isNotEmpty()
 
-    /** Lyrics found and not written yet: what leaving the screen would throw away. */
+    /** True when found lyrics have not been written yet and leaving would discard them. */
     val hasUnsavedFindings: Boolean
         get() =
             (stage == LyricsStage.Searching || stage == LyricsStage.Review) && search.foundCount > 0
 }
 
-/** What the selection holds, for the header: its covers and the lyrics the songs have now. */
+/** Header summary of the selection's artwork and existing lyrics coverage. */
 data class LyricsOverview(
     val albums: Int = 0,
     val artists: Int = 0,
     val covers: List<String> = emptyList(),
-    /** The cover whose color the screen takes: only a selection of one album has one. */
+    /** Cover URI used for dynamic accent theming, set only when all songs share one album. */
     val accentCover: String? = null,
     val synced: Int = 0,
     val plain: Int = 0,
@@ -172,18 +172,18 @@ class LyricsBatchViewModel(
     private var searching: Job? = null
     private var searchStartedAt = TimeSource.Monotonic.markNow()
 
-    /** Waiting for the write permission: a second tap must not ask again. */
+    /** In-flight write-permission request, preventing duplicate prompts on repeated taps. */
     private var saveRequest: Job? = null
 
     /**
-     * Where this screen's search keeps what it found, named in the saved state so that the screen
-     * finds it again after the process was stopped.
+     * Session key persisted in [SavedStateHandle] so disk-backed search drafts survive process
+     * death.
      */
     private val session: String =
         savedState.get<String>(KEY_SESSION)
             ?: UUID.randomUUID().toString().also { savedState[KEY_SESSION] = it }
 
-    /** Records go to [drafts] one after the other, in the order they happened. */
+    /** Serializes writes to [drafts] so search answers and user toggles persist in order. */
     private val journal = Channel<suspend () -> Unit>(Channel.UNLIMITED)
 
     private val writing = AtomicBoolean(false)
@@ -265,7 +265,7 @@ class LyricsBatchViewModel(
         }
     }
 
-    /** The lyrics found for the song at [index], read from where the search kept them. */
+    /** Reads the stored lyrics draft for the song at [index] from disk. */
     suspend fun lyricsOf(index: Int): String? {
         val uri = currentState.search.entries.getOrNull(index)?.target?.item?.ref?.uri
         return uri?.let { drafts.lyrics(session, it) }
@@ -281,9 +281,8 @@ class LyricsBatchViewModel(
     }
 
     /**
-     * Reads the songs, then, if the process was stopped while this screen was open, picks up where
-     * it was: the search's answers and the user's choices come back from [drafts], and a search
-     * that was running goes on with the songs it had not answered yet.
+     * Loads track metadata and restores any interrupted session from [drafts], resuming an active
+     * search for unanswered songs or reopening review with saved choices.
      */
     private fun load() =
         launch(onError = { setStage(LyricsStage.Setup) }) {
@@ -309,8 +308,8 @@ class LyricsBatchViewModel(
                 setStage(LyricsStage.Searching)
                 search(currentState.search)
             } else {
-                // A write the process did not finish is reviewed again: what was written is in
-                // the history, and writing a song's lyrics a second time changes nothing.
+                // Reopen review if process death interrupted saving, because already-written songs
+                // are backed up in history and re-writing identical lyrics is idempotent.
                 setState { copy(search = progress.stopped(), chosen = chosen) }
                 setStage(LyricsStage.Review)
             }
@@ -346,7 +345,7 @@ class LyricsBatchViewModel(
         stopSearching()
     }
 
-    /** Whatever was not answered is given up on; what was found waits in the review. */
+    /** Marks unanswered songs as skipped and advances to review with all found lyrics selected. */
     private fun stopSearching() {
         if (currentState.stage != LyricsStage.Searching) return
         reporter.lyricsSearched(currentState.search, source, searchStartedAt.elapsedNow())
@@ -397,9 +396,8 @@ class LyricsBatchViewModel(
     }
 
     /**
-     * The screen is gone for good: not turned or stopped with the process, which do not clear it.
-     * What the search found is discarded then, or once the lyrics being written are, since they are
-     * read from it file by file.
+     * Discards disk-backed search drafts when the screen is permanently closed (not on rotation or
+     * process death), deferring cleanup if a background write is still reading from them.
      */
     override fun onCleared() {
         gone.set(true)

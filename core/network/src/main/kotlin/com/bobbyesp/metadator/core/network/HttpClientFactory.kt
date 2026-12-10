@@ -16,8 +16,8 @@ import kotlinx.serialization.json.Json
 
 object HttpClientFactory {
     /**
-     * Identifies the app to every service, as MusicBrainz requires: anonymous clients get throttled
-     * or blocked.
+     * Builds the User-Agent header required by services like MusicBrainz, which throttle or block
+     * anonymous clients.
      */
     fun userAgent(versionName: String) =
         "Metadator/$versionName ( https://github.com/BobbyESP/Metadator )"

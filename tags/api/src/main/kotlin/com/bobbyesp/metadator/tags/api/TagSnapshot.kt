@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.tags.api
 
-/** Everything that can be edited in a file at one moment: its tags and its pictures. */
+/** A file's editable tags and embedded pictures at a single point in time. */
 data class TagSnapshot(val tags: TagMap, val pictures: List<EmbeddedPicture>) {
     val frontCover: EmbeddedPicture?
         get() = pictures.firstOrNull { it.type == PictureType.FrontCover } ?: pictures.firstOrNull()

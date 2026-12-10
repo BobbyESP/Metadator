@@ -24,8 +24,8 @@ class FirebaseCrashContext private constructor(private val sdk: FirebaseCrashlyt
 
     companion object {
         /**
-         * [NoCrashContext] in a build without `google-services.json`. What the device fixes for the
-         * whole process is set here, once.
+         * Returns [NoCrashContext] in builds without `google-services.json`. Process-wide device
+         * properties are recorded once during creation.
          */
         fun create(context: Context): CrashContext {
             if (FirebaseApp.getApps(context).isEmpty()) return NoCrashContext

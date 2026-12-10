@@ -31,13 +31,13 @@ internal class PlaybackClock(initialMs: Long) {
 
     private var exactMs = initialMs.toDouble()
 
-    /** How far off the last report found the clock, still to be made up. */
+    /** Remaining offset between the local clock and the last player report. */
     private var driftMs = 0.0
 
     fun report(reportedMs: Long, running: Boolean) {
         val drift = reportedMs - exactMs
-        // A small difference is the clock and the player disagreeing, and is made up gradually,
-        // since jumping to it would make the lyrics tremble. A large one is a seek or another song.
+        // Blend small differences gradually so the lyrics do not jitter; snap immediately on large
+        // jumps caused by seeking or track changes.
         if (running && abs(drift) < SNAP_MS) {
             driftMs = drift
         } else {

@@ -11,8 +11,8 @@ import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.diff
 
 /**
- * The editor's working copy of a file's tags: what was read, and what the user has made of it. The
- * changes to save are always the difference between the two, never the whole form.
+ * Working copy of a file's tags in the editor, pairing the original snapshot with the user's edits
+ * so saves always write only the diff rather than the full form.
  */
 data class TagDraft(
     val original: TagSnapshot,

@@ -40,8 +40,8 @@ object Spacing {
 }
 
 /**
- * Shapes for items in a group, following Material's grouped lists: the group's outer corners are
- * rounded, and the corners where items meet are tight.
+ * Corner shapes for grouped items following Material's grouped list pattern, with rounded outer
+ * corners and tight inner corners where adjacent items meet.
  */
 object GroupShapes {
     private val top: RoundedCornerShape
@@ -84,13 +84,13 @@ object GroupShapes {
         }
 
     /**
-     * Like [itemShape], for a group laid out in rows and columns: each corner is rounded where it
-     * is an outer corner of the group, and tight where it meets another cell.
+     * Grid variant of [itemShape] where outer group corners are rounded and inner corners meeting
+     * neighboring cells stay tight.
      *
-     * @param first whether the cell is in the group's first row.
-     * @param last whether the cell is in the group's last row.
-     * @param start whether the cell is the first in its row.
-     * @param end whether the cell is the last in its row.
+     * @param first Whether the cell is in the group's first row.
+     * @param last Whether the cell is in the group's last row.
+     * @param start Whether the cell is first in its row.
+     * @param end Whether the cell is last in its row.
      */
     @Composable
     @ReadOnlyComposable
@@ -145,8 +145,8 @@ object GroupShapes {
         ListItemDefaults.shapes(shape = itemShape(index, count))
 
     /**
-     * [listItemShapes] for each of the four places an item can have, made once for a whole list: a
-     * long list's rows then share them rather than each making its own as it scrolls in.
+     * Prebuilds [listItemShapes] for all four group positions once per list so scrolling rows share
+     * them instead of allocating new shape objects as they enter composition.
      */
     @Composable
     fun listItemShapeSet(): ListItemShapeSet =
@@ -178,11 +178,11 @@ internal constructor(
 }
 
 /**
- * A corner [fraction] of the way from [from] to [to], resolved against the shape's real size, so
- * corners given as a percentage interpolate correctly too.
+ * Interpolates between [from] and [to] at [fraction] against the resolved shape size so percentage
+ * corners also interpolate accurately.
  *
- * A data class, so equal fractions give equal shapes: once the animation settles, recomposing the
- * caller (on every keystroke in a text field, say) does not hand it a "new" shape each time.
+ * Implemented as a data class so equal fractions yield equal shapes, preventing unnecessary shape
+ * invalidation when the caller recomposes (for example, on every keystroke in a text field).
  */
 private data class LerpCornerSize(
     private val from: CornerSize,
@@ -192,7 +192,7 @@ private data class LerpCornerSize(
     override fun toPx(shapeSize: Size, density: Density): Float {
         val start = from.toPx(shapeSize, density)
         val end = to.toPx(shapeSize, density)
-        // The spring overshoots, and a corner cannot be less than square.
+        // Clamp because the spatial spring can overshoot below zero.
         return (start + (end - start) * fraction).coerceAtLeast(0f)
     }
 }

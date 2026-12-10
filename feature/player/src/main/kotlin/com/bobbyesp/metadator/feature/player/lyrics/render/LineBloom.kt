@@ -17,8 +17,8 @@ internal class LineBloomCache {
 }
 
 /**
- * A line timed as a whole, in focus by [focus] from 0 to 1: lit and glowing all at once. The glow's
- * layer reaches past the line so its blur is not cut at the edges.
+ * Draws a whole-line synced lyric with intensity [focus] (0 to 1), lighting and glowing the entire
+ * line together in an expanded layer so the blur is not clipped at the edges.
  */
 internal fun DrawScope.drawLineBloom(
     layout: TextLayoutResult,

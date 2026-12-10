@@ -66,7 +66,7 @@ internal fun SyncedLyrics(
 ) {
     val slots = remember(lines) { buildLyricsTimeline(lines) }
     val clock = sharedClock ?: rememberPlaybackClock(playback, positionMs)
-    // Changes once per line, though the clock changes on every frame.
+    // Updates only when the active slot changes, even though the clock ticks every frame.
     val activeSlotIndex by
         remember(slots, clock) { derivedStateOf { slots.activeSlotIndexAt(clock.positionMs) } }
     val follow =
@@ -189,14 +189,16 @@ internal fun SyncedLyrics(
 }
 
 /**
- * Room above and below the lines, so that the line being sung can rest [RESTING_FRACTION] of the
- * way down, the first and the last included. It follows the list's height as the list is measured,
- * rather than once that height has been reported, so that the list starts with the line in its
- * place: a frame late, the line would start at the top and be put back, under anything travelling
- * to it.
+ * Adds vertical padding so the active line—including the first and last—can rest [RESTING_FRACTION]
+ * down the viewport. Reads the viewport height during measurement rather than after layout so the
+ * initial frame already places the active line in position instead of jumping a frame late under
+ * any shared element traveling to it.
  */
 private class RestingPadding(private val bottomClearance: Dp) : PaddingValues {
-    /** Written as the list is measured, just before it reads it; not state, so as not to loop. */
+    /**
+     * Updated during measurement before padding is read; intentionally plain state to avoid
+     * relayout loops.
+     */
     var viewportHeight: Dp = 0.dp
 
     override fun calculateTopPadding(): Dp = viewportHeight * RESTING_FRACTION

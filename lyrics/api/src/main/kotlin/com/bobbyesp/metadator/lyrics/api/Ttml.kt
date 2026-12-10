@@ -11,8 +11,8 @@ import org.w3c.dom.Node
 import org.xml.sax.InputSource
 
 /**
- * Reads lyrics written as TTML, the format that times every word or syllable: a `<p>` is a line and
- * a `<span>` with a `begin` is a word of it.
+ * Parses TTML lyrics where `<p>` elements represent lines and `<span>` elements with a `begin`
+ * attribute represent timed words or syllables.
  */
 object Ttml {
     private val DECIMAL = Regex("""\d+(?:\.\d+)?""")
@@ -34,8 +34,8 @@ object Ttml {
         .getOrNull()
 
     /**
-     * A time expression: clock time (`hh:mm:ss.fff`, `mm:ss.fff`) or an offset (`12.5s`, `300ms`,
-     * `2m`, `1h`, or bare seconds). Frames and ticks need the document's rates and are not read.
+     * Parses a TTML clock time (`hh:mm:ss.fff`, `mm:ss.fff`) or offset (`12.5s`, `300ms`, `2m`,
+     * `1h`, or bare seconds). Frames and ticks require document rates and are unsupported.
      */
     internal fun parseTime(value: String): Long? {
         val trimmed = value.trim()
@@ -64,9 +64,10 @@ object Ttml {
     private fun number(text: String): Double? = text.takeIf { DECIMAL.matches(it) }?.toDouble()
 
     /**
-     * A parser that reads the document and nothing else: a lyrics tag is text from anywhere, and a
-     * DTD or an external entity in it would have the parser open files or URLs. Each parser knows
-     * different features and throws on the ones it does not, Android's included.
+     * Builds an XML parser with DTDs and external entities disabled because lyrics tags come from
+     * untrusted files and could otherwise trigger XXE file or network access. Feature flags are
+     * applied best-effort since XML parser implementations (including Android's) throw on
+     * unsupported features.
      */
     private fun builder() =
         DocumentBuilderFactory.newInstance()
@@ -81,7 +82,7 @@ object Ttml {
                     .forEach { (feature, enabled) -> runCatching { setFeature(feature, enabled) } }
             }
             .newDocumentBuilder()
-            // Unreadable text is an answer here, not something to print.
+            // Suppress default stderr logging because malformed XML simply returns null.
             .apply { setErrorHandler(null) }
 
     private fun collectLines(element: Element, into: MutableList<LrcLine>) {
@@ -130,8 +131,8 @@ object Ttml {
         }
 
         /**
-         * Adds [raw] with its whitespace collapsed, as XML that was indented needs, and returns
-         * where its words went: start, and end exclusive. Null when it was only whitespace.
+         * Appends [raw] with XML whitespace collapsed and returns its `[start, end)` range in
+         * [text], or null if it contained only whitespace.
          */
         private fun append(raw: String): Pair<Int, Int>? {
             var piece = raw.replace(WHITESPACE, " ")

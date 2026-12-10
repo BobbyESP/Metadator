@@ -34,11 +34,11 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 
 /**
- * The song's title and, under it, who it is by, each on a line of its own. A title too long for its
- * line scrolls instead of wrapping, so the block keeps its height whatever the song.
+ * Shows the track title and artist on separate single lines, scrolling long titles with a marquee
+ * so the block keeps a constant height.
  *
- * Neither travels from the bar, where they are beside the cover: the growing cover would pass over
- * them on the way. They come with the rest of what only the full player has.
+ * Neither line is shared with the mini bar because the expanding cover crosses between their
+ * positions; instead, they transition with the rest of the full-player content.
  */
 @Composable
 internal fun TrackName(
@@ -151,8 +151,8 @@ internal fun TrackLine(
 }
 
 /**
- * How the song's name is set in the full player and in the bar: the same styles, at the size of the
- * bar's roles in the type scale there, so that the two read as the same name.
+ * Shared text styles for the full player and mini bar, reusing the same weights scaled to the bar's
+ * typography roles so the title and artist read as the same text in both states.
  */
 internal object TrackNameDefaults {
     /** No lighter than semibold, since the title is what the eye should land on. */
@@ -177,5 +177,5 @@ internal object TrackNameDefaults {
 
 internal val FullPresence = { 1f }
 
-/** How much later the second line of a pair starts than the first, going and coming. */
+/** Stagger delay before the second line of a pair begins animating. */
 private const val FOLLOW_MS = 140

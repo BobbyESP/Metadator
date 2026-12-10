@@ -44,19 +44,19 @@ enum class OverlayPreference {
 }
 
 /**
- * What an overlay destination is allowed to know about the container it landed in — told, not
- * measured. Reading the window for itself gets a different answer (the device's orientation, say)
- * that stops agreeing the moment the container is not the whole window.
+ * Layout information provided to an overlay destination about its container. Destinations read this
+ * instead of measuring the window directly because window metrics (such as device orientation) stop
+ * matching once the destination renders inside a dialog or sheet.
  */
 @Immutable
 class OverlayContext
 internal constructor(
-    /** Which container the destination got, so its body can suit it. */
+    /** Container type hosting the destination so its layout can adapt accordingly. */
     val presentation: OverlayPresentation,
 
     /**
-     * Whether the container is tall enough to stack content vertically. What matters is the height
-     * available, not which way the device is held — the two only agree on a phone.
+     * Whether the container is tall enough to stack header and body vertically. Determined from
+     * available height rather than orientation, which only align on phones.
      */
     val hasRoomToStack: Boolean,
 ) {
@@ -73,7 +73,7 @@ internal constructor(
         "OverlayContext(presentation=$presentation, hasRoomToStack=$hasRoomToStack)"
 }
 
-/** Defaults to what a composable rendered outside any overlay scene has: a full, tall window. */
+/** Defaults to a full, tall window context for composables rendered outside an overlay scene. */
 val LocalOverlayContext = staticCompositionLocalOf {
     OverlayContext(OverlayPresentation.Dialog, hasRoomToStack = true)
 }
@@ -95,9 +95,8 @@ class OverlaySceneStrategy<T : Any>(
         val last = entries.lastOrNull() ?: return null
         val preference = last.metadata[OverlayKey] ?: return null
 
-        // An overlay has to sit above something. A back stack whose only entry is an overlay has
-        // nothing to overlay, so it is left to the layout strategies to render as an ordinary
-        // destination — `overlaidEntries` may not be empty.
+        // An overlay needs an entry beneath it because `overlaidEntries` cannot be empty; if it is
+        // the sole entry on the stack, fall through to layout strategies to render it normally.
         val overlaid = entries.dropLast(1)
         if (overlaid.isEmpty()) return null
 
@@ -124,8 +123,8 @@ class OverlaySceneStrategy<T : Any>(
         ): Map<String, Any> = metadata { put(OverlayKey, preference) }
 
         /**
-         * Whether [top], the last of [stackSize] entries, is shown as an overlay: the answer
-         * [calculateScene] gives, for whoever draws what is behind it.
+         * Returns whether [top] in a stack of [stackSize] entries renders as an overlay, matching
+         * [calculateScene] for callers that style content behind overlays.
          */
         fun isShownAsOverlay(top: NavEntry<*>, stackSize: Int): Boolean =
             stackSize > 1 && top.metadata[OverlayKey] != null
@@ -135,10 +134,9 @@ class OverlaySceneStrategy<T : Any>(
 }
 
 /**
- * Two facts, not one written twice — and neither is the list-detail breakpoint. Room for one
- * centred dialog ([WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND]) is a different question from room
- * for a list beside a detail, which `calculatePaneScaffoldDirective` only grants at expanded.
- * Between them an overlay is a dialog over a single pane, deliberately.
+ * Window breakpoints for overlay presentation, deliberately separate from the list-detail
+ * breakpoint. Medium width ([WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND]) is wide enough for a
+ * centered dialog even when `calculatePaneScaffoldDirective` still shows a single pane beneath it.
  */
 private object OverlayBreakpoints {
 
@@ -178,9 +176,9 @@ private data class SheetScene<T : Any>(
     override val previousEntries: List<NavEntry<T>> = overlaidEntries
 
     /**
-     * Held so the sheet can be slid away before it leaves composition — see [onRemove]. Assigned
-     * from the composition because a `SheetState` must be remembered and a scene is built outside
-     * one; `lateinit` is what the platform's own `AnimatedBottomSheetSample` does here.
+     * Captured from composition so [onRemove] can slide the sheet away before exit. Assigned via
+     * `lateinit` because `SheetState` must be remembered in composition while scenes are built
+     * outside composition, matching `AnimatedBottomSheetSample`.
      */
     private lateinit var sheetState: SheetState
 
@@ -200,10 +198,9 @@ private data class SheetScene<T : Any>(
     }
 
     /**
-     * Slides the sheet away before it leaves composition; `NavDisplay` keeps a popped overlay
-     * composed until this returns. Without it only a drag animated, because that is
-     * `ModalBottomSheet` animating itself — a button or system back took it off screen in one
-     * frame. Guarded because a scene can be popped before it ever composed.
+     * Animates the sheet closed before leaving composition while `NavDisplay` keeps the popped
+     * overlay alive. Without this, button or system back removes the sheet in a single frame
+     * instead of animating like a drag. Guarded in case the scene is popped before composing.
      */
     override suspend fun onRemove() {
         if (::sheetState.isInitialized) sheetState.hide()
@@ -212,18 +209,16 @@ private data class SheetScene<T : Any>(
     private companion object {
 
         /**
-         * No half-open state: the sheet opens at the height of its content and back closes it.
-         * `ModalBottomSheet` otherwise treats back as "collapse, then dismiss", costing two presses
-         * to leave one destination — and the first hides content that did not fit collapsed anyway.
-         * An overlay is one entry, so back has one job.
+         * Omits the partially expanded state so the sheet opens to its content height and a single
+         * back press closes the destination rather than collapsing first.
          */
         val SheetHeights = setOf(SheetValue.Hidden, SheetValue.Expanded)
     }
 }
 
 /**
- * A destination shown as a dialog renders its own `AlertDialog`, which is already a window of its
- * own, so nothing is wrapped around it here: one dialog inside another would draw two scrims.
+ * Dialog destinations render their own `AlertDialog` window, so this scene provides
+ * [LocalOverlayContext] without wrapping another dialog that would draw a second scrim.
  */
 private data class DialogScene<T : Any>(
     val entry: NavEntry<T>,
@@ -243,8 +238,7 @@ private data class DialogScene<T : Any>(
 }
 
 /**
- * Keeps one destination's containers from being mistaken for each other — the whole context, not
- * just the container: `NavDisplay` keeps the first overlay scene it sees for a key, so a window
- * that changed shape mid-overlay would go on rendering what it was told before.
+ * Includes the full [OverlayContext] in the scene key because `NavDisplay` reuses the first overlay
+ * scene seen for a key, ensuring mid-overlay window resizes rebuild with updated context.
  */
 private data class OverlaySceneKey(val contentKey: Any, val overlayContext: OverlayContext)

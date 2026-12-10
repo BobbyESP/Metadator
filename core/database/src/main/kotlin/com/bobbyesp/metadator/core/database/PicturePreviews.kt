@@ -10,16 +10,15 @@ import java.io.File
 import kotlin.math.max
 
 /**
- * Small copies of the pictures a backup keeps, for its history to show. A preview is only ever
- * missing, never broken: one that cannot be made or read leaves its row without a cover, and the
- * rest of the history still loads.
+ * Downscaled copies of backed-up pictures shown in edit history. A preview is either valid or
+ * absent, so failures leave a single row without a cover instead of breaking the rest of history.
  */
 internal object PicturePreviews {
     /** Wide enough for a history row on the densest screens. */
     private const val MAX_SIDE = 320
     private const val QUALITY = 85
 
-    /** A cover with transparency keeps it: as a JPEG it would show on black. */
+    /** Preserves transparency using PNG because JPEG would render alpha against black. */
     private enum class Format(
         val suffix: String,
         val mimeType: String,
@@ -29,7 +28,7 @@ internal object PicturePreviews {
         Png(".preview.png", "image/png", Bitmap.CompressFormat.PNG),
     }
 
-    /** The preview of [source], made the first time it is asked for and kept next to it. */
+    /** Returns the preview for [source], generating and caching it beside [source] on first use. */
     fun of(source: File): EmbeddedPicture? =
         try {
             val kept =
@@ -52,14 +51,15 @@ internal object PicturePreviews {
         while (max(bounds.outWidth, bounds.outHeight) / (sample * 2) >= MAX_SIDE) sample *= 2
         val options = BitmapFactory.Options().apply { inSampleSize = sample }
         val bitmap = BitmapFactory.decodeFile(source.path, options) ?: return null
-        // Its own name, so two histories loading at once never write the same file.
+        // Write to a unique temp file so concurrent history loads never overwrite each other.
         val partial = File.createTempFile("${source.name}-preview-", ".partial", source.parentFile)
         try {
             val format = if (bitmap.hasAlpha()) Format.Png else Format.Jpeg
             val written =
                 partial.outputStream().use { bitmap.compress(format.compress, QUALITY, it) }
             val target = previewFile(source, format)
-            // Another load may have finished the same preview first: either copy will do.
+            // Another concurrent load may have already created the target preview, and either copy
+            // is fine.
             if (!written || !(partial.renameTo(target) || target.exists())) return null
             return target to format
         } finally {

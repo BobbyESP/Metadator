@@ -19,13 +19,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * Lets code without an activity show a system prompt and wait for the answer: the write-access
- * dialog, or a permission. Activities lend their launchers by calling [attach] in `onCreate`; the
- * most recently attached one on screen shows the prompt, so an editor opened from another app and
- * left in the background does not take it from the one in use.
+ * Allows non-activity code to launch system prompts (such as write-access dialogs or permission
+ * requests) and suspend for the result. Activities register their launchers via [attach] in
+ * `onCreate`, and the most recently attached visible activity hosts the prompt so a background
+ * external editor does not steal it from the active screen.
  *
- * A prompt survives the activity being recreated under it: the registry delivers the result to the
- * new activity's launcher, which completes the same pending request.
+ * Prompts survive activity recreation because the activity result registry delivers the answer to
+ * the recreated launcher, which completes the same pending request.
  */
 class ActivityResultHost {
     private class Launchers(

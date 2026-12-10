@@ -26,12 +26,12 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
 /**
- * Three bars that dance while a song plays and rest when it is paused: which row is the one you are
- * hearing, and whether you are hearing it, without reading anything.
+ * Three-bar equalizer indicator that animates while a track is playing and rests when paused,
+ * showing active playback at a glance.
  *
- * @param playing whether playback is active. When false, the bars settle to rest.
- * @param modifier the modifier to apply to the bars.
- * @param color the color of the bars. Defaults to [LocalContentColor].
+ * @param playing Whether playback is active; when `false`, the bars settle to rest.
+ * @param modifier Modifier applied to the indicator.
+ * @param color Bar color, defaulting to [LocalContentColor].
  */
 @Composable
 fun PlayingBars(
@@ -40,17 +40,15 @@ fun PlayingBars(
     color: Color = LocalContentColor.current,
 ) {
     val bars = remember { List(BarPeriods.size) { Animatable(RestingHeight) } }
-    // Effects spec: it never overshoots, so a settling bar never dips below its resting height.
+    // Use an effects spec so settling bars never overshoot below RestingHeight.
     val settleSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
 
-    // The bars animate only while playing. Once paused and settled, nothing runs and nothing
-    // redraws.
     LaunchedEffect(playing) {
         for (index in bars.indices) {
             val bar = bars[index]
             launch {
                 if (playing) {
-                    // Three periods with no common beat, so the bars never fall into step.
+                    // Distinct periods with no common beat keep the bars out of sync.
                     val dance = tween<Float>(BarPeriods[index], easing = FastOutSlowInEasing)
                     while (true) {
                         bar.animateTo(1f, dance)
@@ -65,11 +63,9 @@ fun PlayingBars(
 
     Spacer(
         modifier.size(20.dp).drawWithCache {
-            // Depends only on the size, so it is computed once, not on every frame.
             val barWidth = size.width / (BarPeriods.size * 2 - 1)
             val cornerRadius = CornerRadius(barWidth / 2)
-            // Heights are read only here, in the draw phase: they invalidate the drawing, never
-            // the composition.
+            // Read animated heights during the draw phase so frames redraw without recomposing.
             onDrawBehind {
                 for (index in bars.indices) {
                     val barHeight = size.height * bars[index].value

@@ -6,8 +6,8 @@ package com.bobbyesp.metadator.feature.player.lyrics.motion
 import androidx.compose.animation.core.spring
 
 /*
- * Springs of their own rather than the motion scheme's: a line coming into focus has to arrive on
- * the beat with a small bump, and one leaving must not bounce at all.
+ * Custom springs instead of the theme motion scheme because an entering lyric line needs a slight
+ * beat-synced overshoot, while an exiting line must settle without bouncing.
  */
 
 internal val LyricFocusEnterSpring = spring<Float>(dampingRatio = 0.74f, stiffness = 380f)

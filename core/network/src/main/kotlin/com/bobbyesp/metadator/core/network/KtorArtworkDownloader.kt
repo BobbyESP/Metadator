@@ -17,7 +17,8 @@ import kotlinx.io.readByteArray
 class KtorArtworkDownloader(private val client: HttpClient) : ArtworkDownloader {
     override suspend fun download(url: String): DownloadedImage? =
         networkCall(onError = { null }) {
-            // Streamed, so a body larger than any cover is refused before it is all in memory.
+            // Stream the response so oversized bodies are rejected before buffering fully in
+            // memory.
             client.prepareGet(url).execute { response ->
                 if (!response.status.isSuccess()) return@execute null
                 val length = response.contentLength()
@@ -34,12 +35,12 @@ class KtorArtworkDownloader(private val client: HttpClient) : ArtworkDownloader 
         }
 
     private companion object {
-        /** Covers above this are not covers. */
+        /** Rejects responses larger than 20 MB because real cover art will not exceed this. */
         const val MAX_BYTES = 20 * 1024 * 1024
     }
 }
 
-/** JPEG or PNG by their magic numbers, for servers that do not say. */
+/** Detects JPEG, PNG, or WebP from magic bytes when a server omits Content-Type. */
 fun sniffMimeType(bytes: ByteArray): String? =
     when {
         bytes.size >= 3 &&

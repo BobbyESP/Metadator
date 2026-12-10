@@ -23,13 +23,13 @@ import com.bobbyesp.metadator.feature.player.lyrics.PlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 
 /*
- * Opening the lyrics in the stacked player moves what both views show to where the other has it,
- * rather than fading one view into the other: the cover goes up into the bar, the play button down
- * into the floating controls, and the line being sung from the preview to its place in the list. Closing them brings everything back.
+ * Opening lyrics in the stacked player morphs shared pieces instead of crossfading whole views:
+ * the cover moves into the top header, the play button drops into the floating controls, and the
+ * active lyric line travels from the preview into the lyrics list. Closing reverses the motion.
  *
- * These are tied in the sheet's own `SharedTransitionScope`, under keys of their own. The sheet's
- * ties are only on the view at rest (see [sheetPiece]): one inside another that moves would be
- * drawn where it ends instead of on the way.
+ * All transitions share the sheet's `SharedTransitionScope` with dedicated keys. Sheet-level
+ * shared modifiers stay active only on the resting view (see [sheetPiece]) because nesting an
+ * active shared modifier inside a moving one snaps it straight to its destination.
  */
 
 internal enum class MorphPart {
@@ -39,7 +39,7 @@ internal enum class MorphPart {
 
 private data class MorphLine(val slotKey: String)
 
-/** One of the two views' side of the switch, in the sheet's scope. */
+/** One view's half of the stacked player-to-lyrics morph within the sheet's shared scope. */
 @Stable
 internal class LyricsMorph(
     val shared: SharedTransitionScope,
@@ -53,9 +53,9 @@ internal class LyricsMorph(
     val clock: PlaybackClock?,
 ) {
     /**
-     * The key of the line that travels while the views swap, and null at rest. It is the one being
-     * sung as the switch begins, kept for all of it: the next line, tied once the move is under
-     * way, would only appear where it lands.
+     * Key of the lyric line traveling during a view swap, or null at rest. Latched to the line
+     * active when the switch begins because binding a newly active line mid-transition would snap
+     * it to its destination.
      */
     val travellingLine: String?
         get() = travelling.value
@@ -68,9 +68,8 @@ internal class LyricsMorph(
 }
 
 /**
- * The cover and the play button: the same thing at another size, so only one is drawn. The cover,
- * the largest thing that moves, goes in a slight arc; the button, under the lyrics' line on its
- * way, straight.
+ * Shares the cover or play button between stacked views so only one instance draws. The cover
+ * travels along a slight arc, while the play button moves straight beneath the lyrics.
  */
 @Composable
 internal fun Modifier.morphElement(morph: LyricsMorph, part: MorphPart): Modifier =
@@ -83,10 +82,9 @@ internal fun Modifier.morphElement(morph: LyricsMorph, part: MorphPart): Modifie
     }
 
 /**
- * The line being sung, or the dots of a break, between the preview and the list. It is set
- * differently in each, so both are drawn, each scaled to the moving bounds, and the one arriving
- * takes over in the first moments, while the line has hardly moved: two sets of the same words seen
- * apart for longer read as a double image.
+ * Shares the active lyric line (or interlude dots) between the preview and the full lyrics list.
+ * Because the two views style the text differently, both scale to the animating bounds and swap
+ * opacity within [LINE_SWAP_MS] before they travel far enough to read as a double image.
  */
 @Composable
 internal fun Modifier.morphLine(morph: LyricsMorph, slot: LyricSlot, active: Boolean): Modifier {

@@ -51,7 +51,7 @@ import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-/** The library's destinations: the root list and the collections reached from it. */
+/** Registers the library root and collection detail destinations. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
     entry<Library>(
@@ -139,8 +139,8 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
 }
 
 /**
- * The color [uri]'s cover gives an album's or an artist's page, as the editor takes its song's.
- * Kept for the last pages opened, so going back to one shows it in its colors at once.
+ * Extracts and caches the cover accent color for an album or artist page so revisiting recent pages
+ * applies their theme immediately.
  */
 @Composable
 private fun rememberCoverAccent(uri: String?): Color? {
@@ -154,7 +154,7 @@ private fun rememberCoverAccent(uri: String?): Color? {
     return accent?.let { Color(it) }
 }
 
-/** An accent is an int: these cost nothing to keep. */
+/** Accent colors are single ints, so caching recent URIs has negligible memory cost. */
 private val CoverAccents = LruCache<String, Int>(32)
 
 internal val TrackCollection.type: CollectionType
@@ -166,8 +166,8 @@ internal val TrackCollection.type: CollectionType
         }
 
 /**
- * The system's file picker for one audio file. The grant is made persistable, so reopening the
- * editor after the app restarts can still read (and, if the provider allows, write) the file.
+ * Launches the system document picker for a single audio file and persists URI permissions so the
+ * editor can still read (and write, if allowed) the file after a process restart.
  */
 @Composable
 private fun rememberOpenFileLauncher(onPicked: (Uri) -> Unit) =
@@ -175,7 +175,8 @@ private fun rememberOpenFileLauncher(onPicked: (Uri) -> Unit) =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri == null) return@rememberLauncherForActivityResult
             val resolver = context.contentResolver
-            // Read and write when the provider grants both, read alone when it only grants that.
+            // Persist read and write access when both are granted, falling back to read-only
+            // access.
             runCatching {
                 resolver.takePersistableUriPermission(
                     uri,
@@ -194,7 +195,7 @@ private fun rememberOpenFileLauncher(onPicked: (Uri) -> Unit) =
         }
     }
 
-/** What a wide window shows beside the library while no song is open. */
+/** Placeholder shown in the detail pane on wide screens when no song is open. */
 @Composable
 private fun NoSongOpen() {
     Box(

@@ -20,7 +20,7 @@ enum class AudioFormat(
     Mp2("mp2", false, "mp2"),
     Aac("aac", false, "aac"),
 
-    /** AAC or ALAC: the extension does not say which. */
+    /** AAC or ALAC, which cannot be distinguished by extension alone. */
     Mp4("mp4", false, "m4a", "m4p", "m4r", "mp4"),
     Audiobook("m4b", false, "m4b"),
     Flac("flac", true, "flac"),

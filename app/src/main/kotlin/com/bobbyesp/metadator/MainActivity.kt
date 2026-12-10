@@ -33,7 +33,8 @@ class MainActivity : ComponentActivity() {
         splash.setKeepOnScreenCondition { !settingsLoaded.value }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        // Lends this activity's launchers for permission and write-access prompts.
+        // Register this activity so permission and write-access prompts can use its result
+        // launchers.
         resultHost.attach(this)
 
         setContent {

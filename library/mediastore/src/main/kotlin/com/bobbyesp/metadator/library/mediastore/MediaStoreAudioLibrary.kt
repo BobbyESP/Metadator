@@ -44,8 +44,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * The device's songs, from MediaStore. [query] says which audio counts as a song and can change
- * while the library is observed: the list follows it without waiting for MediaStore to change.
+ * Queries and observes the device's audio library through MediaStore. Changes to [query] re-emit
+ * immediately without waiting for a MediaStore update.
  */
 class MediaStoreAudioLibrary(
     private val context: Context,
@@ -62,7 +62,6 @@ class MediaStoreAudioLibrary(
     override fun observeFolders(): Flow<List<AudioFolder>> =
         whenChanged().map { query -> queryFolders(audioSelection(query)) }
 
-    /** The query again, each time it changes or MediaStore does. */
     @OptIn(FlowPreview::class)
     private fun whenChanged(): Flow<AudioQuery> =
         combine(
@@ -78,8 +77,8 @@ class MediaStoreAudioLibrary(
                         trySend(Unit)
                         awaitClose { resolver.unregisterContentObserver(observer) }
                     }
-                    // A save or a scan changes many rows at once: one query for the burst is
-                    // enough.
+                    // Debounce bursts from saves or media scans so multiple row updates trigger a
+                    // single query.
                     .debounce(DEBOUNCE_MS.milliseconds),
             ) { query, _ ->
                 query
@@ -116,8 +115,8 @@ class MediaStoreAudioLibrary(
     }
 
     /**
-     * Reads only what a count needs: the folder, and the name and MIME type that say whether the
-     * app can edit the file, by the same rule the song lists follow.
+     * Projects only the columns needed for folder counts (folder path, display name, and MIME type)
+     * and applies the same editability rule used by the track list.
      */
     private fun queryFolders(selection: String): List<AudioFolder> {
         val projection = buildList {
@@ -180,7 +179,8 @@ class MediaStoreAudioLibrary(
     private fun Cursor.toTrack(): Track {
         val id = long(MediaStore.Audio.Media._ID)!!
         val albumId = long(MediaStore.Audio.Media.ALBUM_ID) ?: 0
-        // MediaStore packs the disc into the thousands: 2005 is disc 2, track 5.
+        // MediaStore packs the disc number in the thousands place (for example, 2005 is disc 2,
+        // track 5).
         val packedTrack = int(MediaStore.Audio.Media.TRACK)
         val discColumn =
             string(MediaStore.Audio.Media.DISC_NUMBER)?.substringBefore('/')?.toIntOrNull()
@@ -237,7 +237,7 @@ class MediaStoreAudioLibrary(
         val AudioCollection: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         private val AlbumArtCollection: Uri = "content://media/external/audio/albumart".toUri()
 
-        /** The file path column: deprecated, and only read where nothing replaces it (API < 29). */
+        /** Deprecated file path column, read only on API < 29 where RELATIVE_PATH is absent. */
         internal const val DATA_COLUMN = "_data"
         private const val DEBOUNCE_MS = 300L
         private const val SCAN_TIMEOUT_MS = 30_000L
@@ -245,8 +245,8 @@ class MediaStoreAudioLibrary(
 }
 
 /**
- * The MediaStore id of [uri]: its own for a MediaStore URI, and the one of the same file for a
- * document another app handed over, when the system can tell (Android 10+).
+ * Resolves the MediaStore ID for [uri], either directly from a MediaStore URI or via
+ * `MediaStore.getMediaUri` on Android 10+ for document URIs handed over by other apps.
  */
 internal fun mediaIdOf(context: Context, uri: Uri): Long? {
     if (uri.authority == MediaStore.AUTHORITY) {

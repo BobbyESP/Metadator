@@ -4,8 +4,8 @@
 package com.bobbyesp.metadator.lyrics.api
 
 /**
- * The lyrics embedded in a song, ready to be shown while it plays: every line and word knows when
- * it starts and when it ends, whatever format they were written in.
+ * Parsed lyrics ready for playback display, with normalized start and end times for every line and
+ * word regardless of source format.
  */
 sealed interface SongLyrics {
     data class Synced(val lines: List<TimedLine>) : SongLyrics {
@@ -18,8 +18,8 @@ sealed interface SongLyrics {
 
     companion object {
         /**
-         * Reads what a lyrics tag holds: TTML, LRC (plain or enhanced) or just text. Null when
-         * there is nothing to show.
+         * Parses a lyrics tag as TTML, plain or enhanced LRC, or plain text. Returns null when
+         * [text] is blank.
          */
         fun parse(text: String): SongLyrics? {
             val trimmed = text.trim()
@@ -30,7 +30,7 @@ sealed interface SongLyrics {
                     Lrc.isSynced(trimmed) -> Lrc.parse(trimmed)
                     else -> emptyList()
                 }.toTimedLines()
-            // Text that could not be read as what it looks like is still better shown than not.
+            // Fall back to plain text if synced parsing yields no timed lines.
             return if (lines.isEmpty()) Plain(trimmed) else Synced(lines)
         }
     }
@@ -43,13 +43,13 @@ data class TimedLine(
     val words: List<TimedWord> = emptyList(),
 )
 
-/** A word of a [TimedLine]: the characters from [start] until [end] of its text. */
+/** A timed word covering characters `[start, end)` of its [TimedLine]. */
 data class TimedWord(val startMs: Long, val endMs: Long, val start: Int, val end: Int)
 
 /**
- * Gives every line and word an end: its own, or else where the next one starts. A line with no text
- * is not shown, but it still ends the one before it, which is how a file marks an instrumental
- * break.
+ * Assigns an end time to every line and word, falling back to the start of the next entry. Blank
+ * lines are omitted from the output, but their timestamps still close the preceding line to mark
+ * instrumental breaks.
  */
 internal fun List<LrcLine>.toTimedLines(): List<TimedLine> {
     val ordered = sortedBy { it.timeMs }

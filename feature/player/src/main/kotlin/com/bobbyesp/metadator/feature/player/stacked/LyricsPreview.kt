@@ -80,17 +80,19 @@ internal fun LyricsPreviewSlot(
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme
-    // The one before, for the preview to leave with.
+    // Retain the previous clock while the preview animates out.
     var lastClock by remember { mutableStateOf(clock) }
     SideEffect { if (clock != null) lastClock = clock }
     val shownClock = clock ?: lastClock
     AnimatedVisibility(
         visible = rememberHasSyncedLines(lyrics),
-        // Not clipped, since a line's glow reaches past its room.
+        // Do not clip the expand/shrink transition because a lyric line's glow extends past its
+        // bounds.
         enter = expandVertically(motion.defaultSpatialSpec(), clip = false),
         exit = shrinkVertically(motion.defaultSpatialSpec(), clip = false),
     ) {
-        // Not the transition's own fade, whose layer would cut the glow.
+        // Drive alpha through `dissolved` with extra room instead of a transition fade, whose layer
+        // would clip the glow.
         val presence =
             transition.animateFloat(
                 transitionSpec = {
@@ -165,7 +167,7 @@ internal fun LyricsPreview(
     ) {
         RolledIn(target = shown, modifier = Modifier.weight(1f), room = GlowReach) { slot ->
             val active = activeIndex >= 0
-            // A line of the song before is no longer among them as it leaves.
+            // An outgoing line from the previous track is no longer present in `slots`.
             val index = slots.indexOf(slot).coerceAtLeast(0)
             Box(Modifier.fitHeight(height).then(slotModifier(slot, slot.key == shown?.key))) {
                 when (slot) {

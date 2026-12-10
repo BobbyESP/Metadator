@@ -60,23 +60,22 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** A value and how many of the songs have it. */
+/** Distinct tag value paired with how many selected songs share it. */
 data class ValueCount(val values: List<String>, val songs: Int)
 
-/** What the selected files have in a field: one shared value, different ones, or nothing. */
+/** Aggregate state of a tag field across the selection, whether shared, mixed, or empty. */
 sealed interface CommonValue {
     data class Same(val values: List<String>) : CommonValue
 
-    /** [top] holds the most common values, [distinct] counts them all. */
+    /** [top] holds the most frequent values while [distinct] counts all unique non-empty values. */
     data class Mixed(val distinct: Int, val top: List<ValueCount>, val empty: Int) : CommonValue
 
     data object Empty : CommonValue
 }
 
 /**
- * A file of the batch. [tags] leaves out what the batch never edits nor shows and can be large
- * (lyrics, long blobs): a few thousand of them would sit in memory for nothing. The write reads the
- * whole file again, so nothing left out here is lost.
+ * Loaded file entry for the batch editor. [tags] omits lyrics and oversized values so large batches
+ * do not hold unused blobs in memory; saving rereads the full file so nothing is lost.
  */
 data class BatchFile(
     val item: BatchItem,
@@ -89,15 +88,15 @@ data class BatchFile(
         get() = item.ref.uri
 }
 
-/** The selection at a glance, for the header. */
+/** Header summary computed for the loaded batch selection. */
 data class BatchOverview(
     val albums: Int = 0,
     val artists: Int = 0,
-    /** Extension to songs, most common first. */
+    /** File extensions paired with song counts, ordered most common first. */
     val formats: List<Pair<String, Int>> = emptyList(),
-    /** A few distinct covers, one per album. */
+    /** Up to three distinct album covers representing the selection. */
     val covers: List<String> = emptyList(),
-    /** The cover to take the screen's color from: only when every song is of one album. */
+    /** Cover URI used for dynamic accent theming, populated only when all songs share one album. */
     val accentCover: String? = null,
 )
 
@@ -106,7 +105,7 @@ enum class BatchStage {
     Review,
 }
 
-/** The tools, each off while null. */
+/** Active batch tool configurations, where a null field disables that tool. */
 data class BatchTools(
     val numbering: TrackNumbering? = null,
     val disc: Position? = null,
@@ -120,7 +119,10 @@ data class BatchTools(
     val fileNamePattern: FileNamePattern?
         get() = FileNamePattern(pattern).takeIf { usePattern && it.isValid }
 
-    /** In the order they run: tidy, replace, copy, then case, so copied values get it too. */
+    /**
+     * Active transforms in execution order (clean up, find/replace, copy, then case) so copied
+     * values are also cased.
+     */
     val transforms: List<FieldTransform>
         get() = listOfNotNull(cleanUp, findReplace, copyField, changeCase)
 }
@@ -129,20 +131,20 @@ data class BatchState(
     val loading: Boolean = true,
     val read: Int = 0,
     val total: Int = 0,
-    /** Names of the files that could not be read, left out of the batch. */
+    /** Display names of unreadable files omitted from the batch. */
     val unreadable: List<String> = emptyList(),
     val files: List<BatchFile> = emptyList(),
     val overview: BatchOverview = BatchOverview(),
     val common: Map<String, CommonValue> = emptyMap(),
-    /** The fields the user set, and to what. Untouched fields keep each file's own value. */
+    /** Pending field overrides; omitted keys preserve each file's existing value. */
     val edits: Map<String, List<String>> = emptyMap(),
-    /** Keys outside the offered fields that the user added. */
+    /** User-added custom tag keys beyond the standard offered fields. */
     val customKeys: List<String> = emptyList(),
     val cover: ArtworkChange = ArtworkChange.Unchanged,
     val tools: BatchTools = BatchTools(),
-    /** Songs the user left out, by URI. */
+    /** URIs of songs excluded from the batch write. */
     val excluded: Set<String> = emptySet(),
-    /** The songs to write, in the order they are numbered. */
+    /** Included songs sorted in the order used for track numbering and writing. */
     val targets: List<BatchFile> = emptyList(),
     val summary: BatchSummary? = null,
     val stage: BatchStage = BatchStage.Edit,
@@ -166,7 +168,7 @@ data class BatchState(
     val canApply: Boolean
         get() = hasChanges && targets.isNotEmpty() && progress?.isRunning != true
 
-    /** Every key a field row shows, offered first. */
+    /** All displayed field keys, standard fields first followed by custom keys. */
     val fieldKeys: List<String>
         get() = BatchViewModel.FieldGroups.flatMap { it.fields }.map { it.key } + customKeys
 }
@@ -227,13 +229,13 @@ class BatchViewModel(
     private var summaryJob: Job? = null
 
     /**
-     * Names what this screen keeps outside the saved state (a picked cover) across process death.
+     * Stable session ID for cache files (such as a picked cover) that must survive process death.
      */
     private val session: String =
         savedState.get<String>(KEY_SESSION)
             ?: UUID.randomUUID().toString().also { savedState[KEY_SESSION] = it }
 
-    /** Where each song is in [refs], to keep the songs left out as numbers, not as URIs. */
+    /** Maps each song URI to its index in [refs] so excluded songs are saved as compact indices. */
     private val positions: Map<String, Int> by lazy {
         HashMap<String, Int>(refs.size * 2).also { map ->
             refs.forEachIndexed { index, uri -> map.putIfAbsent(uri, index) }
@@ -427,7 +429,7 @@ class BatchViewModel(
         )
     }
 
-    /** Recomputes the songs to write, in order, then what the edit does to them. */
+    /** Rebuilds the ordered target list and recomputes the change summary. */
     private fun retarget() {
         summaryJob?.cancel()
         summaryJob = viewModelScope.launch {
@@ -492,12 +494,9 @@ class BatchViewModel(
         }
     }
 
-    /*
-     * Everything set up survives process death, as the editor's changes do: the fields typed, the
-     * tools, the songs left out, the stage, and a picked cover. The cover is kept in a file, being
-     * too large for the saved state, and the songs left out as their place in the selection, which
-     * stays small for thousands of songs.
-     */
+    // Persist pending edits, tools, stage, exclusions, and cover across process death. Picked
+    // covers are stored on disk because they exceed Bundle limits, and exclusions are saved as
+    // indices into refs so large selections stay small.
 
     private fun persistPending() {
         val state = currentState
@@ -551,7 +550,7 @@ class BatchViewModel(
             launch {
                 val bytes = images.kept(session)
                 if (bytes == null) {
-                    // The system cleared the cache: there is nothing to restore it from.
+                    // Drop the pending cover flag if Android evicted the cached image file.
                     savedState[KEY_COVER] = null
                     return@launch
                 }
@@ -577,7 +576,10 @@ class BatchViewModel(
     companion object {
         data class FieldGroup(val title: Int, val fields: List<TagField>)
 
-        /** Only fields that make sense for many songs at once: no title, track or lyrics. */
+        /**
+         * Standard field groups suitable for multi-track editing, omitting per-track fields like
+         * title, track number, and lyrics.
+         */
         val FieldGroups =
             listOf(
                 FieldGroup(
@@ -605,7 +607,10 @@ class BatchViewModel(
                 FieldGroup(R.string.batch_group_more, listOf(TagField.Grouping, TagField.Comment)),
             )
 
-        /** What the text tools can work on: the offered fields, and titles. */
+        /**
+         * Fields available to text transformation tools, including titles alongside the offered
+         * groups.
+         */
         val ToolFields: List<TagField> = listOf(TagField.Title) + FieldGroups.flatMap { it.fields }
 
         private const val PARALLEL_READS = 4

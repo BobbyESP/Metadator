@@ -17,15 +17,15 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 
 /**
- * A floating toolbar for the actions a screen offers on its content, shown over its list:
- * Material's vibrant floating toolbar, with the screen's primary action as a button beside it.
+ * Material vibrant floating toolbar paired with a primary action button, floating over scrolling
+ * content.
  *
- * Instead of a shadow, the toolbar is lifted off the list by a blur halo, which the caller must
- * draw (`Modifier.blurHalo` with [FloatingActionToolbarDefaults.HaloShape]). Only the caller knows
- * what lies beneath the toolbar and whether it is inside an animation the halo must stay out of. On
- * devices that cannot draw the halo, the toolbar keeps Material's default shadows.
+ * On supported devices the toolbar is lifted by a blur halo instead of a shadow. Callers must apply
+ * `Modifier.blurHalo` with [FloatingActionToolbarDefaults.HaloShape] because only the caller owns
+ * the backdrop source and outer enter/exit animations. Falls back to Material's default shadows
+ * where halos are unavailable.
  *
- * @param primaryAction content of the primary action button, typically an icon.
+ * @param primaryAction Content of the primary action button, typically an icon.
  */
 @Composable
 fun FloatingActionToolbar(

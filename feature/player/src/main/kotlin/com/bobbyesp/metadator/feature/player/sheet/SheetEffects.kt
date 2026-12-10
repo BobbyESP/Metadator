@@ -45,9 +45,10 @@ internal fun rememberPlayerSheetState(): PlayerSheetState {
 }
 
 /**
- * What keeps the sheet in step with what is around it, none of which draws anything.
+ * Coordinates non-drawing side effects for the sheet, including back handling and expansion
+ * reporting.
  *
- * @param interceptBack whether Back has something to close inside the full player first
+ * @param interceptBack whether Back should close an inner view inside the full player first
  */
 @Composable
 internal fun SheetEffects(
@@ -97,9 +98,9 @@ private fun CollapseOnBack(
 }
 
 /**
- * The bounce. The transition stops dead at either end, so what the spring does past them is drawn
- * on the whole sheet: the screen swells a little past full, and the bar dips a little below its
- * place.
+ * Applies spring overshoot beyond the transition's clamped endpoints by slightly scaling the
+ * expanded screen up on positive overshoot and dipping the collapsed bar down on negative
+ * overshoot.
  */
 internal fun Modifier.bounce(sheet: PlayerSheetState): Modifier = graphicsLayer {
     val overshoot = sheet.overshoot

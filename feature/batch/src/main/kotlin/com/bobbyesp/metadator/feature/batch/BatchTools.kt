@@ -196,7 +196,9 @@ private val NumberingOrder.label: Int
 
 private val ToolKeys: List<String> = BatchViewModel.ToolFields.map { it.key }
 
-/** What a tool's sheet shows: its settings, or one of the lists its settings open. */
+/**
+ * Pages displayed inside the tool bottom sheet, switching between main settings and sub-pickers.
+ */
 private enum class ToolPage {
     Settings,
     Order,
@@ -206,9 +208,8 @@ private enum class ToolPage {
 }
 
 /**
- * A tool's settings, applied as they change: the preview at the bottom shows the first songs as
- * they would be written, with every other change made so far. A choice among many opens a list in
- * the same sheet, which slides in over the settings and back once something is picked.
+ * Bottom sheet for configuring a batch tool with live updates and a preview of the first songs.
+ * Multi-option pickers slide in as secondary pages within the same sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -348,10 +349,10 @@ private fun ToolSettings(
     }
 }
 
-/** Example text for the capitalizations, shown as each would leave it. */
+/** Sample phrase formatted with each [TextCase] option in the picker. */
 private const val CaseSample = "back in black"
 
-/** Settings that unfold under the switch that turns them on, and fold away with it. */
+/** Expands and collapses conditional settings beneath a toggle switch. */
 @Composable
 private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
@@ -364,7 +365,7 @@ private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Un
     }
 }
 
-/** Rows that belong together, a hairline apart, as the app's lists group them. */
+/** Stacks related rows with the design system's segmented gap. */
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
     Column(
@@ -373,7 +374,9 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
-/** The last value that was not null, so that settings folding away keep showing what they held. */
+/**
+ * Remembers the last non-null value so collapsing settings stay populated during exit animations.
+ */
 @Composable
 private fun <T : Any> rememberKept(value: T?, default: () -> T): T {
     val kept = remember { mutableStateOf(value ?: default()) }
@@ -382,8 +385,8 @@ private fun <T : Any> rememberKept(value: T?, default: () -> T): T {
 }
 
 /**
- * A transform's switch and its settings. Its settings are kept while it is off, so turning it back
- * on brings them back.
+ * Toggle and collapsible settings for a field transform, preserving the last configuration while
+ * turned off so re-enabling restores it.
  */
 @Composable
 private fun <T : FieldTransform> TransformTool(
@@ -539,7 +542,7 @@ private fun PatternTool(tools: BatchTools, set: (BatchTools) -> Unit) {
     }
 }
 
-/** Ready-made patterns, in a menu on the pattern field. */
+/** Trailing menu offering preset filename patterns. */
 @Composable
 private fun PatternExamples(onPick: (String) -> Unit) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -620,7 +623,7 @@ private fun FindReplaceSettings(
     }
 }
 
-/** Which fields a tool works on, as a row that opens the list of them. */
+/** Selector row summarizing the target fields for a transform and opening the field picker. */
 @Composable
 private fun FieldsSelector(
     keys: Set<String>,
@@ -647,7 +650,7 @@ private fun FieldsSelector(
     )
 }
 
-/** Copy a field: where from and where to, side by side, each opening the list of fields. */
+/** Side-by-side source and destination field pickers with a swap button between them. */
 @Composable
 private fun FromTo(
     from: String,
@@ -718,7 +721,10 @@ private fun FieldCell(
     }
 }
 
-/** A list opened from the settings: back to them with the arrow, the gesture, or a choice. */
+/**
+ * Secondary picker page inside the tool sheet for selecting ordering, copy endpoints, or target
+ * fields.
+ */
 @Composable
 private fun ToolPicker(
     page: ToolPage,
@@ -778,7 +784,8 @@ private fun ToolPicker(
                         onClick = {
                             val next =
                                 if (!choosingFrom) copy.copy(to = key)
-                                // Copying a field into itself does nothing: the other end moves.
+                                // Swap source and destination when the user picks the current
+                                // destination as the source.
                                 else if (key == copy.to) copy.copy(from = key, to = copy.from)
                                 else copy.copy(from = key)
                             set(tools.copy(copyField = next))
@@ -851,7 +858,7 @@ private fun BatchTools.withKeys(tool: BatchTool, keys: Set<String>): BatchTools 
         else -> this
     }
 
-/** The first songs as every change so far would leave them. */
+/** Previews how all active edits and tools affect the first few songs. */
 @Composable
 private fun ToolPreview(state: BatchState) {
     SectionHeader(stringResource(R.string.batch_preview))

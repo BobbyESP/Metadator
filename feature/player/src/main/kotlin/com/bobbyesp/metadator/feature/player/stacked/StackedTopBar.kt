@@ -64,7 +64,8 @@ internal fun StackedTopBar(
             ),
         title = {
             Box(contentAlignment = Alignment.CenterStart) {
-                // Back only once the cover has left the bar, which it would otherwise pass over.
+                // Show the title again only after the cover leaves the top bar so they do not
+                // overlap.
                 lyricsShown.AnimatedVisibility(
                     visible = { !it },
                     enter = fadeIn(morphSettledSpec()),

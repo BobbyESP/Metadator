@@ -57,9 +57,9 @@ import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.compose.koinInject
 
 /**
- * The app shell: one back stack, one display. Strategies decide the layout: overlays first, then
- * list-detail, which puts the editor beside the library on a wide window. The shell owns what
- * floats over every screen: the snackbar and the player, which is a bar that opens to full screen.
+ * Root app shell hosting a single back stack and navigation display. Scene strategies choose the
+ * layout, placing overlays first and then list-detail to show the editor beside the library on wide
+ * windows. The shell also owns the global snackbar and the expandable player sheet.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -82,7 +82,8 @@ fun MetadatorApp(onExit: () -> Unit) {
         }
     val snackbarHostState = LocalSnackbarHostState.current
 
-    // the player belongs to browsing. the editors have their own controls and need the room.
+    // Show the player only while browsing because editors have their own controls and need the
+    // room.
     val top = backStack.lastOrNull()
     val showPlayer = top == Library || top is Collection
     val playback = koinInject<PlayerController>().state.collectAsStateWithLifecycle()
@@ -98,7 +99,7 @@ fun MetadatorApp(onExit: () -> Unit) {
 
     TrackScreens {
         if (playerExpansion.fraction == 1f) Screen.Player
-        // On its way, so neither: a finger can still take it back to where it was.
+        // Report neither screen while the sheet is mid-drag because the user can still cancel it.
         else if (playerExpansion.fraction > 0f) null else backStack.lastOrNull()?.screen
     }
 
@@ -112,7 +113,8 @@ fun MetadatorApp(onExit: () -> Unit) {
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize()
-                    // Dimmed outside the scale, so that the edge it leaves is dimmed too.
+                    // Apply the scrim outside the scale transform so the exposed edges are dimmed
+                    // too.
                     .outOfFocus(behindPlayer, MaterialTheme.colorScheme.scrim)
                     .graphicsLayer {
                         val scale = 1f - behindPlayer() * RECEDE_BEHIND_PLAYER
@@ -124,8 +126,8 @@ fun MetadatorApp(onExit: () -> Unit) {
                     LocalBackdropSource provides backdrop,
                     LocalBottomControls provides bottomControls,
                 ) {
-                    // The window's color is recorded with the screens: where a pane leaves a gap,
-                    // whatever blurs this would otherwise show its own background color there.
+                    // Record the window background with the screens so blur layers do not expose
+                    // their own background color through pane gaps.
                     MetadatorNavDisplay(
                         backStack = backStack,
                         navigator = navigator,
@@ -155,15 +157,16 @@ fun MetadatorApp(onExit: () -> Unit) {
     }
 }
 
-/** How much smaller the screens get as the player opens over them, which sets them back. */
+/** Scale reduction applied to the screens behind the player as it expands. */
 private const val RECEDE_BEHIND_PLAYER = 0.06f
 
 /**
- * The window's own directive, but the scaffold does not move the focus to the pane it shows. It
- * would whenever the layout turns into list-detail, as on a rotation, and the first thing to take
- * it in the library is the search field: the keyboard came up over a library nobody was searching.
+ * Returns the window's pane directive with automatic focus disabled. Without this, entering
+ * list-detail mode (such as on rotation) moves focus to the library's search field and opens the
+ * keyboard unexpectedly.
  *
- * Built field by field: `copy` has no parameter for it, and sets it back to true.
+ * Constructed field by field because `copy` has no parameter for
+ * `shouldAutoFocusCurrentDestination` and resets it to true.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable

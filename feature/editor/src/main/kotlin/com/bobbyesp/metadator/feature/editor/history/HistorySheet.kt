@@ -82,8 +82,8 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 /**
- * "Edit history": the song's saves, newest first and by day, each with what it changed. Going back
- * to before one of them is asked for once more, since it rewrites the file.
+ * Bottom sheet listing a song's previous saves grouped by day, newest first, with expandable field
+ * diffs and a confirmation dialog before restoring because restoring rewrites the file.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,7 +113,7 @@ internal fun HistorySheet(
     }
 }
 
-/** Shown expanded or not at all: half a history says little. */
+/** Creates a sheet state that skips the half-expanded detent so history entries have full room. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun rememberHistorySheetState(): SheetState =
@@ -122,7 +122,7 @@ internal fun rememberHistorySheetState(): SheetState =
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
 
-/** What the list of one day is made of: a save, and under the open one, what it changed. */
+/** List item within a day's group, representing either a save row or its expanded diff panel. */
 private data class Segment(val entry: EditHistoryEntry, val isChanges: Boolean)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -214,7 +214,7 @@ private fun HistoryList(history: HistoryState?, onRestore: (EditHistoryEntry) ->
     }
 }
 
-/** Items come, go and move with the theme's motion, as one surface. */
+/** Applies the theme's expressive item enter, placement, and exit animations. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LazyItemScope.itemMotion(): Modifier {
@@ -245,7 +245,10 @@ private fun Header() {
     }
 }
 
-/** One save: the cover the song had before it, when, and which fields it touched. */
+/**
+ * Collapsible row summarizing a single backup with its prior artwork, timestamp, and changed
+ * fields.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun Version(
@@ -304,7 +307,7 @@ private fun Version(
     }
 }
 
-/** The fields a save changed, then how many more; short enough for one line of a list. */
+/** Formats a compact summary of modified fields, truncating extras into an overflow count. */
 @Composable
 private fun EditHistoryEntry.summary(): String {
     val labels =
@@ -325,8 +328,8 @@ private fun EditHistoryEntry.summary(): String {
 private const val SUMMARY_LABELS = 2
 
 /**
- * What the open save changed, field by field, and the way back to before it. Part of the save's
- * group, so it reads as the save opened up.
+ * Expanded detail panel listing each field change and a restore button, styled as part of the
+ * save's segmented group.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -376,7 +379,10 @@ private val CoverChange.label: Int
             CoverChange.Removed -> R.string.history_cover_removed
         }
 
-/** A field before and after the save, read out as one sentence: "Title, Halo, changed to …". */
+/**
+ * Displays a field's before and after values, merged for accessibility so screen readers read it as
+ * one phrase.
+ */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun FieldChangeRow(change: FieldChange, modifier: Modifier = Modifier) {

@@ -44,7 +44,7 @@ class SettingsViewModel(
             UserSettings(),
         )
 
-    /** The folders to leave out, or null until the first list arrives. */
+    /** Device audio folders with their exclusion state, or null while loading. */
     val folders: StateFlow<List<FolderEntry>?> =
         combine(
                 library.observeFolders().catch { emit(emptyList()) },
@@ -54,7 +54,7 @@ class SettingsViewModel(
             .flowOn(dispatchers.default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    /** Whether this build reports anything the user could turn off. */
+    /** Whether this build includes analytics that the user can opt out of. */
     val reportsUsage: Boolean = analytics.isAvailable
 
     val providers: List<ProviderInfo> =

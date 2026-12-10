@@ -7,8 +7,8 @@ import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagMap
 
 /**
- * A track or disc position and its total, as text: "A1" on a vinyl rip is a valid position, and
- * turning it into a number would lose it.
+ * Track or disc position and total kept as raw text so non-numeric values like `"A1"` on vinyl rips
+ * are preserved.
  */
 data class Position(val number: String = "", val total: String = "") {
     val isEmpty: Boolean

@@ -26,7 +26,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** A file in a batch: where it is, and what it is called (for patterns and the report). */
+/** A file in a batch, pairing its [ref] with its [displayName] for patterns and reporting. */
 data class BatchItem(val ref: ContentRef, val displayName: String) {
     val extension: String?
         get() = displayName.substringAfterLast('.', "").lowercase().ifEmpty { null }
@@ -39,7 +39,9 @@ data class BatchEdit(
     val artwork: ArtworkChange = ArtworkChange.Unchanged,
     /** Numbers the files in the order given. */
     val numbering: TrackNumbering? = null,
-    /** Reads fields from each file's name. Applied first: everything else sees its values. */
+    /**
+     * Extracts fields from each file's name first so later fields and transforms see those values.
+     */
     val fileNamePattern: FileNamePattern? = null,
     /** Applied in order after [fields], on each file's values at the moment it is written. */
     val transforms: List<FieldTransform> = emptyList(),
@@ -72,7 +74,7 @@ enum class NumberingOrder {
     Title,
 }
 
-/** [items] in the order [order] numbers them. Stable: ties keep their order. */
+/** Sorts [items] into the specified numbering [order], preserving original order for ties. */
 fun <T> numberingOrder(
     items: List<T>,
     order: NumberingOrder,
@@ -99,7 +101,7 @@ private fun positionNumber(tags: TagMap, field: TagField): Int =
     TrackPositions.read(tags, field).number.takeWhile { it.isDigit() }.toIntOrNull()
         ?: Int.MAX_VALUE
 
-/** Compares text the way people read numbers in it: "2 - x" before "10 - x". */
+/** Compares strings using natural numeric order so `"2 - x"` sorts before `"10 - x"`. */
 internal object NaturalOrder : Comparator<String> {
     private val CHUNK = Regex("\\d+|\\D+")
 
@@ -232,8 +234,8 @@ class BatchRunner(
         }
 
     /**
-     * For a batch whose changes are kept somewhere else until written: [prepare] loads what a file
-     * gets just before it is written, so the batch holds one file's at a time.
+     * Runs a batch whose changes are stored externally until needed. [prepare] loads data for one
+     * file right before writing so only a single file's payload is held in memory at a time.
      */
     fun <T> start(
         items: List<BatchItem>,
@@ -249,8 +251,8 @@ class BatchRunner(
                     items.forEachIndexed { index, item ->
                         if (!isActive) return@forEachIndexed
                         val prepared = prepare(index, item)
-                        // A file is written and backed up, or left alone: stopping waits for the
-                        // one in progress, and its result is recorded so that it can be undone.
+                        // Let the current file finish writing and backing up even if cancelled so
+                        // its result and backup are recorded for undo.
                         withContext(NonCancellable) {
                             val outcome =
                                 save(item.ref) { snapshot -> changesFor(prepared, snapshot) }

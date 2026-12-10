@@ -34,7 +34,7 @@ class WideGeometryTest {
     @Test
     fun `split, the cover takes what the name and the controls leave, centered`() {
         val placed = songColumnPlacement(metrics, ImmersiveLyricsInfo.Side, 0f, null, 0.5f)
-        // 1200 - 100 - 60 = 1040 tall, less 200 + 40 for the name and 300 + 40 for the controls.
+        // Available height is 1200 - 100 - 60 = 1040, minus 240 for the name and 340 for controls.
         assertEquals(460, placed.coverSide)
         assertEquals(170, placed.coverX)
         assertEquals(100, placed.coverY)
@@ -53,7 +53,7 @@ class WideGeometryTest {
     @Test
     fun `beside the lyrics, the cover grows into the middle as the rest goes`() {
         val placed = songColumnPlacement(metrics, ImmersiveLyricsInfo.Side, 1f, null, 0.5f)
-        // 1200 - 2 * 60 of breath, less the name and a gap.
+        // Capped by sideMaxWidth (720) since 1200 - 2 * 60 - 200 - 40 = 840 fits vertically.
         assertEquals(720, placed.coverSide)
         val group = placed.coverSide + 40 + 200
         assertEquals((1_200 - group) / 2, placed.coverY)
@@ -68,7 +68,7 @@ class WideGeometryTest {
         assertEquals(slot.thumbSize, placed.coverSide)
         assertEquals(slot.nameX, placed.textX)
         assertEquals(0.5f, placed.textScale)
-        // The name at half size, centered on the header's row.
+        // Scaled to half height (100 px), so the top sits 50 px above the header row center.
         assertEquals(slot.nameCenterY - 50, placed.textY)
     }
 

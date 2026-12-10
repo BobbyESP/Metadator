@@ -4,7 +4,7 @@ dependencies {
     api(project(":tags:api"))
     implementation(project(":library:api"))
     implementation(project(":core:common"))
-    // An implementation dependency: no TagLib type reaches any other module.
+    // Kept as an implementation dependency so no TagLib type leaks to other modules.
     implementation(libs.taglib)
     implementation(libs.kotlinx.coroutines.android)
 

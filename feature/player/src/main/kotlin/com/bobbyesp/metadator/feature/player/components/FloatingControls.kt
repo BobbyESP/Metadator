@@ -80,7 +80,8 @@ internal fun FloatingControls(
         PlayPauseButton(
             isPlaying = playback.isPlaying,
             onToggle = { if (interactive) player.togglePlayPause() },
-            // The tie first, since it is what sizes the button on the way here.
+            // Apply the shared-element modifier first so it controls the button's size while
+            // transitioning.
             modifier = playButtonModifier.size(PlayPauseButtonDefaults.CompactSize),
         )
         IconButton(

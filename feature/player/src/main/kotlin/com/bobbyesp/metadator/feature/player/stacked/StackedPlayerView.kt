@@ -65,7 +65,7 @@ internal fun StackedPlayerView(
         contentPadding =
             PaddingValues(
                 start = Spacing.extraLarge,
-                // Room for the cover's glow, which the list would cut.
+                // Reserve top padding so the LazyColumn viewport does not clip the cover's glow.
                 top = CoverGlowTop,
                 end = Spacing.extraLarge,
                 bottom = Spacing.huge + bottomPadding,
@@ -79,9 +79,9 @@ internal fun StackedPlayerView(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Spacing.large),
             ) {
-                // The moving size is passed on to the cover, which would otherwise keep its own and
-                // be
-                // drawn at it in a corner of the moving bounds.
+                // Propagate the animating shared-element bounds to the cover so it resizes
+                // continuously instead of staying at its resting size inside a corner of the
+                // bounds.
                 Box(
                     Modifier.morphElement(morph, MorphPart.Artwork),
                     propagateMinConstraints = true,
@@ -93,7 +93,8 @@ internal fun StackedPlayerView(
                             Modifier.sheetPiece(morph, artworkModifier, artworkStepBack),
                     )
                 }
-                // No spacing of its own, so that the preview's room goes with it.
+                // Group title and preview without extra spacing so the preview's top padding
+                // collapses with it.
                 Column {
                     TrackName(track = track)
                     LyricsPreviewSlot(

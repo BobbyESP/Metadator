@@ -7,8 +7,8 @@ import java.text.Normalizer
 import java.util.Locale
 
 /**
- * Lower case, without accents or punctuation, with single spaces: the form two titles are compared
- * in. "Beyoncé – Halo (Remastered)" and "beyonce halo remastered" are the same here.
+ * Returns a comparison form in lowercase with accents and punctuation removed and spaces collapsed,
+ * so `"Beyoncé – Halo (Remastered)"` matches `"beyonce halo remastered"`.
  */
 fun String.normalizedForComparison(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD)
@@ -19,8 +19,8 @@ fun String.normalizedForComparison(): String =
         .replace(WHITESPACE, " ")
 
 /**
- * What makes two names the same artist or album: trimmed, in one Unicode form and in lower case.
- * Accents and punctuation stay, since "Café" and "Cafe" can be different albums.
+ * Normalizes an artist or album name for grouping by trimming, applying Unicode NFC, and
+ * lowercasing. Preserves accents and punctuation because `"Café"` and `"Cafe"` can be distinct.
  */
 fun String.groupingKey(): String =
     Normalizer.normalize(trim(), Normalizer.Form.NFC).lowercase(Locale.ROOT)
@@ -56,7 +56,7 @@ private fun levenshtein(a: String, b: String): Int {
     return previous[b.length]
 }
 
-/** "3:07", or "1:02:03" past an hour. */
+/** Formats milliseconds as `"3:07"`, or `"1:02:03"` when an hour or longer. */
 fun formatDuration(millis: Long): String {
     val totalSeconds = (millis / 1000).coerceAtLeast(0)
     val hours = totalSeconds / 3600
@@ -66,7 +66,7 @@ fun formatDuration(millis: Long): String {
     else String.format(Locale.ROOT, "%d:%02d", minutes, seconds)
 }
 
-/** "4.2 MB". */
+/** Formats a byte count in human-readable units (for example, `"4.2 MB"`). */
 fun formatFileSize(bytes: Long): String {
     if (bytes < 1024) return "$bytes B"
     val units = listOf("KB", "MB", "GB")

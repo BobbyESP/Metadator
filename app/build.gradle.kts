@@ -3,8 +3,7 @@ plugins {
     id("metadator.android.compose")
 }
 
-// Firebase (analytics and crash reports) only where its configuration is: a FOSS build, or a fork
-// without the file, builds and runs without it.
+// Apply Firebase only when its config file is present so FOSS builds and forks work without it.
 val hasGoogleServices =
     file("google-services.json").exists() || file("src/playstore/google-services.json").exists()
 
@@ -49,7 +48,7 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
-            // Test runs stay out of the reports unless built to check them:
+            // Keep debug builds out of analytics unless explicitly enabled with
             // ./gradlew :app:installPlaystoreDebug -Pmetadator.debugUsageData=true
             buildConfigField(
                 "boolean",
@@ -79,7 +78,6 @@ android {
 }
 
 dependencies {
-    // Core
     implementation(project(":core:model"))
     implementation(project(":core:common"))
     implementation(project(":core:domain"))
@@ -90,7 +88,7 @@ dependencies {
     implementation(project(":core:ui"))
     implementation(project(":core:navigation"))
 
-    // Engines: the one place implementations are named.
+    // Engine implementations are wired only in :app.
     implementation(project(":tags:taglib"))
     implementation(project(":library:mediastore"))
     implementation(project(":lookup:musicbrainz"))
@@ -98,7 +96,6 @@ dependencies {
     implementation(project(":lyrics:lrclib"))
     implementation(project(":player:media3"))
 
-    // Features
     implementation(project(":feature:library"))
     implementation(project(":feature:editor"))
     implementation(project(":feature:batch"))

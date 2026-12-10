@@ -115,7 +115,8 @@ class LyricsTimelineTest {
             )
         val slots = buildLyricsTimeline(lines)
 
-        // Within LINE_LEAD_IN_MS of line 1, but the final word is still singing until 3_950 ms.
+        // Inside the lead-in window for line 1, the final word of line 0 is still active until
+        // 3_950 ms.
         assertEquals(0, slots.activeSlotIndexAt(3_900L))
         assertEquals(0, slots.activeSlotIndexAt(3_949L))
         // The moment the final word finishes inside the lead-in window, focus anticipates line 1.

@@ -4,11 +4,11 @@
 package com.bobbyesp.metadator.analytics.api
 
 /**
- * Reports how the app is used, never what it is used on: events and properties are built from
- * closed lists, numbers and ranges, so there is nowhere to put a title, a file name or a URI.
+ * Reports how the app is used, never what it is used on. Events and properties are built from
+ * closed lists, numbers, and ranges, so titles, file names, and URIs cannot be reported.
  */
 interface Analytics {
-    /** Whether this build can report anything: the user has nothing to turn off otherwise. */
+    /** Whether this build can report analytics; when false, there is nothing to turn off. */
     val isAvailable: Boolean
 
     /** Follows the user's choice. Nothing is collected while it is off. */

@@ -13,9 +13,9 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 
 /**
- * Puts a file's tags and pictures back as they were before a save: what Undo and the editor's
- * history do. Restoring is a write like any other, so the file as it is now is backed up first and
- * the restore can itself be undone.
+ * Restores a file's tags and pictures to a backed-up snapshot for undo and edit history. Because
+ * restoring writes to the file, the current state is backed up first so the restore itself can be
+ * undone.
  */
 class RestoreBackupUseCase(
     private val backups: TagBackupStore,
@@ -71,8 +71,8 @@ class RestoreBackupUseCase(
             }
 
             is TagWriteResult.Failed -> {
-                // Whatever the failed write left, the file goes back to how it was; if that fails
-                // too, the backup of it stays.
+                // Try to roll back the file after a failed write, keeping the backup if rollback
+                // also fails.
                 if (
                     writer.write(backup.ref, current.tags, current.pictures) ==
                         TagWriteResult.Written
@@ -92,7 +92,10 @@ sealed interface RestoreOutcome {
 
     data object NeedsAccess : RestoreOutcome
 
-    /** As [SaveOutcome.Refused]: access was granted, and the system refused the write anyway. */
+    /**
+     * Same as [SaveOutcome.Refused], when access was granted yet the system still refused the
+     * write.
+     */
     data object Refused : RestoreOutcome
 
     data object FileGone : RestoreOutcome

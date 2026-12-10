@@ -11,20 +11,23 @@ import com.bobbyesp.metadator.core.common.readAtMost
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import kotlinx.coroutines.withContext
 
-/** Facts about a picture, for the editor to show and warn about. */
+/** Dimensions, byte size, and dominant accent color extracted from cover artwork. */
 data class ImageInfo(val width: Int, val height: Int, val sizeBytes: Int, val dominantColor: Int?) {
     val isSmall: Boolean
         get() = minOf(width, height) in 1 until SMALL_EDGE_PX
 
     companion object {
-        /** Below this, covers look blurry on a phone's lock screen. */
+        /**
+         * Minimum edge length in pixels before warning that artwork may appear blurry on lock
+         * screens.
+         */
         const val SMALL_EDGE_PX = 500
     }
 }
 
 class PickedImage(val bytes: ByteArray, val mimeType: String)
 
-/** Reads pictures the user picks, and measures any picture. Keeps `Context` out of ViewModels. */
+/** Reads and inspects artwork images so ViewModels stay independent of Android `Context`. */
 interface ImageSource {
     suspend fun read(uri: String): PickedImage?
 

@@ -19,8 +19,8 @@ import kotlin.math.abs
 import kotlinx.serialization.Serializable
 
 /**
- * LRCLIB, an open database of synced lyrics. An exact match (title, artist, album, duration) comes
- * first; when that misses, a search, keeping the result closest in duration.
+ * Fetches lyrics from LRCLIB. Tries an exact lookup (title, artist, album, duration) first, then
+ * falls back to search and picks the result closest in duration.
  */
 class LrcLibProvider(private val client: HttpClient) : LyricsProvider {
 

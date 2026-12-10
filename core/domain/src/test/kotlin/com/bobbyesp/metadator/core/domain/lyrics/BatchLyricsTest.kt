@@ -288,7 +288,7 @@ class BatchLyricsTest {
 
         assertEquals(2, provider.maxInFlight)
         assertEquals(6, provider.queries.size)
-        // Three rounds of two.
+        // Six queries at concurrency 2 take three 100 ms rounds.
         assertEquals(300, currentTime)
     }
 

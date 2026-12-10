@@ -11,10 +11,10 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 
 /**
- * Where the header keeps room for the cover and the name, for the song column to take them there.
- * Set by [WideTwoPaneLayout] as it measures, just before it measures the song column, and read by
- * the song column in that same pass. Plain fields, since nothing has to be told when they change:
- * the column is laid out again on every frame of the way into full screen anyway.
+ * Holds the header's target slot for the cover and track name so [SongColumn] can place them there.
+ * Written by [WideTwoPaneLayout] right before measuring [SongColumn] and read in the same pass;
+ * kept as a plain field because the column already relayouts every frame during fullscreen
+ * transitions.
  */
 internal class HeaderSlotHolder {
     var slot: HeaderSlot? = null
@@ -74,8 +74,8 @@ internal fun WideTwoPaneLayout(
         val songPlaceable = measurables[0].measure(Constraints.fixed(panes.songWidth, totalHeight))
         val sidePlaceable = measurables[1].measure(Constraints.fixed(panes.sideWidth, totalHeight))
 
-        // The cover crosses the lyrics on its way to the header and has to pass over them, but at
-        // rest the column, gone but still placed, must not take their touches.
+        // Raise the song column above the lyrics while the cover travels to the top header, then
+        // drop it back behind at rest so the hidden column does not intercept touches.
         val songOnTop = info == ImmersiveLyricsInfo.Top && p > 0f && p < 1f
         layout(totalWidth, totalHeight) {
             songPlaceable.placeRelative(panes.songX, 0, zIndex = if (songOnTop) 1f else 0f)

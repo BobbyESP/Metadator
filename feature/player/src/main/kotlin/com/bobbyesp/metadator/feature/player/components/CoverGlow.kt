@@ -48,22 +48,20 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /**
- * How much of its glow a cover has, from 0 to 1, read while drawing. Every cover of the player's
- * sheet is given the same, whichever of them is the one drawn on the way between two places.
+ * Cover glow intensity (0 to 1), read during the draw phase. Shared across every cover in the
+ * player sheet so the glow stays consistent regardless of which cover is drawn mid-transition.
  */
 internal val LocalCoverGlow = staticCompositionLocalOf<() -> Float> { { 0f } }
 
 /**
- * The light [track]'s cover gives off around it, mostly below, as if it stood off the screen. It is
- * the cover's own wash, the one the backdrop is made of, stretched past the cover: each side glows
- * in the colors beside it, and the glow agrees with the backdrop it falls on. A glow of one color
- * taken from the theme matched neither.
+ * Draws an ambient glow behind [track]'s cover—weighted slightly downward—using the cover's own
+ * blurred wash stretched past its edges so each side glows in its local colors and blends with the
+ * backdrop.
  *
- * Drawn as rings that fade out, each painted with the wash, and not as a blurred shadow or through
- * a layer: how far a blur spreads is the platform's business and this must end where it says, and a
- * layer would hold a buffer larger than the cover for as long as the player is open. [CoverGlowTop]
- * is the room a layout that clips has to leave above the cover. It is drawn as part of the cover,
- * so it takes the cover's size and place through every move, and a small cover has a small one.
+ * Rendered as fading concentric rings painted with the wash rather than a blur shadow or offscreen
+ * layer, keeping the spread strictly bounded without holding a large offscreen buffer. Layouts that
+ * clip above the cover should reserve [CoverGlowTop]. Because the glow is drawn on the cover
+ * itself, it automatically scales and moves with the cover.
  */
 @Composable
 internal fun Modifier.coverGlow(track: Track, shape: Shape): Modifier {
@@ -77,7 +75,7 @@ internal fun Modifier.coverGlow(track: Track, shape: Shape): Modifier {
     val uri = track.artworkRef?.uri
     val cacheKey = track.artworkCacheKey
     LaunchedEffect(uri, cacheKey, dark) {
-        // A cover whose glow cannot show (the bar's, a paused song's) loads nothing until it can.
+        // Skip loading the wash while the glow is hidden (such as in the mini bar or when paused).
         snapshotFlow { presence() > 0f }.first { it }
         val wash = uri?.let { glowWash(context, it, cacheKey, dark) }
         fills.show(GlowFill(wash), spec)
@@ -111,7 +109,8 @@ internal fun Modifier.coverGlow(track: Track, shape: Shape): Modifier {
 }
 
 /**
- * Rings around a cover a little lower than this one, which hides the innermost all but at its foot.
+ * Draws concentric fading rings offset slightly downward so the cover hides most of the inner
+ * rings.
  */
 private class GlowRings(
     private val cover: Size,
@@ -124,7 +123,7 @@ private class GlowRings(
     fun draw(scope: DrawScope, brush: Brush, alpha: Float) {
         if (alpha <= 0f) return
         repeat(GLOW_RINGS) { index ->
-            // The middle of the ring, which is as far out as its stroke is centered.
+            // Offset to the center of this ring's stroke.
             val out = (index + 0.5f) * ringWidth - drop
             val fade = 1f - (index + 0.5f) / GLOW_RINGS
             scope.drawRoundRect(
@@ -139,10 +138,7 @@ private class GlowRings(
     }
 }
 
-/**
- * The wash spread over the glow's bounds, as a brush each ring paints with. Kept for the two washes
- * a crossfade draws, so a frame makes none.
- */
+/** Caches up to two wash [ShaderBrush]es (for crossfading) so draw frames allocate none. */
 private class GlowBrushes(private val topLeft: Offset, private val size: Size) {
     private val made = ArrayList<Pair<ImageBitmap, Brush>>(2)
 
@@ -169,12 +165,12 @@ private class GlowBrushes(private val topLeft: Offset, private val size: Size) {
     }
 }
 
-/** What a glow is drawn from: the cover's wash, or the theme's color where the cover has none. */
+/** Glow source backed by the cover's wash, or the theme fallback color when [wash] is null. */
 @Immutable private class GlowFill(val wash: ImageBitmap?)
 
 /**
- * The glow being shown, and the one it replaces while the new one comes in over it, so the glow
- * changes with the cover and not before it: until a new song's wash is made, the old one stays.
+ * Manages crossfading between the previous and next glow fills so the old glow stays visible until
+ * the new wash finishes loading.
  */
 @Stable
 private class GlowFills {
@@ -201,8 +197,8 @@ private class GlowFills {
 }
 
 /**
- * The cover's wash, toned for the theme. Kept for the last few songs: the bar's cover and the full
- * player's each glow, and opening the player again would otherwise tone it again.
+ * Loads and tones the cover's wash for the current theme, caching recent tracks so reopening the
+ * player avoids re-toning.
  */
 private suspend fun glowWash(
     context: Context,
@@ -220,7 +216,7 @@ private suspend fun glowWash(
     return toned
 }
 
-/** A wash is 128 px at most, 64 KB: these few cost next to nothing. */
+/** Small cache for toned washes (each is at most 128 px / ~64 KB). */
 private val GlowWashes = LruCache<String, ImageBitmap>(4)
 
 private val CoverGlowSpread = 40.dp
@@ -229,10 +225,8 @@ private val CoverGlowDrop = 16.dp
 /** How far the cover's glow reaches above it. */
 internal val CoverGlowTop: Dp = CoverGlowSpread - CoverGlowDrop
 
-/** The size from which a cover has the whole of the glow. */
+/** Cover size at which the glow reaches full spread and drop. */
 private val FullGlowCover = 240.dp
 
 private const val GLOW_RINGS = 56
-
-/** Where the glow is at its strongest. */
 private const val GLOW_ALPHA = 0.4f

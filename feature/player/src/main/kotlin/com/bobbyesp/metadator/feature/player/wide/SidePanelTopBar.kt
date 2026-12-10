@@ -87,7 +87,7 @@ internal fun SidePanelTopBar(
     }
 }
 
-/** How full-screen lyrics are laid out, and editing where it has no other place. */
+/** Overflow menu for choosing the fullscreen lyrics layout, plus tag editing in compact mode. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun OptionsMenuButton(

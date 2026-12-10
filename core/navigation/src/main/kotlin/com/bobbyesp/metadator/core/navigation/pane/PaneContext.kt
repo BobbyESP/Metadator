@@ -43,22 +43,20 @@ internal constructor(
     override fun toString(): String = "PaneContext(isSolePane=$isSolePane)"
 }
 
-/**
- * Defaults to filling the window: the single-pane fallback, `ExternalEditorActivity`, a preview.
- */
+/** Defaults to a sole pane for single-pane fallbacks, `ExternalEditorActivity`, and previews. */
 val LocalPaneContext = staticCompositionLocalOf { PaneContext(isSolePane = true) }
 
 /**
- * Wraps [this] so the destinations in every scene it produces are told they share the window.
+ * Wraps [this] so every scene it produces informs its destinations that they share the window.
  *
- * Only correct for a strategy that claims the stack **only** when it really does lay them side by
- * side. `ListDetailSceneStrategy` qualifies while `shouldHandleSinglePaneLayout` stays false: it
- * returns null unless `paneCount` came out above one, and what it declines falls through to the
- * single-pane fallback, where [LocalPaneContext]'s default is already right.
+ * Apply only to strategies that claim the stack exclusively when laying panes side by side.
+ * `ListDetailSceneStrategy` qualifies when `shouldHandleSinglePaneLayout` is `false`, returning
+ * `null` unless `paneCount > 1` so single-pane layouts fall through to the default
+ * [LocalPaneContext].
  *
- * Asking the scene how many entries it holds would be a guess, and a wrong one: a list alone on a
- * wide window is one entry in a two-pane scaffold, the other pane being a placeholder. The library
- * scene types that could answer honestly are `internal`, so the question goes to whoever decided.
+ * Counting entries on the scene would fail because a list shown alone on a wide window still
+ * occupies one entry alongside a placeholder pane, and the adaptive scene types that know the true
+ * pane count are `internal`.
  */
 fun <T : Any> SceneStrategy<T>.sharingTheWindow(): SceneStrategy<T> =
     SharedWindowSceneStrategy(this)
@@ -88,7 +86,7 @@ internal class PaneAwareScene<T : Any>(
     private val paneContext: PaneContext,
 ) : Scene<T> by delegate {
 
-    /** Exposed for tests: what this scene will tell the destinations it renders. */
+    /** Exposed for tests to inspect the [PaneContext] provided to rendered destinations. */
     internal val paneContextForTest: PaneContext
         get() = paneContext
 

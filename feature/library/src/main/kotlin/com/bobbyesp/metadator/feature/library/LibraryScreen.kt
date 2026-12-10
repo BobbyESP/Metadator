@@ -193,7 +193,8 @@ internal fun LibraryScreen(
 
     Scaffold(
         modifier = modifier,
-        // The lists run under the navigation bar and leave room for it themselves.
+        // Exclude bottom insets so lists can scroll behind the navigation bar and add their own
+        // clearance.
         contentWindowInsets =
             ScaffoldDefaults.contentWindowInsets.only(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Top
@@ -258,11 +259,9 @@ internal fun LibraryScreen(
 }
 
 /**
- * The search bar, and in it the way to everything that is not a song: one pill, so that in the
- * narrow pane the library gets beside the editor all of its width is the field's.
- *
- * No wider than Material lets a search bar get: across a tablet's whole window it is a stripe, not
- * a field. It starts where the tabs and the filters under it do.
+ * Search bar with the overflow menu embedded inside the pill so the input gets the full pane width
+ * in list-detail layouts. Width is capped to Material's maximum search bar width on large screens
+ * and aligned with the tabs and filters below.
  */
 @Composable
 private fun SearchTopBar(
@@ -362,14 +361,15 @@ private fun SearchTopBar(
                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    // The menu works without the library: a file can still be opened.
+                    // Keep the overflow icon active when search is disabled so users can still open
+                    // files or settings.
                     disabledTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
         )
     }
 }
 
-/** Material's widest search bar. */
+/** Maximum width recommended by Material for a search bar. */
 private val SearchBarMaxWidth = 720.dp
 
 @Composable
@@ -412,8 +412,8 @@ private fun SelectionToolbar(
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
             label = "SelectionToolbarHalo",
         )
-    // Whether there is a halo at all changes twice per fade; its strength, every frame, is read
-    // while drawing.
+    // Recompose only when the halo appears or disappears, and read its animated strength during
+    // drawing.
     val haloed by remember(selecting) { computedStateOf { selecting || halo.value > 0f } }
     AnimatedVisibility(
         visible = selecting,
@@ -489,7 +489,7 @@ private fun PermissionNeeded(
     }
 }
 
-/** Each tab's scroll position, kept while the library is shown, so switching tabs keeps it. */
+/** Holds each library tab's scroll state so switching tabs preserves scroll position. */
 @Stable
 private class LibraryLists(
     val songs: LazyListState,
@@ -497,7 +497,7 @@ private class LibraryLists(
     val artists: LazyListState,
     val folders: LazyListState,
 ) {
-    /** Whether [tab]'s list is scrolled further than [px]. */
+    /** Returns whether [tab]'s list has scrolled past [px] pixels. */
     fun scrolledPast(tab: LibraryTab, px: Int): Boolean {
         val index: Int
         val offset: Int
@@ -520,7 +520,10 @@ private class LibraryLists(
         return index > 0 || offset >= px
     }
 
-    /** How far [tab]'s list is from its top, as a fraction of [px]: 1 from there on. */
+    /**
+     * Returns scroll progress away from the top of [tab]'s list as a fraction of [px], clamped
+     * to 1.
+     */
     fun fromTop(tab: LibraryTab, px: Float): Float {
         val (index, offset) =
             when (tab) {
@@ -532,7 +535,10 @@ private class LibraryLists(
         return if (index > 0) 1f else (offset / px).coerceIn(0f, 1f)
     }
 
-    /** How much of [tab]'s list is left below what shows, as a fraction of [px]. */
+    /**
+     * Returns how much scrollable content remains below the viewport in [tab]'s list, as a fraction
+     * of [px].
+     */
     fun fromEnd(tab: LibraryTab, px: Float): Float {
         val hidden: Int
         if (tab == LibraryTab.Albums) {
@@ -569,22 +575,25 @@ private fun rememberLibraryLists(): LibraryLists {
     }
 }
 
-/** How far below the header the list fades into it as it scrolls under it. */
+/** Height of the top fade gradient where scrolled list items pass behind the header. */
 private val TopFade = 32.dp
 
 /**
- * The most of the list's height the blur toward the navigation bar takes. In portrait it never
- * reaches it; in landscape the clearance under the player would leave a single sharp row.
+ * Maximum share of the viewport height reserved for the bottom edge blur. Portrait rarely hits this
+ * cap, whereas landscape needs it so the player clearance does not blur nearly the whole list.
  */
 private const val BottomFadeMaxFraction = 0.2f
 
-/** How far above the navigation bar the selection toolbar floats: over the player's bar, if any. */
+/**
+ * Clearance between the navigation bar and the selection toolbar, lifting it above the mini player
+ * when active.
+ */
 private fun selectionToolbarLift(playerActive: Boolean): Dp =
     if (playerActive) Spacing.floatingClearance - Spacing.small else Spacing.large
 
 /**
- * The room a list leaves at its bottom: the navigation bar, which it runs under, and whatever
- * floats over its end, so the last item can scroll clear of it.
+ * Computes bottom content padding covering the navigation bar and any floating controls so the last
+ * item can always scroll completely into view.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -622,7 +631,8 @@ private fun LibraryContent(
         }
     val currentTab by rememberUpdatedState(state.tab)
     val header = rememberQuickReturnHeader { heightPx -> lists.scrolledPast(currentTab, heightPx) }
-    // A list that has just been replaced starts at its top, which the header must not cover.
+    // Reveal the header whenever the tab, filter, or sort changes so it does not cover the top of
+    // the new list.
     LaunchedEffect(state.tab, state.filter, state.sort) { header.show() }
     val headerHeight = with(LocalDensity.current) { header.heightPx.toDp() }
     val listPadding =
@@ -698,7 +708,7 @@ private fun LibraryContent(
                     AnimatedContent(
                         targetState = state.tab,
                         transitionSpec = {
-                            // The new tab comes from the side its button is on.
+                            // Slide the incoming tab from the direction of its tab button.
                             val travel = if (targetState.ordinal > initialState.ordinal) 1 else -1
                             (slideInHorizontally(spatial) { travel * it / 6 } + fadeIn(effects))
                                 .togetherWith(
@@ -746,7 +756,7 @@ private fun LibraryContent(
             }
         }
 
-        // The list goes out of focus as it nears the navigation bar, until its end shows.
+        // Blur the bottom edge above the navigation bar while more items remain below the viewport.
         Box(
             Modifier.align(Alignment.BottomCenter)
                 .fillMaxWidth()
@@ -766,8 +776,8 @@ private fun LibraryContent(
                     amount = { lists.fromEnd(currentTab, bottomFadePx) },
                 )
         )
-        // And into the header, once it has left its top: at its top the first row is right under
-        // the header, and stays sharp.
+        // Fade list items under the header once scrolled, leaving the first row crisp when at the
+        // top.
         Box(
             Modifier.fillMaxWidth()
                 .height(TopFade)
@@ -779,13 +789,15 @@ private fun LibraryContent(
                     }
                 }
         )
-        // Over the list, which scrolls under it, and moved while placing as the list scrolls.
+        // Overlay the quick-return header above the list and shift it during placement as the list
+        // scrolls.
         Column(
             Modifier.fillMaxWidth()
                 .onSizeChanged { header.heightPx = it.height }
                 .offset { IntOffset(0, header.offsetPx.roundToInt()) }
                 .background(surface)
-                // Reached by keyboard or TalkBack while hidden, it comes back.
+                // Reveal the header if keyboard navigation or TalkBack moves focus into it while
+                // hidden.
                 .onFocusChanged { if (it.hasFocus) header.show() }
         ) {
             ConnectedChoices(
@@ -811,7 +823,8 @@ private fun LibraryContent(
 
 @Composable
 private fun CenteredPlaceholder(listPadding: PaddingValues, content: @Composable () -> Unit) {
-    // Scrollable, so pull-to-refresh still works on an empty library.
+    // Keep the placeholder inside a scrollable container so pull-to-refresh still works on an empty
+    // library.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding =
@@ -848,7 +861,8 @@ private fun FilterRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box {
-            // An action, not a filter: it is never "on".
+            // Use an action chip rather than a toggle chip because sort opens a menu instead of
+            // toggling a filter.
             ActionChip(
                 onClick = { sortMenuOpen = true },
                 label = stringResource(sort.sort.label),

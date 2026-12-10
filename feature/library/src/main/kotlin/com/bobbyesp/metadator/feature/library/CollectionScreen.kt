@@ -56,7 +56,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 
-/** The songs of one album, artist or folder, with what to do with all of them at once. */
+/** Shows the songs of an album, artist, or folder along with collection-wide actions. */
 @Composable
 internal fun CollectionScreen(
     title: String,
@@ -115,7 +115,8 @@ internal fun CollectionScreen(
                     top = padding.calculateTopPadding(),
                     start = Spacing.screen,
                     end = Spacing.screen,
-                    // The list runs under the navigation bar, and its end clears it and the player.
+                    // Let the list scroll behind the navigation bar while clearing both it and the
+                    // player at the end.
                     bottom = padding.calculateBottomPadding() + Spacing.floatingClearance,
                 ),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
@@ -202,8 +203,8 @@ private fun CollectionHeader(
                         onClick = onShuffle,
                     ),
                 ),
-            // As wide as the songs under it on a phone; on a wide window, no wider than reads as
-            // one group.
+            // Match the track list width on phones, but cap it on wide screens so the buttons stay
+            // grouped.
             modifier = Modifier.widthIn(max = ActionsMaxWidth),
         )
     }
@@ -212,9 +213,8 @@ private fun CollectionHeader(
 private val ActionsMaxWidth = 520.dp
 
 /**
- * An artist's picture, grown out of the circle it has in the list into a cookie, which tells an
- * artist's page from an album's. Where a picture cannot be clipped to a polygon smoothly, it stays
- * the circle.
+ * Displays an artist's artwork, morphing it from a circle into a cookie shape to distinguish artist
+ * pages from albums. Falls back to a plain circle when smooth polygon clipping is unavailable.
  */
 @Composable
 private fun ArtistPicture(model: Any?, modifier: Modifier) {

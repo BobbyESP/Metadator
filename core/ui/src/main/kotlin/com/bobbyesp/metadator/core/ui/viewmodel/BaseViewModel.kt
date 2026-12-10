@@ -22,11 +22,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * MVI for every screen: intents in, one immutable [state] out.
- * - [effects] are commands for whoever is on screen now (close, navigate) and are dropped when
- *   nobody listens: a command nobody took no longer applies.
- * - [messages] are for the user (snackbars) and wait until somebody shows them: losing one is a
- *   silent failure.
+ * MVI base class taking intents and exposing a single immutable [state].
+ * - [effects] are transient UI commands (close, navigate) dropped when no collector is active
+ *   because unhandled commands no longer apply.
+ * - [messages] are user-facing snackbars buffered until displayed so feedback is never silently
+ *   lost.
  */
 abstract class BaseViewModel<Intent : Any, State : Any, Effect : Any>(initialState: State) :
     ViewModel() {

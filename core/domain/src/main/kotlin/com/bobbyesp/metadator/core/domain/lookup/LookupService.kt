@@ -34,7 +34,8 @@ class LookupService(
         val results = coroutineScope {
             active.map { provider -> async { provider to provider.search(query) } }.awaitAll()
         }
-        // The results list is keyed by provider and id: a repeated one would crash it.
+        // Deduplicate by provider and ID because lazy lists key results by that pair and duplicate
+        // keys crash.
         val candidates =
             results
                 .flatMap { (_, result) -> (result as? LookupResult.Success)?.candidates.orEmpty() }

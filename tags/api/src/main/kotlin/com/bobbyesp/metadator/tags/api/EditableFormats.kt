@@ -6,15 +6,13 @@ package com.bobbyesp.metadator.tags.api
 import com.bobbyesp.metadator.core.model.Track
 
 /**
- * The audio formats whose tags the app can read and write: the ones built into the bundled TagLib
- * (Speex, Musepack and TrueAudio are not), minus the tracker modules (`mod`, `xm`…), whose only
- * tags are a title and a comment. It is the one place that says so; a format added to the engine is
- * added here.
+ * The single source of truth for audio formats whose tags the app can read and write. Matches the
+ * formats enabled in the bundled TagLib (excluding Speex, Musepack, and TrueAudio) minus tracker
+ * modules (`mod`, `xm`…), which only support title and comment.
  *
- * A file counts when its extension or its MIME type is on the list. MediaStore derives the MIME
- * type from the extension and gets it wrong for some files (a generic `application/octet-stream`,
- * an `audio/x-…` spelling nobody lists), so one of the two agreeing is enough: a file is only
- * called unsupported when both say so.
+ * A file is editable if either its extension or its MIME type matches. Because MediaStore derives
+ * MIME types from extensions and often reports generic or non-standard values (such as
+ * `application/octet-stream` or `audio/x-…`), a file is marked unsupported only when both disagree.
  */
 object EditableFormats {
 

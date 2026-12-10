@@ -6,11 +6,9 @@ package com.bobbyesp.metadator.core.domain.library
 import com.bobbyesp.metadator.library.api.AudioFolder
 import java.text.Collator
 
-/*
- * Folders are told apart by their path relative to the storage volume, as MediaStore spells it
- * (`Music/Podcasts/`). Leaving a folder out leaves its subfolders out too. A path is only a key to
- * compare: it never opens a file.
- */
+// Folders are identified by their volume-relative MediaStore path (`Music/Podcasts/`), and
+// excluding a folder excludes its subfolders too. Paths are only comparison keys and never open
+// files.
 
 /** [path] without the surrounding slashes, the form folders are compared and stored in. */
 fun normalizedFolder(path: String): String = path.trim('/')
@@ -29,9 +27,9 @@ fun isFolderExcluded(folder: String?, excluded: Set<String>): Boolean {
 }
 
 /**
- * [excluded] with [path] left out, or put back. Leaving out a folder makes its excluded subfolders
- * redundant, so they are dropped: putting the folder back then brings back everything below it, as
- * it looks on screen.
+ * Returns [excluded] with [path] added or removed. Excluding a folder drops its already-excluded
+ * subfolders because they become redundant, so re-including the folder restores everything below it
+ * as shown on screen.
  */
 fun withFolderExcluded(excluded: Set<String>, path: String, exclude: Boolean): Set<String> =
     if (exclude) excluded.filterTo(mutableSetOf()) { !it.startsWith("$path/") } + path
@@ -42,7 +40,7 @@ enum class FolderExclusion {
     Included,
     Excluded,
 
-    /** A folder above it is excluded: it cannot be put back on its own. */
+    /** Inherited from an excluded parent folder, so it cannot be re-included on its own. */
     ExcludedByParent,
 }
 
@@ -62,10 +60,9 @@ data class FolderEntry(
 )
 
 /**
- * The folders to offer for leaving out: those that hold songs, those the user already left out (so
- * they can be put back even when no song is left there), and the places where folders branch. A
- * chain of folders that only lead to one other (`Android/media/…`) is not listed: it would only be
- * rows to scroll past.
+ * Builds the folder exclusion list from folders containing songs, folders already excluded (so they
+ * can still be re-included when empty), and branch points where folders diverge. Single-child
+ * intermediate chains like `Android/media/…` are collapsed so users do not scroll past empty rows.
  */
 fun folderEntries(folders: List<AudioFolder>, excluded: Set<String>): List<FolderEntry> {
     val root = FolderNode("")

@@ -33,44 +33,44 @@ import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
 import java.util.concurrent.Executor
 
 /**
- * How much this device blurs, right now. Every blur in the app reads it, so none decides alone
- * whether it can afford to: the app's theme provides it once, from [rememberBlurLevel], and it
- * changes while the app runs (battery saver, a hot phone, the user's choice).
+ * Current blur capability for this device. Provided once at the theme root via [rememberBlurLevel]
+ * and read by every blur modifier so individual components never check device state. Updates live
+ * as battery saver, device temperature, or user preference changes.
  *
- * Ordered from least to most blur, so `minOf` of two levels is the stricter one.
+ * Ordered from least to most blur so `minOf` picks the stricter level.
  */
 enum class BlurLevel {
     /**
-     * No blur. A frosted surface draws its container color, nearly opaque; a halo and content out
-     * of focus draw nothing, and the element keeps its shadow or its scrim. Below Android 12, on
-     * Android Go, in battery saver and on a phone too hot to spend the GPU.
+     * No blur. Frosted surfaces draw their container color nearly opaque, while halos and
+     * out-of-focus modifiers do nothing so elements keep their shadows or scrims. Used below
+     * Android 12, on Android Go, in battery saver, and when the device is severely throttled.
      */
     Off,
 
     /**
-     * Frosted surfaces only, blurred at a quarter of their pixels. No halos, and nothing goes out
-     * of focus behind an overlay: those blur a whole screen, or every frame of an animation. On an
-     * entry-level phone, a warm one, or where the system itself turned window blur off.
+     * Frosted surfaces only, sampled at quarter resolution. Halos and full-screen overlay blur are
+     * disabled to avoid full-screen or per-frame GPU work. Used on entry-level or warm devices, or
+     * when the system disables cross-window blur.
      */
     Reduced,
 
-    /** Every blur, at Haze's balanced resolution. */
+    /** All blur effects enabled at Haze's balanced resolution. */
     Full,
 }
 
 /**
- * The [BlurLevel] in effect. Read it to choose between a blurred and a solid look (a halo or a
- * shadow); provide it to force one (a preview, a screenshot test, a future setting), through
- * [ProvideBlurLevel] so that Haze follows too.
+ * Active [BlurLevel] for the current composition. Read this to switch between blurred and solid
+ * visuals (such as a halo vs. an elevation shadow). Override it through [ProvideBlurLevel] so Haze
+ * stays in sync.
  */
 val LocalBlurLevel = compositionLocalOf {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) BlurLevel.Full else BlurLevel.Off
 }
 
 /**
- * Provides [level] to [content], and to Haze: at [BlurLevel.Off] its blur is disabled everywhere
- * below, at [BlurLevel.Reduced] it samples at its lowest resolution. A `hazeBlur` written without
- * the modifiers in this package still follows the level.
+ * Provides [level] to [content] and configures Haze to match, disabling blur at [BlurLevel.Off] and
+ * dropping to performance resolution at [BlurLevel.Reduced] so any direct `hazeBlur` call follows
+ * the same level.
  */
 @Composable
 fun ProvideBlurLevel(level: BlurLevel, content: @Composable () -> Unit) {
@@ -90,40 +90,39 @@ private val BlurLevel.performanceMode: HazePerformanceMode
             BlurLevel.Off -> HazePerformanceMode.Performance
         }
 
-/** Hoisted: a Haze style compares by identity, and a new one makes every node resolve again. */
+// Hoisted because Haze styles compare by identity; recreating this per composition forces every
+// node to re-resolve.
 private val BlurDisabled = HazeBlurStyle { blurEnabled(false) }
 
 private val BlurLevel.hazeStyle: HazeBlurStyle
     get() = if (this == BlurLevel.Off) BlurDisabled else HazeBlurStyle
 
 /**
- * The level to provide with [ProvideBlurLevel]: what the device can afford
- * ([rememberDeviceBlurLevel]), and never more than [preferred], the user's choice. A user can ask
- * for less blur than the device allows, never for more: a phone in battery saver or too hot still
- * stops blurring.
+ * Computes the effective [BlurLevel] by capping [rememberDeviceBlurLevel] at the user's [preferred]
+ * setting. Users can ask for less blur than the device supports, never more, so battery saver and
+ * thermal throttling still turn blur off.
  */
 @Composable
 fun rememberBlurLevel(preferred: BlurLevel = BlurLevel.Full): BlurLevel =
     minOf(rememberDeviceBlurLevel(), preferred)
 
 /**
- * The [BlurLevel] this device can afford, kept up to date as battery saver, the phone's temperature
- * and the system's own window blur setting change. Full in a preview.
+ * Observes the highest [BlurLevel] this device can sustain, reacting live to battery saver, thermal
+ * status, and the system cross-window blur setting. Returns [BlurLevel.Full] in previews.
  */
 @Composable
 fun rememberDeviceBlurLevel(): BlurLevel {
     if (LocalInspectionMode.current) return BlurLevel.Full
     val context = LocalContext.current
-    // Read here and never inside a state's calculation: the first read registers Compose's
-    // listener, which writes its state at once, and a calculation runs in a read-only snapshot.
+    // Read outside computedStateOf because the first read registers Compose's listener and writes
+    // state immediately, which is disallowed inside a read-only snapshot.
     val windowBlurEnabled = LocalWindowInfo.current.isCrossWindowBlurEnabled
     val signals = remember(context) { DeviceBlurSignals(context) }
     DisposableEffect(signals) {
         signals.start()
         onDispose { signals.stop() }
     }
-    // A signal that moves without moving the level (a phone getting a little warm) recomposes
-    // nothing.
+    // Derived state avoids recomposing callers when a signal changes without changing the level.
     val level by
         remember(signals, windowBlurEnabled) {
             computedStateOf { signals.levelWith(windowBlurEnabled) }
@@ -132,13 +131,13 @@ fun rememberDeviceBlurLevel(): BlurLevel {
 }
 
 /**
- * What decides the level, as numbers, so the decision can be tested on the JVM.
+ * Pure heuristic computing [BlurLevel] from raw device signals so the rules can be unit-tested on
+ * the JVM.
  *
  * @param thermalStatus One of `PowerManager.THERMAL_STATUS_*`.
- * @param isWindowBlurEnabled `WindowManager.isCrossWindowBlurEnabled`: false where the GPU cannot
- *   afford the compositor's blur, in battery saver, while video tunnels, or when turned off in the
- *   developer options. This blur is drawn by the app, not the compositor, but the reasons are the
- *   same.
+ * @param isWindowBlurEnabled `WindowManager.isCrossWindowBlurEnabled`, which is false when the GPU
+ *   cannot afford compositor blur, battery saver is on, video is tunneling, or blur is disabled in
+ *   developer options. Although the app renders its own blur, the same GPU constraints apply.
  */
 internal fun blurLevelOf(
     sdkInt: Int,
@@ -149,8 +148,8 @@ internal fun blurLevelOf(
     isWindowBlurEnabled: Boolean,
 ): BlurLevel =
     when {
-        // Haze would fall back to a scrim here anyway; RenderScript blurs a frame late, which a
-        // scrolling list shows.
+        // Below Android 12 Haze falls back to a scrim or RenderScript, which lags a frame behind
+        // scrolling lists.
         sdkInt < Build.VERSION_CODES.S -> BlurLevel.Off
         isLowRamDevice -> BlurLevel.Off
         isPowerSaveMode -> BlurLevel.Off
@@ -161,13 +160,13 @@ internal fun blurLevelOf(
         else -> BlurLevel.Full
     }
 
-/** Under this, a phone is entry-level: its GPU is too, and blur goes [BlurLevel.Reduced]. */
+// Devices below 3 GiB RAM are treated as entry-level and capped at BlurLevel.Reduced.
 private const val EntryLevelMemoryBytes = 3L * 1024 * 1024 * 1024
 
 /**
- * The device's signals, each a snapshot state, so a change recomposes whoever read the level and
- * nothing else. Listens only between [start] and [stop]. The window blur setting is Compose's to
- * listen for ([isCrossWindowBlurEnabled]), and is given.
+ * Holds snapshot-backed device signals so updates only recompose readers of the derived level.
+ * Active only between [start] and [stop]; [isCrossWindowBlurEnabled] is tracked by Compose and
+ * passed into [levelWith].
  */
 @Stable
 private class DeviceBlurSignals(private val context: Context) {
@@ -202,12 +201,12 @@ private class DeviceBlurSignals(private val context: Context) {
 
     private var thermalSubscription: ThermalStatusSubscription? = null
 
-    /** Below Android 12, or on Android Go, the level is Off whatever they say: none is heard. */
+    // No-op below Android 12 or on Android Go, where the blur level is always Off.
     fun start() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || isLowRamDevice) return
         isPowerSaveMode = powerManager?.isPowerSaveMode ?: false
         val filter = IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED)
-        // A system broadcast, which reaches a receiver that is not exported.
+        // System broadcasts still reach non-exported receivers on Android 13+.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.registerReceiver(powerSaveReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
@@ -228,8 +227,8 @@ private class DeviceBlurSignals(private val context: Context) {
 }
 
 /**
- * Apart from [DeviceBlurSignals] because the listener's interface does not exist below Android 10,
- * where creating it throws.
+ * Kept separate from [DeviceBlurSignals] because `OnThermalStatusChangedListener` does not exist
+ * below Android 10 and referencing it there throws at class-load time.
  */
 @RequiresApi(Build.VERSION_CODES.Q)
 private class ThermalStatusSubscription(

@@ -21,11 +21,11 @@ import com.bobbyesp.metadator.core.navigation.motion.NavigationMotion
 import com.bobbyesp.metadator.core.navigation.motion.rememberBehindTheGestureNavEntryDecorator
 
 /**
- * How every host renders its back stack: the main activity and the external editor. They differ in
- * their destinations and strategies, never in how entries keep state or move.
+ * Shared Navigation 3 host used by both the main activity and the external editor so all hosts
+ * preserve state and animate identically.
  *
- * Saveable state goes before the ViewModel store: the library needs that order for a
- * `SavedStateHandle` to survive process death.
+ * `SaveableStateHolderNavEntryDecorator` must precede `ViewModelStoreNavEntryDecorator` so
+ * `SavedStateHandle` survives process death.
  */
 @Composable
 fun MetadatorNavDisplay(

@@ -40,7 +40,7 @@ internal class SheetPieces(
     val shape: Shape,
     /** The cover, one picture of which only one is drawn. */
     val artwork: Modifier,
-    /** What [artwork] does besides the tie: the full player's cover stepping back while paused. */
+    /** Scales the full-player cover back while paused, independent of the shared-element tie. */
     val artworkStepBack: Modifier,
     val artworkShape: Shape,
     /** The play button, laid out again in the changing bounds so it grows as one button. */
@@ -52,15 +52,15 @@ internal class SheetPieces(
 )
 
 /**
- * The pieces of one of the two contents, the bar's if [isBar], tied to the other's through [scope].
+ * Builds the shared-element and layout modifiers for either the bar ([isBar] = true) or the full
+ * screen inside [scope].
  *
- * What is inside either surface ignores the surface's changing bounds (`skipToLookaheadSize`, and
- * for the screen `skipToLookaheadPosition` too): it is laid out once, as it will be at rest, and
- * the container clips it. Laid out again on every frame in bounds that change, the shared elements
- * in it would start the transition with a jump.
+ * Inner content opts out of the container's animating bounds (`skipToLookaheadSize`, plus
+ * `skipToLookaheadPosition` on the screen) so it lays out once at its resting size while the
+ * container clips it; remeasuring on every frame would make shared elements jump at transition
+ * start.
  *
- * @param pausedCoverScale how far the cover steps back while the music is paused, read while
- *   drawing
+ * @param pausedCoverScale cover scale factor while paused, read during the draw phase
  */
 @Composable
 internal fun SharedTransitionScope.rememberSheetPieces(
@@ -108,9 +108,8 @@ internal fun SharedTransitionScope.rememberSheetPieces(
             clipInOverlayDuringTransition = overlayClip,
         )
 
-    // Only the full player's cover steps back while paused, but both covers scale by as much as
-    // the sheet is open: one of the two is drawn from the first frame, and if only the screen's
-    // stepped back the cover would jump to its size there.
+    // Scale both covers proportionally to sheet expansion even though only the full-player cover
+    // steps back while paused, preventing a size jump on the first frame of the transition.
     val stepBack = Modifier.graphicsLayer {
         val scale = lerp(1f, pausedCoverScale.value, sheet.fraction)
         scaleX = scale
@@ -146,10 +145,7 @@ internal fun SharedTransitionScope.rememberSheetPieces(
     )
 }
 
-/**
- * How much of their glow the sheet's covers have: all of it for the playing song's with the sheet
- * open, and none in the bar.
- */
+/** Returns the draw-phase cover glow strength, active only while playing and expanded. */
 @Composable
 internal fun rememberCoverGlow(sheet: PlayerSheetState, isPlaying: Boolean): () -> Float {
     val playing =

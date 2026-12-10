@@ -94,8 +94,8 @@ import com.bobbyesp.metadator.lookup.api.LookupCandidate
 import com.bobbyesp.metadator.lookup.api.MatchConfidence
 
 /**
- * "Find metadata": search the online sources, pick a result, choose field by field what to use.
- * Applying fills the editor; nothing is written until the user saves.
+ * Two-stage online metadata lookup sheet for searching providers and selecting fields to apply to
+ * the editor draft. Nothing is written to disk until the user saves in the editor.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -117,7 +117,8 @@ fun LookupSheet(
         rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = SheetValues)
     val motion = MaterialTheme.motionScheme
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        // Keyed by the stage: ticking a field makes a new comparison, which updates in place.
+        // Key by stage visibility rather than the Comparison object so toggling checkboxes updates
+        // in place without re-running the slide transition.
         AnimatedContent(
             targetState = state.comparison,
             contentKey = { it != null },
@@ -334,10 +335,7 @@ private fun QueryField(
     )
 }
 
-/**
- * The one thing to do at each stage, as Material's medium button: tall and as wide as the sheet, so
- * that it is found without being looked for.
- */
+/** Full-width medium primary button for the main action of each lookup stage. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SheetButton(
@@ -389,7 +387,8 @@ private fun CandidateItem(
         trailingContent = { Icon(Icons.Rounded.ChevronRight, contentDescription = null) },
         supportingContent = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                // Several recordings can share a title; this is what tells them apart.
+                // Show the recording disambiguation (such as Live or Remix) when multiple
+                // recordings share a title.
                 candidate.version?.let {
                     Text(
                         it,
@@ -422,7 +421,7 @@ private fun LookupCandidate.summary(): String =
         )
         .joinToString(" · ")
 
-/** How good a match it is and where it comes from: said, not pressed, so labels and not chips. */
+/** Displays non-interactive match confidence and provider badges for a lookup candidate. */
 @Composable
 private fun CandidateLabels(candidate: LookupCandidate, modifier: Modifier = Modifier) {
     val confidence = MatchConfidence.of(candidate.score)
@@ -586,7 +585,7 @@ private fun ComparisonStage(
     }
 }
 
-/** The result being compared, said once and large: what the fields below would make of the song. */
+/** Prominent header card summarizing the lookup candidate currently being compared. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CandidateHero(candidate: LookupCandidate, shape: Shape, modifier: Modifier = Modifier) {

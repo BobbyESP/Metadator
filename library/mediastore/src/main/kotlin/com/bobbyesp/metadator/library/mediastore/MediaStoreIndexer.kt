@@ -44,8 +44,8 @@ class MediaStoreIndexer(
     }
 
     /**
-     * The scanner takes paths. MediaStore still reports them for its own files, and this is the one
-     * use left for them: nothing is opened by path.
+     * Looks up the filesystem path required by [MediaScannerConnection]. MediaStore still exposes
+     * this column for its own rows, and paths are used only here rather than for opening files.
      */
     private fun pathOf(uri: Uri): String? {
         val mediaId = mediaIdOf(context, uri) ?: return null

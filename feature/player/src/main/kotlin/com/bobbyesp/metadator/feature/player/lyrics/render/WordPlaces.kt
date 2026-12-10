@@ -7,8 +7,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import com.bobbyesp.metadator.lyrics.api.TimedWord
 
 /**
- * Where each word of a line is in its layout: its row, and its edges on it. Worked out once per
- * layout, not on each of the frames the line is drawn in.
+ * Caches each word's row index and horizontal bounds for a [TextLayoutResult] so they are computed
+ * once per layout instead of every draw frame.
  */
 internal class WordPlaces {
     private var measured: TextLayoutResult? = null

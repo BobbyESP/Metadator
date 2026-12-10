@@ -83,7 +83,7 @@ data class EditorState(
     val loadingCover: Boolean = false,
     val settings: UserSettings = UserSettings(),
     val isPlayingThis: Boolean = false,
-    /** The song's saves while the history is open; null when it is closed. */
+    /** Edit history state while the history sheet is open, or null when closed. */
     val history: HistoryState? = null,
 ) {
     val isDirty: Boolean
@@ -102,11 +102,11 @@ data class EditorState(
         draft?.let { TrackPositions.read(it.tags, field) } ?: Position()
 }
 
-/** The editor's history: [entries] is null while loading. */
+/** State for the edit history sheet, where [entries] is null while loading. */
 data class HistoryState(
     val entries: List<EditHistoryEntry>? = null,
     val failed: Boolean = false,
-    /** The version being restored, while it is. */
+    /** Backup currently being restored, or null when idle. */
     val restoring: BackupId? = null,
 )
 
@@ -121,7 +121,7 @@ sealed interface EditorIntent {
 
     data object RevertAll : EditorIntent
 
-    /** Reverts everything, on the way out. */
+    /** Reverts all unsaved edits when leaving the editor. */
     data object Discard : EditorIntent
 
     data class SetCoverFromUri(val uri: String) : EditorIntent
@@ -149,7 +149,7 @@ sealed interface EditorIntent {
 sealed interface EditorEffect {
     data object Close : EditorEffect
 
-    /** Hides the history: a version was restored, or the file is gone. */
+    /** Dismisses the history sheet after a version is restored or when the file disappears. */
     data object CloseHistory : EditorEffect
 }
 
@@ -255,8 +255,9 @@ class EditorViewModel(
                     visit.opened(loaded)
                     var draft = TagDraft(loaded.snapshot)
                     if (restorePending) restorePendingFields()?.let { draft = draft.setAll(it) }
-                    // Before the song shows, so the editor is composed once, in its cover's colors:
-                    // a color arriving after it recomposed and measured every field again.
+                    // Inspect cover artwork before entering Ready state so the editor composes once
+                    // with its accent color instead of recomposing and remeasuring every field
+                    // afterward.
                     val coverInfo = draft.cover?.let { images.inspect(it.data) }
                     setState {
                         copy(
@@ -296,7 +297,8 @@ class EditorViewModel(
         }
 
     /**
-     * Apart from the load: what it reads of the file can fail too, and must not change how it ends.
+     * Logs load failures asynchronously so reading file metadata for analytics never affects the
+     * load outcome.
      */
     private fun reportLoadFailure(failure: LoadFailure) {
         if (!analytics.isAvailable) return
@@ -428,7 +430,7 @@ class EditorViewModel(
         }
     }
 
-    /** After a write, the editor shows what the file really holds now. */
+    /** Reloads the file after saving so the editor reflects what was actually written to disk. */
     private suspend fun reloadAfterWrite() {
         when (val result = loadTrack(ref)) {
             is LoadTrackResult.Loaded ->
@@ -478,7 +480,8 @@ class EditorViewModel(
     private fun loadHistory() {
         val current = currentState.loaded?.snapshot ?: return
         historyJob?.cancel()
-        // Opened again (a new window size, say), it keeps what it shows while it loads.
+        // Preserve already-loaded history entries during a refresh (for example after a window
+        // resize).
         setState { copy(history = history?.copy(failed = false) ?: HistoryState()) }
         historyJob =
             launch(onError = { setState { copy(history = history?.copy(failed = true)) } }) {
@@ -634,10 +637,8 @@ class EditorViewModel(
         }
     }
 
-    /*
-     * The text changes survive process death: the user can leave mid-edit and come back to them.
-     * A new cover does not; its bytes are too large for saved state.
-     */
+    // Persist unsaved text edits across process death in SavedStateHandle; pending cover images
+    // are omitted because raw image bytes exceed Bundle limits.
 
     private fun persistPendingFields(draft: TagDraft) {
         savedState[KEY_PENDING] =
