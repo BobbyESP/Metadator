@@ -6,6 +6,7 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeFileInfo
 import com.bobbyesp.metadator.core.domain.FakeIndexer
+import com.bobbyesp.metadator.core.domain.FakeLibrary
 import com.bobbyesp.metadator.core.domain.FakeLyricsProvider
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
 import com.bobbyesp.metadator.core.domain.FakeWriteAccess
@@ -58,11 +59,11 @@ class BatchLyricsTest {
     ) = FindBatchLyricsUseCase(FindLyricsUseCase(provider), concurrency)(plan)
 
     @Test
-    fun `songs with lyrics are skipped when asked, and ones that cannot be looked up always`() {
+    fun `songs with lyrics are kept as the scope says, and ones that cannot be looked up always`() {
         val plan =
             LyricsSearchProgress.plan(
                 listOf(target(1), target(2, ExistingLyrics.Plain), target(3, query = null)),
-                skipExisting = true,
+                scope = LyricsScope.WithoutLyrics,
             )
 
         assertEquals(
@@ -76,8 +77,118 @@ class BatchLyricsTest {
         assertEquals(1, plan.toSearch)
 
         val replacing =
-            LyricsSearchProgress.plan(listOf(target(2, ExistingLyrics.Plain)), skipExisting = false)
+            LyricsSearchProgress.plan(
+                listOf(target(2, ExistingLyrics.Plain)),
+                scope = LyricsScope.All,
+            )
         assertEquals(LyricsStatus.Waiting, replacing.entries.single().status)
+
+        val upgrading =
+            LyricsSearchProgress.plan(
+                listOf(
+                    target(1),
+                    target(2, ExistingLyrics.Plain),
+                    target(3, ExistingLyrics.Synced),
+                ),
+                scope = LyricsScope.WithoutSynced,
+            )
+        assertEquals(
+            listOf(
+                LyricsStatus.Waiting,
+                LyricsStatus.Waiting,
+                LyricsStatus.Done(LyricsOutcome.HasLyrics),
+            ),
+            upgrading.entries.map { it.status },
+        )
+    }
+
+    @Test
+    fun `lyrics found that a song already has are the same, not new lyrics to write`() = runTest {
+        val provider = FakeLyricsProvider { LyricsResult.Found(synced) }
+        val same =
+            target(1, ExistingLyrics.Synced)
+                .copy(existingDigest = lyricsDigest("\r\n[00:01.00]words  \r\n\n"))
+        val other =
+            target(2, ExistingLyrics.Synced).copy(existingDigest = lyricsDigest("[00:01.00]other"))
+        val plan = LyricsSearchProgress.plan(listOf(same, other), scope = LyricsScope.All)
+
+        val events = search(provider, plan).toList()
+        val progress = events.fold(plan, LyricsSearchProgress::apply)
+
+        assertEquals(
+            listOf(LyricsOutcome.Unchanged, LyricsOutcome.FoundSynced),
+            progress.entries.map { it.outcome },
+        )
+        assertEquals(1, progress.foundCount)
+        assertTrue(LyricsOutcome.Unchanged.wasSearched)
+        val texts =
+            events.filterIsInstance<LyricsSearchEvent.Finished>().associate {
+                it.index to it.lyrics
+            }
+        assertNull(texts[0])
+        assertEquals("[00:01.00]words", texts[1])
+    }
+
+    @Test
+    fun `a digest ignores line endings and the spaces around lines, not the words`() {
+        assertEquals(lyricsDigest("a\nb"), lyricsDigest("\n  a \r\nb\n\n"))
+        assertTrue(lyricsDigest("a\nb") != lyricsDigest("a\nc"))
+        assertTrue(lyricsDigest("a\nb") != lyricsDigest("ab"))
+    }
+
+    @Test
+    fun `a search is replayed from its drafts, with the user's choices in order`() {
+        val plan =
+            LyricsSearchProgress.plan((1..4).map { target(it) }, scope = LyricsScope.WithoutLyrics)
+        val uri = { n: Int -> "content://media/$n" }
+        val drafts =
+            listOf(
+                LyricsDraft.Answer(uri(1), "found_synced", hasLyrics = true),
+                LyricsDraft.Answer(uri(2), "not_found", hasLyrics = false),
+                LyricsDraft.Answer(uri(3), "found_plain", hasLyrics = true),
+                // Lyrics whose text was lost are asked for again.
+                LyricsDraft.Answer(uri(4), "found_plain", hasLyrics = false),
+                LyricsDraft.Answer("content://media/gone", "found_plain", hasLyrics = true),
+                LyricsDraft.Choice(null, chosen = false),
+                LyricsDraft.Choice(uri(3), chosen = true),
+                LyricsDraft.Choice(uri(2), chosen = true),
+            )
+
+        val (progress, chosen) = plan.replay(drafts)
+
+        assertEquals(
+            listOf(
+                LyricsOutcome.FoundSynced,
+                LyricsOutcome.NotFound,
+                LyricsOutcome.FoundPlain,
+                null,
+            ),
+            progress.entries.map { it.outcome },
+        )
+        assertEquals(setOf(2), chosen)
+        assertEquals(LyricsStatus.Waiting, progress.entries[3].status)
+    }
+
+    @Test
+    fun `every outcome keeps its name across versions`() {
+        val outcomes =
+            listOf(
+                LyricsOutcome.FoundSynced,
+                LyricsOutcome.FoundPlain,
+                LyricsOutcome.Unchanged,
+                LyricsOutcome.Instrumental,
+                LyricsOutcome.KeptSynced,
+                LyricsOutcome.NotFound,
+                LyricsOutcome.Offline,
+                LyricsOutcome.Failed(""),
+                LyricsOutcome.HasLyrics,
+                LyricsOutcome.MissingInfo,
+                LyricsOutcome.NotSearched,
+            )
+        outcomes.forEach {
+            assertEquals(it, LyricsOutcome.fromCode(LyricsOutcome.code(it)))
+        }
+        assertNull(LyricsOutcome.fromCode("from_the_future"))
     }
 
     @Test
@@ -95,7 +206,7 @@ class BatchLyricsTest {
                         target(3, ExistingLyrics.Synced),
                         target(4),
                     ),
-                    skipExisting = false,
+                    scope = LyricsScope.All,
                 )
             val find = FindBatchLyricsUseCase(FindLyricsUseCase(provider), 2)
 
@@ -106,9 +217,9 @@ class BatchLyricsTest {
             assertEquals(
                 listOf(
                     LyricsOutcome.KeptSynced,
-                    LyricsOutcome.FoundPlain(plain),
-                    LyricsOutcome.FoundSynced(synced),
-                    LyricsOutcome.FoundPlain(plain),
+                    LyricsOutcome.FoundPlain,
+                    LyricsOutcome.FoundSynced,
+                    LyricsOutcome.FoundPlain,
                 ),
                 kept.entries.map { it.outcome },
             )
@@ -117,7 +228,7 @@ class BatchLyricsTest {
             assertTrue(kept.isComplete)
             assertEquals(1f, kept.fraction, 0f)
             assertEquals(4, replacing.foundCount)
-            assertEquals(LyricsOutcome.FoundPlain(plain), replacing.entries[0].outcome)
+            assertEquals(LyricsOutcome.FoundPlain, replacing.entries[0].outcome)
         }
 
     @Test
@@ -131,15 +242,16 @@ class BatchLyricsTest {
                 else -> LyricsResult.Failed("boom")
             }
         }
-        val plan = LyricsSearchProgress.plan((1..5).map { target(it) }, skipExisting = true)
+        val plan =
+            LyricsSearchProgress.plan((1..5).map { target(it) }, scope = LyricsScope.WithoutLyrics)
 
         val progress = search(provider, plan).toList().fold(plan, LyricsSearchProgress::apply)
 
         assertTrue(progress.isComplete)
         assertEquals(
             listOf(
-                LyricsOutcome.FoundSynced(synced),
-                LyricsOutcome.FoundPlain(plain),
+                LyricsOutcome.FoundSynced,
+                LyricsOutcome.FoundPlain,
                 LyricsOutcome.NotFound,
                 LyricsOutcome.Instrumental,
                 LyricsOutcome.Failed("boom"),
@@ -158,7 +270,7 @@ class BatchLyricsTest {
             val plan =
                 LyricsSearchProgress.plan(
                     listOf(target(1, query = query), target(2, ExistingLyrics.Plain)),
-                    skipExisting = true,
+                    scope = LyricsScope.WithoutLyrics,
                 )
 
             search(provider, plan).toList()
@@ -169,7 +281,8 @@ class BatchLyricsTest {
     @Test
     fun `the provider is asked about a few songs at a time`() = runTest {
         val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.NotFound }
-        val plan = LyricsSearchProgress.plan((1..6).map { target(it) }, skipExisting = true)
+        val plan =
+            LyricsSearchProgress.plan((1..6).map { target(it) }, scope = LyricsScope.WithoutLyrics)
 
         search(provider, plan, concurrency = 2).toList()
 
@@ -182,7 +295,8 @@ class BatchLyricsTest {
     @Test
     fun `a search is sequential when asked for one at a time`() = runTest {
         val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.NotFound }
-        val plan = LyricsSearchProgress.plan((1..3).map { target(it) }, skipExisting = true)
+        val plan =
+            LyricsSearchProgress.plan((1..3).map { target(it) }, scope = LyricsScope.WithoutLyrics)
 
         search(provider, plan, concurrency = 1).toList()
 
@@ -192,7 +306,8 @@ class BatchLyricsTest {
     @Test
     fun `once offline, the rest is not asked`() = runTest {
         val provider = FakeLyricsProvider { LyricsResult.Offline }
-        val plan = LyricsSearchProgress.plan((1..5).map { target(it) }, skipExisting = true)
+        val plan =
+            LyricsSearchProgress.plan((1..5).map { target(it) }, scope = LyricsScope.WithoutLyrics)
 
         val progress =
             search(provider, plan, concurrency = 1).toList().fold(plan, LyricsSearchProgress::apply)
@@ -204,7 +319,7 @@ class BatchLyricsTest {
     @Test
     fun `a provider that throws is a failure, not a crash`() = runTest {
         val provider = FakeLyricsProvider { error("unexpected") }
-        val plan = LyricsSearchProgress.plan(listOf(target(1)), skipExisting = true)
+        val plan = LyricsSearchProgress.plan(listOf(target(1)), scope = LyricsScope.WithoutLyrics)
 
         val progress = search(provider, plan).toList().fold(plan, LyricsSearchProgress::apply)
 
@@ -214,7 +329,8 @@ class BatchLyricsTest {
     @Test
     fun `stopping a search asks for no more and gives up on the rest`() = runTest {
         val provider = FakeLyricsProvider(latencyMs = 100) { LyricsResult.Found(synced) }
-        var progress = LyricsSearchProgress.plan((1..4).map { target(it) }, skipExisting = true)
+        var progress =
+            LyricsSearchProgress.plan((1..4).map { target(it) }, scope = LyricsScope.WithoutLyrics)
         val initial = progress
 
         val job = launch {
@@ -228,7 +344,7 @@ class BatchLyricsTest {
         assertEquals(2, provider.queries.size)
         assertEquals(
             listOf(
-                LyricsOutcome.FoundSynced(synced),
+                LyricsOutcome.FoundSynced,
                 LyricsOutcome.NotSearched,
                 LyricsOutcome.NotSearched,
                 LyricsOutcome.NotSearched,
@@ -268,7 +384,8 @@ class BatchLyricsTest {
                         ),
                 )
             )
-        val load = LoadLyricsTargetsUseCase(FakeFileInfo(mapOf(full to "halo.flac")), files)
+        val load =
+            LoadLyricsTargetsUseCase(FakeFileInfo(mapOf(full to "halo.flac")), files, FakeLibrary())
 
         val targets = load(listOf(full, noArtist, unreadable, synced))
 
@@ -279,6 +396,8 @@ class BatchLyricsTest {
         assertNull(targets[1].query)
         assertFalse(targets[1].hasLyrics)
         assertEquals(ExistingLyrics.Synced, targets[2].existing)
+        assertEquals(lyricsDigest("Remember those walls"), targets[0].existingDigest)
+        assertNull(targets[1].existingDigest)
     }
 
     @Test
@@ -303,12 +422,13 @@ class BatchLyricsTest {
             )
         val entries =
             listOf(
-                LyricsEntry(target(1), LyricsStatus.Done(LyricsOutcome.FoundSynced(synced))),
+                LyricsEntry(target(1), LyricsStatus.Done(LyricsOutcome.FoundSynced)),
                 LyricsEntry(target(2), LyricsStatus.Done(LyricsOutcome.NotFound)),
-                LyricsEntry(target(3), LyricsStatus.Done(LyricsOutcome.FoundPlain(plain))),
+                LyricsEntry(target(3), LyricsStatus.Done(LyricsOutcome.FoundPlain)),
             )
 
-        runner.startWritingLyrics(entries)
+        val texts = mapOf(refs[0].uri to "[00:01.00]words", refs[2].uri to "words")
+        runner.startWritingLyrics(entries, lyricsOf = { texts[it.target.item.ref.uri] })
         advanceUntilIdle()
 
         val progress = runner.progress.value!!

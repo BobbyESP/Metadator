@@ -105,6 +105,7 @@ fun Modifier.changedState(changed: Boolean): Modifier {
  * @param placeholder said in place of the values while there are none, where their absence means
  *   something (the batch editor: the songs differ)
  * @param revertDescription what the undo button does, for who cannot see it
+ * @param trailingIcon shown while the field is unchanged, where the undo button goes once it is
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -119,6 +120,7 @@ fun TagChipsField(
     shape: RoundedCornerShape = GroupShapes.itemShape(0, 1),
     placeholder: String? = null,
     revertDescription: String = stringResource(R.string.field_revert, label),
+    trailingIcon: (@Composable () -> Unit)? = null,
 ) {
     val input = rememberTextFieldState()
     var focused by rememberSaveable(label) { mutableStateOf(false) }
@@ -170,7 +172,7 @@ fun TagChipsField(
             Column(
                 Modifier.padding(
                     start = Spacing.large,
-                    end = if (changed) RevertClearance else Spacing.medium,
+                    end = if (changed || trailingIcon != null) RevertClearance else Spacing.medium,
                     top = Spacing.small,
                     bottom = if (values.isEmpty()) Spacing.small else Spacing.extraSmall,
                 )
@@ -280,9 +282,13 @@ fun TagChipsField(
                     )
                 }
             }
-            if (changed) {
+            val trailing: (@Composable () -> Unit)? =
+                if (changed) {
+                    { RevertFieldButton(label, onRevert, revertDescription) }
+                } else trailingIcon
+            if (trailing != null) {
                 Box(Modifier.align(Alignment.CenterEnd).padding(end = Spacing.extraSmall)) {
-                    RevertFieldButton(label, onRevert, revertDescription)
+                    trailing()
                 }
             }
         }

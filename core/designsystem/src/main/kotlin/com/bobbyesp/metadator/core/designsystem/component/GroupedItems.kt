@@ -9,6 +9,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.UnfoldMore
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -26,9 +28,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 
@@ -38,6 +43,17 @@ object GroupedItemDefaults {
         ListItemDefaults.segmentedColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        )
+
+    /**
+     * For rows on a bottom sheet, which is itself `surfaceContainerLow`: one tone higher, so the
+     * rows keep their shape, as [TonalFieldDefaults.sheetColors] does for fields.
+     */
+    @Composable
+    fun sheetColors(): ListItemColors =
+        ListItemDefaults.segmentedColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         )
 }
 
@@ -68,6 +84,7 @@ fun NavigationItem(
     modifier: Modifier = Modifier,
     shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
     showChevron: Boolean = true,
+    colors: ListItemColors = GroupedItemDefaults.colors(),
 ) {
     SegmentedListItem(
         onClick = onClick,
@@ -80,7 +97,7 @@ fun NavigationItem(
                 { Icon(Icons.Rounded.ChevronRight, contentDescription = null) }
             } else null,
         supportingContent = supportingText?.let { { Text(it) } },
-        colors = GroupedItemDefaults.colors(),
+        colors = colors,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLargeEmphasized)
     }
@@ -97,6 +114,7 @@ fun SwitchItem(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
+    colors: ListItemColors = GroupedItemDefaults.colors(),
 ) {
     SegmentedListItem(
         onClick = { onCheckedChange(!checked) },
@@ -121,7 +139,7 @@ fun SwitchItem(
             )
         },
         supportingContent = supportingText?.let { { Text(it) } },
-        colors = GroupedItemDefaults.colors(),
+        colors = colors,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLargeEmphasized)
     }
@@ -136,16 +154,86 @@ fun RadioItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
+    colors: ListItemColors = GroupedItemDefaults.colors(),
 ) {
     SegmentedListItem(
         onClick = onClick,
         shapes = shapes,
-        modifier = modifier.semantics { role = Role.RadioButton },
+        modifier =
+            modifier.semantics {
+                role = Role.RadioButton
+                this.selected = selected
+            },
         verticalAlignment = Alignment.CenterVertically,
         leadingContent = { RadioButton(selected = selected, onClick = null) },
         supportingContent = supportingText?.let { { Text(it) } },
-        colors = GroupedItemDefaults.colors(),
+        colors = colors,
     ) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** Several choices among many: a row of a multi-select picker. */
+@Composable
+fun CheckItem(
+    title: String,
+    supportingText: String?,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
+    colors: ListItemColors = GroupedItemDefaults.colors(),
+) {
+    SegmentedListItem(
+        onClick = { onCheckedChange(!checked) },
+        shapes = shapes,
+        modifier =
+            modifier.semantics {
+                role = Role.Checkbox
+                toggleableState = ToggleableState(checked)
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = { Checkbox(checked = checked, onCheckedChange = null) },
+        supportingContent = supportingText?.let { { Text(it) } },
+        colors = colors,
+    ) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * A choice shown by its current value, which opens a picker: the way to choose among more options
+ * than fit on the row, or to choose several. The label sits small above the value.
+ */
+@Composable
+fun SelectorItem(
+    label: String,
+    value: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
+    colors: ListItemColors = GroupedItemDefaults.colors(),
+) {
+    SegmentedListItem(
+        onClick = onClick,
+        shapes = shapes,
+        modifier =
+            modifier.semantics {
+                role = Role.DropdownList
+                stateDescription = value
+            },
+        verticalAlignment = Alignment.CenterVertically,
+        leadingContent = { ItemIcon(icon) },
+        overlineContent = { Text(label) },
+        trailingContent = { Icon(Icons.Rounded.UnfoldMore, contentDescription = null) },
+        colors = colors,
+    ) {
+        Text(
+            value,
+            style = MaterialTheme.typography.bodyLargeEmphasized,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

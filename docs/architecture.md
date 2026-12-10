@@ -30,8 +30,9 @@ or on another feature fails the build.
   `FileNamePattern`, library filtering and grouping.
 - **Ports** (`*:api`): `TagReader`, `TagWriter`, `TagBackupStore`, `AudioLibrary`, `TrackTagCache`,
   `AudioFileOpener`, `AudioFileInfo`, `WriteAccess`, `MediaIndexer`, `MetadataProvider`,
-  `ArtworkDownloader`, `LyricsProvider`, `PlayerController`, `Analytics`.
-- **Implementations**: TagLib, MediaStore, Room, DataStore, Ktor, Media3, Firebase Analytics (Play
+  `ArtworkDownloader`, `LyricsProvider`, `PlayerController`, `Analytics`. A few ports only the
+  domain needs live there instead, like `LyricsDrafts`, implemented in `:core:data`.
+- **Implementations**: TagLib, MediaStore, Room, DataStore, cache files, Ktor, Media3, Firebase Analytics (Play
   only, see [analytics.md](analytics.md)).
 - **Presentation** (`feature:*`): screens and ViewModels.
 
@@ -234,7 +235,7 @@ outlives the screen that raised it. It stays at the bottom, where Material puts 
 the way of what is there instead of the other way round:
 
 - **Controls report themselves.** A destination marks what it keeps at the bottom (the editor's
-  toolbar, the library's selection toolbar, the batch editor's apply bar) with `Modifier.bottomControl()`,
+  toolbar, the library's selection toolbar, the batch editor's toolbar) with `Modifier.bottomControl()`,
   after the paddings that position it. The modifier reports the control's top edge in the window to
   the `BottomControls` registry the shell provides (`LocalBottomControls`), and removes it when the
   control leaves the composition. Anything new that floats at the bottom of a screen gets the same
@@ -306,9 +307,11 @@ same everywhere:
   dialog or a sheet. Stacked fields are a group like the app's lists: each takes its `shape` from
   `GroupShapes` (`itemShape`, or `cellShape` where the group has columns too), and
   `GroupShapes.focusedShape` rounds off the one with the focus, on the theme's spring.
-- `ToggleChip`, `ActionChip`: a filter or one option of a few, and a chip that does something. The
-  first is Material's filter chip with its expressive shapes, a tick under the finger, and a check
-  once chosen; the second never looks selected, so it is not read as a filter that is on.
+- `ToggleChip`, `ActionChip`: a filter on a list, and a chip that does something. The first is
+  Material's filter chip with its expressive shapes, a tick under the finger, and a check once
+  chosen; the second never looks selected, so it is not read as a filter that is on. Chips filter
+  what a list shows or state a fact (`LabelChip`); they are not how a setting is chosen. A wall of
+  pills hides which one is on and leaves no room to say what an option does.
 - `FloatingActionToolbar`: the vibrant toolbar with the screen's main action beside it (the editor,
   the library's selection).
 - `ActionButtonGroup`: what to do with everything a screen shows, as an expressive button group of
@@ -326,8 +329,21 @@ same everywhere:
   one prominent picture (an artist on their page, a cookie from the list's circle; a circle below
   Android 13, where a clipped path is not smooth). Never on rows of a scrolling list or on covers.
 - `PlayingBars`: the three bars on the row of the song that is playing; still while paused.
-- `SectionHeader`, `NavigationItem`, `SwitchItem`, `RadioItem`, `PlaceholderCard`: grouped lists
-  and what a screen shows instead of content.
+- `SectionHeader`, `NavigationItem`, `SwitchItem`, `RadioItem`, `CheckItem`, `SelectorItem`,
+  `PlaceholderCard`: grouped lists and what a screen shows instead of content. On a bottom sheet,
+  which is the tone of a list row, rows take `GroupedItemDefaults.sheetColors()` and fields
+  `TonalFieldDefaults.sheetColors()`, or they lose their shape.
+
+How a setting is chosen:
+
+- on or off: a `SwitchItem`;
+- one of a few short options: `ConnectedChoices` when each is a word, otherwise `RadioItem`s, each
+  with a line saying what it does;
+- one of many, or several of many: a `SelectorItem` showing the current value, which opens the list
+  (`RadioItem`s or `CheckItem`s) as a page of the same sheet or screen, sliding in and back;
+- a few ready-made values for a text field: a menu on the field's trailing icon.
+
+Settings that only apply while a switch is on unfold under it and fold away with it.
 
 - `RolledIn`: something that turns up by rolling into its place through focus, and leaves the same
   way, at the pace of `ThroughFocus`: the line in the player's lyrics preview, the pills of the editor's
@@ -622,41 +638,120 @@ the batch's for a selection of songs (below).
   letters, from a layout of its own: a shadow on the whole line would light every word at once,
   and one cut to a word shows the cut. Left to right is assumed.
 
+### Editing a selection
+
+"Edit" in the library's selection toolbar and "Edit all" in a collection's header open
+`BatchEditor` in `:feature:batch`. Like every batch screen it fills the window it is in, and it is
+built for selections of thousands of songs:
+
+- **Reading.** Files are read four at a time, with a progress bar for large selections. A file
+  that cannot be read is left out and counted on screen. `BatchFile` keeps a file's tags without
+  `LYRICS` and without any long value: the write reads the whole file again, so nothing left out
+  is lost, and a few thousand lyrics do not sit in memory.
+- **Editing.** A header with up to three covers (`CoverStack`, `:core:ui`), the formats and how
+  many albums; the first three songs; the fields grouped as the editor groups them, only those that
+  make sense for many songs at once (no title, track or lyrics), and any other tag the user adds.
+  A field the songs disagree on says how many values they have, and its menu lists the most common
+  ones with their counts, to pick one for all, or clears it on every song. The cover is kept,
+  replaced or removed for all. When every song is of one album the screen takes its cover's color.
+- **Tools**, each in a sheet with a preview of the first songs, its settings unfolding under its
+  switch, and its lists (fields, the numbering order, where to copy from and to) opening as a page
+  of the sheet: track numbers (start, total, order:
+  as listed, by file name, by current number or by title) and one disc for all; tags from file
+  names; find and replace (plain or a regular expression); capitalization; copying a field into
+  another; tidying spaces. The text tools are `FieldTransform`s (`:core:domain`), computed from each
+  file's own values when it is written, value by value, so lists stay lists.
+- **Review.** A summary of what changes (how many songs, which fields, on how many), worked out off
+  the main thread a moment after the edit settles, then every song in a lazy list: a row works out
+  its own before and after when it is shown, so a long list costs nothing until scrolled. Songs can
+  be left out here. Once written, the same stage reports the result: how many were saved, why the
+  others were not, grouped, and *Undo all*.
+- **Room.** From 760 dp of its own width, the same threshold as the editor's (`BatchLayout`), the
+  screen puts the selection, its cover and the tools in a side column, about 40% of the width,
+  beside the fields; in the review, the summary and the filter beside the songs; once written, the
+  result beside the songs that failed. Each column scrolls on its own, and on a very wide window the
+  two stay together, centered. On one column the fields come right after the first songs. Below
+  480 dp of height (a phone on its side) the title keeps to one row instead of the large one. The
+  tool sheets keep the bottom sheet's maximum width.
+
+`BatchEdit.changesFor` applies, in order: tags read from the file name, the fields set, the tools,
+then track and disc numbers. Only keys whose values end up different are written.
+
+What is set up survives process death: the fields typed and the custom ones added, the tools (as
+JSON, through `BatchToolsCodec`, written by hand so the domain's types stay free of serialization and
+a tool an older version wrote and this one cannot read is dropped alone), the songs left out (as
+their places in the selection, which stay small for thousands of songs), and the stage. A picked
+cover is too large for the `SavedStateHandle`: `CoverReader.keep` copies it to a file in the cache,
+named by the screen's session id, and it is read back when the screen is restored. The file goes
+when the cover is reset, the edit is written or dismissed, or the screen is gone; a file nobody came
+back to is deleted after three days.
+
 ### Finding lyrics for a selection
 
 "Find lyrics" is in the library's selection toolbar and in a collection's header (an album, an
 artist or a folder is a whole selection already), and opens `BatchLyrics` in `:feature:batch`. Like
-the batch editor it fills the window it is in. The screen has five stages, and only the last one
+the batch editor it fills the window it is in, takes the cover's color when the songs are one
+album, and shares its layout (`BatchLayout`): the covers, the lyrics the songs have now, and a card
+for the stage (the options, the search's progress, or what it found and a filter) sit above the
+songs, or beside them from 760 dp. The next step is one floating button, labeled with what it does
+and to how many songs. The songs are a lazy list with each song's cover; the counts the screen reads
+on every frame (`LyricsSearchProgress`, the plan) are worked out once per state, and reading the
+files shows its progress for large selections. The screen has five stages, and only the last one
 touches a file:
 
 1. **Setup.** `LoadLyricsTargetsUseCase` reads each file for what the editor's "Find lyrics" would
    send: its own title, first artist, album and duration (a `LyricsTarget`, with what the file already
    has: `ExistingLyrics.None`, `Plain` or `Synced`, told apart by `SongLyrics.parse`). The screen
-   says what is sent and to whom, and offers two options: *Skip songs that already have lyrics* (on
-   by default) and *Replace synced lyrics with plain ones* (off by default, and only meaningful
-   while the first is off). Nothing is asked until the user starts.
+   says what is sent and to whom, and which songs to look up (a `LyricsScope`, as `RadioItem`s that
+   say what each does): songs without lyrics (the default), also songs with only plain lyrics, to
+   find synced ones, or every song, to check them again. With every song, *Replace synced lyrics
+   with plain ones* unfolds under it, off by default. The file's own lyrics are kept as a digest
+   (`lyricsDigest`, over their lines with line endings and surrounding spaces left out), never as
+   text, so that a selection of thousands of songs holds no lyrics in memory. Nothing is asked until
+   the user starts.
 2. **Search.** `FindBatchLyricsUseCase` returns a `Flow` of `LyricsSearchEvent`s that
    `LyricsSearchProgress` folds into a status per song: waiting, searching, or done with a
-   `LyricsOutcome` (`FoundSynced`, `FoundPlain`, `KeptSynced`, `Instrumental`, `NotFound`, `Offline`,
-   `Failed`, and the ones never asked: `HasLyrics`, `MissingInfo`, `NotSearched`). Plain lyrics
+   `LyricsOutcome` (`FoundSynced`, `FoundPlain`, `Unchanged`, `KeptSynced`, `Instrumental`,
+   `NotFound`, `Offline`, `Failed`, and the ones never asked: `HasLyrics`, `MissingInfo`,
+   `NotSearched`). Lyrics found whose digest is the song's own are `Unchanged`: shown as "Same
+   lyrics as it has" and not offered for writing. Plain lyrics
    never replace synced ones unless the user chose so: when only plain lyrics are found for a song
    that has synced ones, the outcome is `KeptSynced`, which is not written. Synced lyrics found
-   still replace whatever the song has, once songs with lyrics are not skipped. Songs are asked about two at
+   still replace whatever the song has, once songs with lyrics are looked up. Songs are asked about two at
    a time, since LRCLIB is a free public service and a long list would otherwise be a burst of
    requests. Once the service cannot be reached the rest is not asked, only marked. It runs in the
    screen's scope: leaving or stopping cancels the flow and writes nothing. Stopping keeps what was
-   found.
-3. **Review.** Every song with lyrics found is a checkbox row, ticked; the others show what
+   found. The lyrics found are not kept in the state: each answer goes to `LyricsDrafts` (below),
+   and the state keeps only its outcome.
+3. **Review.** A summary of what was found (synced, plain, same as now, not found, no answer) and a
+   filter: all, found, or nothing new (looked up, and nothing to write). Every song with lyrics
+   found is a checkbox row, ticked, that opens to show the first lines of those lyrics, read from
+   the drafts only then and with the timing left out; the others show what
    happened (a `KeptSynced` song says that only plain lyrics were found and its synced lyrics stay).
    A song that already had lyrics and is replaced says so. Leaving (system back, the predictive
    back gesture or the close button) while lyrics found are not saved asks for confirmation, with
    the same dialog and `NavigationBackHandler` the editor uses for unsaved changes; that holds
    while the search is still running too, if it has found something. With nothing found, or once
    saving has started, it leaves without asking.
-4. **Save.** Write access is asked for the ticked files at once, then `BatchRunner` writes them, so
+4. **Save.** Write access is asked for the ticked files at once, then `BatchRunner` writes them,
+   each song's lyrics read from the drafts just before its file (`start`'s `prepare`), so
    a batch of lyrics is saved, backed up, cancelled and undone like any batch edit (see
-   [saving-tags.md](saving-tags.md)).
-5. **Done.** What was saved and what failed, with *Undo all*.
+   [saving-tags.md](saving-tags.md)). The batch editor's writing dialog shows the progress.
+5. **Done.** The batch editor's result: what was saved, why the others were not, and *Undo all*.
 
-Found lyrics become tag fields in one place, `Lyrics.tagFields()`, which the editor and the batch
-both use.
+Found lyrics become tag fields in one place, `lyricsTagFields`, which the editor and the batch both
+use.
+
+**Drafts and process death.** `LyricsDrafts` (a port in `:core:domain`, `FileLyricsDrafts` in
+`:core:data`) keeps a search's session on disk, in the cache: a journal with a line per answer (the
+song, its `LyricsOutcome.code`, a stable name) and per choice the user made in the review, and the
+lyrics themselves one after the other in a second file, each read by where it starts and how long
+it is. Records are written in order, off the main thread, from a queue in the ViewModel. The
+session id, the scope, the replace option and the stage are in the `SavedStateHandle`. When the
+screen comes back after the process was stopped, it reads the songs again, then
+`LyricsSearchProgress.replay` rebuilds the answers and the ticks from the journal: a search that was
+running goes on with the songs not answered yet (`resumable`), and a review, or a save the process
+did not finish, comes back as the review (what was written is in the history, and writing the same
+lyrics again changes nothing). An answer whose lyrics did not reach the disk is asked again; a line
+cut short is skipped. The session is deleted when the screen is gone for good, after the lyrics
+being written are; one nobody came back to is deleted after three days.

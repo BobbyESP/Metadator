@@ -12,6 +12,7 @@ import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.BackupId
 import com.bobbyesp.metadator.tags.api.TagChanges
 import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -38,35 +39,113 @@ data class BatchEdit(
     val artwork: ArtworkChange = ArtworkChange.Unchanged,
     /** Numbers the files in the order given. */
     val numbering: TrackNumbering? = null,
-    /** Reads fields from each file's name. Applied before [fields], which win. */
+    /** Reads fields from each file's name. Applied first: everything else sees its values. */
     val fileNamePattern: FileNamePattern? = null,
+    /** Applied in order after [fields], on each file's values at the moment it is written. */
+    val transforms: List<FieldTransform> = emptyList(),
+    /** The same disc for every file, written the way each format stores positions. */
+    val disc: Position? = null,
 ) {
     val isEmpty: Boolean
         get() =
             fields.isEmpty() &&
                 artwork == ArtworkChange.Unchanged &&
                 numbering == null &&
-                fileNamePattern == null
+                fileNamePattern == null &&
+                transforms.none { it.isValid } &&
+                disc == null
 }
 
-data class TrackNumbering(val startAt: Int = 1, val writeTotal: Boolean = true)
+data class TrackNumbering(
+    val startAt: Int = 1,
+    val writeTotal: Boolean = true,
+    val order: NumberingOrder = NumberingOrder.Current,
+)
 
-/** The changes [edit] makes to the file at [index] of [count], given its current tags. */
+/** The order files are numbered in. */
+enum class NumberingOrder {
+    /** As they were selected. */
+    Current,
+    FileName,
+    /** By disc, then by the track number they have now. */
+    TrackNumber,
+    Title,
+}
+
+/** [items] in the order [order] numbers them. Stable: ties keep their order. */
+fun <T> numberingOrder(
+    items: List<T>,
+    order: NumberingOrder,
+    name: (T) -> String,
+    tags: (T) -> TagMap,
+): List<T> =
+    when (order) {
+        NumberingOrder.Current -> items
+        NumberingOrder.FileName -> items.sortedWith(compareBy(NaturalOrder, name))
+        NumberingOrder.Title ->
+            items.sortedWith(
+                compareBy(NaturalOrder) { tags(it).first(TagField.Title.key) ?: name(it) }
+            )
+        NumberingOrder.TrackNumber ->
+            items.sortedWith(
+                compareBy<T>(
+                    { positionNumber(tags(it), TagField.DiscNumber) },
+                    { positionNumber(tags(it), TagField.TrackNumber) },
+                )
+            )
+    }
+
+private fun positionNumber(tags: TagMap, field: TagField): Int =
+    TrackPositions.read(tags, field).number.takeWhile { it.isDigit() }.toIntOrNull()
+        ?: Int.MAX_VALUE
+
+/** Compares text the way people read numbers in it: "2 - x" before "10 - x". */
+internal object NaturalOrder : Comparator<String> {
+    private val CHUNK = Regex("\\d+|\\D+")
+
+    override fun compare(a: String, b: String): Int {
+        val left = CHUNK.findAll(a.lowercase()).map { it.value }.iterator()
+        val right = CHUNK.findAll(b.lowercase()).map { it.value }.iterator()
+        while (left.hasNext() && right.hasNext()) {
+            val x = left.next()
+            val y = right.next()
+            val result =
+                if (x.first().isDigit() && y.first().isDigit()) {
+                    val trimmedX = x.trimStart('0')
+                    val trimmedY = y.trimStart('0')
+                    if (trimmedX.length != trimmedY.length) trimmedX.length - trimmedY.length
+                    else trimmedX.compareTo(trimmedY)
+                } else x.compareTo(y)
+            if (result != 0) return result
+        }
+        return if (left.hasNext()) 1 else if (right.hasNext()) -1 else 0
+    }
+}
+
+/**
+ * The changes [edit] makes to the file at [index] of [count], given its current tags. Only keys
+ * whose values end up different are in it.
+ */
 fun BatchEdit.changesFor(
     item: BatchItem,
     index: Int,
     count: Int,
     snapshot: TagSnapshot,
 ): TagChanges {
-    val fields = linkedMapOf<String, List<String>>()
-    fileNamePattern?.parse(item.displayName)?.let { fields += it }
-    fields += this.fields
+    val original = snapshot.tags
+    var tags = original
+    fileNamePattern?.parse(item.displayName)?.forEach { (key, values) ->
+        tags = tags.with(key, values)
+    }
+    fields.forEach { (key, values) -> tags = tags.with(key, values) }
+    transforms.filter { it.isValid }.forEach { tags = it.apply(tags) }
+    val positions = linkedMapOf<String, List<String>>()
+    val style by lazy { TrackPositions.detectStyle(original, item.extension) }
     numbering?.let { numbering ->
-        val style = TrackPositions.detectStyle(snapshot.tags, item.extension)
-        val current = TrackPositions.read(snapshot.tags, TagField.TrackNumber)
-        fields +=
+        val current = TrackPositions.read(tags, TagField.TrackNumber)
+        positions +=
             TrackPositions.write(
-                snapshot.tags,
+                tags,
                 TagField.TrackNumber,
                 Position(
                     number = (numbering.startAt + index).toString(),
@@ -77,7 +156,11 @@ fun BatchEdit.changesFor(
                 style,
             )
     }
-    return TagChanges(fields = fields, artwork = artwork)
+    disc?.let { positions += TrackPositions.write(tags, TagField.DiscNumber, it, style) }
+    positions.forEach { (key, values) -> tags = tags.with(key, values) }
+    val keys = (original.keys + tags.keys)
+    val changed = keys.filter { original[it] != tags[it] }.associateWith { tags[it] }
+    return TagChanges(fields = changed, artwork = artwork)
 }
 
 data class BatchItemResult(val item: BatchItem, val outcome: SaveOutcome)
@@ -142,6 +225,21 @@ class BatchRunner(
         items: List<BatchItem>,
         onFinished: (BatchProgress) -> Unit = {},
         changesFor: (index: Int, item: BatchItem, snapshot: TagSnapshot) -> TagChanges,
+    ) =
+        start(items, onFinished, prepare = { index, item -> index to item }) { (index, item), tags
+            ->
+            changesFor(index, item, tags)
+        }
+
+    /**
+     * For a batch whose changes are kept somewhere else until written: [prepare] loads what a file
+     * gets just before it is written, so the batch holds one file's at a time.
+     */
+    fun <T> start(
+        items: List<BatchItem>,
+        onFinished: (BatchProgress) -> Unit = {},
+        prepare: suspend (index: Int, item: BatchItem) -> T,
+        changesFor: (prepared: T, snapshot: TagSnapshot) -> TagChanges,
     ) {
         if (isRunning) return
         _progress.value = BatchProgress(total = items.size)
@@ -150,11 +248,12 @@ class BatchRunner(
                 .launch {
                     items.forEachIndexed { index, item ->
                         if (!isActive) return@forEachIndexed
+                        val prepared = prepare(index, item)
                         // A file is written and backed up, or left alone: stopping waits for the
                         // one in progress, and its result is recorded so that it can be undone.
                         withContext(NonCancellable) {
                             val outcome =
-                                save(item.ref) { snapshot -> changesFor(index, item, snapshot) }
+                                save(item.ref) { snapshot -> changesFor(prepared, snapshot) }
                             _progress.update {
                                 it?.copy(results = it.results + BatchItemResult(item, outcome))
                             }

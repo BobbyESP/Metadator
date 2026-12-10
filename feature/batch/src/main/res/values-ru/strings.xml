@@ -7,15 +7,94 @@
         <item quantity="many">Изменить %1$d песен</item>
         <item quantity="other">Изменить %1$d песни</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">и ещё %1$d</string>
+    <plurals name="batch_albums">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="one">%1$d исполнитель</item>
+        <item quantity="few">%1$d исполнителя</item>
+        <item quantity="many">%1$d исполнителей</item>
+        <item quantity="other">%1$d исполнителя</item>
+    </plurals>
+    <string name="batch_mixed_albums">Несколько альбомов</string>
+    <plurals name="batch_excluded">
+        <item quantity="one">%1$d исключена</item>
+        <item quantity="few">%1$d исключены</item>
+        <item quantity="many">%1$d исключено</item>
+        <item quantity="other">%1$d исключено</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">Прочитано %1$d из %2$d песен</string>
+    <plurals name="batch_unreadable">
+        <item quantity="one">%1$d песню не удалось прочитать, она исключена</item>
+        <item quantity="few">%1$d песни не удалось прочитать, они исключены</item>
+        <item quantity="many">%1$d песен не удалось прочитать, они исключены</item>
+        <item quantity="other">%1$d песни не удалось прочитать, они исключены</item>
+    </plurals>
+    <string name="batch_none_readable">Не удалось прочитать ни одну из этих песен</string>
+    <string name="batch_none_readable_description">Возможно, их переместили или удалили, или их формат Metadator не может изменять.</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">Другие действия</string>
+    <string name="batch_reset_all">Отменить все изменения</string>
+    <string name="batch_include_all">Включить все песни</string>
+    <string name="batch_include_none">Исключить все</string>
+    <string name="batch_review">Проверить изменения</string>
+    <string name="batch_back_to_edit">Вернуться к редактированию</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">Песни</string>
+    <plurals name="batch_see_all">
+        <item quantity="one">Показать %1$d песню</item>
+        <item quantity="few">Показать все %1$d песни</item>
+        <item quantity="many">Показать все %1$d песен</item>
+        <item quantity="other">Показать все %1$d песни</item>
+    </plurals>
+    <string name="batch_see_all_description">Посмотрите, что изменится в каждой, и исключите лишние</string>
 
     <!-- Fields -->
-    <string name="batch_fields">Задать для всех песен</string>
+    <string name="batch_group_album">Альбом</string>
+    <string name="batch_group_credits">Участники</string>
+    <string name="batch_group_more">Ещё</string>
+    <string name="batch_group_custom">Другие теги</string>
     <string name="batch_fields_description">Оставьте поле как есть, чтобы у каждой песни сохранилось своё значение.</string>
-    <string name="batch_multiple_values">Разные значения</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="one">%1$d разное значение</item>
+        <item quantity="few">%1$d разных значения</item>
+        <item quantity="many">%1$d разных значений</item>
+        <item quantity="other">%1$d разных значения</item>
+    </plurals>
+    <string name="batch_will_remove">Будет удалено из всех песен</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">Оставить у каждой песни: %1$s</string>
+    <string name="batch_values_menu">Значения поля %1$s</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="one">В %1$d песне</item>
+        <item quantity="few">В %1$d песнях</item>
+        <item quantity="many">В %1$d песнях</item>
+        <item quantity="other">В %1$d песни</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="one">Ещё %1$d значение</item>
+        <item quantity="few">Ещё %1$d значения</item>
+        <item quantity="many">Ещё %1$d значений</item>
+        <item quantity="other">Ещё %1$d значения</item>
+    </plurals>
+    <string name="batch_clear_for_all">Очистить во всех песнях</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">Добавить тег</string>
+    <string name="batch_add_tag_description">Для тега, которого нет в списке</string>
+    <string name="batch_add_tag_field">Название тега</string>
+    <string name="batch_add_tag_hint">Как его читают плееры, например MOOD или RELEASETYPE</string>
+    <string name="batch_add">Добавить</string>
+    <string name="batch_dismiss">Отмена</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">Одна обложка для всех</string>
@@ -23,18 +102,107 @@
     <string name="batch_cover_keep">Оставить обложку каждой песни</string>
     <string name="batch_cover_will_replace">Все песни получат эту обложку</string>
     <string name="batch_cover_will_remove">Обложки всех песен будут удалены</string>
+    <string name="batch_cover_unchanged">У каждой песни останется своя обложка</string>
 
     <!-- Tools -->
     <string name="batch_tools">Инструменты</string>
+    <string name="batch_tool_on">Вкл.</string>
+    <string name="batch_tool_use">Использовать</string>
+    <string name="batch_tool_done">Готово</string>
+    <string name="batch_tool_fields">Поля</string>
+    <string name="batch_preview">Предпросмотр</string>
+    <string name="batch_preview_no_change">Без изменений</string>
+    <string name="batch_fields_all">Все поля</string>
+    <string name="batch_fields_none">Ничего не выбрано</string>
+    <string name="batch_select_all">Выбрать все</string>
+    <string name="batch_select_none">Снять выбор</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(пусто)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">Пронумеровать треки</string>
-    <string name="batch_numbering_description">В показанном порядке, как трек N из %1$d</string>
+    <string name="batch_numbering_tool_description">Пронумеровать песни по порядку и указать диск</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">Треки с %1$d по %2$d</string>
     <string name="batch_numbering_start">Начать с</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">Записать общее число (%1$d)</string>
+    <string name="batch_numbering_order">Порядок</string>
+    <string name="batch_numbering_order_note">В порядке, выбранном ниже</string>
+    <string name="batch_order_current">Как в списке</string>
+    <string name="batch_order_current_description">Порядок, показанный при проверке изменений</string>
+    <string name="batch_order_file_name">Имя файла</string>
+    <string name="batch_order_file_name_description">Числа в именах считаются числами: 2 идёт раньше 10</string>
+    <string name="batch_order_track">Текущий номер</string>
+    <string name="batch_order_track_description">По диску, затем по текущему номеру каждой песни</string>
+    <string name="batch_order_title">Название</string>
+    <string name="batch_order_title_description">По алфавиту, по названию</string>
+    <string name="batch_disc">Указать диск</string>
+    <string name="batch_disc_description">Одинаковый номер диска у всех песен</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">Диск %1$s</string>
+    <string name="batch_disc_number">Диск</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">Прочитать теги из имён файлов</string>
+    <string name="batch_pattern_tool_description">Заполнить теги из имён вида «01 - Исполнитель - Название»</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">Используйте {title}, {artist}, {album}, {albumartist}, {track}, {disc}, {year} и {genre}</string>
     <string name="batch_pattern_field">Шаблон</string>
     <string name="batch_pattern_invalid">Используйте каждую метку не более одного раза и хотя бы одну</string>
-    <string name="batch_pattern_no_match">Не совпадает</string>
+    <string name="batch_pattern_examples">Примеры</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">Найти и заменить</string>
+    <string name="batch_find_replace_description">Исправить опечатку или убрать «(Remastered)» из всех названий</string>
+    <string name="batch_find">Найти</string>
+    <string name="batch_replace">Заменить на</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1, $2… вставляют то, что нашла каждая группа</string>
+    <string name="batch_match_case">С учётом регистра</string>
+    <string name="batch_regex">Регулярное выражение</string>
+    <string name="batch_regex_invalid">Неверное регулярное выражение</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">Изменить регистр</string>
+    <string name="batch_change_case_description">Каждое Слово, Как в предложении, ВСЕ ПРОПИСНЫЕ или все строчные</string>
+    <string name="batch_case_title">Каждое Слово</string>
+    <string name="batch_case_sentence">Как в предложении</string>
+    <string name="batch_case_upper">ВСЕ ПРОПИСНЫЕ</string>
+    <string name="batch_case_lower">все строчные</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">Скопировать поле</string>
+    <string name="batch_copy_field_description">Например, исполнителя в пустое поле исполнителя альбома</string>
+    <string name="batch_copy_from">Откуда</string>
+    <string name="batch_copy_to">Куда</string>
+    <string name="batch_copy_only_empty">Только если поле пустое</string>
+    <string name="batch_copy_swap">Поменять местами</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">Убрать лишние пробелы</string>
+    <string name="batch_clean_up_description">Обрезать значения и схлопнуть повторяющиеся пробелы</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">Пока нечего менять</string>
+    <string name="batch_summary_working">Считаем изменения…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="one">Изменится %1$d песня из %2$d</item>
+        <item quantity="few">Изменятся %1$d песни из %2$d</item>
+        <item quantity="many">Изменятся %1$d песен из %2$d</item>
+        <item quantity="other">Изменятся %1$d песни из %2$d</item>
+    </plurals>
+    <string name="batch_filter_all">Все</string>
+    <string name="batch_filter_changing">Изменятся</string>
+    <string name="batch_filter_unchanged">Без изменений</string>
+    <plurals name="batch_review_songs">
+        <item quantity="one">%1$d песня</item>
+        <item quantity="few">%1$d песни</item>
+        <item quantity="many">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <string name="batch_song_left_out">Исключена</string>
 
     <!-- Applying -->
     <string name="batch_apply">Применить ко всем</string>
@@ -65,20 +233,32 @@
     <string name="batch_cancelled">Остановлено. Уже сохранённые песни остаются с изменениями.</string>
     <string name="batch_undo_all">Отменить все</string>
     <string name="batch_finish">Завершить</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">Не сохранены</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">нет разрешения</string>
     <string name="batch_reason_refused">отклонено Android</string>
     <string name="batch_reason_gone">файла больше нет</string>
     <string name="batch_reason_unsupported">формат не поддерживается</string>
     <string name="batch_reason_failed">ошибка записи</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">Отменить эти изменения?</string>
+    <string name="batch_discard_description">В песни ещё ничего не записано.</string>
+    <string name="batch_discard">Отменить</string>
+    <string name="batch_stay">Продолжить</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">Для поиска текста на %1$s отправляются только название, исполнитель, альбом и длительность каждой песни.</string>
-    <string name="lyrics_batch_skip_existing">Пропускать песни, у которых уже есть текст</string>
-    <string name="lyrics_batch_skip_existing_description">Выключите, чтобы искать текст и для них и заменить имеющийся.</string>
+    <string name="lyrics_scope_title">Какие песни искать</string>
+    <string name="lyrics_scope_without_lyrics">Песни без текста</string>
+    <string name="lyrics_scope_without_lyrics_description">Быстрее всего. Песни с текстом сохраняют его.</string>
+    <string name="lyrics_scope_without_synced">Песни без синхронизированного текста</string>
+    <string name="lyrics_scope_without_synced_description">Также песни с обычным текстом, чтобы найти для них синхронизированный.</string>
+    <string name="lyrics_scope_all">Все песни</string>
+    <string name="lyrics_scope_all_description">Проверяет каждую песню заново. Найденный текст, совпадающий с текущим, не сохраняется повторно.</string>
     <string name="lyrics_batch_replace_synced">Заменять синхронизированный текст обычным</string>
-    <string name="lyrics_batch_replace_synced_description">Если выключено, песня сохраняет синхронизированный текст, когда найден только обычный. Работает, только если выключена опция выше.</string>
+    <string name="lyrics_batch_replace_synced_description">Если выключено, песня сохраняет синхронизированный текст, когда найден только обычный.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Будет выполнен поиск текста для %1$d песни</item>
         <item quantity="few">Будет выполнен поиск текста для %1$d песен</item>
@@ -113,16 +293,33 @@
     <string name="lyrics_batch_discard_description">Найденные тексты не сохранены ни в одной песне.</string>
     <string name="lyrics_batch_discard">Не сохранять</string>
     <string name="lyrics_batch_stay">Остаться</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">Синхронизированный текст</string>
+    <string name="lyrics_kind_plain">Обычный текст</string>
+    <string name="lyrics_kind_none">Без текста</string>
+    <string name="lyrics_count_same">Как сейчас</string>
+    <string name="lyrics_count_not_found">Не найдено</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">Найдено</string>
+    <string name="lyrics_filter_rest">Ничего нового</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="one">Найти текст для %1$d песни</item>
+        <item quantity="few">Найти текст для %1$d песен</item>
+        <item quantity="many">Найти текст для %1$d песен</item>
+        <item quantity="other">Найти текст для %1$d песни</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Ожидает</string>
     <string name="lyrics_status_searching">Поиск…</string>
     <string name="lyrics_status_synced">Найден синхронизированный текст</string>
     <string name="lyrics_status_plain">Текст найден</string>
+    <string name="lyrics_status_same">Тот же текст, что уже есть</string>
     <string name="lyrics_status_instrumental">Инструментал</string>
     <string name="lyrics_status_not_found">Текст не найден</string>
     <string name="lyrics_status_offline">Нет подключения</string>
     <string name="lyrics_status_failed">Не удалось выполнить поиск</string>
     <string name="lyrics_status_has_lyrics">Текст уже есть</string>
+    <string name="lyrics_status_has_synced">Уже есть синхронизированный текст</string>
     <string name="lyrics_status_missing_info">Нужны название и исполнитель</string>
     <string name="lyrics_status_not_searched">Не проверено</string>
     <string name="lyrics_status_kept_synced">Найден только обычный текст, синхронизированный сохранён</string>

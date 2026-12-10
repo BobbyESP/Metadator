@@ -18,60 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.RevertFieldButton
 import com.bobbyesp.metadator.core.ui.component.changedState
-
-/**
- * A field with one value. A changed field takes the primary tint and an undo button, so what will
- * be written is visible at a glance before saving.
- */
-@Composable
-fun TagTextField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    changed: Boolean,
-    onRevert: () -> Unit,
-    modifier: Modifier = Modifier,
-    singleLine: Boolean = true,
-    minLines: Int = 1,
-    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
-    placeholder: String? = null,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    capitalization: KeyboardCapitalization = KeyboardCapitalization.Sentences,
-    shape: RoundedCornerShape = GroupShapes.itemShape(0, 1),
-) {
-    val interactions = remember { MutableInteractionSource() }
-    val focused by interactions.collectIsFocusedAsState()
-    TonalTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        modifier = modifier.fillMaxWidth().changedState(changed),
-        shape = GroupShapes.focusedShape(shape, focused),
-        interactionSource = interactions,
-        placeholder = placeholder,
-        emphasized = changed,
-        singleLine = singleLine,
-        minLines = minLines,
-        maxLines = maxLines,
-        trailingIcon =
-            if (changed) {
-                { RevertFieldButton(label, onRevert) }
-            } else null,
-        keyboardOptions =
-            KeyboardOptions(
-                capitalization = capitalization,
-                keyboardType = keyboardType,
-                imeAction = if (singleLine) ImeAction.Next else ImeAction.Default,
-            ),
-    )
-}
 
 /**
  * A position and its total, side by side: "Track 3 of 12". Two cells of a group: [first] and [last]
