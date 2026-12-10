@@ -1,23 +1,17 @@
 # Metadator documentation
 
-How each part of the app works, and why it was built that way. The rules for working on the code
-are in [`AGENTS.md`](../AGENTS.md).
+How each subsystem works and why it is built that way. Project map and coding rules live in
+[`AGENTS.md`](../AGENTS.md).
 
-| Document | Covers |
-|---|---|
-| [architecture.md](architecture.md) | Modules, layers, ViewModels, navigation, theme, DI |
-| [blur.md](blur.md) | The blur package: frosted surfaces, halos, content out of focus, the level each device gets |
-| [saving-tags.md](saving-tags.md) | How a save keeps every tag it didn't change, backups, undo and the edit history, write access, rescans |
-| [analytics.md](analytics.md) | What usage data the Play build reports, and how to set up Google Analytics and study it |
-| [testing.md](testing.md) | What is tested where, and what still needs a device |
-| [ci.md](ci.md) | What runs on a pull request, the release build and its secrets |
-| [renovation-plan.md](renovation-plan.md) | The plan behind 2.0: the audit of 1.x, the UX goals and the phases |
-
-## Status of 2.0
-
-| Area | State |
-|---|---|
-| Domain (save, undo, lookup, batch, library queries) | Done. Unit tested on the JVM. |
-| Online sources (MusicBrainz, Deezer, LRCLIB) | Done. Unit tested with a mock HTTP engine. |
-| Android layers and UI | Written; must be built and checked on a device (see [testing.md](testing.md#not-yet-verified)). |
-| Lyrics sync editor | Not started (planned for 2.1). |
+| Document | Covers | Read when |
+|---|---|---|
+| [architecture.md](architecture.md) | Module boundaries, library pipeline, lookup, navigation, snackbars, theme, player, batch flows | Changing cross-module wiring, library queries, navigation, player, or batch features |
+| [design-system.md](design-system.md) | Tokens, component selection matrix, surface colors, adaptive breakpoints, edge-to-edge & insets | Creating or modifying any screen, sheet, dialog, form, or adaptive layout |
+| [saving-tags.md](saving-tags.md) | Diff-only writes, backups and edit history, ID3v2 lyrics, write access, process death | Touching any tag read/write, backup, undo, or scoped-storage path |
+| [performance.md](performance.md) | Memory caps, battery/thermal rules, draw-phase GPU discipline, Binder 1 MB budget & process death | Touching large lists, artwork, caching, background work, or `SavedStateHandle` |
+| [blur.md](blur.md) | Design-system blur modifiers, `BlurLevel` fallbacks, draw-phase constraints | Adding or modifying frosted surfaces, halos, or focus blurs |
+| [motion.md](motion.md) | `SharedTransitionLayout` scopes and rules, `NavigationMotion`, player/lyrics morphs, shape morphing | Adding or editing shared elements, screen transitions, or morph animations |
+| [analytics.md](analytics.md) | Event/property/crash-key catalog, GA4 setup, debugging, adding events | Adding or changing analytics, Crashlytics keys, or Play Data Safety |
+| [testing.md](testing.md) | Test pyramid, fake conventions, hardware verification checklist | Writing tests or verifying a release on a device |
+| [comments.md](comments.md) | Inline comment and KDoc style rules, fluency, and what to keep vs. omit | Writing or reviewing Kotlin comments and KDoc |
+| [ci.md](ci.md) | PR checks, release workflow, signing secrets | Editing workflows or cutting a signed release |

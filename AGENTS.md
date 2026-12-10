@@ -81,7 +81,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - A ViewModel never holds a `Context`. Text comes from `StringProvider`; Android work goes through
   a port (`ImageSource`, `ArtworkAccentSource`, `WriteAccess`).
 - What must survive process death goes in the `SavedStateHandle` (the editor's unsaved text
-  changes, the library's tab and search).
+  changes, the library's tab and search). Keep saved state well under the 1 MB Binder limit and
+  follow memory/battery rules in [docs/performance.md](docs/performance.md).
 
 ### Navigation
 
@@ -91,51 +92,42 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - On wide windows, list-detail puts the editor beside the library. A destination is told whether it
   shares the window (`LocalPaneContext`); it never measures the window itself.
 - The player is not a destination: the shell measures the window and passes it a `PlayerLayout`.
-- Transitions live in `core/navigation/.../motion/NavigationMotion.kt`.
+- Transitions live in `core/navigation/.../motion/NavigationMotion.kt` (see
+  [docs/motion.md](docs/motion.md)).
 
-### Theme
+### UI, theme & adaptivity (read [docs/design-system.md](docs/design-system.md) before building or changing any UI)
 
 - `MetadatorTheme` is Material 3 Expressive with one `MotionScheme.expressive()` instance for the
-  app's lifetime. Color schemes are built off the main thread and cached.
-- A destination with its own color nests `MetadatorAccentTheme` (the editor, an album's or an artist's
-  page, from the cover).
-- Use Material components through the design system; don't restyle them per screen. Spacing comes
-  from `Spacing`, grouped-list shapes from `GroupShapes`. Menus are `ActionMenu`/`PopupMenu`,
-  exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),
-  chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`,
-  a dialog takes `properties = blurBehindDialogProperties()`.
-- Chips filter a list or state a fact; they never choose a setting. On or off is a `SwitchItem`;
-  one of a few short options is `ConnectedChoices`, or `RadioItem`s that say what each does; one or
-  several of many is a `SelectorItem` that opens the list (`RadioItem`s, `CheckItem`s) as a page of
-  the same sheet or screen; ready-made values for a field are a menu on its trailing icon. Rows and
-  fields on a sheet take the `sheetColors()` of `GroupedItemDefaults` and `TonalFieldDefaults`.
-  Settings that only apply while a switch is on unfold under it with the theme's motion.
-- Polygon shapes come from `ExpressiveShapes` (Compose's `PolygonShape`), only on a solid fill or one
-  prominent picture, and they morph with `MorphPolygonShape`, its progress read while drawing; clip to
-  one with `clipMorphing`, never `Modifier.clip` or a `Surface`'s shape, which freeze it.
-  Never on rows of a scrolling list or on covers: see its KDoc.
-- Blur only through `core/designsystem`'s `blur` modifiers; no other module names Haze. It stands
-  in for shadows: `Modifier.frosted` for a surface floating over content, `Modifier.blurHalo` to
-  lift what floats (it keeps its shadow only where `BlurDefaults.isHaloAvailable` is false),
-  `Modifier.outOfFocus` for what something opens over, `Modifier.dissolved` for what comes and goes
-  as one surface turns into another. A `blurSource` is a sibling of what it blurs, never an
-  ancestor, and nothing is frosted while a shared element transition runs. A halo stays out of its
-  element's enter and exit animation. What animates is a lambda read while drawing, never in
-  composition. Every modifier follows `BlurLevel` on its own: a screen never checks the device. See
-  [docs/blur.md](docs/blur.md).
+  app's lifetime; color schemes are built off the main thread and cached. Destinations with artwork
+  nest `MetadatorAccentTheme`.
+- Use `:core:designsystem` components, `Spacing`, `GroupShapes` (`listItemShapeSet()` in lazy
+  lists), and surface-context colors (`sheetColors()` / `dialogColors()`)—never restyle stock
+  Material components per screen, never use `OutlinedTextField`, and never use chips to pick a
+  setting. Dialogs always take `properties = blurBehindDialogProperties()`. See
+  [docs/design-system.md](docs/design-system.md) for the full component selection matrix.
+- Adapt to any screen size (phone portrait/landscape, foldable, tablet, desktop): use
+  `LocalPaneContext` and `LocalOverlayContext` rather than measuring the window to guess navigation
+  layout; measure only a pane's own bounds with `BoxWithConstraints` for internal layouts
+  (`Modifier.readableWidth()`, `760.dp` two-column threshold, `480.dp` compact-height threshold).
+- Scrolling lists run under the navigation bar: apply top padding + `Modifier.sidesOf(padding)` for
+  side cutouts/bars, and carry bottom bar + floating chrome clearance in `contentPadding.bottom`
+  (never wrap lists in `Modifier.padding(scaffoldPadding)`). Mark persistent bottom bars with
+  `Modifier.bottomControl()` (`:core:ui`) so the snackbar stays above them. See
+  [docs/architecture.md](docs/architecture.md).
+- Polygon shapes come from `ExpressiveShapes` (only on standalone solid fills or one prominent
+  picture, never on list rows or covers); clip morphing shapes with `clipMorphing`, never
+  `Modifier.clip` or `Surface`.
+- Blur only through `:core:designsystem`'s `blur` modifiers (no other module names Haze). A
+  `blurSource` is a sibling, never an ancestor; nothing is frosted during a shared element
+  transition; halos stay out of enter/exit animations; animated blur inputs are draw-phase lambdas.
+  See [docs/blur.md](docs/blur.md).
 - No deprecated API: the build has no deprecation warnings, keep it so. Animate with the theme's
-  `motionScheme`, not hand-written tweens. The player sheet and predictive back are the
-  exceptions, and say why.
-- A lazy list item whose key is built from data gets it from `ItemKey.of` (`:core:model`), from
-  the same values the item is told apart by (for a collection, what it is grouped by). Never join
-  names into a key by hand: two items with the same key crash the list. Items that come from
-  outside the app (a network response) are made distinct by that key where they enter the domain:
-  services repeat items (MusicBrainz lists a release once per disc a recording is on).
-- A scrolling list runs under the navigation bar: its bottom `contentPadding` carries the bar's
-  inset plus what floats over its end, and the Scaffold's padding never wraps it as a
-  `Modifier.padding` (that stops the list above the bar).
-- A control a screen keeps at the bottom (toolbar, action bar) is marked `Modifier.bottomControl()`
-  (`:core:ui`): the snackbar stays above everything marked. See [docs/architecture.md](docs/architecture.md).
+  `motionScheme`, not hand-written tweens. Exceptions (`NavigationMotion`, `PlayerSheet`,
+  `ThroughFocus`, `SongMotion`) and `SharedTransitionLayout` rules are documented in
+  [docs/motion.md](docs/motion.md).
+- A lazy list item whose key is built from data gets it from `ItemKey.of` (`:core:model`), never
+  hand-joined strings. External items (network responses) are deduplicated by that key on domain
+  entry.
 - Regular expressions run on Android's engine (ICU), stricter than the JVM's the tests use: escape
   every literal `}` and `]`.
 
@@ -165,7 +157,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   place in every language. One that several features show lives in `:core:ui`: a name is defined
   in one module only, since the app merges them all.
 - Commits follow `type(scope): summary`; the body explains why.
-- Comments and KDoc say why, not what.
+- Comments and KDoc explain why, not what. Write fluent plain English without choppy mid-sentence
+  colons, and skip obvious comments (see [docs/comments.md](docs/comments.md)).
 - Docs describe the app as it is now. When code changes, update the doc that describes it.
 
 ## 5. Release notes

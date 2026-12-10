@@ -1,57 +1,54 @@
 # Testing
 
-## What is tested where
+Run all JVM unit tests across every module with:
 
-| Level | What | Where |
-|---|---|---|
-| JVM unit | Tag merge and diff, pictures, multi-values (`TagChangesTest`) | `tags/api` |
-| JVM unit | Lyrics written to ID3v2 without TagLib's "LYRICS" description (`Id3v2LyricsTest`) | `tags/taglib` |
-| JVM unit | Save, verify, restore, failure paths, with in-memory fakes of TagLib's behaviour (`SaveTagChangesUseCaseTest`) | `core/domain` |
-| JVM unit | Track positions, drafts, multi-value mode, library search/sort/grouping, completing the library from the files and how often it re-emits while reading, the order of the library wrappers (`DeviceLibraryTest`), excluded folders and the folders list (`LibraryFoldersTest`), files left out for their format (`UnsupportedFormatsTest`), search by file name and the natural file-name sort, file-name patterns, batch numbering, stopping a batch, batch lyrics (search outcomes, concurrency, writing and undoing), lookup merging and proposals | `core/domain` |
-| JVM unit | MusicBrainz, Deezer and LRCLIB parsing and error mapping, with Ktor's `MockEngine` | `lookup/*`, `lyrics/lrclib` |
-| JVM unit | Ranking, LRC parsing, text normalization | `lookup/api`, `lyrics/api`, `core/common` |
-| JVM unit | Which formats can be edited, by extension and MIME type (`EditableFormatsTest`) | `tags/api` |
-| JVM unit | The order of the queue, shuffled and back (`PlayQueueTest`) | `player/media3` |
-| JVM unit | Usage data: names, values and parameters within Google Analytics' limits, and no event that could hold text (`AnalyticsContractTest`) | `analytics/api` |
-| JVM unit | What is reported of saves, batches, the library, settings and playback (`SaveReportsTest`, `UsageReportsTest`) | `core/domain` |
-| JVM unit | One file is one editor destination, wherever it was opened from (`EditorKeyTest`) | `core/navigation` |
-| JVM unit | A back gesture reported after its input is removed does not crash (`RemovedBackInputTest`) | `core/navigation` |
+```bash
+./gradlew test
+```
 
-Run them all with `./gradlew test`. CI runs them on every pull request (see [ci.md](ci.md)).
+CI runs `./gradlew test --continue` on every pull request and push to `master` and `v2` (see
+[ci.md](ci.md)).
+
+## Test coverage by layer
+
+| Modules | What is unit-tested on the JVM |
+|---|---|
+| `:tags:api`, `:tags:taglib` | Tag diff/merge, picture hashing, multi-value handling, `EditableFormats`, ID3v2 descriptionless `LYRICS:` workaround |
+| `:core:domain` | Save/verify/restore/rollback use cases, edit history diffs, track positions, drafts, library wrapper order (`deviceLibrary`), search/sort/grouping/presentation, folder exclusions, unsupported formats, batch transforms & numbering, batch lyrics orchestration, lookup merging, analytics reporting |
+| `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML parsing |
+| `:analytics:api` | Contract enforcement: GA4 name/parameter limits and zero free-form `String` fields (`AnalyticsContractTest`) |
+| `:core:common`, `:core:model`, `:core:data` | Text normalization, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
+| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
+| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, lyrics motion/following math, `WideGeometry` |
 
 ## Conventions
 
-- Ports are tested with fakes, not mocks of the framework. `FakeTagFiles` behaves like TagLib:
-  a write replaces the whole property map, and keys a format cannot hold are dropped.
-- A bug gets a failing test before its fix.
+- **Test ports with fakes, not framework mocks.** Shared fakes live in
+  `core/domain/src/test/.../Fakes.kt` (`FakeTagFiles` mirrors TagLib: writes replace the full map
+  and drop keys unsupported by the format).
+- **Write a failing test before fixing a bug.**
 
-## Not yet verified
+## Device verification checklist
 
-The Android layers and the UI were written without a device. Before release, check on a phone
-and a tablet, on Android 8, 10 and the latest version:
+Areas JVM unit tests cannot exercise—verify on a phone and a tablet (covering API 26–28, API 29,
+and latest Android) before cutting a release:
 
-- Round trip per format (MP3, FLAC, M4A, Ogg, Opus, WAV): edit one field, save, and check with
-  another tag editor that every other tag and picture is unchanged. This is the most important
-  check and the next automated test to write (instrumented, `tags/taglib/src/androidTest`).
-- Lyrics in an MP3: find lyrics, save, and check with another tag editor that the USLT frame has
-  no description, and that a file whose extension does not match its format gets no `LYRICS:` key.
-- Write access: a song from the library on Android 10 and 11+, a batch of 20 songs (one prompt on
-  11+, one per song on 10), a file opened from a file manager, a file picked from the picker's
-  *Audio* section, a file shared read-only, a song on an SD card on Android 9.
-- Undo after a save and after a batch; going back to an older save from the edit history, and
-  undoing that.
-- Finding lyrics for a whole album (selection toolbar and the collection's header), on a phone, in
-  landscape and on a tablet: the search against the real LRCLIB, stopping it, unticking a song,
-  saving, and undoing the lot; a song that already has lyrics, with the option on and off.
-- Process death in the editor with unsaved changes ("Don't keep activities").
-- The list-detail layout on a tablet or a foldable, TalkBack on the library and the editor.
-- Settings, Library: turning on recordings lists a phone's voice recordings (the `WHERE` in
-  `MediaStoreAudioLibrary` is only exercised on a device), excluding a folder removes it from every
-  tab at once, and the list reads well on a tablet with deep folders (WhatsApp voice notes).
-- Settings, Library: with "Files Metadator can't edit" off, a MIDI or AMR file is not listed; on, its
-  row says "Can't be edited" with its format. "Show file names" keeps rows readable on a phone, in
-  landscape and beside the editor on a tablet, with a long name and with an untagged song that also
-  lists missing tags. `EditableFormats` was written from TagLib's format list, not checked against a
-  device: open a few files of each format in the editor.
-- Playback in the background, the media notification, and stopping when the app is swiped away
-  while paused.
+- **TagLib format round trips** (MP3, FLAC, M4A, Ogg, Opus, WAV): edit one field, save, and verify
+  in another tag editor that all untouched tags and embedded pictures remain intact. *(Next
+  automated test gap to add as instrumented tests in `tags/taglib/src/androidTest`.)*
+- **ID3v2 lyrics:** save lyrics to an MP3 and verify the `USLT` frame has no description, and that
+  a file whose extension disagrees with its container gets no literal `LYRICS:` key.
+- **Scoped storage & write access:** library save on API 29 and 30+; 20-track batch (single prompt
+  on 30+, per-file on 29); files opened from a file manager, *Audio* picker, read-only share, and
+  SD card on API ≤ 28.
+- **Undo & edit history:** snackbar *Undo* for single saves and batches; restoring an older entry
+  from *Edit history* and undoing that restore.
+- **Batch lyrics:** run against live LRCLIB (stop mid-search, untick songs, save, *Undo all*, test
+  existing-lyrics options) across phone portrait, landscape, and tablet.
+- **Process death:** verify editor unsaved text, batch edits/tools/cover, and batch lyrics replay
+  under *"Don't keep activities"*.
+- **MediaStore & library settings:** toggle recordings/non-music (`WHERE` clause), exclude/restore
+  deep folders, toggle *"Files Metadator can't edit"* (MIDI/AMR) and *"Show file names"*, and open
+  representative formats from `EditableFormats`.
+- **Adaptive UI & accessibility:** list-detail on tablet/foldable, TalkBack on library and editor.
+- **Background playback:** media notification controls/icons and clean stop when swiped away paused.
