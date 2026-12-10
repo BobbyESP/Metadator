@@ -13,6 +13,7 @@ import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.data.AndroidStringProvider
 import com.bobbyesp.metadator.core.data.DataStoreSettingsRepository
 import com.bobbyesp.metadator.core.data.DataStoreUsageStore
+import com.bobbyesp.metadator.core.data.FileLyricsDrafts
 import com.bobbyesp.metadator.core.data.createSettingsDataStore
 import com.bobbyesp.metadator.core.database.MetadatorDatabase
 import com.bobbyesp.metadator.core.database.RoomTagBackupStore
@@ -34,6 +35,7 @@ import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.LyricsDrafts
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
@@ -105,6 +107,13 @@ private val appModule = module {
     single<DataStore<Preferences>> { createSettingsDataStore(androidContext()) }
     single<SettingsRepository> { DataStoreSettingsRepository(get()) }
     single<UsageStore> { DataStoreUsageStore(get()) }
+    single<LyricsDrafts> {
+        FileLyricsDrafts(
+            File(androidContext().cacheDir, "lyrics-drafts"),
+            get(AppScope),
+            get<AppDispatchers>().io,
+        )
+    }
     viewModelOf(::ScreenReporter)
 }
 
@@ -161,7 +170,7 @@ private val domainModule = module {
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }
-    factory { LoadLyricsTargetsUseCase(get(), get()) }
+    factory { LoadLyricsTargetsUseCase(get(), get(), get()) }
     factory { FindBatchLyricsUseCase(get()) }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
     single { BatchRunner(get(AppScope), get()) }

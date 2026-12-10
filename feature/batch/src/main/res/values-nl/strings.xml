@@ -5,15 +5,78 @@
         <item quantity="one">%1$d nummer bewerken</item>
         <item quantity="other">%1$d nummers bewerken</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">en nog %1$d</string>
+    <plurals name="batch_albums">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="one">%1$d artiest</item>
+        <item quantity="other">%1$d artiesten</item>
+    </plurals>
+    <string name="batch_mixed_albums">Meerdere albums</string>
+    <plurals name="batch_excluded">
+        <item quantity="one">%1$d weggelaten</item>
+        <item quantity="other">%1$d weggelaten</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">%1$d van %2$d nummers gelezen</string>
+    <plurals name="batch_unreadable">
+        <item quantity="one">%1$d nummer kon niet worden gelezen en is weggelaten</item>
+        <item quantity="other">%1$d nummers konden niet worden gelezen en zijn weggelaten</item>
+    </plurals>
+    <string name="batch_none_readable">Geen van deze nummers kon worden gelezen</string>
+    <string name="batch_none_readable_description">Misschien zijn ze verplaatst of verwijderd, of in een indeling die Metadator niet kan bewerken.</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">Meer opties</string>
+    <string name="batch_reset_all">Alle wijzigingen terugzetten</string>
+    <string name="batch_include_all">Alle nummers meenemen</string>
+    <string name="batch_include_none">Alles weglaten</string>
+    <string name="batch_review">Wijzigingen nakijken</string>
+    <string name="batch_back_to_edit">Terug naar bewerken</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">Nummers</string>
+    <plurals name="batch_see_all">
+        <item quantity="one">%1$d nummer bekijken</item>
+        <item quantity="other">Alle %1$d nummers bekijken</item>
+    </plurals>
+    <string name="batch_see_all_description">Bekijk wat er per nummer verandert en laat er een paar weg</string>
 
     <!-- Fields -->
-    <string name="batch_fields">Instellen voor elk nummer</string>
+    <string name="batch_group_album">Album</string>
+    <string name="batch_group_credits">Credits</string>
+    <string name="batch_group_more">Meer</string>
+    <string name="batch_group_custom">Andere tags</string>
     <string name="batch_fields_description">Laat een veld zoals het is om de eigen waarde van elk nummer te behouden.</string>
-    <string name="batch_multiple_values">Meerdere waarden</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="one">%1$d andere waarde</item>
+        <item quantity="other">%1$d verschillende waarden</item>
+    </plurals>
+    <string name="batch_will_remove">Wordt bij alle nummers verwijderd</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">‘%1$s’ van elk nummer behouden</string>
+    <string name="batch_values_menu">Waarden van %1$s</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="one">In %1$d nummer</item>
+        <item quantity="other">In %1$d nummers</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="one">Nog %1$d waarde</item>
+        <item quantity="other">Nog %1$d waarden</item>
+    </plurals>
+    <string name="batch_clear_for_all">Bij alle nummers leegmaken</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">Tag toevoegen</string>
+    <string name="batch_add_tag_description">Voor een tag die niet in de lijst staat</string>
+    <string name="batch_add_tag_field">Naam van de tag</string>
+    <string name="batch_add_tag_hint">Zoals spelers hem lezen, bijvoorbeeld MOOD of RELEASETYPE</string>
+    <string name="batch_add">Toevoegen</string>
+    <string name="batch_dismiss">Annuleren</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">Eén hoes voor alle gebruiken</string>
@@ -21,18 +84,103 @@
     <string name="batch_cover_keep">De hoes van elk nummer behouden</string>
     <string name="batch_cover_will_replace">Elk nummer krijgt deze hoes</string>
     <string name="batch_cover_will_remove">De hoes van elk nummer wordt verwijderd</string>
+    <string name="batch_cover_unchanged">Elk nummer houdt zijn eigen hoes</string>
 
     <!-- Tools -->
     <string name="batch_tools">Hulpmiddelen</string>
+    <string name="batch_tool_on">Aan</string>
+    <string name="batch_tool_use">Dit hulpmiddel gebruiken</string>
+    <string name="batch_tool_done">Klaar</string>
+    <string name="batch_tool_fields">Velden</string>
+    <string name="batch_preview">Voorbeeld</string>
+    <string name="batch_preview_no_change">Geen wijziging</string>
+    <string name="batch_fields_all">Alle velden</string>
+    <string name="batch_fields_none">Niets gekozen</string>
+    <string name="batch_select_all">Alles selecteren</string>
+    <string name="batch_select_none">Niets selecteren</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(leeg)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">Tracks nummeren</string>
-    <string name="batch_numbering_description">In de getoonde volgorde, als track N van %1$d</string>
+    <string name="batch_numbering_tool_description">Nummer de nummers op volgorde en stel de schijf in</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">Tracks %1$d tot %2$d</string>
     <string name="batch_numbering_start">Beginnen bij</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">Totaal schrijven (%1$d)</string>
+    <string name="batch_numbering_order">Volgorde</string>
+    <string name="batch_numbering_order_note">In de volgorde die je hieronder kiest</string>
+    <string name="batch_order_current">Zoals vermeld</string>
+    <string name="batch_order_current_description">De volgorde die je ziet bij het nakijken</string>
+    <string name="batch_order_file_name">Bestandsnaam</string>
+    <string name="batch_order_file_name_description">Getallen in namen tellen als getallen: 2 komt voor 10</string>
+    <string name="batch_order_track">Huidig nummer</string>
+    <string name="batch_order_track_description">Per schijf, dan op het huidige nummer van elk nummer</string>
+    <string name="batch_order_title">Titel</string>
+    <string name="batch_order_title_description">Alfabetisch op titel</string>
+    <string name="batch_disc">Schijf instellen</string>
+    <string name="batch_disc_description">Hetzelfde schijfnummer voor alle nummers</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">Schijf %1$s</string>
+    <string name="batch_disc_number">Schijf</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">Tags uit bestandsnamen lezen</string>
+    <string name="batch_pattern_tool_description">Tags invullen uit namen zoals ‘01 - Artiest - Titel’</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">Gebruik {title}, {artist}, {album}, {albumartist}, {track}, {disc}, {year} en {genre}</string>
     <string name="batch_pattern_field">Patroon</string>
     <string name="batch_pattern_invalid">Gebruik elke plaatshouder één keer, en ten minste één</string>
-    <string name="batch_pattern_no_match">Komt niet overeen</string>
+    <string name="batch_pattern_examples">Voorbeelden</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">Zoeken en vervangen</string>
+    <string name="batch_find_replace_description">Een typfout herstellen of ‘(Remastered)’ uit elke titel halen</string>
+    <string name="batch_find">Zoeken</string>
+    <string name="batch_replace">Vervangen door</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1, $2… voegen in wat elke groep vond</string>
+    <string name="batch_match_case">Hoofdlettergevoelig</string>
+    <string name="batch_regex">Reguliere expressie</string>
+    <string name="batch_regex_invalid">Geen geldige reguliere expressie</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">Hoofdletters wijzigen</string>
+    <string name="batch_change_case_description">Elk Woord Hoofdletter, Zin, HOOFDLETTERS of kleine letters</string>
+    <string name="batch_case_title">Elk Woord Hoofdletter</string>
+    <string name="batch_case_sentence">Zin</string>
+    <string name="batch_case_upper">HOOFDLETTERS</string>
+    <string name="batch_case_lower">kleine letters</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">Een veld kopiëren</string>
+    <string name="batch_copy_field_description">Zoals de artiest naar een lege albumartiest</string>
+    <string name="batch_copy_from">Van</string>
+    <string name="batch_copy_to">Naar</string>
+    <string name="batch_copy_only_empty">Alleen waar het leeg is</string>
+    <string name="batch_copy_swap">Omwisselen</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">Spaties opruimen</string>
+    <string name="batch_clean_up_description">Waarden bijsnijden en dubbele spaties samenvoegen</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">Nog niets te wijzigen</string>
+    <string name="batch_summary_working">Uitzoeken wat er verandert…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="one">%1$d van de %2$d nummers verandert</item>
+        <item quantity="other">%1$d van de %2$d nummers veranderen</item>
+    </plurals>
+    <string name="batch_filter_all">Alle</string>
+    <string name="batch_filter_changing">Verandert</string>
+    <string name="batch_filter_unchanged">Ongewijzigd</string>
+    <plurals name="batch_review_songs">
+        <item quantity="one">%1$d nummer</item>
+        <item quantity="other">%1$d nummers</item>
+    </plurals>
+    <string name="batch_song_left_out">Weggelaten</string>
 
     <!-- Applying -->
     <string name="batch_apply">Op alle toepassen</string>
@@ -57,20 +205,32 @@
     <string name="batch_cancelled">Gestopt. De nummers die al zijn opgeslagen, behouden hun wijzigingen.</string>
     <string name="batch_undo_all">Alles ongedaan maken</string>
     <string name="batch_finish">Voltooien</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">Niet opgeslagen</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">niet toegestaan</string>
     <string name="batch_reason_refused">geweigerd door Android</string>
     <string name="batch_reason_gone">bestand is er niet meer</string>
     <string name="batch_reason_unsupported">formaat niet ondersteund</string>
     <string name="batch_reason_failed">schrijven mislukt</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">Deze wijzigingen weggooien?</string>
+    <string name="batch_discard_description">Er is nog niets naar de nummers geschreven.</string>
+    <string name="batch_discard">Weggooien</string>
+    <string name="batch_stay">Verder bewerken</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">Alleen de titel, artiest, album en lengte van elk nummer worden naar %1$s gestuurd om de songtekst te zoeken.</string>
-    <string name="lyrics_batch_skip_existing">Nummers met een songtekst overslaan</string>
-    <string name="lyrics_batch_skip_existing_description">Zet dit uit om ook die te zoeken en hun songtekst te vervangen.</string>
+    <string name="lyrics_scope_title">Op te zoeken nummers</string>
+    <string name="lyrics_scope_without_lyrics">Nummers zonder songtekst</string>
+    <string name="lyrics_scope_without_lyrics_description">Het snelst. Nummers met een songtekst houden die.</string>
+    <string name="lyrics_scope_without_synced">Nummers zonder gesynchroniseerde songtekst</string>
+    <string name="lyrics_scope_without_synced_description">Ook nummers met een gewone songtekst, om er een gesynchroniseerde voor te vinden.</string>
+    <string name="lyrics_scope_all">Alle nummers</string>
+    <string name="lyrics_scope_all_description">Controleert elk nummer opnieuw. Gevonden songteksten die gelijk zijn aan de huidige worden niet opnieuw opgeslagen.</string>
     <string name="lyrics_batch_replace_synced">Gesynchroniseerde songtekst vervangen door gewone</string>
-    <string name="lyrics_batch_replace_synced_description">Uitgeschakeld houdt een nummer zijn gesynchroniseerde songtekst als er alleen een gewone is gevonden. Werkt alleen als de optie hierboven uit staat.</string>
+    <string name="lyrics_batch_replace_synced_description">Uit: een nummer houdt zijn gesynchroniseerde songtekst als alleen een gewone wordt gevonden.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Songtekst wordt gezocht voor %1$d nummer</item>
         <item quantity="other">Songtekst wordt gezocht voor %1$d nummers</item>
@@ -97,16 +257,31 @@
     <string name="lyrics_batch_discard_description">De gevonden songteksten zijn bij geen enkel nummer opgeslagen.</string>
     <string name="lyrics_batch_discard">Weggooien</string>
     <string name="lyrics_batch_stay">Blijven</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">Gesynchroniseerde songtekst</string>
+    <string name="lyrics_kind_plain">Gewone songtekst</string>
+    <string name="lyrics_kind_none">Geen songtekst</string>
+    <string name="lyrics_count_same">Zoals nu</string>
+    <string name="lyrics_count_not_found">Niet gevonden</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">Gevonden</string>
+    <string name="lyrics_filter_rest">Niets nieuws</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="one">%1$d nummer opzoeken</item>
+        <item quantity="other">%1$d nummers opzoeken</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">Wacht</string>
     <string name="lyrics_status_searching">Zoeken…</string>
     <string name="lyrics_status_synced">Gesynchroniseerde songtekst gevonden</string>
     <string name="lyrics_status_plain">Songtekst gevonden</string>
+    <string name="lyrics_status_same">Dezelfde songtekst als nu</string>
     <string name="lyrics_status_instrumental">Instrumentaal</string>
     <string name="lyrics_status_not_found">Geen songtekst gevonden</string>
     <string name="lyrics_status_offline">Geen verbinding</string>
     <string name="lyrics_status_failed">Zoeken mislukt</string>
     <string name="lyrics_status_has_lyrics">Heeft al een songtekst</string>
+    <string name="lyrics_status_has_synced">Heeft al een gesynchroniseerde songtekst</string>
     <string name="lyrics_status_missing_info">Titel en artiest nodig</string>
     <string name="lyrics_status_not_searched">Niet gezocht</string>
     <string name="lyrics_status_kept_synced">Alleen gewone songtekst gevonden, de gesynchroniseerde blijft behouden</string>

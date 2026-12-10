@@ -18,6 +18,7 @@ import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.analytics.api.ValueOrigin
 import com.bobbyesp.metadator.core.domain.batch.BatchEdit
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
+import com.bobbyesp.metadator.core.domain.batch.FieldTransform
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsOutcome
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsSearchProgress
 import com.bobbyesp.metadator.tags.api.ArtworkChange
@@ -35,13 +36,18 @@ data class ReportedBatch(
 ) {
     companion object {
         fun tags(edit: BatchEdit, source: Source, songs: Int): ReportedBatch {
+            val transforms = edit.transforms.filter { it.isValid }
             // In the order the edit applies them: what is set later wins.
             val fields = buildMap {
                 edit.fileNamePattern?.placeholders?.forEach {
                     put(Field.ofKey(it.key), ValueOrigin.FileName)
                 }
                 edit.fields.keys.forEach { put(Field.ofKey(it), ValueOrigin.Manual) }
+                transforms.forEach { transform ->
+                    transform.keys.forEach { put(Field.ofKey(it), ValueOrigin.Transform) }
+                }
                 if (edit.numbering != null) put(Field.Track, ValueOrigin.Numbering)
+                if (edit.disc != null) put(Field.Disc, ValueOrigin.Manual)
                 if (edit.artwork != ArtworkChange.Unchanged) put(Field.Cover, ValueOrigin.Manual)
             }
             val operations = buildSet {
@@ -49,6 +55,17 @@ data class ReportedBatch(
                 if (edit.artwork != ArtworkChange.Unchanged) add(BatchOperation.Cover)
                 if (edit.numbering != null) add(BatchOperation.Numbering)
                 if (edit.fileNamePattern != null) add(BatchOperation.FileNames)
+                transforms.forEach {
+                    add(
+                        when (it) {
+                            is FieldTransform.FindReplace -> BatchOperation.FindReplace
+                            is FieldTransform.ChangeCase -> BatchOperation.ChangeCase
+                            is FieldTransform.CopyField -> BatchOperation.CopyField
+                            is FieldTransform.CleanUp -> BatchOperation.CleanUp
+                        }
+                    )
+                }
+                if (edit.disc != null) add(BatchOperation.Disc)
             }
             return ReportedBatch(SaveKind.BatchTags, source, songs, fields, operations)
         }

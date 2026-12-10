@@ -4,15 +4,70 @@
     <plurals name="batch_title">
         <item quantity="other">%1$d곡 편집</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">외 %1$d곡</string>
+    <plurals name="batch_albums">
+        <item quantity="other">앨범 %1$d개</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="other">아티스트 %1$d명</item>
+    </plurals>
+    <string name="batch_mixed_albums">여러 앨범</string>
+    <plurals name="batch_excluded">
+        <item quantity="other">%1$d곡 제외됨</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">%2$d곡 중 %1$d곡 읽음</string>
+    <plurals name="batch_unreadable">
+        <item quantity="other">%1$d곡을 읽을 수 없어 제외했습니다</item>
+    </plurals>
+    <string name="batch_none_readable">이 곡들을 하나도 읽을 수 없습니다</string>
+    <string name="batch_none_readable_description">이동되었거나 삭제되었거나, Metadator가 편집할 수 없는 형식일 수 있습니다.</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">옵션 더보기</string>
+    <string name="batch_reset_all">모든 변경사항 되돌리기</string>
+    <string name="batch_include_all">모든 곡 포함</string>
+    <string name="batch_include_none">모두 제외</string>
+    <string name="batch_review">변경사항 검토</string>
+    <string name="batch_back_to_edit">편집으로 돌아가기</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">곡</string>
+    <plurals name="batch_see_all">
+        <item quantity="other">%1$d곡 모두 보기</item>
+    </plurals>
+    <string name="batch_see_all_description">곡마다 무엇이 바뀌는지 확인하고 일부를 제외할 수 있습니다</string>
 
     <!-- Fields -->
-    <string name="batch_fields">모든 곡에 설정</string>
+    <string name="batch_group_album">앨범</string>
+    <string name="batch_group_credits">크레딧</string>
+    <string name="batch_group_more">더보기</string>
+    <string name="batch_group_custom">기타 태그</string>
     <string name="batch_fields_description">필드를 그대로 두면 각 곡의 값이 유지됩니다.</string>
-    <string name="batch_multiple_values">여러 값</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="other">서로 다른 값 %1$d개</item>
+    </plurals>
+    <string name="batch_will_remove">모든 곡에서 삭제됩니다</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">각 곡의 %1$s 유지</string>
+    <string name="batch_values_menu">%1$s 값</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="other">%1$d곡</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="other">값 %1$d개 더</item>
+    </plurals>
+    <string name="batch_clear_for_all">모든 곡에서 비우기</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">태그 추가</string>
+    <string name="batch_add_tag_description">목록에 없는 태그용</string>
+    <string name="batch_add_tag_field">태그 이름</string>
+    <string name="batch_add_tag_hint">플레이어가 읽는 이름, 예: MOOD, RELEASETYPE</string>
+    <string name="batch_add">추가</string>
+    <string name="batch_dismiss">취소</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">모든 곡에 커버 하나 사용</string>
@@ -20,18 +75,101 @@
     <string name="batch_cover_keep">각 곡의 커버 유지</string>
     <string name="batch_cover_will_replace">모든 곡에 이 커버가 적용됩니다</string>
     <string name="batch_cover_will_remove">모든 곡의 커버가 삭제됩니다</string>
+    <string name="batch_cover_unchanged">각 곡의 커버가 유지됩니다</string>
 
     <!-- Tools -->
     <string name="batch_tools">도구</string>
+    <string name="batch_tool_on">사용 중</string>
+    <string name="batch_tool_use">이 도구 사용</string>
+    <string name="batch_tool_done">완료</string>
+    <string name="batch_tool_fields">필드</string>
+    <string name="batch_preview">미리보기</string>
+    <string name="batch_preview_no_change">변경 없음</string>
+    <string name="batch_fields_all">모든 필드</string>
+    <string name="batch_fields_none">선택 안 함</string>
+    <string name="batch_select_all">모두 선택</string>
+    <string name="batch_select_none">모두 선택 해제</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(비어 있음)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">트랙 번호 매기기</string>
-    <string name="batch_numbering_description">표시된 순서대로 트랙 N / %1$d(으)로 지정</string>
+    <string name="batch_numbering_tool_description">곡에 차례대로 번호를 매기고 디스크를 지정합니다</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">트랙 %1$d~%2$d</string>
     <string name="batch_numbering_start">시작 번호</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">전체 개수 기록(%1$d)</string>
+    <string name="batch_numbering_order">순서</string>
+    <string name="batch_numbering_order_note">아래에서 고른 순서대로</string>
+    <string name="batch_order_current">목록 순서</string>
+    <string name="batch_order_current_description">변경사항 검토에 표시되는 순서</string>
+    <string name="batch_order_file_name">파일 이름</string>
+    <string name="batch_order_file_name_description">이름의 숫자를 숫자로 취급: 2가 10보다 앞</string>
+    <string name="batch_order_track">현재 번호</string>
+    <string name="batch_order_track_description">디스크 순, 그다음 각 곡의 현재 번호 순</string>
+    <string name="batch_order_title">제목</string>
+    <string name="batch_order_title_description">제목 가나다순</string>
+    <string name="batch_disc">디스크 지정</string>
+    <string name="batch_disc_description">모든 곡에 같은 디스크 번호</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">디스크 %1$s</string>
+    <string name="batch_disc_number">디스크</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">파일 이름에서 태그 읽기</string>
+    <string name="batch_pattern_tool_description">\'01 - 아티스트 - 제목\' 같은 이름에서 태그 채우기</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">{title}, {artist}, {album}, {albumartist}, {track}, {disc}, {year}, {genre}을(를) 사용하세요</string>
     <string name="batch_pattern_field">패턴</string>
     <string name="batch_pattern_invalid">각 자리표시자는 한 번만, 하나 이상 사용하세요</string>
-    <string name="batch_pattern_no_match">일치하지 않음</string>
+    <string name="batch_pattern_examples">예시</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">찾아 바꾸기</string>
+    <string name="batch_find_replace_description">오타를 고치거나 모든 제목에서 \'(Remastered)\'를 지웁니다</string>
+    <string name="batch_find">찾기</string>
+    <string name="batch_replace">바꿀 내용</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1, $2…는 각 그룹이 찾은 내용입니다</string>
+    <string name="batch_match_case">대소문자 구분</string>
+    <string name="batch_regex">정규 표현식</string>
+    <string name="batch_regex_invalid">올바른 정규 표현식이 아닙니다</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">대소문자 변경</string>
+    <string name="batch_change_case_description">Title Case, Sentence case, UPPERCASE, lowercase</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_lower">lowercase</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">필드 복사</string>
+    <string name="batch_copy_field_description">예: 아티스트를 비어 있는 앨범 아티스트로</string>
+    <string name="batch_copy_from">원본</string>
+    <string name="batch_copy_to">대상</string>
+    <string name="batch_copy_only_empty">비어 있을 때만</string>
+    <string name="batch_copy_swap">서로 바꾸기</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">공백 정리</string>
+    <string name="batch_clean_up_description">값 앞뒤 공백을 지우고 연속된 공백을 하나로 합칩니다</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">아직 바꿀 내용이 없습니다</string>
+    <string name="batch_summary_working">변경사항 계산 중…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="other">%2$d곡 중 %1$d곡이 변경됩니다</item>
+    </plurals>
+    <string name="batch_filter_all">전체</string>
+    <string name="batch_filter_changing">변경됨</string>
+    <string name="batch_filter_unchanged">변경 없음</string>
+    <plurals name="batch_review_songs">
+        <item quantity="other">%1$d곡</item>
+    </plurals>
+    <string name="batch_song_left_out">제외됨</string>
 
     <!-- Applying -->
     <string name="batch_apply">모두에 적용</string>
@@ -53,20 +191,32 @@
     <string name="batch_cancelled">중지되었습니다. 지금까지 저장된 곡의 변경사항은 유지됩니다.</string>
     <string name="batch_undo_all">모두 실행취소</string>
     <string name="batch_finish">마침</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">저장되지 않음</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">권한 없음</string>
     <string name="batch_reason_refused">Android가 거부함</string>
     <string name="batch_reason_gone">파일 없음</string>
     <string name="batch_reason_unsupported">지원되지 않는 형식</string>
     <string name="batch_reason_failed">쓰기 실패</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">변경사항을 버릴까요?</string>
+    <string name="batch_discard_description">아직 곡에 아무것도 기록되지 않았습니다.</string>
+    <string name="batch_discard">버리기</string>
+    <string name="batch_stay">계속 편집</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">가사를 찾기 위해 각 곡의 제목, 아티스트, 앨범, 길이만 %1$s(으)로 전송됩니다.</string>
-    <string name="lyrics_batch_skip_existing">이미 가사가 있는 곡 건너뛰기</string>
-    <string name="lyrics_batch_skip_existing_description">끄면 해당 곡도 검색하고 기존 가사를 바꿉니다.</string>
+    <string name="lyrics_scope_title">검색할 곡</string>
+    <string name="lyrics_scope_without_lyrics">가사가 없는 곡</string>
+    <string name="lyrics_scope_without_lyrics_description">가장 빠릅니다. 가사가 있는 곡은 그대로 둡니다.</string>
+    <string name="lyrics_scope_without_synced">싱크 가사가 없는 곡</string>
+    <string name="lyrics_scope_without_synced_description">일반 가사가 있는 곡도 검색해 싱크 가사를 찾습니다.</string>
+    <string name="lyrics_scope_all">모든 곡</string>
+    <string name="lyrics_scope_all_description">모든 곡을 다시 확인합니다. 현재 가사와 같은 가사는 다시 저장하지 않습니다.</string>
     <string name="lyrics_batch_replace_synced">싱크 가사를 일반 가사로 바꾸기</string>
-    <string name="lyrics_batch_replace_synced_description">끄면 일반 가사만 찾았을 때 곡이 기존 싱크 가사를 유지합니다. 위 옵션을 꺼야 사용할 수 있습니다.</string>
+    <string name="lyrics_batch_replace_synced_description">끄면 일반 가사만 찾았을 때 싱크 가사를 유지합니다.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="other">%1$d곡의 가사를 검색합니다</item>
     </plurals>
@@ -89,16 +239,30 @@
     <string name="lyrics_batch_discard_description">찾은 가사가 어떤 곡에도 저장되지 않았습니다.</string>
     <string name="lyrics_batch_discard">삭제</string>
     <string name="lyrics_batch_stay">여기에 머물기</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">싱크 가사</string>
+    <string name="lyrics_kind_plain">일반 가사</string>
+    <string name="lyrics_kind_none">가사 없음</string>
+    <string name="lyrics_count_same">현재와 같음</string>
+    <string name="lyrics_count_not_found">찾지 못함</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">찾음</string>
+    <string name="lyrics_filter_rest">새로운 것 없음</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="other">%1$d곡 검색</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">대기 중</string>
     <string name="lyrics_status_searching">검색 중…</string>
     <string name="lyrics_status_synced">싱크 가사를 찾았습니다</string>
     <string name="lyrics_status_plain">가사를 찾았습니다</string>
+    <string name="lyrics_status_same">현재와 같은 가사</string>
     <string name="lyrics_status_instrumental">연주곡</string>
     <string name="lyrics_status_not_found">가사를 찾을 수 없습니다</string>
     <string name="lyrics_status_offline">연결 없음</string>
     <string name="lyrics_status_failed">검색할 수 없습니다</string>
     <string name="lyrics_status_has_lyrics">이미 가사가 있습니다</string>
+    <string name="lyrics_status_has_synced">이미 싱크 가사가 있음</string>
     <string name="lyrics_status_missing_info">제목과 아티스트가 필요합니다</string>
     <string name="lyrics_status_not_searched">검색하지 않음</string>
     <string name="lyrics_status_kept_synced">일반 가사만 찾아서 싱크 가사를 유지합니다</string>

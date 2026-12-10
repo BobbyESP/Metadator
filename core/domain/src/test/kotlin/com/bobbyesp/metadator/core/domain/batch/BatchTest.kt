@@ -7,6 +7,7 @@ import com.bobbyesp.metadator.core.domain.FakeBackupStore
 import com.bobbyesp.metadator.core.domain.FakeIndexer
 import com.bobbyesp.metadator.core.domain.FakeTagFiles
 import com.bobbyesp.metadator.core.domain.FakeWriteAccess
+import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
@@ -174,5 +175,166 @@ class BatchTest {
         assertEquals(refs, access.requests.flatten())
         assertEquals(refs.take(2), progress.saved.map { it.item.ref })
         assertEquals(SaveOutcome.NeedsAccess, progress.results.last().outcome)
+    }
+
+    private fun item(name: String = "song.mp3") = BatchItem(ContentRef("content://$name"), name)
+
+    private fun changes(edit: BatchEdit, tags: TagMap, name: String = "song.mp3") =
+        edit.changesFor(item(name), 0, 1, TagSnapshot(tags, emptyList())).fields
+
+    @Test
+    fun `find and replace changes each value and writes only what changed`() {
+        val tags = TagMap.of("ARTIST" to listOf("Foo feat. Bar", "Baz"), "ALBUM" to listOf("Same"))
+        val edit =
+            BatchEdit(
+                transforms =
+                    listOf(FieldTransform.FindReplace(setOf("ARTIST", "ALBUM"), "FEAT.", "ft."))
+            )
+        assertEquals(mapOf("ARTIST" to listOf("Foo ft. Bar", "Baz")), changes(edit, tags))
+    }
+
+    @Test
+    fun `regular expressions replace with groups, and a broken one changes nothing`() {
+        val tags = TagMap.of("TITLE" to listOf("Song (Remastered 2011)"))
+        val strip =
+            FieldTransform.FindReplace(
+                setOf("TITLE"),
+                "\\s*\\(Remastered \\d+\\)",
+                "",
+                regex = true,
+            )
+        assertEquals(
+            mapOf("TITLE" to listOf("Song")),
+            changes(BatchEdit(transforms = listOf(strip)), tags),
+        )
+
+        val swap =
+            FieldTransform.FindReplace(setOf("TITLE"), "(\\w+) \\((\\w+)", "$2 ($1", regex = true)
+        assertEquals(
+            listOf("Remastered (Song 2011)"),
+            changes(BatchEdit(transforms = listOf(swap)), tags)["TITLE"],
+        )
+
+        val broken = FieldTransform.FindReplace(setOf("TITLE"), "(unclosed", "", regex = true)
+        assertFalse(broken.isValid)
+        assertTrue(BatchEdit(transforms = listOf(broken)).isEmpty)
+        assertTrue(changes(BatchEdit(transforms = listOf(broken)), tags).isEmpty())
+    }
+
+    @Test
+    fun `case changes keep acronyms`() {
+        assertEquals("Back In Black (Live)", TextCase.Title.apply("back in black (live)"))
+        assertEquals("Highway To Hell By AC/DC", TextCase.Title.apply("highway to hell by AC/DC"))
+        assertEquals("Don't stop me now", TextCase.Sentence.apply("DON'T STOP ME NOW"))
+        assertEquals("DON'T", TextCase.Upper.apply("don't"))
+        val tags = TagMap.of("GENRE" to listOf("hard rock", "Pop"))
+        val edit =
+            BatchEdit(
+                transforms = listOf(FieldTransform.ChangeCase(setOf("GENRE"), TextCase.Title))
+            )
+        assertEquals(mapOf("GENRE" to listOf("Hard Rock", "Pop")), changes(edit, tags))
+    }
+
+    @Test
+    fun `copying a field fills only empty ones unless asked otherwise`() {
+        val copy = FieldTransform.CopyField("ARTIST", "ALBUMARTIST")
+        val empty = TagMap.of("ARTIST" to listOf("A", "B"))
+        assertEquals(
+            mapOf("ALBUMARTIST" to listOf("A", "B")),
+            changes(BatchEdit(transforms = listOf(copy)), empty),
+        )
+        val filled = empty.with("ALBUMARTIST", listOf("Various"))
+        assertTrue(changes(BatchEdit(transforms = listOf(copy)), filled).isEmpty())
+        assertEquals(
+            listOf("A", "B"),
+            changes(BatchEdit(transforms = listOf(copy.copy(onlyIfEmpty = false))), filled)[
+                "ALBUMARTIST"],
+        )
+    }
+
+    @Test
+    fun `transforms see the fields set before them`() {
+        val edit =
+            BatchEdit(
+                fields = mapOf("ARTIST" to listOf("new artist")),
+                transforms =
+                    listOf(
+                        FieldTransform.CopyField("ARTIST", "ALBUMARTIST"),
+                        FieldTransform.ChangeCase(setOf("ARTIST", "ALBUMARTIST"), TextCase.Title),
+                    ),
+            )
+        assertEquals(
+            mapOf("ARTIST" to listOf("New Artist"), "ALBUMARTIST" to listOf("New Artist")),
+            changes(edit, TagMap.of("ARTIST" to listOf("old"))),
+        )
+    }
+
+    @Test
+    fun `clean up trims and collapses spaces`() {
+        val tags = TagMap.of("ALBUM" to listOf("  Live   at  Wembley "))
+        val edit = BatchEdit(transforms = listOf(FieldTransform.CleanUp(setOf("ALBUM"))))
+        assertEquals(mapOf("ALBUM" to listOf("Live at Wembley")), changes(edit, tags))
+    }
+
+    @Test
+    fun `the disc is written the way the format stores positions`() {
+        val edit = BatchEdit(disc = Position("1", "2"))
+        assertEquals(mapOf("DISCNUMBER" to listOf("1/2")), changes(edit, TagMap.Empty, "a.mp3"))
+        assertEquals(
+            mapOf("DISCNUMBER" to listOf("1"), "DISCTOTAL" to listOf("2")),
+            changes(edit, TagMap.Empty, "a.flac"),
+        )
+    }
+
+    @Test
+    fun `files are numbered by name, number or title`() {
+        val files =
+            listOf(
+                "10 - c.mp3" to
+                    TagMap.of(
+                        "TRACKNUMBER" to listOf("2"),
+                        "DISCNUMBER" to listOf("2"),
+                        "TITLE" to listOf("c"),
+                    ),
+                "2 - b.mp3" to
+                    TagMap.of(
+                        "TRACKNUMBER" to listOf("5"),
+                        "DISCNUMBER" to listOf("1"),
+                        "TITLE" to listOf("a"),
+                    ),
+                "1 - a.mp3" to
+                    TagMap.of(
+                        "TRACKNUMBER" to listOf("1/9"),
+                        "DISCNUMBER" to listOf("1"),
+                        "TITLE" to listOf("b"),
+                    ),
+            )
+        fun order(order: NumberingOrder) =
+            numberingOrder(files, order, { it.first }, { it.second }).map { it.first }
+        assertEquals(listOf("1 - a.mp3", "2 - b.mp3", "10 - c.mp3"), order(NumberingOrder.FileName))
+        assertEquals(
+            listOf("1 - a.mp3", "2 - b.mp3", "10 - c.mp3"),
+            order(NumberingOrder.TrackNumber),
+        )
+        assertEquals(listOf("2 - b.mp3", "1 - a.mp3", "10 - c.mp3"), order(NumberingOrder.Title))
+        assertEquals(files.map { it.first }, order(NumberingOrder.Current))
+    }
+
+    @Test
+    fun `the summary counts files and keys an edit changes`() {
+        val files =
+            (0 until 10_000).map { index ->
+                item("$index.mp3") to
+                    TagMap.of("ALBUM" to listOf(if (index % 2 == 0) "Live" else "Studio"))
+            }
+        val summary = BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))).summarize(files)
+        assertEquals(10_000, summary.songs)
+        assertEquals(5_000, summary.changedSongs)
+        assertEquals(mapOf("ALBUM" to 5_000), summary.perKey)
+
+        val preview =
+            BatchEdit(numbering = TrackNumbering())
+                .preview(item(), 1, 3, TagMap.of("TRACKNUMBER" to listOf("7")))
+        assertEquals(listOf(FieldChange("TRACKNUMBER", listOf("7"), listOf("2/3"))), preview)
     }
 }

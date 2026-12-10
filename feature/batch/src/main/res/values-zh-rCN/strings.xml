@@ -4,15 +4,70 @@
     <plurals name="batch_title">
         <item quantity="other">编辑 %1$d 首歌曲</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">以及另外 %1$d 首</string>
+    <plurals name="batch_albums">
+        <item quantity="other">%1$d 张专辑</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="other">%1$d 位艺人</item>
+    </plurals>
+    <string name="batch_mixed_albums">多张专辑</string>
+    <plurals name="batch_excluded">
+        <item quantity="other">已排除 %1$d 首</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">已读取 %1$d/%2$d 首歌曲</string>
+    <plurals name="batch_unreadable">
+        <item quantity="other">%1$d 首歌曲无法读取，已排除</item>
+    </plurals>
+    <string name="batch_none_readable">这些歌曲都无法读取</string>
+    <string name="batch_none_readable_description">它们可能已被移动或删除，或者格式是 Metadator 无法编辑的。</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">更多选项</string>
+    <string name="batch_reset_all">撤销所有更改</string>
+    <string name="batch_include_all">包含所有歌曲</string>
+    <string name="batch_include_none">全部排除</string>
+    <string name="batch_review">查看更改</string>
+    <string name="batch_back_to_edit">返回编辑</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">歌曲</string>
+    <plurals name="batch_see_all">
+        <item quantity="other">查看全部 %1$d 首歌曲</item>
+    </plurals>
+    <string name="batch_see_all_description">查看每首歌曲会怎样更改，并排除其中一些</string>
 
     <!-- Fields -->
-    <string name="batch_fields">为每首歌曲设置</string>
+    <string name="batch_group_album">专辑</string>
+    <string name="batch_group_credits">制作人员</string>
+    <string name="batch_group_more">更多</string>
+    <string name="batch_group_custom">其他标签</string>
     <string name="batch_fields_description">字段保持不变即可保留每首歌曲各自的值。</string>
-    <string name="batch_multiple_values">多个值</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="other">%1$d 个不同的值</item>
+    </plurals>
+    <string name="batch_will_remove">将从所有歌曲中删除</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">保留每首歌曲的“%1$s”</string>
+    <string name="batch_values_menu">%1$s 的值</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="other">还有 %1$d 个值</item>
+    </plurals>
+    <string name="batch_clear_for_all">在所有歌曲中清空</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">添加标签</string>
+    <string name="batch_add_tag_description">用于列表中没有的标签</string>
+    <string name="batch_add_tag_field">标签名称</string>
+    <string name="batch_add_tag_hint">播放器读取的名称，如 MOOD 或 RELEASETYPE</string>
+    <string name="batch_add">添加</string>
+    <string name="batch_dismiss">取消</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">全部使用同一封面</string>
@@ -20,18 +75,101 @@
     <string name="batch_cover_keep">保留每首歌曲的封面</string>
     <string name="batch_cover_will_replace">每首歌曲都将使用此封面</string>
     <string name="batch_cover_will_remove">每首歌曲的封面都将被移除</string>
+    <string name="batch_cover_unchanged">每首歌曲保留各自的封面</string>
 
     <!-- Tools -->
     <string name="batch_tools">工具</string>
+    <string name="batch_tool_on">已开启</string>
+    <string name="batch_tool_use">使用此工具</string>
+    <string name="batch_tool_done">完成</string>
+    <string name="batch_tool_fields">字段</string>
+    <string name="batch_preview">预览</string>
+    <string name="batch_preview_no_change">无更改</string>
+    <string name="batch_fields_all">所有字段</string>
+    <string name="batch_fields_none">未选择</string>
+    <string name="batch_select_all">全选</string>
+    <string name="batch_select_none">全不选</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">（空）</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">为音轨编号</string>
-    <string name="batch_numbering_description">按显示顺序，设为音轨 N / %1$d</string>
+    <string name="batch_numbering_tool_description">按顺序为歌曲编号，并设置碟号</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">音轨 %1$d 至 %2$d</string>
     <string name="batch_numbering_start">起始编号</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">写入总数（%1$d）</string>
+    <string name="batch_numbering_order">顺序</string>
+    <string name="batch_numbering_order_note">按下方选择的顺序</string>
+    <string name="batch_order_current">按列表顺序</string>
+    <string name="batch_order_current_description">查看更改时显示的顺序</string>
+    <string name="batch_order_file_name">文件名</string>
+    <string name="batch_order_file_name_description">名称中的数字按数值排序：2 在 10 之前</string>
+    <string name="batch_order_track">当前编号</string>
+    <string name="batch_order_track_description">先按碟号，再按每首歌曲当前的编号</string>
+    <string name="batch_order_title">标题</string>
+    <string name="batch_order_title_description">按标题字母顺序</string>
+    <string name="batch_disc">设置碟号</string>
+    <string name="batch_disc_description">所有歌曲使用同一碟号</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">第 %1$s 碟</string>
+    <string name="batch_disc_number">碟号</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">从文件名读取标签</string>
+    <string name="batch_pattern_tool_description">从“01 - 艺人 - 标题”这样的文件名填写标签</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">可使用 {title}、{artist}、{album}、{albumartist}、{track}、{disc}、{year} 和 {genre}</string>
     <string name="batch_pattern_field">模式</string>
     <string name="batch_pattern_invalid">每个占位符只能使用一次，且至少使用一个</string>
-    <string name="batch_pattern_no_match">不匹配</string>
+    <string name="batch_pattern_examples">示例</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">查找和替换</string>
+    <string name="batch_find_replace_description">修正错别字，或从所有标题中去掉“(Remastered)”</string>
+    <string name="batch_find">查找</string>
+    <string name="batch_replace">替换为</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1、$2… 会填入各分组匹配到的内容</string>
+    <string name="batch_match_case">区分大小写</string>
+    <string name="batch_regex">正则表达式</string>
+    <string name="batch_regex_invalid">不是有效的正则表达式</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">更改大小写</string>
+    <string name="batch_change_case_description">Title Case、Sentence case、UPPERCASE 或 lowercase</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_lower">lowercase</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">复制字段</string>
+    <string name="batch_copy_field_description">例如将艺人复制到空的专辑艺人</string>
+    <string name="batch_copy_from">来源</string>
+    <string name="batch_copy_to">目标</string>
+    <string name="batch_copy_only_empty">仅在为空时</string>
+    <string name="batch_copy_swap">互换</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">整理空格</string>
+    <string name="batch_clean_up_description">去掉首尾空格，并合并重复的空格</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">还没有要更改的内容</string>
+    <string name="batch_summary_working">正在计算更改…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="other">%2$d 首中有 %1$d 首将被更改</item>
+    </plurals>
+    <string name="batch_filter_all">全部</string>
+    <string name="batch_filter_changing">将更改</string>
+    <string name="batch_filter_unchanged">无更改</string>
+    <plurals name="batch_review_songs">
+        <item quantity="other">%1$d 首歌曲</item>
+    </plurals>
+    <string name="batch_song_left_out">已排除</string>
 
     <!-- Applying -->
     <string name="batch_apply">应用到全部</string>
@@ -53,20 +191,32 @@
     <string name="batch_cancelled">已停止。目前已保存的歌曲会保留其更改。</string>
     <string name="batch_undo_all">全部撤销</string>
     <string name="batch_finish">完成</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">未保存</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">未获许可</string>
     <string name="batch_reason_refused">被 Android 拒绝</string>
     <string name="batch_reason_gone">文件已不存在</string>
     <string name="batch_reason_unsupported">不支持的格式</string>
     <string name="batch_reason_failed">写入失败</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">要放弃这些更改吗？</string>
+    <string name="batch_discard_description">尚未向歌曲写入任何内容。</string>
+    <string name="batch_discard">放弃</string>
+    <string name="batch_stay">继续编辑</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">查找歌词时，只会把每首歌曲的标题、艺术家、专辑和时长发送给 %1$s。</string>
-    <string name="lyrics_batch_skip_existing">跳过已有歌词的歌曲</string>
-    <string name="lyrics_batch_skip_existing_description">关闭后也会查找这些歌曲，并替换它们现有的歌词。</string>
+    <string name="lyrics_scope_title">要查找的歌曲</string>
+    <string name="lyrics_scope_without_lyrics">没有歌词的歌曲</string>
+    <string name="lyrics_scope_without_lyrics_description">最快。已有歌词的歌曲保持不变。</string>
+    <string name="lyrics_scope_without_synced">没有同步歌词的歌曲</string>
+    <string name="lyrics_scope_without_synced_description">也包括只有普通歌词的歌曲，为其查找同步歌词。</string>
+    <string name="lyrics_scope_all">所有歌曲</string>
+    <string name="lyrics_scope_all_description">重新检查每首歌曲。与现有歌词相同的歌词不会再次保存。</string>
     <string name="lyrics_batch_replace_synced">用普通歌词替换同步歌词</string>
-    <string name="lyrics_batch_replace_synced_description">关闭时，如果只找到普通歌词，歌曲会保留原有的同步歌词。需要先关闭上方的选项。</string>
+    <string name="lyrics_batch_replace_synced_description">关闭时，如果只找到普通歌词，歌曲会保留其同步歌词。</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="other">将为 %1$d 首歌曲查找歌词</item>
     </plurals>
@@ -89,16 +239,30 @@
     <string name="lyrics_batch_discard_description">找到的歌词尚未保存到任何歌曲。</string>
     <string name="lyrics_batch_discard">舍弃</string>
     <string name="lyrics_batch_stay">留在此页</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">同步歌词</string>
+    <string name="lyrics_kind_plain">普通歌词</string>
+    <string name="lyrics_kind_none">无歌词</string>
+    <string name="lyrics_count_same">与现在相同</string>
+    <string name="lyrics_count_not_found">未找到</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">已找到</string>
+    <string name="lyrics_filter_rest">没有新内容</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="other">查找 %1$d 首歌曲</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">等待中</string>
     <string name="lyrics_status_searching">正在查找…</string>
     <string name="lyrics_status_synced">找到同步歌词</string>
     <string name="lyrics_status_plain">找到歌词</string>
+    <string name="lyrics_status_same">与现有歌词相同</string>
     <string name="lyrics_status_instrumental">纯音乐</string>
     <string name="lyrics_status_not_found">未找到歌词</string>
     <string name="lyrics_status_offline">无网络连接</string>
     <string name="lyrics_status_failed">无法查找</string>
     <string name="lyrics_status_has_lyrics">已有歌词</string>
+    <string name="lyrics_status_has_synced">已有同步歌词</string>
     <string name="lyrics_status_missing_info">需要标题和艺术家</string>
     <string name="lyrics_status_not_searched">未查找</string>
     <string name="lyrics_status_kept_synced">只找到普通歌词，保留现有同步歌词</string>

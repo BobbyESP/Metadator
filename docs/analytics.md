@@ -84,7 +84,9 @@ Besides these, the SDK reports its own: `first_open`, `session_start`, `user_eng
   played.
 - `batch_finish` with `cancelled` may have saved some songs: `success_count` says how many. With
   `access_denied` nothing was written.
-- `operations` is a list in a fixed order, such as `fields+numbering`.
+- `operations` is a list in a fixed order, such as `fields+numbering`. The batch editor's tools add
+  `find_replace`, `change_case`, `copy_field`, `clean_up` and `disc`; a field they write is
+  reported by `field_save` with `origin` = `transform`.
 - A song that is asked for again after its process died is opened again.
 - If the process dies while music plays, or within two minutes of a pause, that `playback_summary`
   is lost. A search for many songs' lyrics that is left halfway is not reported either.

@@ -58,6 +58,11 @@ scope, so leaving the screen does not stop it. Stopping waits for the file being
 backed up and recorded like the ones before it, and leaves every later file untouched: no file is
 ever half-written, and *Undo all* restores exactly the ones that were saved.
 
+A batch edit's changes for a file are worked out from that file as it is when it is written, not
+from what was read when the screen opened, and hold only the keys whose values end up different.
+The text tools (find and replace, capitalization, copying a field, tidying spaces) change each
+value of a multi-value field on its own; a value they empty is dropped.
+
 Multi-value fields are lists from the file to the chips in the editor, and in the batch editor, and
 back. The only place values are joined is the user's choice in Settings ("Join them into one
 value"), applied to the fields they changed, just before writing.
@@ -114,3 +119,8 @@ background does not take them.
 
 The editor's text changes are kept in the `SavedStateHandle` as JSON and reapplied on a freshly
 read file. A new cover is not: its bytes are too large for saved state.
+
+A batch keeps more, since setting one up takes longer: the fields, tools, songs left out and a
+picked cover (in a cache file), and for lyrics the answers found so far (see
+[architecture.md](architecture.md), "Finding lyrics for a selection"). Nothing is written on
+restore: a write the process cut short is not resumed, the user starts it again from the review.

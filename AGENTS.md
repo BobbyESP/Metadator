@@ -104,6 +104,12 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   exclusive options are `ConnectedChoices`, text fields are `TonalTextField` (no outlined fields),
   chips are `ToggleChip`/`ActionChip`/`LabelChip`, a floating toolbar is `FloatingActionToolbar`,
   a dialog takes `properties = blurBehindDialogProperties()`.
+- Chips filter a list or state a fact; they never choose a setting. On or off is a `SwitchItem`;
+  one of a few short options is `ConnectedChoices`, or `RadioItem`s that say what each does; one or
+  several of many is a `SelectorItem` that opens the list (`RadioItem`s, `CheckItem`s) as a page of
+  the same sheet or screen; ready-made values for a field are a menu on its trailing icon. Rows and
+  fields on a sheet take the `sheetColors()` of `GroupedItemDefaults` and `TonalFieldDefaults`.
+  Settings that only apply while a switch is on unfold under it with the theme's motion.
 - Polygon shapes come from `ExpressiveShapes` (Compose's `PolygonShape`), only on a solid fill or one
   prominent picture, and they morph with `MorphPolygonShape`, its progress read while drawing; clip to
   one with `clipMorphing`, never `Modifier.clip` or a `Surface`'s shape, which freeze it.

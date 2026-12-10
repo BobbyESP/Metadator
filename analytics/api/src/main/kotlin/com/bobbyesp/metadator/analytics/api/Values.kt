@@ -63,6 +63,8 @@ enum class ValueOrigin(override val wire: String) : WireValue {
     LyricsSearch("lyrics_search"),
     Numbering("numbering"),
     FileName("file_name"),
+    /** Computed from the song's own values by a batch tool (find and replace, case, copy). */
+    Transform("transform"),
 }
 
 enum class BatchOperation(override val wire: String) : WireValue {
@@ -71,6 +73,11 @@ enum class BatchOperation(override val wire: String) : WireValue {
     Numbering("numbering"),
     FileNames("file_names"),
     Lyrics("lyrics"),
+    FindReplace("find_replace"),
+    ChangeCase("change_case"),
+    CopyField("copy_field"),
+    CleanUp("clean_up"),
+    Disc("disc"),
 }
 
 enum class Provider(override val wire: String) : WireValue {

@@ -9,15 +9,110 @@
         <item quantity="many">تعديل %1$d أغنية</item>
         <item quantity="other">تعديل %1$d أغنية</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">و%1$d أخرى</string>
+    <plurals name="batch_albums">
+        <item quantity="zero">لا ألبومات</item>
+        <item quantity="one">ألبوم واحد</item>
+        <item quantity="two">ألبومان</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبومًا</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="zero">لا فنانين</item>
+        <item quantity="one">فنان واحد</item>
+        <item quantity="two">فنانان</item>
+        <item quantity="few">%1$d فنانين</item>
+        <item quantity="many">%1$d فنانًا</item>
+        <item quantity="other">%1$d فنان</item>
+    </plurals>
+    <string name="batch_mixed_albums">عدة ألبومات</string>
+    <plurals name="batch_excluded">
+        <item quantity="zero">لم تُستبعد أي أغنية</item>
+        <item quantity="one">أغنية واحدة مستبعدة</item>
+        <item quantity="two">أغنيتان مستبعدتان</item>
+        <item quantity="few">%1$d أغانٍ مستبعدة</item>
+        <item quantity="many">%1$d أغنية مستبعدة</item>
+        <item quantity="other">%1$d أغنية مستبعدة</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">تمت قراءة %1$d من %2$d أغنية</string>
+    <plurals name="batch_unreadable">
+        <item quantity="zero">تمت قراءة كل الأغاني</item>
+        <item quantity="one">تعذرت قراءة أغنية واحدة فاستُبعدت</item>
+        <item quantity="two">تعذرت قراءة أغنيتين فاستُبعدتا</item>
+        <item quantity="few">تعذرت قراءة %1$d أغانٍ فاستُبعدت</item>
+        <item quantity="many">تعذرت قراءة %1$d أغنية فاستُبعدت</item>
+        <item quantity="other">تعذرت قراءة %1$d أغنية فاستُبعدت</item>
+    </plurals>
+    <string name="batch_none_readable">تعذرت قراءة كل هذه الأغاني</string>
+    <string name="batch_none_readable_description">ربما نُقلت أو حُذفت، أو أنها بتنسيق لا يستطيع Metadator تعديله.</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">خيارات أخرى</string>
+    <string name="batch_reset_all">التراجع عن كل التغييرات</string>
+    <string name="batch_include_all">تضمين كل الأغاني</string>
+    <string name="batch_include_none">استبعاد الكل</string>
+    <string name="batch_review">مراجعة التغييرات</string>
+    <string name="batch_back_to_edit">العودة إلى التعديل</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">الأغاني</string>
+    <plurals name="batch_see_all">
+        <item quantity="zero">عرض الأغاني</item>
+        <item quantity="one">عرض الأغنية</item>
+        <item quantity="two">عرض الأغنيتين</item>
+        <item quantity="few">عرض الأغاني الـ %1$d</item>
+        <item quantity="many">عرض الأغاني الـ %1$d</item>
+        <item quantity="other">عرض الأغاني الـ %1$d</item>
+    </plurals>
+    <string name="batch_see_all_description">اطّلع على ما يتغير في كل أغنية واستبعد بعضها</string>
 
     <!-- Fields -->
-    <string name="batch_fields">التعيين لكل الأغاني</string>
+    <string name="batch_group_album">الألبوم</string>
+    <string name="batch_group_credits">المشاركون</string>
+    <string name="batch_group_more">المزيد</string>
+    <string name="batch_group_custom">وسوم أخرى</string>
     <string name="batch_fields_description">اترك الحقل كما هو للإبقاء على قيمة كل أغنية.</string>
-    <string name="batch_multiple_values">قيم متعددة</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="zero">لا قيم</item>
+        <item quantity="one">قيمة واحدة</item>
+        <item quantity="two">قيمتان مختلفتان</item>
+        <item quantity="few">%1$d قيم مختلفة</item>
+        <item quantity="many">%1$d قيمة مختلفة</item>
+        <item quantity="other">%1$d قيمة مختلفة</item>
+    </plurals>
+    <string name="batch_will_remove">ستُحذف من كل الأغاني</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">الإبقاء على «%1$s» لكل أغنية</string>
+    <string name="batch_values_menu">قيم %1$s</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="zero">في لا أغنية</item>
+        <item quantity="one">في أغنية واحدة</item>
+        <item quantity="two">في أغنيتين</item>
+        <item quantity="few">في %1$d أغانٍ</item>
+        <item quantity="many">في %1$d أغنية</item>
+        <item quantity="other">في %1$d أغنية</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="zero">لا قيم أخرى</item>
+        <item quantity="one">قيمة أخرى</item>
+        <item quantity="two">قيمتان أخريان</item>
+        <item quantity="few">%1$d قيم أخرى</item>
+        <item quantity="many">%1$d قيمة أخرى</item>
+        <item quantity="other">%1$d قيمة أخرى</item>
+    </plurals>
+    <string name="batch_clear_for_all">إفراغ الحقل في كل الأغاني</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">إضافة وسم</string>
+    <string name="batch_add_tag_description">لوسم غير موجود في القائمة</string>
+    <string name="batch_add_tag_field">اسم الوسم</string>
+    <string name="batch_add_tag_hint">كما تقرؤه المشغلات، مثل MOOD أو RELEASETYPE</string>
+    <string name="batch_add">إضافة</string>
+    <string name="batch_dismiss">إلغاء</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">استخدام غلاف واحد للكل</string>
@@ -25,18 +120,111 @@
     <string name="batch_cover_keep">الإبقاء على غلاف كل أغنية</string>
     <string name="batch_cover_will_replace">ستحصل كل الأغاني على هذا الغلاف</string>
     <string name="batch_cover_will_remove">ستتم إزالة غلاف كل الأغاني</string>
+    <string name="batch_cover_unchanged">تحتفظ كل أغنية بغلافها</string>
 
     <!-- Tools -->
     <string name="batch_tools">الأدوات</string>
+    <string name="batch_tool_on">مفعّل</string>
+    <string name="batch_tool_use">استخدام هذه الأداة</string>
+    <string name="batch_tool_done">تم</string>
+    <string name="batch_tool_fields">الحقول</string>
+    <string name="batch_preview">معاينة</string>
+    <string name="batch_preview_no_change">بلا تغيير</string>
+    <string name="batch_fields_all">كل الحقول</string>
+    <string name="batch_fields_none">لم يُختر شيء</string>
+    <string name="batch_select_all">تحديد الكل</string>
+    <string name="batch_select_none">إلغاء تحديد الكل</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(فارغ)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">ترقيم المقاطع</string>
-    <string name="batch_numbering_description">بالترتيب المعروض، كالمقطع N من %1$d</string>
+    <string name="batch_numbering_tool_description">ترقيم الأغاني بالترتيب وتحديد القرص</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">المقاطع من %1$d إلى %2$d</string>
     <string name="batch_numbering_start">البدء من</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">كتابة العدد الكلي (%1$d)</string>
+    <string name="batch_numbering_order">الترتيب</string>
+    <string name="batch_numbering_order_note">بالترتيب المختار أدناه</string>
+    <string name="batch_order_current">كما في القائمة</string>
+    <string name="batch_order_current_description">الترتيب المعروض عند مراجعة التغييرات</string>
+    <string name="batch_order_file_name">اسم الملف</string>
+    <string name="batch_order_file_name_description">تُعامل الأرقام في الأسماء كأرقام: 2 قبل 10</string>
+    <string name="batch_order_track">الرقم الحالي</string>
+    <string name="batch_order_track_description">حسب القرص، ثم حسب الرقم الحالي لكل أغنية</string>
+    <string name="batch_order_title">العنوان</string>
+    <string name="batch_order_title_description">أبجديًا حسب العنوان</string>
+    <string name="batch_disc">تحديد القرص</string>
+    <string name="batch_disc_description">رقم القرص نفسه في كل الأغاني</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">القرص %1$s</string>
+    <string name="batch_disc_number">القرص</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">قراءة الوسوم من أسماء الملفات</string>
+    <string name="batch_pattern_tool_description">ملء الوسوم من أسماء مثل «01 - الفنان - العنوان»</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">استخدم {title} و{artist} و{album} و{albumartist} و{track} و{disc} و{year} و{genre}</string>
     <string name="batch_pattern_field">النمط</string>
     <string name="batch_pattern_invalid">استخدم كل عنصر نائب مرة واحدة، وعنصرًا واحدًا على الأقل</string>
-    <string name="batch_pattern_no_match">غير مطابق</string>
+    <string name="batch_pattern_examples">أمثلة</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">بحث واستبدال</string>
+    <string name="batch_find_replace_description">تصحيح خطأ إملائي أو حذف «(Remastered)» من كل العناوين</string>
+    <string name="batch_find">بحث عن</string>
+    <string name="batch_replace">استبدال بـ</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1 و$2… تُدرج ما طابقته كل مجموعة</string>
+    <string name="batch_match_case">مطابقة حالة الأحرف</string>
+    <string name="batch_regex">تعبير نمطي</string>
+    <string name="batch_regex_invalid">ليس تعبيرًا نمطيًا صالحًا</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">تغيير حالة الأحرف</string>
+    <string name="batch_change_case_description">أول كل كلمة كبير، أول الجملة كبير، أحرف كبيرة أو صغيرة</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_lower">lowercase</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">نسخ حقل</string>
+    <string name="batch_copy_field_description">مثل نسخ الفنان إلى فنان الألبوم الفارغ</string>
+    <string name="batch_copy_from">من</string>
+    <string name="batch_copy_to">إلى</string>
+    <string name="batch_copy_only_empty">فقط حيث يكون فارغًا</string>
+    <string name="batch_copy_swap">تبديل</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">ترتيب المسافات</string>
+    <string name="batch_clean_up_description">إزالة المسافات من الأطراف ودمج المسافات المكررة</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">لا شيء لتغييره بعد</string>
+    <string name="batch_summary_working">جارٍ حساب التغييرات…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="zero">لن تتغير أي أغنية من %2$d</item>
+        <item quantity="one">ستتغير أغنية واحدة من %2$d</item>
+        <item quantity="two">ستتغير أغنيتان من %2$d</item>
+        <item quantity="few">ستتغير %1$d أغانٍ من %2$d</item>
+        <item quantity="many">ستتغير %1$d أغنية من %2$d</item>
+        <item quantity="other">ستتغير %1$d أغنية من %2$d</item>
+    </plurals>
+    <string name="batch_filter_all">الكل</string>
+    <string name="batch_filter_changing">ستتغير</string>
+    <string name="batch_filter_unchanged">بلا تغيير</string>
+    <plurals name="batch_review_songs">
+        <item quantity="zero">لا أغاني</item>
+        <item quantity="one">أغنية واحدة</item>
+        <item quantity="two">أغنيتان</item>
+        <item quantity="few">%1$d أغانٍ</item>
+        <item quantity="many">%1$d أغنية</item>
+        <item quantity="other">%1$d أغنية</item>
+    </plurals>
+    <string name="batch_song_left_out">مستبعدة</string>
 
     <!-- Applying -->
     <string name="batch_apply">تطبيق على الكل</string>
@@ -73,20 +261,32 @@
     <string name="batch_cancelled">تم الإيقاف. الأغاني المحفوظة حتى الآن تحتفظ بتغييراتها.</string>
     <string name="batch_undo_all">التراجع عن الكل</string>
     <string name="batch_finish">إنهاء</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">لم تُحفظ</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">غير مسموح</string>
     <string name="batch_reason_refused">رفضه Android</string>
     <string name="batch_reason_gone">الملف لم يعد موجودًا</string>
     <string name="batch_reason_unsupported">التنسيق غير متوافق</string>
     <string name="batch_reason_failed">تعذّرت الكتابة</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">تجاهل هذه التغييرات؟</string>
+    <string name="batch_discard_description">لم يُكتب أي شيء في الأغاني بعد.</string>
+    <string name="batch_discard">تجاهل</string>
+    <string name="batch_stay">متابعة التعديل</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">يُرسَل فقط عنوان كل أغنية وفنانها وألبومها ومدتها إلى %1$s للبحث عن كلماتها.</string>
-    <string name="lyrics_batch_skip_existing">تخطي الأغاني التي لها كلمات بالفعل</string>
-    <string name="lyrics_batch_skip_existing_description">أوقف هذا الخيار للبحث عنها أيضًا واستبدال الكلمات الموجودة.</string>
+    <string name="lyrics_scope_title">الأغاني المراد البحث عنها</string>
+    <string name="lyrics_scope_without_lyrics">أغانٍ بلا كلمات</string>
+    <string name="lyrics_scope_without_lyrics_description">الأسرع. تحتفظ الأغاني التي لها كلمات بكلماتها.</string>
+    <string name="lyrics_scope_without_synced">أغانٍ بلا كلمات متزامنة</string>
+    <string name="lyrics_scope_without_synced_description">وأيضًا الأغاني ذات الكلمات العادية، للعثور على كلمات متزامنة لها.</string>
+    <string name="lyrics_scope_all">كل الأغاني</string>
+    <string name="lyrics_scope_all_description">يعيد فحص كل أغنية. لا تُحفظ الكلمات المطابقة لكلمات الأغنية مرة أخرى.</string>
     <string name="lyrics_batch_replace_synced">استبدال الكلمات المتزامنة بكلمات عادية</string>
-    <string name="lyrics_batch_replace_synced_description">عند إيقافه، تحتفظ الأغنية بكلماتها المتزامنة إذا لم يُعثر إلا على كلمات عادية. يتطلب إيقاف الخيار أعلاه.</string>
+    <string name="lyrics_batch_replace_synced_description">عند الإيقاف، تحتفظ الأغنية بكلماتها المتزامنة إذا لم يُعثر إلا على كلمات عادية.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="zero">لن يتم البحث عن كلمات أي أغنية</item>
         <item quantity="one">سيتم البحث عن كلمات أغنية واحدة</item>
@@ -129,16 +329,35 @@
     <string name="lyrics_batch_discard_description">لم يتم حفظ الكلمات التي تم العثور عليها في أي أغنية.</string>
     <string name="lyrics_batch_discard">تجاهل</string>
     <string name="lyrics_batch_stay">البقاء هنا</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">كلمات متزامنة</string>
+    <string name="lyrics_kind_plain">كلمات عادية</string>
+    <string name="lyrics_kind_none">بلا كلمات</string>
+    <string name="lyrics_count_same">كما هي الآن</string>
+    <string name="lyrics_count_not_found">لم يُعثر عليها</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">تم العثور عليها</string>
+    <string name="lyrics_filter_rest">لا جديد</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="zero">البحث عن الكلمات</item>
+        <item quantity="one">البحث عن أغنية واحدة</item>
+        <item quantity="two">البحث عن أغنيتين</item>
+        <item quantity="few">البحث عن %1$d أغانٍ</item>
+        <item quantity="many">البحث عن %1$d أغنية</item>
+        <item quantity="other">البحث عن %1$d أغنية</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">في الانتظار</string>
     <string name="lyrics_status_searching">جارٍ البحث…</string>
     <string name="lyrics_status_synced">تم العثور على كلمات متزامنة</string>
     <string name="lyrics_status_plain">تم العثور على كلمات</string>
+    <string name="lyrics_status_same">الكلمات نفسها الموجودة</string>
     <string name="lyrics_status_instrumental">موسيقى بلا كلمات</string>
     <string name="lyrics_status_not_found">لم يتم العثور على كلمات</string>
     <string name="lyrics_status_offline">لا يوجد اتصال</string>
     <string name="lyrics_status_failed">تعذّر البحث</string>
     <string name="lyrics_status_has_lyrics">لها كلمات بالفعل</string>
+    <string name="lyrics_status_has_synced">لديها كلمات متزامنة بالفعل</string>
     <string name="lyrics_status_missing_info">تحتاج إلى عنوان وفنان</string>
     <string name="lyrics_status_not_searched">لم يتم البحث</string>
     <string name="lyrics_status_kept_synced">عُثر على كلمات عادية فقط، وستبقى كلماتها المتزامنة</string>

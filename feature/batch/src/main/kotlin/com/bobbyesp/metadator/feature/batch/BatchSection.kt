@@ -3,16 +3,22 @@
  */
 package com.bobbyesp.metadator.feature.batch
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.navigation.BatchEditor
 import com.bobbyesp.metadator.core.navigation.BatchLyrics
 import com.bobbyesp.metadator.core.navigation.Navigator
+import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
 fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
@@ -28,11 +34,16 @@ fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
                 BatchEffect.Close -> navigator.removeDestination(key)
             }
         }
-        BatchScreen(
-            state = state,
-            onIntent = viewModel::onIntent,
-            onClose = { navigator.removeDestination(key) },
-        )
+        // Only a selection of one album takes its color: several covers have no one accent.
+        val accent =
+            rememberCoverAccent(state.overview.accentCover?.takeIf { state.colorFromCover })
+        MetadatorAccentTheme(accent) {
+            BatchScreen(
+                state = state,
+                onIntent = viewModel::onIntent,
+                onClose = { navigator.removeDestination(key) },
+            )
+        }
     }
 
     entry<BatchLyrics> { key ->
@@ -47,10 +58,23 @@ fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
                 LyricsBatchEffect.Close -> navigator.removeDestination(key)
             }
         }
-        LyricsBatchScreen(
-            state = state,
-            onIntent = viewModel::onIntent,
-            onClose = { navigator.removeDestination(key) },
-        )
+        val accent =
+            rememberCoverAccent(state.overview.accentCover?.takeIf { state.colorFromCover })
+        MetadatorAccentTheme(accent) {
+            LyricsBatchScreen(
+                state = state,
+                onIntent = viewModel::onIntent,
+                loadLyrics = viewModel::lyricsOf,
+                onClose = { navigator.removeDestination(key) },
+            )
+        }
     }
+}
+
+@Composable
+private fun rememberCoverAccent(uri: String?): Color? {
+    val accents: ArtworkAccentSource = koinInject()
+    val accent by
+        produceState<Int?>(initialValue = null, uri) { value = uri?.let { accents.fromUri(it) } }
+    return accent?.let { Color(it) }
 }

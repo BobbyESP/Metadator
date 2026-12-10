@@ -5,15 +5,78 @@
         <item quantity="one">%1$d गाने में बदलाव करें</item>
         <item quantity="other">%1$d गानों में बदलाव करें</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">और %1$d अन्य</string>
+    <plurals name="batch_albums">
+        <item quantity="one">%1$d एल्बम</item>
+        <item quantity="other">%1$d एल्बम</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="one">%1$d कलाकार</item>
+        <item quantity="other">%1$d कलाकार</item>
+    </plurals>
+    <string name="batch_mixed_albums">कई एल्बम</string>
+    <plurals name="batch_excluded">
+        <item quantity="one">%1$d छोड़ा गया</item>
+        <item quantity="other">%1$d छोड़े गए</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">%2$d में से %1$d गाने पढ़े गए</string>
+    <plurals name="batch_unreadable">
+        <item quantity="one">%1$d गाना पढ़ा नहीं जा सका, इसलिए छोड़ दिया गया</item>
+        <item quantity="other">%1$d गाने पढ़े नहीं जा सके, इसलिए छोड़ दिए गए</item>
+    </plurals>
+    <string name="batch_none_readable">इनमें से कोई भी गाना पढ़ा नहीं जा सका</string>
+    <string name="batch_none_readable_description">हो सकता है वे हटा दिए गए हों या कहीं और ले जाए गए हों, या ऐसे फ़ॉर्मैट में हों जिसे Metadator बदल नहीं सकता।</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">और विकल्प</string>
+    <string name="batch_reset_all">सभी बदलाव वापस लें</string>
+    <string name="batch_include_all">सभी गाने शामिल करें</string>
+    <string name="batch_include_none">सभी को छोड़ दें</string>
+    <string name="batch_review">बदलाव जांचें</string>
+    <string name="batch_back_to_edit">बदलाव करने पर वापस जाएं</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">गाने</string>
+    <plurals name="batch_see_all">
+        <item quantity="one">%1$d गाना देखें</item>
+        <item quantity="other">सभी %1$d गाने देखें</item>
+    </plurals>
+    <string name="batch_see_all_description">देखें कि हर गाने में क्या बदलेगा, और कुछ को छोड़ दें</string>
 
     <!-- Fields -->
-    <string name="batch_fields">हर गाने पर सेट करें</string>
+    <string name="batch_group_album">एल्बम</string>
+    <string name="batch_group_credits">क्रेडिट</string>
+    <string name="batch_group_more">और</string>
+    <string name="batch_group_custom">दूसरे टैग</string>
     <string name="batch_fields_description">हर गाने की अपनी वैल्यू बनाए रखने के लिए फ़ील्ड को जैसा है वैसा छोड़ दें।</string>
-    <string name="batch_multiple_values">एक से ज़्यादा वैल्यू</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="one">%1$d अलग वैल्यू</item>
+        <item quantity="other">%1$d अलग-अलग वैल्यू</item>
+    </plurals>
+    <string name="batch_will_remove">हर गाने से हटा दिया जाएगा</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">“%1$s” के लिए हर गाने की अपनी वैल्यू रखें</string>
+    <string name="batch_values_menu">%1$s की वैल्यू</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="one">%1$d गाने में</item>
+        <item quantity="other">%1$d गानों में</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="one">%1$d और वैल्यू</item>
+        <item quantity="other">%1$d और वैल्यू</item>
+    </plurals>
+    <string name="batch_clear_for_all">हर गाने में खाली करें</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">टैग जोड़ें</string>
+    <string name="batch_add_tag_description">ऐसे टैग के लिए जो सूची में नहीं है</string>
+    <string name="batch_add_tag_field">टैग का नाम</string>
+    <string name="batch_add_tag_hint">जैसा प्लेयर इसे पढ़ते हैं, जैसे MOOD या RELEASETYPE</string>
+    <string name="batch_add">जोड़ें</string>
+    <string name="batch_dismiss">रद्द करें</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">सभी के लिए एक कवर इस्तेमाल करें</string>
@@ -21,18 +84,103 @@
     <string name="batch_cover_keep">हर गाने का अपना कवर रखें</string>
     <string name="batch_cover_will_replace">हर गाने को यह कवर मिलेगा</string>
     <string name="batch_cover_will_remove">हर गाने का कवर हटा दिया जाएगा</string>
+    <string name="batch_cover_unchanged">हर गाने का अपना कवर बना रहेगा</string>
 
     <!-- Tools -->
     <string name="batch_tools">टूल</string>
+    <string name="batch_tool_on">चालू</string>
+    <string name="batch_tool_use">यह टूल इस्तेमाल करें</string>
+    <string name="batch_tool_done">हो गया</string>
+    <string name="batch_tool_fields">फ़ील्ड</string>
+    <string name="batch_preview">झलक</string>
+    <string name="batch_preview_no_change">कोई बदलाव नहीं</string>
+    <string name="batch_fields_all">सभी फ़ील्ड</string>
+    <string name="batch_fields_none">कुछ नहीं चुना</string>
+    <string name="batch_select_all">सभी चुनें</string>
+    <string name="batch_select_none">कोई नहीं चुनें</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(खाली)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">ट्रैक को नंबर दें</string>
-    <string name="batch_numbering_description">दिखाए गए क्रम में, %1$d में से ट्रैक N के तौर पर</string>
+    <string name="batch_numbering_tool_description">गानों को क्रम से नंबर दें और उनकी डिस्क तय करें</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">ट्रैक %1$d से %2$d</string>
     <string name="batch_numbering_start">इससे शुरू करें</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">कुल संख्या लिखें (%1$d)</string>
+    <string name="batch_numbering_order">क्रम</string>
+    <string name="batch_numbering_order_note">नीचे चुने गए क्रम में</string>
+    <string name="batch_order_current">जैसे सूची में हैं</string>
+    <string name="batch_order_current_description">बदलाव जांचते समय दिखने वाला क्रम</string>
+    <string name="batch_order_file_name">फ़ाइल का नाम</string>
+    <string name="batch_order_file_name_description">नामों में अंक संख्या की तरह गिने जाते हैं: 2, 10 से पहले</string>
+    <string name="batch_order_track">मौजूदा नंबर</string>
+    <string name="batch_order_track_description">डिस्क के हिसाब से, फिर हर गाने के मौजूदा नंबर से</string>
+    <string name="batch_order_title">शीर्षक</string>
+    <string name="batch_order_title_description">शीर्षक के हिसाब से वर्णक्रम में</string>
+    <string name="batch_disc">डिस्क तय करें</string>
+    <string name="batch_disc_description">हर गाने पर एक ही डिस्क नंबर</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">डिस्क %1$s</string>
+    <string name="batch_disc_number">डिस्क</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">फ़ाइल के नामों से टैग पढ़ें</string>
+    <string name="batch_pattern_tool_description">“01 - Artist - Title” जैसे नामों से टैग भरें</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">{title}, {artist}, {album}, {albumartist}, {track}, {disc}, {year} और {genre} इस्तेमाल करें</string>
     <string name="batch_pattern_field">पैटर्न</string>
     <string name="batch_pattern_invalid">हर प्लेसहोल्डर एक ही बार इस्तेमाल करें, और कम से कम एक ज़रूर</string>
-    <string name="batch_pattern_no_match">मेल नहीं खाता</string>
+    <string name="batch_pattern_examples">उदाहरण</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">ढूंढें और बदलें</string>
+    <string name="batch_find_replace_description">कोई गलती ठीक करें, या हर शीर्षक से “(Remastered)” हटाएं</string>
+    <string name="batch_find">ढूंढें</string>
+    <string name="batch_replace">इससे बदलें</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1, $2… हर ग्रुप को मिला टेक्स्ट वापस डालते हैं</string>
+    <string name="batch_match_case">केस मिलाएं</string>
+    <string name="batch_regex">रेगुलर एक्सप्रेशन</string>
+    <string name="batch_regex_invalid">यह मान्य रेगुलर एक्सप्रेशन नहीं है</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">कैपिटलाइज़ेशन बदलें</string>
+    <string name="batch_change_case_description">Title Case, Sentence case, UPPERCASE या lowercase</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_lower">lowercase</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">फ़ील्ड कॉपी करें</string>
+    <string name="batch_copy_field_description">जैसे कलाकार को खाली एल्बम कलाकार में</string>
+    <string name="batch_copy_from">से</string>
+    <string name="batch_copy_to">में</string>
+    <string name="batch_copy_only_empty">सिर्फ़ जहां खाली हो</string>
+    <string name="batch_copy_swap">अदला-बदली करें</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">स्पेस ठीक करें</string>
+    <string name="batch_clean_up_description">वैल्यू के किनारों से स्पेस हटाएं और दोहराए गए स्पेस मिलाएं</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">अभी बदलने के लिए कुछ नहीं है</string>
+    <string name="batch_summary_working">बदलाव देखे जा रहे हैं…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="one">%2$d में से %1$d गाना बदलेगा</item>
+        <item quantity="other">%2$d में से %1$d गाने बदलेंगे</item>
+    </plurals>
+    <string name="batch_filter_all">सभी</string>
+    <string name="batch_filter_changing">बदलेंगे</string>
+    <string name="batch_filter_unchanged">नहीं बदलेंगे</string>
+    <plurals name="batch_review_songs">
+        <item quantity="one">%1$d गाना</item>
+        <item quantity="other">%1$d गाने</item>
+    </plurals>
+    <string name="batch_song_left_out">छोड़ा गया</string>
 
     <!-- Applying -->
     <string name="batch_apply">सभी पर लागू करें</string>
@@ -57,20 +205,32 @@
     <string name="batch_cancelled">रोक दिया गया। अब तक सेव हुए गानों के बदलाव बने रहेंगे।</string>
     <string name="batch_undo_all">सभी पहले जैसे करें</string>
     <string name="batch_finish">पूरा करें</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">सेव नहीं हुए</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">अनुमति नहीं है</string>
     <string name="batch_reason_refused">Android ने अस्वीकार किया</string>
     <string name="batch_reason_gone">फ़ाइल मौजूद नहीं है</string>
     <string name="batch_reason_unsupported">फ़ॉर्मैट काम नहीं करता</string>
     <string name="batch_reason_failed">लिखा नहीं जा सका</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">ये बदलाव हटा दें?</string>
+    <string name="batch_discard_description">गानों में अभी तक कुछ भी नहीं लिखा गया है।</string>
+    <string name="batch_discard">हटाएं</string>
+    <string name="batch_stay">बदलाव जारी रखें</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">बोल खोजने के लिए हर गाने का सिर्फ़ टाइटल, कलाकार, एल्बम और अवधि %1$s को भेजी जाती है।</string>
-    <string name="lyrics_batch_skip_existing">जिन गानों के बोल पहले से हैं उन्हें छोड़ें</string>
-    <string name="lyrics_batch_skip_existing_description">इसे बंद करें तो उनके बोल भी खोजे जाएँगे और मौजूदा बोल बदल दिए जाएँगे।</string>
+    <string name="lyrics_scope_title">खोजने के लिए गाने</string>
+    <string name="lyrics_scope_without_lyrics">बिना बोल वाले गाने</string>
+    <string name="lyrics_scope_without_lyrics_description">सबसे तेज़। जिन गानों में बोल हैं, वे उन्हें रखते हैं।</string>
+    <string name="lyrics_scope_without_synced">बिना सिंक किए बोल वाले गाने</string>
+    <string name="lyrics_scope_without_synced_description">सादे बोल वाले गाने भी, ताकि उनके लिए सिंक किए गए बोल मिलें।</string>
+    <string name="lyrics_scope_all">सभी गाने</string>
+    <string name="lyrics_scope_all_description">हर गाने को फिर से जांचता है। गाने के मौजूदा बोल से मेल खाने वाले बोल दोबारा सेव नहीं होते।</string>
     <string name="lyrics_batch_replace_synced">सिंक किए गए बोल को सादे बोल से बदलें</string>
-    <string name="lyrics_batch_replace_synced_description">बंद होने पर, सिर्फ़ सादे बोल मिलने पर गाना अपने सिंक किए गए बोल रखता है। इसके लिए ऊपर वाला विकल्प बंद होना चाहिए।</string>
+    <string name="lyrics_batch_replace_synced_description">बंद होने पर, अगर सिर्फ़ सादे बोल मिलें तो गाना अपने सिंक किए गए बोल रखता है।</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">%1$d गाने के बोल खोजे जाएँगे</item>
         <item quantity="other">%1$d गानों के बोल खोजे जाएँगे</item>
@@ -97,16 +257,31 @@
     <string name="lyrics_batch_discard_description">मिले हुए बोल किसी भी गाने में सेव नहीं हुए हैं।</string>
     <string name="lyrics_batch_discard">खारिज करें</string>
     <string name="lyrics_batch_stay">यहीं रहें</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">सिंक किए गए बोल</string>
+    <string name="lyrics_kind_plain">सादे बोल</string>
+    <string name="lyrics_kind_none">बिना बोल</string>
+    <string name="lyrics_count_same">अभी जैसा</string>
+    <string name="lyrics_count_not_found">नहीं मिले</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">मिले</string>
+    <string name="lyrics_filter_rest">कुछ नया नहीं</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="one">%1$d गाने के बोल खोजें</item>
+        <item quantity="other">%1$d गानों के बोल खोजें</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">प्रतीक्षा में</string>
     <string name="lyrics_status_searching">खोज रहे हैं…</string>
     <string name="lyrics_status_synced">सिंक किए गए बोल मिले</string>
     <string name="lyrics_status_plain">बोल मिले</string>
+    <string name="lyrics_status_same">वही बोल जो पहले से हैं</string>
     <string name="lyrics_status_instrumental">इंस्ट्रुमेंटल</string>
     <string name="lyrics_status_not_found">बोल नहीं मिले</string>
     <string name="lyrics_status_offline">कनेक्शन नहीं है</string>
     <string name="lyrics_status_failed">खोजा नहीं जा सका</string>
     <string name="lyrics_status_has_lyrics">बोल पहले से हैं</string>
+    <string name="lyrics_status_has_synced">पहले से सिंक किए गए बोल हैं</string>
     <string name="lyrics_status_missing_info">टाइटल और कलाकार चाहिए</string>
     <string name="lyrics_status_not_searched">खोजा नहीं गया</string>
     <string name="lyrics_status_kept_synced">सिर्फ़ सादे बोल मिले, सिंक किए गए बोल रखे गए</string>

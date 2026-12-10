@@ -11,5 +11,8 @@ import com.bobbyesp.metadator.tags.api.TagField
  * through this, so how lyrics are stored is decided here and nowhere else. Empty when there is
  * nothing to store (an instrumental).
  */
-fun Lyrics.tagFields(): Map<String, List<String>> =
-    preferred?.let { mapOf(TagField.Lyrics.key to listOf(it)) }.orEmpty()
+fun Lyrics.tagFields(): Map<String, List<String>> = lyricsTagFields(preferred)
+
+/** The same, for lyrics already chosen as the text to store ([Lyrics.preferred]). */
+fun lyricsTagFields(text: String?): Map<String, List<String>> =
+    text?.takeIf { it.isNotBlank() }?.let { mapOf(TagField.Lyrics.key to listOf(it)) }.orEmpty()

@@ -4,15 +4,70 @@
     <plurals name="batch_title">
         <item quantity="other">%1$d 曲を編集</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">ほか %1$d 曲</string>
+    <plurals name="batch_albums">
+        <item quantity="other">%1$d 枚のアルバム</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="other">%1$d 人のアーティスト</item>
+    </plurals>
+    <string name="batch_mixed_albums">複数のアルバム</string>
+    <plurals name="batch_excluded">
+        <item quantity="other">%1$d 曲を除外</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">%2$d 曲中 %1$d 曲を読み込みました</string>
+    <plurals name="batch_unreadable">
+        <item quantity="other">%1$d 曲を読み込めなかったため除外しました</item>
+    </plurals>
+    <string name="batch_none_readable">どの曲も読み込めませんでした</string>
+    <string name="batch_none_readable_description">移動または削除されたか、Metadator で編集できない形式の可能性があります。</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">その他のオプション</string>
+    <string name="batch_reset_all">すべての変更を元に戻す</string>
+    <string name="batch_include_all">すべての曲を含める</string>
+    <string name="batch_include_none">すべて除外</string>
+    <string name="batch_review">変更を確認</string>
+    <string name="batch_back_to_edit">編集に戻る</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">曲</string>
+    <plurals name="batch_see_all">
+        <item quantity="other">%1$d 曲すべてを見る</item>
+    </plurals>
+    <string name="batch_see_all_description">各曲で何が変わるかを確認し、一部を除外できます</string>
 
     <!-- Fields -->
-    <string name="batch_fields">すべての曲に設定</string>
+    <string name="batch_group_album">アルバム</string>
+    <string name="batch_group_credits">クレジット</string>
+    <string name="batch_group_more">その他</string>
+    <string name="batch_group_custom">その他のタグ</string>
     <string name="batch_fields_description">フィールドをそのままにすると、各曲の値が保持されます。</string>
-    <string name="batch_multiple_values">複数の値</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="other">%1$d 種類の値</item>
+    </plurals>
+    <string name="batch_will_remove">すべての曲から削除されます</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">各曲の%1$sを維持</string>
+    <string name="batch_values_menu">%1$s の値</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="other">ほか %1$d 種類</item>
+    </plurals>
+    <string name="batch_clear_for_all">すべての曲で空にする</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">タグを追加</string>
+    <string name="batch_add_tag_description">一覧にないタグ用</string>
+    <string name="batch_add_tag_field">タグ名</string>
+    <string name="batch_add_tag_hint">プレーヤーが読む名前（例: MOOD、RELEASETYPE）</string>
+    <string name="batch_add">追加</string>
+    <string name="batch_dismiss">キャンセル</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">全曲に同じカバー画像を使用</string>
@@ -20,18 +75,101 @@
     <string name="batch_cover_keep">各曲のカバー画像を維持</string>
     <string name="batch_cover_will_replace">すべての曲にこのカバー画像が設定されます</string>
     <string name="batch_cover_will_remove">すべての曲のカバー画像が削除されます</string>
+    <string name="batch_cover_unchanged">各曲のカバーはそのままです</string>
 
     <!-- Tools -->
     <string name="batch_tools">ツール</string>
+    <string name="batch_tool_on">オン</string>
+    <string name="batch_tool_use">このツールを使う</string>
+    <string name="batch_tool_done">完了</string>
+    <string name="batch_tool_fields">フィールド</string>
+    <string name="batch_preview">プレビュー</string>
+    <string name="batch_preview_no_change">変更なし</string>
+    <string name="batch_fields_all">すべてのフィールド</string>
+    <string name="batch_fields_none">未選択</string>
+    <string name="batch_select_all">すべて選択</string>
+    <string name="batch_select_none">選択を解除</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">（空）</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">トラックに番号を付ける</string>
-    <string name="batch_numbering_description">表示順に、トラック N / %1$d として設定</string>
+    <string name="batch_numbering_tool_description">曲に順番に番号を付け、ディスクを設定します</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">トラック %1$d〜%2$d</string>
     <string name="batch_numbering_start">開始番号</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">合計数を書き込む（%1$d）</string>
+    <string name="batch_numbering_order">順序</string>
+    <string name="batch_numbering_order_note">下で選んだ順序で</string>
+    <string name="batch_order_current">一覧の順</string>
+    <string name="batch_order_current_description">変更の確認で表示される順序</string>
+    <string name="batch_order_file_name">ファイル名</string>
+    <string name="batch_order_file_name_description">名前の数字を数値として扱います（2 は 10 より前）</string>
+    <string name="batch_order_track">現在の番号</string>
+    <string name="batch_order_track_description">ディスク順、次に各曲の現在の番号順</string>
+    <string name="batch_order_title">タイトル</string>
+    <string name="batch_order_title_description">タイトルのアルファベット順</string>
+    <string name="batch_disc">ディスクを設定</string>
+    <string name="batch_disc_description">すべての曲に同じディスク番号</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">ディスク %1$s</string>
+    <string name="batch_disc_number">ディスク</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">ファイル名からタグを読み取る</string>
+    <string name="batch_pattern_tool_description">「01 - アーティスト - タイトル」のような名前からタグを入力</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">{title}、{artist}、{album}、{albumartist}、{track}、{disc}、{year}、{genre} を使用できます</string>
     <string name="batch_pattern_field">パターン</string>
     <string name="batch_pattern_invalid">各プレースホルダーは 1 回まで、少なくとも 1 つ使用してください</string>
-    <string name="batch_pattern_no_match">一致しません</string>
+    <string name="batch_pattern_examples">例</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">検索と置換</string>
+    <string name="batch_find_replace_description">誤字を直したり、すべてのタイトルから「(Remastered)」を消したりできます</string>
+    <string name="batch_find">検索</string>
+    <string name="batch_replace">置換後</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1、$2… は各グループに一致した文字列です</string>
+    <string name="batch_match_case">大文字と小文字を区別</string>
+    <string name="batch_regex">正規表現</string>
+    <string name="batch_regex_invalid">正しい正規表現ではありません</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">大文字・小文字を変更</string>
+    <string name="batch_change_case_description">Title Case、Sentence case、UPPERCASE、lowercase</string>
+    <string name="batch_case_title">Title Case</string>
+    <string name="batch_case_sentence">Sentence case</string>
+    <string name="batch_case_upper">UPPERCASE</string>
+    <string name="batch_case_lower">lowercase</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">フィールドをコピー</string>
+    <string name="batch_copy_field_description">アーティストを空のアルバムアーティストへ、など</string>
+    <string name="batch_copy_from">コピー元</string>
+    <string name="batch_copy_to">コピー先</string>
+    <string name="batch_copy_only_empty">空の場合のみ</string>
+    <string name="batch_copy_swap">入れ替え</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">スペースを整える</string>
+    <string name="batch_clean_up_description">前後のスペースを削除し、連続するスペースをまとめます</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">まだ変更はありません</string>
+    <string name="batch_summary_working">変更を確認しています…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="other">%2$d 曲中 %1$d 曲が変更されます</item>
+    </plurals>
+    <string name="batch_filter_all">すべて</string>
+    <string name="batch_filter_changing">変更あり</string>
+    <string name="batch_filter_unchanged">変更なし</string>
+    <plurals name="batch_review_songs">
+        <item quantity="other">%1$d 曲</item>
+    </plurals>
+    <string name="batch_song_left_out">除外</string>
 
     <!-- Applying -->
     <string name="batch_apply">すべてに適用</string>
@@ -53,20 +191,32 @@
     <string name="batch_cancelled">停止しました。これまでに保存した曲の変更は保持されます。</string>
     <string name="batch_undo_all">すべて元に戻す</string>
     <string name="batch_finish">終了</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">保存されなかった曲</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">許可されていません</string>
     <string name="batch_reason_refused">Android が拒否しました</string>
     <string name="batch_reason_gone">ファイルがありません</string>
     <string name="batch_reason_unsupported">対応していない形式</string>
     <string name="batch_reason_failed">書き込みに失敗</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">変更を破棄しますか？</string>
+    <string name="batch_discard_description">曲にはまだ何も書き込まれていません。</string>
+    <string name="batch_discard">破棄</string>
+    <string name="batch_stay">編集を続ける</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">歌詞を検索するため、各曲のタイトル、アーティスト、アルバム、長さだけが %1$s に送信されます。</string>
-    <string name="lyrics_batch_skip_existing">すでに歌詞がある曲をスキップ</string>
-    <string name="lyrics_batch_skip_existing_description">オフにすると、それらも検索して今ある歌詞を置き換えます。</string>
+    <string name="lyrics_scope_title">検索する曲</string>
+    <string name="lyrics_scope_without_lyrics">歌詞のない曲</string>
+    <string name="lyrics_scope_without_lyrics_description">最も速い方法。歌詞がある曲はそのままです。</string>
+    <string name="lyrics_scope_without_synced">同期歌詞のない曲</string>
+    <string name="lyrics_scope_without_synced_description">通常の歌詞がある曲も対象にし、同期歌詞を探します。</string>
+    <string name="lyrics_scope_all">すべての曲</string>
+    <string name="lyrics_scope_all_description">すべての曲を再確認します。現在の歌詞と同じものは再保存しません。</string>
     <string name="lyrics_batch_replace_synced">同期歌詞を通常の歌詞で置き換える</string>
-    <string name="lyrics_batch_replace_synced_description">オフの場合、通常の歌詞しか見つからなくても、曲は同期歌詞を保持します。上のオプションをオフにしている場合のみ使えます。</string>
+    <string name="lyrics_batch_replace_synced_description">オフの場合、通常の歌詞しか見つからなければ同期歌詞を保持します。</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="other">%1$d 曲の歌詞を検索します</item>
     </plurals>
@@ -89,16 +239,30 @@
     <string name="lyrics_batch_discard_description">見つかった歌詞はどの曲にも保存されていません。</string>
     <string name="lyrics_batch_discard">破棄</string>
     <string name="lyrics_batch_stay">このページに残る</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">同期歌詞</string>
+    <string name="lyrics_kind_plain">通常の歌詞</string>
+    <string name="lyrics_kind_none">歌詞なし</string>
+    <string name="lyrics_count_same">現在と同じ</string>
+    <string name="lyrics_count_not_found">見つからない</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">見つかった</string>
+    <string name="lyrics_filter_rest">新しいものなし</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="other">%1$d 曲を検索</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">待機中</string>
     <string name="lyrics_status_searching">検索中…</string>
     <string name="lyrics_status_synced">同期歌詞が見つかりました</string>
     <string name="lyrics_status_plain">歌詞が見つかりました</string>
+    <string name="lyrics_status_same">現在と同じ歌詞</string>
     <string name="lyrics_status_instrumental">インストゥルメンタル</string>
     <string name="lyrics_status_not_found">歌詞が見つかりません</string>
     <string name="lyrics_status_offline">接続なし</string>
     <string name="lyrics_status_failed">検索できませんでした</string>
     <string name="lyrics_status_has_lyrics">すでに歌詞があります</string>
+    <string name="lyrics_status_has_synced">同期歌詞があります</string>
     <string name="lyrics_status_missing_info">タイトルとアーティストが必要です</string>
     <string name="lyrics_status_not_searched">未検索</string>
     <string name="lyrics_status_kept_synced">通常の歌詞のみ見つかったため、同期歌詞を保持します</string>

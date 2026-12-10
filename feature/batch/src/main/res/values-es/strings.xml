@@ -6,15 +6,86 @@
         <item quantity="many">Editar %1$d canciones</item>
         <item quantity="other">Editar %1$d canciones</item>
     </plurals>
-    <!-- After the first song titles: "One, Two, Three and 4 more" -->
-    <string name="batch_and_more">y %1$d más</string>
+    <plurals name="batch_albums">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="many">%1$d álbumes</item>
+        <item quantity="other">%1$d álbumes</item>
+    </plurals>
+    <plurals name="batch_artists">
+        <item quantity="one">%1$d artista</item>
+        <item quantity="many">%1$d artistas</item>
+        <item quantity="other">%1$d artistas</item>
+    </plurals>
+    <string name="batch_mixed_albums">Varios álbumes</string>
+    <plurals name="batch_excluded">
+        <item quantity="one">%1$d excluida</item>
+        <item quantity="many">%1$d excluidas</item>
+        <item quantity="other">%1$d excluidas</item>
+    </plurals>
+
+    <!-- Reading the songs -->
+    <!-- %1$d songs read so far, of %2$d -->
+    <string name="batch_reading">Leyendo %1$d de %2$d canciones</string>
+    <plurals name="batch_unreadable">
+        <item quantity="one">%1$d canción no se pudo leer y queda fuera</item>
+        <item quantity="many">%1$d canciones no se pudieron leer y quedan fuera</item>
+        <item quantity="other">%1$d canciones no se pudieron leer y quedan fuera</item>
+    </plurals>
+    <string name="batch_none_readable">No se pudo leer ninguna de estas canciones</string>
+    <string name="batch_none_readable_description">Puede que se hayan movido o borrado, o que estén en un formato que Metadator no puede editar.</string>
+
+    <!-- Menu and toolbar -->
+    <string name="batch_more">Más opciones</string>
+    <string name="batch_reset_all">Deshacer todos los cambios</string>
+    <string name="batch_include_all">Incluir todas las canciones</string>
+    <string name="batch_include_none">Excluir todas</string>
+    <string name="batch_review">Revisar cambios</string>
+    <string name="batch_back_to_edit">Volver a editar</string>
+
+    <!-- Songs -->
+    <string name="batch_section_songs">Canciones</string>
+    <plurals name="batch_see_all">
+        <item quantity="one">Ver %1$d canción</item>
+        <item quantity="many">Ver las %1$d canciones</item>
+        <item quantity="other">Ver las %1$d canciones</item>
+    </plurals>
+    <string name="batch_see_all_description">Comprueba qué cambia en cada una y excluye las que quieras</string>
 
     <!-- Fields -->
-    <string name="batch_fields">Poner en todas las canciones</string>
+    <string name="batch_group_album">Álbum</string>
+    <string name="batch_group_credits">Créditos</string>
+    <string name="batch_group_more">Más</string>
+    <string name="batch_group_custom">Otras etiquetas</string>
     <string name="batch_fields_description">Deja un campo como está para mantener el valor de cada canción.</string>
-    <string name="batch_multiple_values">Varios valores</string>
+    <plurals name="batch_mixed_values">
+        <item quantity="one">%1$d valor distinto</item>
+        <item quantity="many">%1$d valores distintos</item>
+        <item quantity="other">%1$d valores distintos</item>
+    </plurals>
+    <string name="batch_will_remove">Se quitará de todas las canciones</string>
     <!-- %1$s is the name of a field, such as Album -->
     <string name="batch_reset_field">Mantener %1$s de cada canción</string>
+    <string name="batch_values_menu">Valores de %1$s</string>
+    <!-- Under a value the songs have, in the list of their values -->
+    <plurals name="batch_value_songs">
+        <item quantity="one">En %1$d canción</item>
+        <item quantity="many">En %1$d canciones</item>
+        <item quantity="other">En %1$d canciones</item>
+    </plurals>
+    <plurals name="batch_value_more">
+        <item quantity="one">%1$d valor más</item>
+        <item quantity="many">%1$d valores más</item>
+        <item quantity="other">%1$d valores más</item>
+    </plurals>
+    <string name="batch_clear_for_all">Vaciar en todas las canciones</string>
+
+    <!-- Adding a tag that isn't listed -->
+    <string name="batch_add_tag">Añadir una etiqueta</string>
+    <string name="batch_add_tag_description">Para una etiqueta que no está en la lista</string>
+    <string name="batch_add_tag_field">Nombre de la etiqueta</string>
+    <string name="batch_add_tag_hint">Como la leen los reproductores, por ejemplo MOOD o RELEASETYPE</string>
+    <string name="batch_add">Añadir</string>
+    <string name="batch_dismiss">Cancelar</string>
 
     <!-- Cover -->
     <string name="batch_cover_set">Usar una portada para todas</string>
@@ -22,18 +93,105 @@
     <string name="batch_cover_keep">Mantener la portada de cada canción</string>
     <string name="batch_cover_will_replace">Todas las canciones tendrán esta portada</string>
     <string name="batch_cover_will_remove">Se quitará la portada de todas las canciones</string>
+    <string name="batch_cover_unchanged">Cada canción conserva su portada</string>
 
     <!-- Tools -->
     <string name="batch_tools">Herramientas</string>
+    <string name="batch_tool_on">Activo</string>
+    <string name="batch_tool_use">Usar esta herramienta</string>
+    <string name="batch_tool_done">Listo</string>
+    <string name="batch_tool_fields">Campos</string>
+    <string name="batch_preview">Vista previa</string>
+    <string name="batch_preview_no_change">Sin cambios</string>
+    <string name="batch_fields_all">Todos los campos</string>
+    <string name="batch_fields_none">Ninguno elegido</string>
+    <string name="batch_select_all">Seleccionar todo</string>
+    <string name="batch_select_none">No seleccionar ninguno</string>
+    <!-- Shown in a preview for a field with no value -->
+    <string name="batch_value_none">(vacío)</string>
+
+    <!-- Track and disc numbers -->
     <string name="batch_numbering">Numerar las pistas</string>
-    <string name="batch_numbering_description">En el orden mostrado, como pista N de %1$d</string>
+    <string name="batch_numbering_tool_description">Numera las canciones en orden y fija su disco</string>
+    <!-- %1$d is the first track number, %2$d the last -->
+    <string name="batch_numbering_summary">Pistas %1$d a %2$d</string>
     <string name="batch_numbering_start">Empezar en</string>
+    <!-- %1$d is the number of songs, written as the total -->
+    <string name="batch_numbering_total">Escribir el total (%1$d)</string>
+    <string name="batch_numbering_order">Orden</string>
+    <string name="batch_numbering_order_note">En el orden elegido abajo</string>
+    <string name="batch_order_current">Como aparecen</string>
+    <string name="batch_order_current_description">El orden que se muestra al revisar los cambios</string>
+    <string name="batch_order_file_name">Nombre de archivo</string>
+    <string name="batch_order_file_name_description">Los números de los nombres cuentan como números: el 2 va antes que el 10</string>
+    <string name="batch_order_track">Número actual</string>
+    <string name="batch_order_track_description">Por disco y luego por el número que tiene cada canción</string>
+    <string name="batch_order_title">Título</string>
+    <string name="batch_order_title_description">Alfabético, por título</string>
+    <string name="batch_disc">Fijar el disco</string>
+    <string name="batch_disc_description">El mismo número de disco en todas las canciones</string>
+    <!-- %1$s is a disc number -->
+    <string name="batch_disc_summary">Disco %1$s</string>
+    <string name="batch_disc_number">Disco</string>
+
+    <!-- Tags from file names -->
     <string name="batch_pattern">Leer etiquetas del nombre de archivo</string>
+    <string name="batch_pattern_tool_description">Rellena etiquetas a partir de nombres como “01 - Artista - Título”</string>
     <!-- The placeholders in braces are typed as they are: don't translate them -->
     <string name="batch_pattern_description">Usa {title}, {artist}, {album}, {albumartist}, {track}, {disc}, {year} y {genre}</string>
     <string name="batch_pattern_field">Patrón</string>
     <string name="batch_pattern_invalid">Usa cada marcador una vez, y al menos uno</string>
-    <string name="batch_pattern_no_match">No coincide</string>
+    <string name="batch_pattern_examples">Ejemplos</string>
+
+    <!-- Find and replace -->
+    <string name="batch_find_replace">Buscar y reemplazar</string>
+    <string name="batch_find_replace_description">Corrige una errata o quita “(Remastered)” de todos los títulos</string>
+    <string name="batch_find">Buscar</string>
+    <string name="batch_replace">Reemplazar por</string>
+    <!-- $1 and $2 are typed as they are: don't translate them -->
+    <string name="batch_replace_groups">$1, $2… insertan lo que encontró cada grupo</string>
+    <string name="batch_match_case">Distinguir mayúsculas</string>
+    <string name="batch_regex">Expresión regular</string>
+    <string name="batch_regex_invalid">No es una expresión regular válida</string>
+
+    <!-- Capitalization. Each case name is written in its own case -->
+    <string name="batch_change_case">Cambiar mayúsculas</string>
+    <string name="batch_change_case_description">Tipo Título, Tipo oración, MAYÚSCULAS o minúsculas</string>
+    <string name="batch_case_title">Tipo Título</string>
+    <string name="batch_case_sentence">Tipo oración</string>
+    <string name="batch_case_upper">MAYÚSCULAS</string>
+    <string name="batch_case_lower">minúsculas</string>
+
+    <!-- Copying a field -->
+    <string name="batch_copy_field">Copiar un campo</string>
+    <string name="batch_copy_field_description">Por ejemplo, el artista en un artista del álbum vacío</string>
+    <string name="batch_copy_from">De</string>
+    <string name="batch_copy_to">A</string>
+    <string name="batch_copy_only_empty">Solo donde esté vacío</string>
+    <string name="batch_copy_swap">Intercambiar</string>
+
+    <!-- Tidying up spaces -->
+    <string name="batch_clean_up">Ordenar espacios</string>
+    <string name="batch_clean_up_description">Recorta los valores y une los espacios repetidos</string>
+
+    <!-- Review -->
+    <string name="batch_summary_nothing">Aún no hay nada que cambiar</string>
+    <string name="batch_summary_working">Calculando qué cambia…</string>
+    <!-- The quantity is the number of songs that change (%1$d), of %2$d -->
+    <plurals name="batch_summary_changes">
+        <item quantity="one">Cambiará %1$d canción de %2$d</item>
+        <item quantity="many">Cambiarán %1$d canciones de %2$d</item>
+        <item quantity="other">Cambiarán %1$d canciones de %2$d</item>
+    </plurals>
+    <string name="batch_filter_all">Todas</string>
+    <string name="batch_filter_changing">Cambian</string>
+    <string name="batch_filter_unchanged">Sin cambios</string>
+    <plurals name="batch_review_songs">
+        <item quantity="one">%1$d canción</item>
+        <item quantity="many">%1$d canciones</item>
+        <item quantity="other">%1$d canciones</item>
+    </plurals>
+    <string name="batch_song_left_out">Excluida</string>
 
     <!-- Applying -->
     <string name="batch_apply">Aplicar a todas</string>
@@ -61,20 +219,32 @@
     <string name="batch_cancelled">Detenido. Las canciones guardadas hasta ahora mantienen sus cambios.</string>
     <string name="batch_undo_all">Deshacer todo</string>
     <string name="batch_finish">Terminar</string>
-    <!-- Why a song couldn't be saved, shown next to its title -->
+    <string name="batch_failed_section">No guardadas</string>
+    <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">sin permiso</string>
     <string name="batch_reason_refused">rechazado por Android</string>
     <string name="batch_reason_gone">el archivo ya no está</string>
     <string name="batch_reason_unsupported">formato no compatible</string>
     <string name="batch_reason_failed">error al escribir</string>
 
+    <!-- Leaving with changes not applied -->
+    <string name="batch_discard_title">¿Descartar estos cambios?</string>
+    <string name="batch_discard_description">Todavía no se ha escrito nada en las canciones.</string>
+    <string name="batch_discard">Descartar</string>
+    <string name="batch_stay">Seguir editando</string>
+
     <!-- Finding lyrics for several songs -->
     <!-- %1$s is the name of the lyrics service, such as LRCLIB -->
     <string name="lyrics_batch_privacy">Solo el título, el artista, el álbum y la duración de cada canción se envían a %1$s para buscar su letra.</string>
-    <string name="lyrics_batch_skip_existing">Omitir las canciones que ya tienen letra</string>
-    <string name="lyrics_batch_skip_existing_description">Desactívalo para buscarlas también y reemplazar la letra que tienen.</string>
+    <string name="lyrics_scope_title">Canciones que buscar</string>
+    <string name="lyrics_scope_without_lyrics">Canciones sin letra</string>
+    <string name="lyrics_scope_without_lyrics_description">Lo más rápido. Las canciones que tienen letra la conservan.</string>
+    <string name="lyrics_scope_without_synced">Canciones sin letra sincronizada</string>
+    <string name="lyrics_scope_without_synced_description">También las que tienen letra simple, para encontrarles una sincronizada.</string>
+    <string name="lyrics_scope_all">Todas las canciones</string>
+    <string name="lyrics_scope_all_description">Vuelve a comprobar todas. La letra encontrada que coincide con la de la canción no se vuelve a guardar.</string>
     <string name="lyrics_batch_replace_synced">Reemplazar la letra sincronizada por letra simple</string>
-    <string name="lyrics_batch_replace_synced_description">Desactivado, una canción conserva su letra sincronizada cuando solo se encuentra letra simple. Requiere que la opción de arriba esté desactivada.</string>
+    <string name="lyrics_batch_replace_synced_description">Si está desactivado, una canción conserva su letra sincronizada si solo se encuentra una simple.</string>
     <plurals name="lyrics_batch_to_search">
         <item quantity="one">Se buscará la letra de %1$d canción</item>
         <item quantity="many">Se buscará la letra de %1$d canciones</item>
@@ -105,16 +275,32 @@
     <string name="lyrics_batch_discard_description">Las letras encontradas no se han guardado en ninguna canción.</string>
     <string name="lyrics_batch_discard">Descartar</string>
     <string name="lyrics_batch_stay">Quedarse aquí</string>
+    <!-- The lyrics songs have, or what the search found, followed by how many songs: "Synced lyrics · 3" -->
+    <string name="lyrics_kind_synced">Letra sincronizada</string>
+    <string name="lyrics_kind_plain">Letra simple</string>
+    <string name="lyrics_kind_none">Sin letra</string>
+    <string name="lyrics_count_same">Igual que ahora</string>
+    <string name="lyrics_count_not_found">No encontradas</string>
+    <!-- Filters of the songs looked up: those with new lyrics found, and the rest -->
+    <string name="lyrics_filter_found">Encontradas</string>
+    <string name="lyrics_filter_rest">Nada nuevo</string>
+    <plurals name="lyrics_batch_look_up">
+        <item quantity="one">Buscar %1$d canción</item>
+        <item quantity="many">Buscar %1$d canciones</item>
+        <item quantity="other">Buscar %1$d canciones</item>
+    </plurals>
     <!-- What happened to each song, shown under its title. The one that says it replaces lyrics follows another status, after a dot -->
     <string name="lyrics_status_waiting">En espera</string>
     <string name="lyrics_status_searching">Buscando…</string>
     <string name="lyrics_status_synced">Letra sincronizada encontrada</string>
     <string name="lyrics_status_plain">Letra encontrada</string>
+    <string name="lyrics_status_same">La misma letra que ya tiene</string>
     <string name="lyrics_status_instrumental">Instrumental</string>
     <string name="lyrics_status_not_found">No se encontró la letra</string>
     <string name="lyrics_status_offline">Sin conexión</string>
     <string name="lyrics_status_failed">No se pudo buscar</string>
     <string name="lyrics_status_has_lyrics">Ya tiene letra</string>
+    <string name="lyrics_status_has_synced">Ya tiene letra sincronizada</string>
     <string name="lyrics_status_missing_info">Necesita título y artista</string>
     <string name="lyrics_status_not_searched">No buscada</string>
     <string name="lyrics_status_kept_synced">Solo se encontró letra simple, se conserva la letra sincronizada</string>
