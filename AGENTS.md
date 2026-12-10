@@ -156,7 +156,8 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   place in every language. One that several features show lives in `:core:ui`: a name is defined
   in one module only, since the app merges them all.
 - Commits follow `type(scope): summary`; the body explains why.
-- Comments and KDoc say why, not what.
+- Comments and KDoc explain why, not what. Write fluent plain English without choppy mid-sentence
+  colons, and skip obvious comments (see [docs/comments.md](docs/comments.md)).
 - Docs describe the app as it is now. When code changes, update the doc that describes it.
 
 ## 5. Release notes

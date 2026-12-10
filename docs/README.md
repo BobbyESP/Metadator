@@ -12,4 +12,5 @@ How each subsystem works and why it is built that way. Project map and coding ru
 | [motion.md](motion.md) | `SharedTransitionLayout` scopes and rules, `NavigationMotion`, player/lyrics morphs, shape morphing | Adding or editing shared elements, screen transitions, or morph animations |
 | [analytics.md](analytics.md) | Event/property/crash-key catalog, GA4 setup, debugging, adding events | Adding or changing analytics, Crashlytics keys, or Play Data Safety |
 | [testing.md](testing.md) | Test pyramid, fake conventions, hardware verification checklist | Writing tests or verifying a release on a device |
+| [comments.md](comments.md) | Inline comment and KDoc style rules, fluency, and what to keep vs. omit | Writing or reviewing Kotlin comments and KDoc |
 | [ci.md](ci.md) | PR checks, release workflow, signing secrets | Editing workflows or cutting a signed release |
