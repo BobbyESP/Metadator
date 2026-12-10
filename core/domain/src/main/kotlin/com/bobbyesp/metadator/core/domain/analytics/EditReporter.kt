@@ -29,9 +29,9 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 /**
- * Reports what happens in the editor. One for the whole app: it remembers which album the last song
- * saved is in, to tell when songs that could be a batch are edited one by one. That stays in
- * memory; only whether it is the same one is reported.
+ * Reports editor activity across the app. Keeps the last saved song's album in memory to detect
+ * when songs from the same album are edited one by one instead of in a batch; only the boolean
+ * match is ever reported.
  */
 class EditReporter(
     private val analytics: Analytics,
@@ -44,7 +44,7 @@ class EditReporter(
 
     fun visit(ref: ContentRef, source: Source): Visit = Visit(ref, source)
 
-    /** One song open in the editor, until it is closed. */
+    /** Tracks a single song from when it opens in the editor until it closes. */
     inner class Visit
     internal constructor(private val ref: ContentRef, private val source: Source) {
         private var format = AudioFormat.Unknown
@@ -77,7 +77,10 @@ class EditReporter(
             )
         }
 
-        /** [fields] were filled in from [origin]. What the user then changes is theirs. */
+        /**
+         * Records that [fields] were populated from [origin]; subsequent user edits override the
+         * origin.
+         */
         fun suggested(fields: Map<String, List<String>>, origin: ValueOrigin) {
             fields.forEach { (key, values) ->
                 suggestions[TagMap.normalizeKey(key)] = values to origin

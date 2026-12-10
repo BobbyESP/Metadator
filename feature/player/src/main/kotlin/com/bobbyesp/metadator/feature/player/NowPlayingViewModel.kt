@@ -26,12 +26,13 @@ import org.koin.dsl.module
 val playerModule = module { viewModelOf(::NowPlayingViewModel) }
 
 /**
- * What the player shows of a song beyond what the library knows: read from its file.
+ * Track details read directly from the audio file for the full player, beyond what the media
+ * library provides.
  *
- * @param ref the song this is about
- * @param lyrics null while they are being read
- * @param accent the cover's color, as an ARGB int; null while there is none
- * @param immersiveLyricsInfo whether and where song info stays visible in fullscreen lyrics mode
+ * @param ref the track these details belong to
+ * @param lyrics null while loading
+ * @param accent the cover's accent color as an ARGB int, or null if unavailable
+ * @param immersiveLyricsInfo whether and where track info stays visible in fullscreen lyrics mode
  */
 internal data class NowPlayingState(
     val ref: ContentRef? = null,
@@ -41,13 +42,13 @@ internal data class NowPlayingState(
 )
 
 internal sealed interface NowPlayingIntent {
-    /** [track] is the one playing, or the player was opened on it again. */
+    /** [track] started playing, or the player was reopened on it. */
     data class Show(val track: Track) : NowPlayingIntent
 
-    /** Chooses whether and where the song's cover, title and artist stay visible in fullscreen. */
+    /** Chooses whether and where the cover, title, and artist stay visible in fullscreen. */
     data class SetImmersiveLyricsInfo(val info: ImmersiveLyricsInfo) : NowPlayingIntent
 
-    /** How the lyrics are on screen, or null when they no longer are. */
+    /** Reports which lyrics layout is currently on screen, or null when lyrics are hidden. */
     data class LyricsShown(val layout: LyricsLayout?) : NowPlayingIntent
 }
 
@@ -86,9 +87,9 @@ internal class NowPlayingViewModel(
 
     private fun show(track: Track) {
         loading?.cancel()
-        // The same song again is read again, since its tags may have been edited meanwhile, but
-        // keeps what it shows until then. The color stays until the next one is known, since going
-        // through the app's own between two covers would flash.
+        // Reload even for the same track because its tags may have been edited, keeping current
+        // lyrics visible until the reload finishes. Also keep the previous accent color until the
+        // new cover's color resolves so the theme does not flash back to the default accent.
         if (currentState.ref != track.ref) setState { copy(ref = track.ref, lyrics = null) }
         loading =
             launch(
@@ -107,7 +108,9 @@ internal class NowPlayingViewModel(
             }
     }
 
-    /** Once each time they are opened, when they are known: not for every song that plays. */
+    /**
+     * Reports a lyrics view once per opening after lyrics load, rather than on every track change.
+     */
     private fun reportLyrics() {
         val layout = lyricsLayout
         if (layout == null) reportedLayout = null

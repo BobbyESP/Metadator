@@ -27,8 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 
 /**
- * How the batch screen uses its room: one column, or the selection and what it is told beside the
- * part being worked on. Worked out from the room the screen is given, never from the window.
+ * Column layout for batch screens, switching between a single column and a side-by-side split based
+ * on the available container width rather than window metrics.
  */
 @Immutable
 internal data class BatchLayout(val sideWidth: Dp?, val bottom: Dp) {
@@ -36,7 +36,9 @@ internal data class BatchLayout(val sideWidth: Dp?, val bottom: Dp) {
         get() = sideWidth != null
 
     companion object {
-        /** From this width, the same as the editor's, a side column leaves fields room to read. */
+        /**
+         * Minimum width for a two-column layout, matching the editor so form fields stay readable.
+         */
         private val TwoColumnWidth = 760.dp
 
         fun of(width: Dp, bottom: Dp): BatchLayout =
@@ -49,8 +51,9 @@ internal data class BatchLayout(val sideWidth: Dp?, val bottom: Dp) {
 }
 
 /**
- * [lead] and [trail] go in the side column, [main] beside them. In one column they stack with
- * [main] between them, so what is worked on comes before what is done less often.
+ * Arranges [lead], [main], and [trail] into one or two scrollable columns. In two-column mode
+ * [lead] and [trail] share the side column beside [main]; in one column [main] sits between them so
+ * primary edits appear before secondary controls.
  */
 @Composable
 internal fun BatchColumns(
@@ -73,7 +76,7 @@ internal fun BatchColumns(
         }
         return
     }
-    // On a very wide window the columns stay together, centered, rather than drift apart.
+    // Center the pair of columns on very wide screens so they do not drift apart.
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Row(
             Modifier.fillMaxHeight()
@@ -108,10 +111,12 @@ internal fun BatchColumns(
     }
 }
 
-/** Below this height a batch screen keeps its title to one row: a phone on its side. */
+/**
+ * Height threshold below which batch screens use a single-row app bar, such as landscape phones.
+ */
 internal val ShortHeight = 480.dp
 
-/** A batch screen's title: large, or on one row where the window is short. */
+/** Top app bar for batch screens, switching to a compact single row on short viewports. */
 @Composable
 internal fun BatchAppBar(
     title: String,

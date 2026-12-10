@@ -28,13 +28,8 @@ import kotlinx.coroutines.coroutineScope
  */
 class DeezerProvider(private val client: HttpClient) : MetadataProvider {
 
-    /** Unique provider identifier used by the lookup system. */
     override val id: String = ID
-
-    /** Human-readable provider name exposed to the UI. */
     override val displayName: String = "Deezer"
-
-    /** Deezer search results can include album artwork URLs. */
     override val providesArtwork: Boolean = true
 
     /**
@@ -63,7 +58,8 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
                 return@networkCall LookupResult.Failed("Deezer search failed")
             }
             var tracks = searches.filterNotNull().flatMap { it.data }.distinctBy { it.id }
-            // Every word must match, so one the catalogue lacks ("feat. …") empties the search.
+            // Deezer requires every query word to match, so extra words like "feat. …" can empty
+            // the search.
             if (tracks.isEmpty() && !query.artist.isNullOrBlank()) {
                 val byTitle =
                     searchTracks(query.title.trim())
@@ -82,7 +78,6 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
         }
     }
 
-    /** Performs a Deezer track search for the provided free-text query. */
     private suspend fun searchTracks(text: String): DeezerSearch? {
         if (text.isBlank()) return DeezerSearch()
         val response =
@@ -93,12 +88,6 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
         return if (response.status.isSuccess()) response.body<DeezerSearch>() else null
     }
 
-    /**
-     * Fetches a track's full details and merges them with the original search hit.
-     *
-     * Deezer's detail endpoint may omit artwork information that was already present in the search
-     * response, so the original artwork fields are preserved when needed.
-     */
     private suspend fun details(candidate: LookupCandidate): LookupCandidate? =
         networkCall(onError = { null }) {
             val response = client.get("$BASE_URL/track/${candidate.id}")
@@ -114,28 +103,12 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
         }
 
     companion object {
-        /** Stable identifier for Deezer lookups. */
         const val ID = "deezer"
-
-        /** Base Deezer REST API endpoint. */
         private const val BASE_URL = "https://api.deezer.com"
-
-        /** Maximum number of results requested from Deezer for each search variant. */
         private const val RESULT_LIMIT = 15
-
-        /** Number of top-ranked results that should be enriched with detailed track data. */
         private const val DETAILED_RESULTS = 5
-
-        /** Deezer API error code returned when the quota or rate limit is exceeded. */
         private const val QUOTA_EXCEEDED = 4
 
-        /**
-         * Builds the ordered list of text queries used to search Deezer.
-         *
-         * The provider first tries a strict title/artist/album combination and then a slightly
-         * looser title/artist query. Empty variants are removed and duplicates are collapsed to
-         * avoid redundant requests.
-         */
         internal fun searchTexts(query: LookupQuery): List<String> =
             listOf(
                     words(query.title, query.artist, query.album),
@@ -144,7 +117,6 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
                 .filter { it.isNotEmpty() }
                 .distinct()
 
-        /** Joins non-blank string parts into a single space-separated search phrase. */
         private fun words(vararg parts: String?) =
             parts
                 .filterNotNull()
@@ -152,12 +124,10 @@ class DeezerProvider(private val client: HttpClient) : MetadataProvider {
                 .filter { it.isNotEmpty() }
                 .joinToString(" ")
 
-        /** Maps a Deezer API error into a lookup result understood by the app. */
         private fun DeezerError.toResult(): LookupResult =
             if (code == QUOTA_EXCEEDED) LookupResult.RateLimited
             else LookupResult.Failed(message ?: "Deezer error $code")
 
-        /** Converts a Deezer track payload into the app's normalized lookup candidate model. */
         internal fun DeezerTrack.toCandidate(): LookupCandidate {
             val mainArtists =
                 contributors.filter { it.role == null || it.role == "Main" }.map { it.name }

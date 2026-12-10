@@ -45,7 +45,7 @@ sealed interface LookupStatus {
     data object Failed : LookupStatus
 }
 
-/** One result opened for comparison: field by field, each with a checkbox. */
+/** Active comparison between a lookup candidate and the current draft tags. */
 data class Comparison(
     val candidate: LookupCandidate,
     val proposals: List<FieldProposal>,
@@ -66,8 +66,8 @@ data class LookupState(
 )
 
 /**
- * The "Find metadata" sheet. It proposes; the editor applies. Nothing here touches a file: applying
- * copies the chosen values into the editor's draft, and only Save writes.
+ * Drives the online metadata lookup sheet, managing search queries and field-by-field comparisons.
+ * Applying copies selected values into the editor draft without writing to disk.
  */
 class LookupViewModel(
     private val service: LookupService,
@@ -77,7 +77,7 @@ class LookupViewModel(
     val state: StateFlow<LookupState> = _state.asStateFlow()
     private var search: Job? = null
 
-    /** Fills the query from the song, once, and searches. */
+    /** Seeds the search query from the current song metadata and runs an automatic lookup. */
     fun start(title: String, artist: String, album: String, durationMs: Long?) {
         _state.update { LookupState(title, artist, album, durationMs) }
         search(SearchKind.Automatic)
@@ -156,7 +156,7 @@ class LookupViewModel(
         )
     }
 
-    /** Checks [keys] and nothing else: every field at once, or none. */
+    /** Replaces the selected field set with [keys], used for select-all and select-none actions. */
     fun checkOnly(keys: Set<String>) = _state.update { state ->
         val comparison = state.comparison ?: return@update state
         state.copy(comparison = comparison.copy(checked = keys))
@@ -169,7 +169,7 @@ class LookupViewModel(
 
     fun closeComparison() = _state.update { it.copy(comparison = null) }
 
-    /** The open comparison was applied to the song. */
+    /** Logs analytics when the active comparison is applied to the editor draft. */
     fun onApplied() {
         val state = _state.value
         val comparison = state.comparison ?: return

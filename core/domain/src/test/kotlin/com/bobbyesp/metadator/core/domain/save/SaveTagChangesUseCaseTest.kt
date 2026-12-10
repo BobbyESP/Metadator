@@ -113,7 +113,7 @@ class SaveTagChangesUseCaseTest {
 
     @Test
     fun `a refused write asks for access and is saved once granted`() = runTest {
-        // Android 10: the prompt only comes with a refused write.
+        // Android 10 only shows the permission prompt after a refused write.
         files.writeResult = TagWriteResult.NeedsAccess
         access.onGranted = { files.writeResult = null }
 

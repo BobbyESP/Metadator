@@ -28,17 +28,15 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * A library whose gaps are filled from the files themselves. The system's scanner does not index
- * every tag of every format (a FLAC's `DATE` never becomes a year), so a field the library has no
- * value for only counts as missing once the file has none either.
+ * Wraps [source] to fill in tag fields that Android's media scanner omits (such as FLAC `DATE` as
+ * year), so a field only counts as missing once the file itself lacks it.
  *
- * What was read is forgotten only when a song leaves [source], so the source must list every song
- * on the device: one the user hides is narrowed out above this library (see [ScopedAudioLibrary]),
- * or hiding it would throw away its tags.
+ * Cached entries are evicted only when a track disappears from [source], so [source] must expose
+ * all device songs while user exclusions stay above this wrapper in [ScopedAudioLibrary].
  *
- * While files are read the list is emitted at most once per [emitInterval], and always once the
- * pass ends: everything downstream (filters, sorting, grouping) runs again on every emission, and a
- * first scan of thousands of files would otherwise rebuild the library hundreds of times.
+ * During tag reads, emissions are throttled to at most once per [emitInterval] plus a final
+ * emission when done, avoiding hundreds of downstream filter, sort, and group passes on large
+ * initial scans.
  */
 class TagCompletedAudioLibrary(
     private val source: AudioLibrary,
@@ -51,8 +49,8 @@ class TagCompletedAudioLibrary(
     private val known = ConcurrentHashMap<TrackId, CachedTrackTags>()
 
     /**
-     * Each emission rebuilds the whole list, and a song completed again for each would keep one
-     * more copy of the library alive while the previous list is still shown.
+     * Reuses completed [Track] instances across emissions so unchanged songs do not duplicate
+     * memory while the previous list is still displayed.
      */
     private val completions = ConcurrentHashMap<TrackId, Completion>()
 
@@ -128,7 +126,8 @@ class TagCompletedAudioLibrary(
         }
         val reused = completions[track.id]
         if (reused != null && reused.tags === entry && reused.source == track) {
-            // Holding the newest copy lets the list of an older query be collected.
+            // Update the reference to the latest source Track so older query lists can be
+            // garbage-collected.
             reused.source = track
             return reused.completed
         }

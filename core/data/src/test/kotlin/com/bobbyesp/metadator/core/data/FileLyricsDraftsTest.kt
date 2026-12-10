@@ -36,7 +36,7 @@ class FileLyricsDraftsTest {
         written.choose("s1", "content://media/1", chosen = true)
         written.answer("s1", "content://media/3", "found_plain", "日本語の歌詞")
 
-        // Another process: nothing is in memory but what is on disk.
+        // Simulate a fresh process with no in-memory state, reading strictly from disk.
         val read = drafts()
         val records = read.read("s1")
 

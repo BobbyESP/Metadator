@@ -72,9 +72,9 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R
 
 /**
- * The trailing "undo this change" button every changed field gets.
+ * Trailing undo button shown on modified tag fields.
  *
- * @param description what it undoes, for who cannot see it
+ * @param description Accessibility description of what reverting restores.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -88,7 +88,7 @@ fun RevertFieldButton(
     }
 }
 
-/** Says that a field is changed to who cannot see its tint. */
+/** Adds an accessibility state description when a field is [changed]. */
 @Composable
 fun Modifier.changedState(changed: Boolean): Modifier {
     if (!changed) return this
@@ -97,15 +97,16 @@ fun Modifier.changedState(changed: Boolean): Modifier {
 }
 
 /**
- * A field with several values (artists, genres): one chip per value, so "Tyler, The Creator" is one
- * artist and not two. Typing and pressing enter adds a chip; tapping a chip edits it.
+ * Multi-value tag field (such as artists or genres) displaying one chip per value so names with
+ * punctuation like "Tyler, The Creator" stay intact. Typing and pressing Done or [separator] adds a
+ * chip; tapping an existing chip moves it back into the input for editing.
  *
- * @param changed whether it holds something to be written, which tints it and gives it its undo
- * @param separator what ends a value as it is typed, as enter does
- * @param placeholder said in place of the values while there are none, where their absence means
- *   something (the batch editor: the songs differ)
- * @param revertDescription what the undo button does, for who cannot see it
- * @param trailingIcon shown while the field is unchanged, where the undo button goes once it is
+ * @param changed Whether this field has unsaved edits, applying primary tint and the undo button.
+ * @param separator Character sequence that commits the current value as it is typed.
+ * @param placeholder Optional text shown when empty and unfocused (such as mixed values in batch
+ *   edit).
+ * @param revertDescription Accessibility description for the undo button.
+ * @param trailingIcon Optional trailing icon shown while unchanged, replaced by undo once edited.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -130,7 +131,7 @@ fun TagChipsField(
         if (added.isNotEmpty()) onValuesChange(values + added)
         input.clearText()
     }
-    // Typing the separator ends a value, as a comma ends an email address.
+    // Commit the current token as soon as the user types the separator.
     val latestCommit by rememberUpdatedState(commit)
     LaunchedEffect(input, separator) {
         val end = separator.trim()
@@ -206,7 +207,7 @@ fun TagChipsField(
                             InputChip(
                                 selected = false,
                                 onClick = {
-                                    // Editing a chip moves it back into the input.
+                                    // Move the tapped chip back into the input for inline editing.
                                     commit()
                                     input.setTextAndPlaceCursorAtEnd(value)
                                     onValuesChange(values.filterIndexed { i, _ -> i != index })
@@ -297,7 +298,7 @@ fun TagChipsField(
 
 private val ChipHeight = 28.dp
 
-/** The room the undo button takes at the end of a changed field. */
+// End padding reserved for the trailing undo or action button.
 private val RevertClearance = 52.dp
 
 private fun splitTyped(text: String, separator: String): List<String> {

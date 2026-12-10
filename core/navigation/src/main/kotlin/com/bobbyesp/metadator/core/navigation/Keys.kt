@@ -9,12 +9,12 @@ import com.bobbyesp.metadator.core.model.CollectionType
 import kotlinx.serialization.Serializable
 
 /*
- * Every destination of the app. They live together because features may not depend on each
- * other: a feature reaches another only through these keys. Keys carry ids, never models, so a
- * back stack restored after process death reloads fresh data.
+ * All navigation destinations live here so feature modules never depend on each other and navigate
+ * only through keys. Keys carry IDs rather than models so a back stack restored after process death
+ * reloads fresh data.
  */
 
-/** The library: songs, albums, artists and folders. The root of the stack. */
+/** Root library destination showing songs, albums, artists, and folders. */
 @Serializable data object Library : NavKey
 
 /** The songs of an album, an artist or a folder. */

@@ -31,9 +31,8 @@ import androidx.compose.ui.unit.dp
 internal fun <T> timeline(): FiniteAnimationSpec<T> = tween(TIMELINE_MS, easing = LinearEasing)
 
 /**
- * How the sheet finishes once released. Looser than the motion scheme's springs, which are tuned
- * for a button or a card: this one moves the whole screen, starts at the finger's speed, and is
- * meant to run a little past the end and come back.
+ * Spring for settling the sheet after release. Looser than the theme's component springs because it
+ * moves the full screen from the user's fling velocity and intentionally overshoots slightly.
  */
 internal val SettleSpring = spring<Float>(dampingRatio = 0.68f, stiffness = 240f)
 
@@ -51,10 +50,9 @@ internal const val TIMELINE_MS = 400
 internal const val ABOVE_CONTAINER = 2f
 
 /*
- * How far open the sheet is when what only the bar has is gone, and between which two points what
- * only the screen has comes into focus. Between them there is only the surface, changing color, so
- * the two never show through each other. The screen's comes late, once the surface covers most of
- * the window, which would otherwise cut it at every edge.
+ * Sheet expansion thresholds for dissolving bar-only and screen-only content. The gap between
+ * BAR_GONE_BY and SCREEN_FROM leaves only the morphing surface visible so the two never overlap,
+ * and screen content waits until the surface covers most of the window so edges do not clip it.
  */
 internal const val BAR_GONE_BY = 0.2f
 internal const val SCREEN_FROM = 0.45f

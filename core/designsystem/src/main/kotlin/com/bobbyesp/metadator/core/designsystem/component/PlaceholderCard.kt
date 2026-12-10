@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** What a screen shows instead of content: empty, needs a permission, or failed. */
+/** Placeholder card displayed in place of content for empty, permission, or error states. */
 @Composable
 fun PlaceholderCard(
     title: String,

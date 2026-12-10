@@ -29,7 +29,7 @@ sealed interface LyricsResult {
 
 /** Plain and synced (LRC) lyrics; a provider may have either or both. */
 data class Lyrics(val plain: String?, val synced: String?, val instrumental: Boolean = false) {
-    /** What to embed: synced when there is a version, since players that sync show it better. */
+    /** The lyrics text to embed, preferring synced LRC when available. */
     val preferred: String?
         get() = synced?.takeIf { it.isNotBlank() } ?: plain?.takeIf { it.isNotBlank() }
 }

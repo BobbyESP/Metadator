@@ -14,21 +14,22 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Reads a picked image into bytes and a MIME type, and keeps one for a screen that may be killed.
+ * Reads picked artwork images and caches them on disk so pending batch covers survive process
+ * death.
  */
 interface CoverReader {
     suspend fun read(uri: String): Pair<ByteArray, String>?
 
     /**
-     * Keeps [bytes] for [session] until [forget], so a cover picked for a batch outlives the
-     * process: it is too large for the saved state, and access to a picked image ends with it.
+     * Persists [bytes] for [session] until [forget] because raw images exceed saved state limits
+     * and photo-picker URI grants expire when the process dies.
      */
     suspend fun keep(session: String, bytes: ByteArray)
 
-    /** The cover kept for [session], if any. */
+    /** Returns the cached cover bytes for [session], or null if missing. */
     suspend fun kept(session: String): ByteArray?
 
-    /** Returns at once: the file goes in the background. */
+    /** Schedules deletion of any cached cover for [session] on a background thread. */
     fun forget(session: String)
 }
 
@@ -39,7 +40,7 @@ class AndroidCoverReader(private val context: Context, private val dispatchers: 
         get() = File(context.cacheDir, "batch-covers")
 
     init {
-        // Covers of screens nobody came back to.
+        // Sweep stale cached covers left behind by abandoned batch sessions.
         scope.launch {
             val oldest = System.currentTimeMillis() - MAX_AGE_MS
             dir.listFiles()?.filter { it.lastModified() < oldest }?.forEach { it.delete() }
@@ -80,7 +81,10 @@ class AndroidCoverReader(private val context: Context, private val dispatchers: 
         File(dir, session.filter { it.isLetterOrDigit() || it == '-' })
 
     private companion object {
-        /** As the editor's limit: a batch writes the cover to every song. */
+        /**
+         * Matches the single-track editor's cover size limit because a batch writes the image to
+         * every song.
+         */
         const val MAX_BYTES = 20 * 1024 * 1024
         const val MAX_AGE_MS = 3L * 24 * 60 * 60 * 1000
     }

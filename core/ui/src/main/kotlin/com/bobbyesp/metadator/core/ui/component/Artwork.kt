@@ -39,12 +39,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * A cover: an embedded picture's bytes, a `content://` URI or a URL. While there is none, or it
- * fails, a note on a tonal surface takes its place, the same size, so lists never jump.
+ * Displays cover artwork from embedded image bytes, a `content://` URI, or a URL. Shows a same-size
+ * tonal music-note placeholder while missing or on load failure so lists never jump.
  *
- * @param cacheKey a key shared by the places that show this same picture at different sizes. One
- *   that appears while another is on screen (a shared element) then starts from the picture already
- *   loaded instead of from nothing.
+ * @param cacheKey Shared key for places showing the same cover at different sizes (such as shared
+ *   elements) so newly composed instances start from the already-loaded image instead of blank.
  */
 @Composable
 fun ArtworkImage(
@@ -106,12 +105,11 @@ suspend fun preloadArtwork(context: Context, model: Any, cacheKey: String?, size
 }
 
 /**
- * A cover reduced to a few colors: each pixel of the result is the average of a patch of the cover,
- * so stretched over a screen the scaling alone turns it into a soft wash of the cover's colors,
- * with no blur. `null` until it is made, and for a cover that cannot be read.
+ * Downsamples a cover into a soft color wash that can be stretched across a screen without applying
+ * a runtime blur. Returns `null` while loading or if the cover cannot be decoded.
  *
- * Reduced here, by halving, and not by asking the decoder for a tiny size: a decoder skips pixels
- * to get there rather than averaging them, and a cover with fine detail then comes out as noise.
+ * Downscales by iterative halving instead of requesting a tiny decode size because decoders skip
+ * pixels rather than averaging them, which turns fine artwork detail into noise.
  */
 @Composable
 fun rememberArtworkWash(model: Any?, cacheKey: String? = null): ImageBitmap? {
@@ -124,9 +122,9 @@ fun rememberArtworkWash(model: Any?, cacheKey: String? = null): ImageBitmap? {
 }
 
 /**
- * The wash of [rememberArtworkWash], for a caller that has to tell a cover still loading from one
- * that cannot be read: this returns `null` only for the latter. A wash with a [cacheKey] is kept
- * for the last few covers, since the player's backdrop and its cover's glow each ask for it.
+ * Suspending counterpart to [rememberArtworkWash] for callers that distinguish loading from decode
+ * failure, returning `null` only on failure. Caches recent washes by [cacheKey] because both the
+ * player backdrop and cover glow request the same wash.
  */
 suspend fun loadArtworkWash(context: Context, model: Any, cacheKey: String? = null): ImageBitmap? {
     cacheKey?.let(Washes::get)?.let {
@@ -137,7 +135,7 @@ suspend fun loadArtworkWash(context: Context, model: Any, cacheKey: String? = nu
     return wash
 }
 
-/** A wash is 128 px at most, 64 KB: these few cost next to nothing. */
+// Each wash is at most 128 px (~64 KB), so caching the last four is inexpensive.
 private val Washes = LruCache<String, ImageBitmap>(4)
 
 private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): ImageBitmap? {
@@ -150,7 +148,7 @@ private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): I
             .build()
     val image = (context.imageLoader.execute(request) as? SuccessResult)?.image ?: return null
     var bitmap = image.toBitmap()
-    // Halving with a bilinear filter averages each 2x2 patch exactly; a bigger step would skip.
+    // Halving with bilinear filtering averages each 2x2 block cleanly; larger steps skip pixels.
     while (maxOf(bitmap.width, bitmap.height) > WASH_SIDE) {
         bitmap =
             Bitmap.createScaledBitmap(
@@ -160,22 +158,18 @@ private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): I
                 true,
             )
     }
-    // And back up by doubling, each time with a bilinear filter: every doubling smooths the
-    // creases that stretching so few pixels in one go would leave, visible as diamonds.
+    // Step back up by doubling with bilinear filtering so stretching the small grid does not show
+    // diamond-shaped interpolation creases.
     while (maxOf(bitmap.width, bitmap.height) < WASH_SMOOTH_SIDE) {
         bitmap = Bitmap.createScaledBitmap(bitmap, bitmap.width * 2, bitmap.height * 2, true)
     }
     return bitmap.asImageBitmap()
 }
 
-/** What the cover is decoded at before it is averaged down: enough that skipped pixels are few. */
+// Initial decode size before iterative averaging, large enough to avoid decoder pixel skipping.
 private const val WASH_SOURCE_SIDE = 128
 
-/**
- * The longest side of the wash before it is smoothed, in pixels: how much of the cover's shape is
- * kept.
- */
+// Longest side in pixels after downscaling, controlling how much artwork structure survives.
 private const val WASH_SIDE = 16
 
-/** The longest side of the wash once smoothed. */
 private const val WASH_SMOOTH_SIDE = 128

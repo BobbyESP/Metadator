@@ -16,16 +16,15 @@ import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.platform.InspectorInfo
 
 /**
- * Where the screen on display keeps its controls at the bottom, so that what floats over every
- * screen (the snackbar) stays clear of them.
+ * Tracks the top edge of bottom-anchored controls on screen so global snackbars stay clear of them.
  *
- * Controls report their top edge in the window rather than a height: it already holds the
- * navigation bar, the padding around the control and the slide of an animation, wherever the
- * control sits, in either pane of a list-detail layout. The highest of them wins, so a message
- * raised from one pane never covers the controls of the other.
+ * Controls report their top y-coordinate in window coordinates rather than a height because that
+ * already accounts for navigation bars, surrounding padding, and slide animations across either
+ * pane of a list-detail layout. The highest control wins so a message from one pane never covers
+ * controls in the other.
  *
- * What it holds is snapshot state meant to be read while laying out or in a `snapshotFlow`, never
- * in composition: a control that slides in reports a new position on every frame.
+ * Read [clearance] only during layout or inside a `snapshotFlow`, never in composition, because an
+ * animating control updates its position on every frame.
  */
 @Stable
 class BottomControls {
@@ -53,9 +52,9 @@ class BottomControls {
 val LocalBottomControls = staticCompositionLocalOf { BottomControls() }
 
 /**
- * Marks this as a control the user needs at the bottom of the screen: a floating toolbar, a save
- * button, an apply bar. Snackbars are kept above it. Place it after the paddings that position the
- * control, so that it measures the control and not the space around it.
+ * Marks a bottom-anchored control (such as a floating toolbar, save button, or apply bar) so
+ * snackbars stay above it. Place this modifier after positioning padding so it measures the control
+ * itself rather than surrounding space.
  */
 fun Modifier.bottomControl(): Modifier = this then BottomControlElement
 

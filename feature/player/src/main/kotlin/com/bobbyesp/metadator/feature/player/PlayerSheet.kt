@@ -71,47 +71,44 @@ import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
-/** The room the collapsed player takes at the bottom, for whatever must stay clear of it. */
+/** Bottom clearance reserved for the collapsed mini player bar. */
 object PlayerSheetDefaults {
     val CollapsedClearance: Dp = 112.dp
 }
 
 /**
- * The player, over everything else: a bar while browsing, the whole screen when opened. Both are
- * one surface. Tapping the bar opens it; so does dragging it up, and then the bar's edges follow
- * the finger out to the edges of the screen, its corners straightening on the way.
+ * The player overlay, rendered as a mini bar while browsing and expanding to full screen when
+ * tapped or dragged up. Both states share a single surface whose edges and corners track the user's
+ * drag.
  *
- * It is a shared element transition between the two contents of an `AnimatedContent`:
- * - The bar's surface and the screen's are one `sharedBounds`: the container. Its bounds are what
- *   animates, and what is inside either is laid out once, as it will be at rest, and clipped by it.
- * - The cover is a `sharedElement`: the same picture in both, so only one of them is drawn.
- * - The play button is tied too, and of the two only the one the sheet is going to is ever drawn,
- *   from the first frame. They are the same button laid out again in the same bounds, so that swap
- *   does not show: it reads as one button that moves and grows. Never both at once, one fading into
- *   the other: each has a bounds animation of its own, and seeked as this transition is they are
- *   not in step, so the two show apart, as a double image.
- * - Both move at the container's pace: each stays where it is in the surface, in proportion, so
- *   neither gets ahead of an edge and is cut by it.
- * - Nothing else is tied. The song's name in particular is beside the cover in the bar and under it
- *   on the screen, and the growing cover would pass over it on the way.
- * - What only one of the two has goes through focus instead
- *   ([com.bobbyesp.metadator.core.designsystem.blur.dissolved]): the bar's is gone early on the way
- *   up, the screen's comes in once the surface covers most of the window.
+ * The transition runs as a seekable shared-element transition inside an `AnimatedContent` driven by
+ * [PlayerSheetState] and wired through [com.bobbyesp.metadator.feature.player.sheet.SheetPieces]:
+ * - The bar and full-screen surfaces share one `sharedBounds` container so inner content lays out
+ *   once at its resting size and clips smoothly to the animating bounds.
+ * - The cover uses `sharedElement` so only one image is drawn.
+ * - The play button is also shared, drawing only the target state's button from the first frame.
+ *   Both states render the same button inside the same bounds so the swap looks seamless; drawing
+ *   both simultaneously while cross-fading would show a double image because their seeked bounds
+ *   animations would drift out of sync.
+ * - Both shared elements move at the container's pace so neither outruns and clips against the
+ *   surface edge.
+ * - Other elements are not shared because their positions rearrange relative to the cover (for
+ *   example, the track name moves from beside the cover to beneath it). Instead, they transition
+ *   through focus with [com.bobbyesp.metadator.core.designsystem.blur.dissolved], fading bar-only
+ *   content out early and bringing screen-only content in once the surface fills most of the
+ *   window.
  *
- * All of it is a function of how far open the sheet is, the same going up as coming down, since a
- * finger can stop it anywhere and turn back. The transition is seekable, which is what lets a drag
- * hold it halfway; [PlayerSheetState] is what moves it, and
- * [com.bobbyesp.metadator.feature.player.sheet.SheetPieces] what it ties.
+ * Everything is computed purely from the sheet's expansion fraction so a drag can stop or reverse
+ * at any point. The entire sheet—including the bar—takes its accent color from the track's cover so
+ * the surface color stays continuous across the transition.
  *
- * The whole sheet, bar included, takes its colors from the cover of the song: it is one surface,
- * and a color that differed between its two sizes would change halfway through the transition.
- *
- * @param visible whether the player belongs on the screen under it; the bar hides where it doesn't
- * @param onEdit asked to open the editor for the playing song, by its URI
- * @param layout how the full player is laid out, which the shell decides from the window
- * @param expansion told how far open the sheet is, for the shell to step back what is behind it
- * @param backdrop what is recorded of the screens under the player, which the bar is lifted off
- *   with a blur halo; without it, or where the device cannot draw one, with a shadow
+ * @param visible whether the player belongs on the underlying screen; hides the bar when false
+ * @param onEdit opens the tag editor for the playing track URI
+ * @param layout full-player layout chosen by the shell for the current window size
+ * @param expansion reports the sheet's expansion fraction so the shell can step back background
+ *   content
+ * @param backdrop background blur source used to lift the bar with a blur halo, falling back to a
+ *   shadow when absent or unsupported
  */
 @Composable
 fun PlayerSheet(
@@ -159,8 +156,8 @@ fun PlayerSheet(
 
     val viewModel: NowPlayingViewModel = koinViewModel()
     val nowPlaying by viewModel.state.collectAsStateWithLifecycle()
-    // Read on every new song and each time the player opens, since the song's tags may have been
-    // edited from the editor one tap away.
+    // Reload whenever the track changes or the player expands, since its tags may have been edited
+    // while the player was collapsed.
     LaunchedEffect(track?.ref, expanded) {
         if (track != null && (expanded || nowPlaying.ref != track.ref)) {
             viewModel.onIntent(NowPlayingIntent.Show(track))
@@ -224,7 +221,6 @@ fun PlayerSheet(
     }
 }
 
-/** The two contents of the sheet, one over the other while the transition runs. */
 @Composable
 private fun SharedTransitionScope.SheetContent(
     sheet: PlayerSheetState,

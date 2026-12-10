@@ -22,9 +22,9 @@ data class UserSettings(
     /** Ringtones, alarms and notification sounds, which are never listed unless asked for. */
     val includeSystemSounds: Boolean = false,
     /**
-     * Folders left out of the library, each with its subfolders, as MediaStore spells them relative
-     * to the storage volume with no slash at either end (`Music/Podcasts`). Paths are only a way to
-     * tell folders apart: files are still opened by their `content://` URI.
+     * Folders excluded from the library (including their subfolders), using MediaStore relative
+     * paths without leading or trailing slashes (`Music/Podcasts`). Paths are only used to identify
+     * folders because files are still opened by their `content://` URI.
      */
     val excludedFolders: Set<String> = emptySet(),
     /**
@@ -69,10 +69,10 @@ enum class PaletteStyle {
 }
 
 /**
- * How fields that hold several values (artists, genres…) are written.
+ * How multi-value fields (artists, genres, etc.) are written.
  *
- * Players disagree: most read every value, some only the first. [Separate] keeps the values apart,
- * as the formats intend; [Joined] writes one value with a separator, for players that would
+ * Some players read every value while others read only the first. [Separate] stores distinct values
+ * as tag formats intend, whereas [Joined] writes a single separated string for players that
  * otherwise show only the first artist.
  */
 enum class MultiValueMode {
@@ -81,14 +81,14 @@ enum class MultiValueMode {
 }
 
 /**
- * How much of the app may blur: a choice of less than the device allows, never more. A phone in
- * battery saver or too hot stops blurring whatever is chosen.
+ * Maximum blur level the app may use, capping (never exceeding) what the device allows. Blur is
+ * disabled regardless of this setting while battery saver is active or the device is overheating.
  */
 enum class BlurPreference {
     /** As much as the device can afford. */
     Automatic,
 
-    /** Frosted surfaces only: no halos, and nothing goes out of focus. */
+    /** Frosted surfaces only, without halos or out-of-focus background dimming. */
     Light,
 
     /** Nothing blurs; surfaces are solid. */

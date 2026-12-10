@@ -45,7 +45,7 @@ class AndroidArtworkAccentSource(
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0) return null
-        // A small copy is plenty to find a color.
+        // Downsample to a small bitmap since palette extraction does not need full resolution.
         val sample =
             BitmapFactory.decodeByteArray(
                 bytes,

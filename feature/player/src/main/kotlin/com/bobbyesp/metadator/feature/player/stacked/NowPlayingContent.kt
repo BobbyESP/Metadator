@@ -56,18 +56,16 @@ import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
 /**
- * The player, full screen, where the window is taller than it is wide: the song and its controls,
- * or its lyrics. It is the sheet's expanded content, and the sheet owns how it gets on and off the
- * screen; the modifiers are how the sheet ties the pieces it shares with the bar.
+ * Full-screen player for portrait windows, switching between the track controls and lyrics. Acts as
+ * the sheet's expanded content; the sheet owns expansion gestures and passes shared-element
+ * modifiers for elements shared with the mini bar.
  *
- * @param sharedScope the sheet's, which the switch to the lyrics ties its pieces in too
- * @param playback what is playing, without its position, which is [positionMs]
- * @param settled whether the sheet is at rest, open: what waits for the pieces that travel to have
- *   arrived shows then
- * @param artworkStepBack what the cover does besides its tie, kept while the views swap
- * @param ownContentPresence how much of what only this has (all but the cover, the name and the
- *   play button) is there, from 0 to 1, read while drawing. The surface is not part of it, and is
- *   always solid.
+ * @param sharedScope the sheet's scope, reused for the stacked player-to-lyrics morph
+ * @param playback current playback state excluding [positionMs]
+ * @param settled whether the sheet is settled open, enabling frosted surfaces and delayed chrome
+ * @param artworkStepBack pause scale modifier kept active during view swaps
+ * @param ownContentPresence draw-phase presence (0 to 1) for full-player-only content; the
+ *   underlying surface stays opaque
  */
 @Composable
 internal fun NowPlayingContent(
@@ -110,7 +108,7 @@ internal fun NowPlayingContent(
     val switching = lyricsShown.currentState != lyricsShown.targetState
     val frost = settled && !switching
     val slots = remember(lyrics) { lyrics.syncedLines?.lines?.let(::buildLyricsTimeline).orEmpty() }
-    // Kept while the lyrics are read, for the line leaving the preview.
+    // Keep the clock alive while lyrics are loading so an outgoing preview line can finish exiting.
     val clock =
         if (lyrics != null && slots.isEmpty()) null else rememberPlaybackClock(playback, positionMs)
     val travellingLine =
@@ -160,9 +158,8 @@ internal fun NowPlayingContent(
                 }
                 val onEditTrack = { onEdit(track.ref.uri) }
                 lyricsShown.AnimatedContent(
-                    // What is tied travels on its own, over everything. The rest of the view
-                    // leaving is gone before anything has gone far, and the rest of the one
-                    // arriving shows as what travels lands, so nothing flies over what stays.
+                    // Shared elements travel over the transition, so fade out outgoing content
+                    // early and bring in incoming content as the morph lands to avoid overlap.
                     transitionSpec = {
                         fadeIn(morphArrivingSpec()) togetherWith
                             fadeOut(morphLeavingSpec()) using

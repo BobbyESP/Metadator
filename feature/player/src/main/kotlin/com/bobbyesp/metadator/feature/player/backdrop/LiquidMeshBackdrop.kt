@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ShaderBrush
 
 /**
- * The backdrop in one shader pass: four soft color fields that drift and warp into each other, then
- * the veil, the vignette and a dither against banding.
+ * Renders the backdrop in a single AGSL shader pass with four drifting, warping color fields,
+ * followed by the surface veil, vignette, and dither to prevent banding.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable

@@ -86,5 +86,5 @@ internal object PlayPauseButtonDefaults {
     val CompactSize: Dp = 48.dp
 }
 
-/** Material's own proportion: a 24 dp icon in a 48 dp target. */
+/** Matches Material's default proportion of a 24 dp icon inside a 48 dp touch target. */
 private const val ICON_FRACTION = 0.5f

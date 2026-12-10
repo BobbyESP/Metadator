@@ -223,8 +223,8 @@ internal fun panePlacement(
                 sideX = song + gap,
             )
         }
-        // The song column keeps its width and stays placed, so that what ties it to the bar
-        // stays valid; the lyrics widen over it.
+        // Keep the song column at its split width and placed so shared-element ties to the mini
+        // bar stay valid while the lyrics pane expands over it.
         ImmersiveLyricsInfo.Top,
         ImmersiveLyricsInfo.Hidden ->
             PanePlacement(

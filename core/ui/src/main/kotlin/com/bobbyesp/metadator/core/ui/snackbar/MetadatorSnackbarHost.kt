@@ -75,8 +75,8 @@ fun MetadatorSnackbarHost(
     SnackbarHost(
         hostState,
         modifier.offset {
-            // The keyboard moves with the user's finger or its own animation: followed as it
-            // comes, not smoothed a second time.
+            // Follow the IME directly without extra smoothing because the keyboard already animates
+            // with the user's gesture or system curve.
             val aboveKeyboard = ime.getBottom(this) + Spacing.medium.roundToPx()
             IntOffset(0, -max(lift.value.roundToInt(), aboveKeyboard))
         },
@@ -85,7 +85,6 @@ fun MetadatorSnackbarHost(
     }
 }
 
-/** A swipe either way sends the message away; its action, if it has one, stays a tap. */
 @Composable
 private fun DismissableSnackbar(data: SnackbarData) {
     val state = rememberSwipeToDismissBoxState()

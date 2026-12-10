@@ -37,8 +37,8 @@ sealed interface LookupResult {
 }
 
 /**
- * One match proposed by a provider. Plain values: mapping them to tags is the domain's job, so
- * every provider is mapped the same way.
+ * One match proposed by a provider as plain values. The domain layer maps these to tags so every
+ * provider follows the same mapping rules.
  */
 data class LookupCandidate(
     val providerId: String,
@@ -49,7 +49,7 @@ data class LookupCandidate(
     val artists: List<String>,
     val album: String? = null,
     val albumArtists: List<String> = emptyList(),
-    /** As precise as the provider knows it: "2019", "2019-05" or "2019-05-17". */
+    /** Release date as precise as the provider reports it ("2019", "2019-05", or "2019-05-17"). */
     val date: String? = null,
     val trackNumber: Int? = null,
     val trackTotal: Int? = null,
@@ -64,11 +64,11 @@ data class LookupCandidate(
     /** Provider ids worth keeping in the file, by tag key (MUSICBRAINZ_TRACKID…). */
     val identifiers: Map<String, String> = emptyMap(),
     /**
-     * What sets this recording apart from others of the same song when the title does not say it:
-     * "live, 2024-10-04: Radio City Music Hall", "Dolby Atmos mix", "clean".
+     * Disambiguation text distinguishing this recording when the title does not (for example,
+     * "live, 2024-10-04: Radio City Music Hall", "Dolby Atmos mix", or "clean").
      */
     val version: String? = null,
-    /** What kind of release [album] is, in the provider's words: "Album", "Live", "Compilation". */
+    /** Provider-supplied release types for [album], such as "Album", "Live", or "Compilation". */
     val releaseTypes: List<String> = emptyList(),
     /** How well this matches the query, from 0 to 1. Filled by [rank]. */
     val score: Double = 0.0,

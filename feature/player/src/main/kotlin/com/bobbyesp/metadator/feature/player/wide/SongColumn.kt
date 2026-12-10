@@ -44,9 +44,9 @@ import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
 /**
- * The song: its cover and its name, and under them its controls where they fit. On the way into
- * full screen the cover and the name stay, and go where [info] says ([songColumnPlacement]); the
- * rest goes. In [ImmersiveLyricsInfo.Hidden] all of it goes, which the caller does.
+ * Displays the track cover, title, and (when [withControls] is true) playback controls. Entering
+ * full screen moves the cover and title according to [info] via [songColumnPlacement] while hiding
+ * the remaining chrome; in [ImmersiveLyricsInfo.Hidden], the caller fades the entire column out.
  *
  * @param withControls whether the controls fit under the cover
  */

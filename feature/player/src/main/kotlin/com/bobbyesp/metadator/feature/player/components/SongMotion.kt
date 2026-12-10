@@ -32,15 +32,14 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /*
- * The pace at which the song's cover moves between two places in the player: from the song to the
- * lyrics in the stacked player, and into full screen in the wide one. What travels moves at
- * Material's emphasized pace, quick off the mark and with a long, soft landing. What goes is gone in
- * the first moments, before anything has gone far, and what arrives shows as what travels lands, so
- * that nothing flies over what stays. What only comes back once all is in place, such as a title
- * beside the cover, waits for it.
+ * Motion choreography for moving the cover between player states (stacked song-to-lyrics and wide
+ * fullscreen transitions). Traveling elements use Material's emphasized curve for a quick takeoff
+ * and soft landing. Departing elements fade out early before much movement occurs, arriving
+ * elements fade in as the cover lands, and elements that must wait for layout stability (such as
+ * the title beside the cover) enter once the morph settles.
  */
 
-/** What travels, and what changes on the way with it, such as the cover's corners. */
+/** Timing for traveling elements and properties that morph with them, such as cover corners. */
 internal fun <T> morphSpec(): FiniteAnimationSpec<T> = tween(MORPH_MS, easing = Emphasized)
 
 internal fun <T> morphLeavingSpec(): FiniteAnimationSpec<T> =
@@ -173,8 +172,8 @@ private const val VELOCITY_STEP_NANOS = 1_000_000L
 internal val SmallCoverCorner: Dp = 12.dp
 
 /**
- * [base], with its corners going to [corner] as [fraction] goes to 1, read as it is drawn. The
- * cover's corners tighten as it shrinks, rather than turning it into a circle.
+ * Interpolates [base]'s rounded corners toward [corner] as [fraction] approaches 1, read during the
+ * draw phase so the cover's corners tighten as it shrinks instead of becoming circular.
  */
 @Stable
 internal class MorphingCornerShape(

@@ -41,7 +41,10 @@ fun List<Track>.filtered(filter: LibraryFilter): List<Track> = filtered(filter) 
 fun List<Track>.filtered(filter: LibraryFilter, index: LibrarySearchIndex): List<Track> =
     filtered(filter) { index.textOf(it) }
 
-/** Every term must appear in one of the fields: "beatles abbey" finds Come Together. */
+/**
+ * Matches tracks where every query term appears in any searchable field (for example, `"beatles
+ * abbey"` finds Come Together).
+ */
 private inline fun List<Track>.filtered(
     filter: LibraryFilter,
     searchText: (Track) -> String,
@@ -120,16 +123,15 @@ private fun List<Track>.sorted(order: SortOrder, collator: Collator): List<Track
 }
 
 /**
- * Compares text treating each run of digits as a number, the way file names are usually numbered:
- * "2 - B.mp3" sorts before "10 - A.mp3", and "Track 02" right after "Track 2". The text between
- * numbers is compared with [collator].
+ * Compares strings by treating digit runs as numbers so `"2 - B.mp3"` sorts before `"10 - A.mp3"`
+ * and `"Track 02"` sorts right after `"Track 2"`. Non-digit segments are compared with [collator].
  *
- * Never returns 0 for different strings, so it is safe as the comparator of a sorted set or map.
+ * Never returns 0 for distinct strings, making it safe for sorted sets and maps.
  */
 internal fun naturalCompare(a: String, b: String, collator: Collator): Int {
     var i = 0
     var j = 0
-    // Differences that only decide the order when nothing else does, such as "2" against "02".
+    // Remember secondary differences such as "2" vs "02" to break ties if everything else matches.
     var tieBreak = 0
     while (i < a.length && j < b.length) {
         if (a[i].isDigit() && b[j].isDigit()) {
@@ -147,8 +149,8 @@ internal fun naturalCompare(a: String, b: String, collator: Collator): Int {
             // Without leading zeros, a longer number is a larger one, however long it is.
             val byLength = (i - startI) - (j - startJ)
             if (byLength != 0) return byLength
-            // Same length: the first differing digit decides. Compared by value, not by code
-            // point, so digits from different scripts compare correctly.
+            // When digit runs have equal length, compare digit values (not code points) so digits
+            // from different scripts order properly.
             for (k in 0 until i - startI) {
                 val byDigit = a[startI + k].digitToInt() - b[startJ + k].digitToInt()
                 if (byDigit != 0) return byDigit
@@ -162,11 +164,11 @@ internal fun naturalCompare(a: String, b: String, collator: Collator): Int {
             if (byText != 0) return byText
         }
     }
-    // One of them ran out first: the shorter comes first.
     val byRest = (a.length - i) - (b.length - j)
     if (byRest != 0) return byRest
     if (tieBreak != 0) return tieBreak
-    // Equal to the collator (by case or accents, depending on its strength) but not identical.
+    // Fall back to exact code-unit order when strings compare equal under the collator (for
+    // example, differing only in case or accents).
     return a.compareTo(b)
 }
 

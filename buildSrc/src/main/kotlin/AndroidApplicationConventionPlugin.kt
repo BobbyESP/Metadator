@@ -5,7 +5,7 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
-/** The app module: SDKs and JVM target, like every other Android module. */
+/** Configures SDK levels and the JVM target for the application module. */
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) =
         with(target) {

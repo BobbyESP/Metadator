@@ -56,7 +56,8 @@ class FileNamePattern(val pattern: String) {
             PLACEHOLDER.replace(pattern) { match ->
                 val placeholder = Placeholder.forName(match.groupValues[1])
                 val raw = placeholder?.let { tags.first(it.key) }
-                // "3/12" names a file "3", but "AC/DC" stays an artist.
+                // Strip the "/total" suffix from track and disc positions, but keep slashes in
+                // other fields such as "AC/DC".
                 val value =
                     if (placeholder == Placeholder.Track || placeholder == Placeholder.Disc) {
                         raw?.substringBefore('/')
@@ -87,8 +88,8 @@ class FileNamePattern(val pattern: String) {
     }
 
     companion object {
-        // Every brace is escaped, also inside the class: Android's regex engine (ICU) rejects a
-        // bare one, which the JVM the tests run on accepts.
+        // Escape every literal brace, including inside the character class, because Android's ICU
+        // regex engine rejects unescaped braces that the JVM test runtime accepts.
         private val PLACEHOLDER = Regex("""\{([^\{\}]+)\}""")
         private val ILLEGAL_FILE_NAME_CHARS = Regex("""[\\/:*?"<>|]""")
 

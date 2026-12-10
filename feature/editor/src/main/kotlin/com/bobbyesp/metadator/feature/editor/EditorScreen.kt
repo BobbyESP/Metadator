@@ -125,7 +125,7 @@ import com.bobbyesp.metadator.lyrics.api.Lrc
 import com.bobbyesp.metadator.tags.api.FieldKind
 import com.bobbyesp.metadator.tags.api.TagField
 
-/** The fields of each section, in order. */
+/** Ordered fields shown in each editor section. */
 private val MainFields =
     listOf(
         TagField.Title,
@@ -155,7 +155,7 @@ private val MoreFields =
 
 private val PositionFields = listOf(TagField.TrackNumber, TagField.DiscNumber)
 
-/** What an item of the list is made of: one scrolled away is reused by the next of its kind. */
+/** LazyColumn content types so scrolled-off field rows can be recycled by matching inputs. */
 private enum class FieldsContent {
     Header,
     Text,
@@ -163,7 +163,7 @@ private enum class FieldsContent {
     Position,
 }
 
-/** Keys with a place of their own; everything else is under "All tags". */
+/** Standard keys rendered in dedicated sections; all remaining keys appear under "All tags". */
 private val KnownKeys: Set<String> =
     TagField.entries.map { it.key }.toSet() + TagField.TrackTotalKeys + TagField.DiscTotalKeys
 
@@ -463,7 +463,7 @@ private fun EditorToolbar(
     }
 }
 
-/** Every editable section, as items of the editor's list. Each is a group, as the app's lists. */
+/** Emits all editable tag sections as grouped items in the editor list. */
 private fun LazyListScope.fields(
     state: EditorState,
     draft: TagDraft,
@@ -612,13 +612,13 @@ private fun LazyListScope.fields(
 }
 
 /**
- * The essential tags the song would still be missing if it were saved now: what the library flags
- * it for, read from the draft, so the notice goes as the fields are filled in.
+ * Returns essential tags still missing from the draft so the attention banner updates live as
+ * fields are filled in.
  */
 private fun TagDraft.missingEssentials(): List<TagField> =
     EssentialFields.keys.filter { field -> tags[field.key].all { it.isBlank() } }
 
-/** The tags a song needs, in the order the editor has them, each with the icon of its chip. */
+/** Essential tag fields in editor order, paired with their attention chip icons. */
 private val EssentialFields: Map<TagField, ImageVector> =
     linkedMapOf(
         TagField.Artist to Icons.Rounded.Person,
@@ -630,7 +630,7 @@ private val EssentialFields: Map<TagField, ImageVector> =
 
 private const val PILL_FOLLOW_MS = 60
 
-/** Why the library says this song needs attention, before the fields that would fix it. */
+/** Banner listing the missing essential tags that flagged this song in the library. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun AttentionNotice(missing: List<TagField>, modifier: Modifier = Modifier) {
@@ -640,7 +640,8 @@ private fun AttentionNotice(missing: List<TagField>, modifier: Modifier = Modifi
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
-            // Read as one thing: "Needs attention. Year".
+            // Merge descendants so screen readers announce the banner and missing fields as one
+            // item.
             modifier = Modifier.padding(Spacing.large).semantics(mergeDescendants = true) {},
             horizontalArrangement = Arrangement.spacedBy(Spacing.large),
             verticalAlignment = Alignment.CenterVertically,
@@ -680,7 +681,6 @@ private fun AttentionNotice(missing: List<TagField>, modifier: Modifier = Modifi
     }
 }
 
-/** What keeps the fields of a group apart: the gap of the app's grouped lists. */
 private val GroupGap = Modifier.padding(bottom = ListItemDefaults.SegmentedGap)
 
 private fun LazyListScope.fieldGroup(

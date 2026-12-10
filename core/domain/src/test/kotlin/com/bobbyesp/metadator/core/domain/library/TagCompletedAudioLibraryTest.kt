@@ -178,7 +178,8 @@ class TagCompletedAudioLibraryTest {
         val songs = (1L..1000L).map { track(it) }
         val files = FakeTagFiles(songs.associate { it.ref to file("DATE" to listOf("2020")) })
         val time = TestTimeSource()
-        // 3 ms a file: a chunk of 50 takes 150 ms, so a second passes every seventh chunk.
+        // At 3 ms per file, each 50-file chunk takes 150 ms so one second elapses every seventh
+        // chunk.
         val slowReader =
             object : TagReader by files {
                 override suspend fun read(ref: ContentRef, includePictures: Boolean) =
@@ -200,7 +201,8 @@ class TagCompletedAudioLibraryTest {
             } while (list.any { it.year == null })
             expectNoEvents()
         }
-        // The first list, after the 7th and the 14th chunk, and after the 20th, the last.
+        // Expect emissions for the initial list, after chunks 7 and 14, and after the final 20th
+        // chunk.
         assertEquals(4, emitted.size)
         assertTrue(emitted.first().all { it.year == null })
         assertEquals(1000, files.reads.size)

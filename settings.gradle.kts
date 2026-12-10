@@ -28,7 +28,6 @@ rootProject.name = "Metadator"
 
 include(":app")
 
-// Core: shared by every feature
 include(":core:model")
 
 include(":core:common")
@@ -47,7 +46,6 @@ include(":core:ui")
 
 include(":core:navigation")
 
-// Engines: a contract (api) and its implementations
 include(":tags:api")
 
 include(":tags:taglib")
@@ -74,7 +72,6 @@ include(":analytics:api")
 
 include(":analytics:firebase")
 
-// Features: what the user sees
 include(":feature:library")
 
 include(":feature:editor")

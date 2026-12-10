@@ -7,8 +7,8 @@ import com.bobbyesp.metadator.core.model.Track
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * A simple music player: a queue, play and pause, seeking, skipping, shuffle and repeat. It keeps
- * playing in the background, with the system's media notification.
+ * Controls background audio playback (queue, transport, seek, shuffle, and repeat) backed by the
+ * system media notification.
  */
 interface PlayerController {
     val state: StateFlow<PlaybackState>
@@ -42,8 +42,8 @@ interface PlayerController {
 }
 
 /**
- * @param isPlaying whether it plays or is about to: it stays true while [isBuffering], and is false
- *   once paused, ended or silenced by the system
+ * @param isPlaying whether playback is active or starting; stays true while [isBuffering] and
+ *   becomes false once paused, ended, or silenced by the system
  */
 data class PlaybackState(
     val queue: List<Track> = emptyList(),

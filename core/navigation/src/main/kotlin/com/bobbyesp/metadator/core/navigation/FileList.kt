@@ -7,9 +7,9 @@ import java.security.MessageDigest
 import kotlinx.serialization.Serializable
 
 /**
- * The files a key points to, in order, stored compactly: a key is saved instance state, which
- * crosses a Binder transaction of at most 1 MB, and a selection can be the whole library.
- * Consecutive URIs that differ only in their numeric id share one prefix.
+ * Ordered list of file URIs stored compactly for navigation keys. Because navigation keys are saved
+ * in instance state across a 1 MB Binder transaction limit—and a batch selection can cover the
+ * entire library—consecutive URIs differing only by numeric ID share a single prefix.
  */
 @Serializable
 class FileList private constructor(private val runs: List<Run>) {
@@ -28,8 +28,9 @@ class FileList private constructor(private val runs: List<Run>) {
     override fun hashCode(): Int = uris.hashCode()
 
     /**
-     * Short, but different for different files: Navigation 3 names an entry's saved state after its
-     * key's text, so listing the files here would save them again.
+     * Produces a short digest that still differs for distinct file lists, because Navigation 3 uses
+     * a key's string representation to name saved state entries and listing every URI would bloat
+     * saved state again.
      */
     override fun toString(): String {
         val digest = MessageDigest.getInstance("SHA-256")
@@ -49,7 +50,8 @@ class FileList private constructor(private val runs: List<Run>) {
             for (uri in uris) {
                 val start = uri.lastIndexOf('/') + 1
                 val segment = uri.substring(start)
-                // Only an id that reads back as the same text: not "007".
+                // Require canonical decimal formatting so leading-zero segments like "007"
+                // round-trip verbatim.
                 val id = segment.toLongOrNull()?.takeIf { it.toString() == segment }
                 if (id == null) {
                     endRun()

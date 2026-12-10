@@ -54,9 +54,9 @@ internal fun BackdropPalette.tonedForBackdrop(dark: Boolean): BackdropPalette {
 }
 
 /**
- * The whole wash toned as [tonedForBackdrop] tones its four colors, for what is drawn from the wash
- * itself and has to agree with the backdrop. Done pixel by pixel: the curve depends on each one's
- * luminance, which a color matrix cannot express.
+ * Applies the same dark-theme luminance attenuation as [BackdropPalette.tonedForBackdrop] to the
+ * full wash bitmap so wash-based elements match the backdrop. Processed per pixel because the
+ * nonlinear luminance curve cannot be expressed with a color matrix.
  */
 internal fun ImageBitmap.tonedForBackdrop(dark: Boolean): ImageBitmap {
     if (!dark) return this
@@ -69,7 +69,8 @@ internal fun ImageBitmap.tonedForBackdrop(dark: Boolean): ImageBitmap {
 private fun Color.tonedForDarkBackdrop(): Color {
     val lum = luminance()
     if (lum <= DARK_MAX_LUMINANCE) return this
-    // A curve rather than a cut, so two covers either side of the limit do not look far apart.
+    // Use a smooth curve instead of a hard clamp so covers just above and below the threshold stay
+    // visually distinct.
     val scale = (DARK_MAX_LUMINANCE / lum).pow(DARK_ATTENUATION_EXPONENT)
     return copy(
         red = (red * scale).coerceIn(0f, 1f),

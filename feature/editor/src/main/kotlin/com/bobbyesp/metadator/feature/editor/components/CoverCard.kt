@@ -54,12 +54,9 @@ import com.bobbyesp.metadator.feature.editor.ImageInfo
 import com.bobbyesp.metadator.feature.editor.R
 
 /**
- * The cover, what it is, and what can be done with it. Sits at the top of the editor.
- *
- * What can be done with it is in sight, as one group of buttons: changing it is the one with a
- * name, the rest are their icons. None of them is filled, since the screen's own main action is
- * saving, from its toolbar. Going back to the file's cover is on the cover itself, while it is not
- * the file's.
+ * Header card displaying the track's cover artwork, metadata summary, and cover actions. Action
+ * buttons stay unfilled so the toolbar's Save button remains the screen's primary emphasis, and an
+ * inline revert button overlays the artwork whenever it differs from the file on disk.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -121,7 +118,8 @@ fun CoverCard(
                 checked = isPlaying,
                 onCheckedChange = { onPlay() },
                 shapes = IconButtonDefaults.toggleableShapes(),
-                // A toggle only for its shape: it stays in the primary color while playing too.
+                // Use a toggle button solely for its morphing shape while keeping the primary fill
+                // in both states.
                 colors =
                     IconButtonDefaults.filledIconToggleButtonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -192,7 +190,7 @@ fun CoverCard(
     }
 }
 
-/** What is known about the cover, as labels: its size, and whether it is the one in the file. */
+/** Displays artwork status chips (dimensions, missing, or modified) and a small-cover warning. */
 @Composable
 private fun CoverFacts(cover: ByteArray?, info: ImageInfo?, changed: Boolean, warnSmall: Boolean) {
     FlowRow(
@@ -229,5 +227,5 @@ private fun CoverFacts(cover: ByteArray?, info: ImageInfo?, changed: Boolean, wa
     }
 }
 
-/** As wide as the group gets on a wide window, where it would otherwise span the whole pane. */
+/** Maximum width of the cover action group so it does not stretch across wide panes. */
 private val ActionsMaxWidth = 420.dp

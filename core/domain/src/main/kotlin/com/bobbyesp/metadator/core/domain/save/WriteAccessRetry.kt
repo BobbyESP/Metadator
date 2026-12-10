@@ -8,10 +8,10 @@ import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.WriteAccess
 
 /**
- * Runs [write] and, when the system refuses it, asks for access and runs it once more. Android 10
- * offers its prompt only after refusing a write, so this is where it is shown. On other versions
- * access was asked for before writing and there is nothing left to ask: a second refusal is then
- * [refused], so the user is not told to grant what they already granted.
+ * Runs [write] and, if the system refuses it, requests write access and retries once. Android 10
+ * only shows its permission prompt after a refused write, so the prompt happens here. On other
+ * versions access was already requested upfront, so a second refusal returns [refused] instead of
+ * asking the user to grant access again.
  */
 internal suspend fun <T> WriteAccess.retryingRefused(
     ref: ContentRef,

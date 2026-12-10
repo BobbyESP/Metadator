@@ -81,11 +81,9 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 
 /**
- * Editing many songs at once. Two stages share the screen: editing what to change, and reviewing
- * what that does to each song, which turns into the report once the batch is written.
- *
- * Built for selections of thousands of songs: only the first songs are shown while editing, and the
- * review is a lazy list whose rows each work out their own preview.
+ * Two-stage batch tag editor covering field editing, lazy per-song diff review, and the final write
+ * report. Only a few songs are shown during editing and review rows compute diffs lazily so
+ * selections of thousands of files stay responsive.
  */
 @Composable
 internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onClose: () -> Unit) {
@@ -117,7 +115,7 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
     val source = rememberBlurSource()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        // A phone on its side has no height to spare for a large title.
+        // Use a compact pinned top bar on short screens such as landscape phones.
         val short = maxHeight < ShortHeight
         val scrollBehavior =
             if (short) TopAppBarDefaults.pinnedScrollBehavior()
@@ -196,7 +194,7 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
                     }
                 }
 
-                // The halo fades on its own rather than travel with the toolbar as it leaves.
+                // Fade the blur halo in place instead of sliding it out with the toolbar.
                 val halo =
                     animateFloatAsState(
                         targetValue = if (finished) 0f else 1f,
@@ -381,7 +379,7 @@ private fun BatchToolbar(
     }
 }
 
-/** Reading the songs: thousands take a while, so it says how far it is. */
+/** Displays determinate reading progress for large batches, or a spinner for small ones. */
 @Composable
 internal fun ReadingProgress(read: Int, total: Int, modifier: Modifier = Modifier) {
     if (total < SHOW_READING_FROM) {
@@ -438,5 +436,7 @@ internal fun reason(outcome: SaveOutcome): Int =
         else -> R.string.batch_reason_failed
     }
 
-/** Below this, reading is quick enough that a progress bar would only flash. */
+/**
+ * Minimum batch size to show a determinate progress bar instead of a spinner that would only flash.
+ */
 private const val SHOW_READING_FROM = 40

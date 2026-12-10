@@ -70,8 +70,8 @@ internal fun BarHalo(
             animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
             label = "BarHalo",
         )
-    // A source records its content only while something blurs it, so a halo that does not show is
-    // taken off rather than left at zero.
+    // Remove the halo composable when invisible so the BlurSource stops recording underlying
+    // content.
     val drawn by remember { computedStateOf { wanted || strength.value > 0f } }
     if (!drawn) return
 

@@ -46,8 +46,8 @@ object GroupedItemDefaults {
         )
 
     /**
-     * For rows on a bottom sheet, which is itself `surfaceContainerLow`: one tone higher, so the
-     * rows keep their shape, as [TonalFieldDefaults.sheetColors] does for fields.
+     * Colors for rows on a bottom sheet (whose surface is `surfaceContainerLow`), stepped one tone
+     * higher so rows stay distinct, matching [TonalFieldDefaults.sheetColors].
      */
     @Composable
     fun sheetColors(): ListItemColors =
@@ -74,7 +74,7 @@ fun ItemIcon(icon: ImageVector, modifier: Modifier = Modifier, enabled: Boolean 
     }
 }
 
-/** A row that opens something: a settings page, a picker. */
+/** Grouped list row that navigates to another screen or opens a picker. */
 @Composable
 fun NavigationItem(
     title: String,
@@ -173,7 +173,7 @@ fun RadioItem(
     }
 }
 
-/** Several choices among many: a row of a multi-select picker. */
+/** Grouped list row representing a multi-select picker option. */
 @Composable
 fun CheckItem(
     title: String,
@@ -202,8 +202,8 @@ fun CheckItem(
 }
 
 /**
- * A choice shown by its current value, which opens a picker: the way to choose among more options
- * than fit on the row, or to choose several. The label sits small above the value.
+ * Grouped list row showing a label above the current selection and opening a picker for large or
+ * multi-select option lists.
  */
 @Composable
 fun SelectorItem(

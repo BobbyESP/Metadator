@@ -10,13 +10,14 @@ import androidx.compose.runtime.remember
 import com.google.android.play.core.review.ReviewManagerFactory
 
 /**
- * Asks for a Play review after the third save, and again after the twenty-fifth: never after an
- * error, never before the app has proved itself. Play decides whether the dialog really shows.
+ * Requests a Play Store review after the third and twenty-fifth successful saves, never after an
+ * error. Play decides whether to actually show the dialog.
  */
 @Composable
 fun ReviewPrompt(successfulSaves: Int) {
     val activity = LocalActivity.current ?: return
-    // Only a save made now counts: reopening the app with three saves behind it is not a moment.
+    // Only count saves completed during this session so reopening the app at a milestone does not
+    // trigger a prompt.
     val atLaunch = remember { successfulSaves }
     LaunchedEffect(successfulSaves) {
         if (successfulSaves == atLaunch) return@LaunchedEffect

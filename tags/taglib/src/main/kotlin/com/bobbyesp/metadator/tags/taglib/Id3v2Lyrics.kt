@@ -9,10 +9,10 @@ import java.util.Locale
 
 /*
  * For the key "LYRICS", TagLib 2 creates an ID3v2 USLT frame whose description is "LYRICS"
- * (`FrameFactory::createFrameForProperty`), and players such as Symfonium show a lyrics frame's
- * description above its text. The key "LYRICS:" creates the same frame with no description, as
- * other taggers write it, and reads back as "LYRICS". Only ID3v2 frames have descriptions: any
- * other format would keep "LYRICS:" as a key of its own.
+ * (`FrameFactory::createFrameForProperty`), which players such as Symfonium display above the
+ * lyrics text. Writing under "LYRICS:" produces an undescribed USLT frame (matching other taggers)
+ * that reads back as "LYRICS". Only ID3v2 supports frame descriptions, so other formats would
+ * store "LYRICS:" as a literal custom key.
  */
 
 internal val LyricsKey = TagField.Lyrics.key
@@ -30,10 +30,10 @@ internal fun keepsTagsInId3v2(path: String?): Boolean {
 }
 
 /**
- * [tags] with their lyrics under [UndescribedLyricsKey], or null when they are better left as they
- * are: when a frame already holds that text ([current] is what the file holds now), TagLib keeps
- * that frame untouched, language and all; and several values go to a TXXX frame, which has no other
- * key.
+ * Returns [tags] with its single lyrics value remapped to [UndescribedLyricsKey], or null when
+ * lyrics should be left as-is. Returns null if [current] already contains the same text (so TagLib
+ * preserves the existing frame and its language) or if multiple lyrics values exist (which TagLib
+ * stores in a TXXX frame).
  */
 internal fun undescribedLyrics(tags: TagMap, current: List<String>): Map<String, List<String>>? {
     val lyrics = tags[LyricsKey].singleOrNull() ?: return null

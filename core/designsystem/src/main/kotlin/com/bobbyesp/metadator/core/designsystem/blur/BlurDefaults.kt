@@ -11,81 +11,79 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults.HaloDropFraction
 
 /**
- * Where the app blurs, and how much. Material has no blur tokens, so these stand in for elevation
- * where a surface floats over content that moves beneath it: frosting what is behind the surface
- * tells the two apart better than a shadow, and keeps the content's colors in view. The surface
- * keeps its Material color role, only translucent.
+ * Blur tokens and defaults that replace elevation shadows where surfaces float over moving content.
+ * Frosting what lies behind a surface separates layers without darkening them and keeps underlying
+ * colors visible while preserving the surface's Material color role.
  *
- * Three kinds of blur, for three jobs, each a modifier:
- * - **Frosted surfaces** ([frosted]): a bar, a search field or a menu, over content recorded with
+ * Three modifiers cover the app's blur roles:
+ * - **Frosted surfaces** ([frosted]) for bars, search fields, and menus over content recorded with
  *   [blurSource].
- * - **Halos** ([blurHalo]): the content around a floating element out of focus, where a shadow
- *   would darken it.
- * - **Content out of focus** ([outOfFocus]): the screen behind a sheet or a dialog.
+ * - **Halos** ([blurHalo]) for softening content around a floating element instead of casting a
+ *   dark shadow.
+ * - **Out-of-focus content** ([outOfFocus]) for the screen behind a sheet or dialog.
  *
- * How much of it a device gets is its [BlurLevel]; every modifier falls back on its own.
+ * Every modifier adapts automatically to the current [BlurLevel].
  */
 object BlurDefaults {
 
     /**
-     * Behind a frosted surface: enough that text beneath cannot be read, not so much that its
-     * colors turn to mud.
+     * Blur radius behind a frosted surface, strong enough to make underlying text unreadable
+     * without turning its colors to mud.
      */
     val SurfaceRadius: Dp = 24.dp
 
     /**
-     * The screen behind a sheet or a dialog: out of focus but still recognizable, so it is clear
-     * what the overlay was opened from.
+     * Blur radius for the screen behind a sheet or dialog, keeping the underlying context
+     * recognizable.
      */
     val BehindOverlayRadius: Dp = 12.dp
 
     /**
-     * How far a [blurHalo] reaches past its element. Wider than the shadow it replaces: a shadow
-     * shows over any background, a blur only over detail, so it needs the room to be seen.
+     * Distance a [blurHalo] extends past its element. Wider than the shadow it replaces because
+     * blur only shows over visual detail and needs extra room to read clearly.
      */
     val HaloSpread: Dp = 32.dp
 
     /**
-     * A menu's halo: wider than [HaloSpread], because a menu opens over more of the content, and
-     * its halo is all that separates the two.
+     * Halo spread for menus, wider than [HaloSpread] because a menu overlaps more content and
+     * relies solely on the halo for separation.
      */
     val MenuHaloSpread: Dp = 36.dp
 
     /**
-     * What is [dissolved], at its faintest: clearly out of focus, but its shapes still there to
-     * sharpen into place.
+     * Maximum blur radius for [dissolved] content, leaving shapes recognizable as they sharpen into
+     * place.
      */
     val DissolveRadius: Dp = 12.dp
 
     /**
-     * How dark content out of focus gets. Where it is also blurred a touch is enough; where it
-     * cannot be, the dim is all that sets it back, and has to be Material's scrim.
+     * Scrim opacities for out-of-focus content. A light scrim suffices when blur is active; without
+     * blur, Material's darker scrim provides the separation.
      */
     internal const val BlurredScrimOpacity = 0.16f
     internal const val SharpScrimOpacity = 0.48f
 
     /**
-     * The halo's blur at the element's edge, easing to none at the end of its spread. Enough to
-     * soften what is beside the element, not to smear it: past this the halo stops reading as depth
-     * and starts reading as an effect.
+     * Maximum blur radius at a halo's inner edge, easing to zero across its spread. Softens nearby
+     * content without smearing it so the halo reads as depth rather than a heavy effect.
      */
     val HaloRadius: Dp = 12.dp
 
     /**
-     * How much further below its element the halo reaches than above it, as a fraction of its
-     * spread: Material's key light casts its shadows downwards, and the halo keeps that direction.
+     * Extra downward reach of a halo as a fraction of its spread, matching Material's downward
+     * key-light shadow direction.
      */
     private const val HaloDropFraction = 0.25f
 
-    /** How far down a halo of [spread] is moved; see [HaloDropFraction]. */
+    /** Vertical downward offset applied to a halo of [spread]; see [HaloDropFraction]. */
     fun haloDrop(spread: Dp): Dp = spread * HaloDropFraction
 
-    /** The room a halo of [spread] needs on every side of its element. */
+    /** Total margin required on each side for a halo of [spread]. */
     fun haloMargin(spread: Dp = HaloSpread): Dp = spread + haloDrop(spread)
 
     /**
-     * Whether [blurHalo] draws here: at [BlurLevel.Full], from Android 13, where Haze can vary a
-     * blur's radius. Where it does not, an element keeps the shadow the halo replaces.
+     * Whether [blurHalo] can render on this device. Requires [BlurLevel.Full] and Android 13+,
+     * where Haze supports variable-radius blur; elsewhere, elements keep their elevation shadows.
      */
     val isHaloAvailable: Boolean
         @Composable
@@ -95,32 +93,34 @@ object BlurDefaults {
                 LocalBlurLevel.current == BlurLevel.Full
 
     /**
-     * A breath of the surface color over the halo's blur, fading with it: over a flat area, where
-     * blur alone changes nothing, the element still has a faint rim around it. Kept low, or the rim
-     * reads as a band with an edge of its own.
+     * Subtle surface-color tint blended over the halo so floating elements retain a faint rim even
+     * over flat backgrounds where blur alone has no effect. Kept low so it does not read as a hard
+     * band.
      */
     internal const val HaloVeilOpacity = 0.18f
 
-    /** The halo's grain: the same reason as [NoiseFactor], over a narrower blur. */
+    /**
+     * Subtle grain for halos to prevent color banding across a narrower blur, like [NoiseFactor].
+     */
     internal const val HaloNoiseFactor = 0.04f
 
     /**
-     * How much of the container color covers the blur. Enough for the content colors on it to keep
-     * their contrast whatever scrolls beneath; a dark container needs more, because light content
-     * shows through it more.
+     * Container tint opacities over a frosted blur, tuned to preserve foreground contrast over any
+     * scrolling content. Dark containers need higher opacity because light content bleeds through
+     * more strongly.
      */
     internal const val LightContainerOpacity = 0.76f
     internal const val DarkContainerOpacity = 0.82f
 
     /**
-     * A frosted surface where nothing blurs: its container color, nearly opaque. Nothing beneath
-     * can be read through it, as through the frost, and the surface still reads as the same one.
+     * Near-opaque container opacity used for frosted surfaces when blur is disabled, blocking
+     * underlying text while preserving the surface's visual identity.
      */
     internal const val FallbackOpacity = 0.96f
 
     /**
-     * A little grain, which keeps a wide blur of flat colors from banding. Less than Haze's
-     * default: Material surfaces are flat, and more reads as texture.
+     * Subtle grain that prevents banding when blurring flat colors. Lower than Haze's default
+     * because Material surfaces are flat and higher values look textured.
      */
     internal const val NoiseFactor = 0.06f
 }

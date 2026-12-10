@@ -1,5 +1,5 @@
-// Maven Central first: the Plugin Portal only proxies Kotlin's artifacts, and that proxy has failed
-// a CI build that Maven Central would have served.
+// Query Maven Central before the Plugin Portal because the portal only proxies Kotlin artifacts
+// and has previously failed CI builds that Maven Central served.
 pluginManagement {
     repositories {
         mavenCentral()

@@ -41,8 +41,8 @@ sealed interface FieldTransform {
                 tags.mapValues(keys) { value ->
                     val pattern = compiled
                     if (pattern == null) value.replace(find, replace, ignoreCase = !matchCase)
-                    // A replacement that names a group that does not exist throws: the value is
-                    // then left as it was rather than ending the batch.
+                    // Leave the value unchanged if the replacement references a missing capture
+                    // group rather than failing the batch.
                     else runCatching { pattern.replace(value, replace) }.getOrDefault(value)
                 }
     }
@@ -102,7 +102,8 @@ enum class TextCase {
         val result = StringBuilder(text.length)
         var wordStart = true
         var first = true
-        // In a value written all in capitals there is no telling acronyms apart.
+        // Skip acronym preservation for all-caps strings because real acronyms cannot be told
+        // apart.
         val keepCapitals = text.any { it.isLowerCase() }
         WORD.findAll(text).forEach { match ->
             val word = match.value
@@ -111,7 +112,7 @@ enum class TextCase {
                     result.append(word)
                     if (word.any { it in SENTENCE_BREAKS }) wordStart = true
                 }
-                // "AC/DC", "USA", "II": words already in capitals are read as acronyms and kept.
+                // Preserve uppercase words like "AC/DC", "USA", or "II" as acronyms.
                 keepCapitals &&
                     word.length > 1 &&
                     word.none { it.isLowerCase() } &&

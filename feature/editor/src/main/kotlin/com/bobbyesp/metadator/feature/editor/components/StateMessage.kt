@@ -18,7 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.ShapedIcon
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 
-/** Why a sheet has nothing to list, under the shape the app's empty screens use. */
+/** Centered empty or error state message for editor bottom sheets. */
 @Composable
 internal fun StateMessage(
     icon: ImageVector,

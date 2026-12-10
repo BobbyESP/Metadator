@@ -74,12 +74,12 @@ private enum class ReviewFilter {
     All,
 }
 
-/** A song of the review: [index] is its place among the songs to write, or -1 if left out. */
+/** Review list entry where [index] is the song's write order, or -1 when excluded. */
 private class ReviewRow(val file: BatchFile, val index: Int, val changes: Boolean?)
 
 /**
- * Every song, and what the edit does to it. Each visible row works out its own preview, so a
- * selection of thousands opens as fast as one of ten.
+ * Lists every selected song and its pending changes. Each visible row computes its own diff preview
+ * lazily so large selections open immediately.
  */
 @Composable
 internal fun BatchReviewContent(
@@ -272,7 +272,10 @@ private fun SummaryCard(
     }
 }
 
-/** Totals count with their position: "Track · 12", not "Track total · 12" beside it. */
+/**
+ * Merges track and disc totals into their parent number keys so summary chips do not duplicate
+ * them.
+ */
 private fun perField(summary: BatchSummary): List<Pair<String, Int>> {
     val merged = linkedMapOf<String, Int>()
     summary.perKey.forEach { (key, songs) ->
@@ -361,7 +364,7 @@ private fun totalOwner(key: String): String =
         else -> key
     }
 
-/** "Album: Live → Live at Wembley", one line per field that changes. */
+/** Renders one "Field: before → after" summary line for each modified field. */
 @Composable
 internal fun ChangeLines(changes: List<FieldChange>, separator: String) {
     if (changes.isEmpty()) {
@@ -384,9 +387,7 @@ internal fun ChangeLines(changes: List<FieldChange>, separator: String) {
     }
 }
 
-/**
- * A total joins its position as people write them, "3/12", whichever key the format keeps it in.
- */
+/** Combines track or disc total changes with their corresponding number field as "n/total". */
 private fun mergedPositions(changes: List<FieldChange>): List<FieldChange> {
     val totals = changes.filter { totalOwner(it.key) != it.key }.associateBy { totalOwner(it.key) }
     fun joined(number: List<String>, total: List<String>): List<String> {
@@ -411,7 +412,7 @@ private fun mergedPositions(changes: List<FieldChange>): List<FieldChange> {
                     joined(change.after, total.after),
                 )
             }
-    // A total that changed on its own, its position staying as it was.
+    // Include total-only changes whose track or disc number did not change.
     val alone =
         totals.values
             .filter { total -> merged.none { it.key == totalOwner(total.key) } }
@@ -419,7 +420,7 @@ private fun mergedPositions(changes: List<FieldChange>): List<FieldChange> {
     return merged + alone
 }
 
-/** How a batch ended: counts, why songs failed, and each failed song. */
+/** Displays batch completion counts, grouped failure reasons, and any failed files. */
 @Composable
 internal fun ResultContent(
     progress: BatchProgress,
@@ -436,7 +437,8 @@ internal fun ResultContent(
                 .entries
                 .sortedByDescending { it.value }
         }
-    // Without failed songs there is nothing to put beside the result.
+    // Collapse to a single centered column when there are no failed files to list beside the
+    // summary.
     BatchColumns(
         layout = if (failed.isEmpty()) layout.copy(sideWidth = null) else layout,
         lead = {

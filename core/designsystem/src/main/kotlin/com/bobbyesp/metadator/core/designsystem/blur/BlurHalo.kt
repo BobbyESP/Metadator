@@ -27,28 +27,27 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import kotlin.math.roundToInt
 
 /**
- * Lifts this element off the content beneath it with blur instead of a shadow: the content around
- * it goes out of focus, most at its edge, and is sharp again [spread] away. Where a shadow darkens,
- * this softens, so the element reads as floating without a dark rim.
+ * Lifts this element off the content beneath it with a soft blur halo instead of a dark shadow.
+ * Content around the element blurs most strongly at its edge and returns to full sharpness [spread]
+ * away.
  *
- * The halo follows [shape], the element's own, and its blur radius truly decreases with distance
- * rather than a blurred copy fading over a sharp one, so there is no double image in between. It
- * blurs what [source] records, which must not contain this element.
+ * The halo follows [shape] with a true variable blur radius rather than alpha-blending a blurred
+ * copy over sharp content, avoiding double-image artifacts. It blurs what [source] records, so
+ * [source] must not contain this element.
  *
- * Drawn behind everything this modifier's element draws, and outside its bounds without changing
- * its layout. In a popup, whose window ends at its content, pass [reserveSpace]: the halo then
- * takes room around the element, and whoever places the popup must make up for it.
+ * Draws behind the element and outside its bounds without affecting layout size. Inside a popup
+ * whose window clips tightly to its content, pass [reserveSpace] = `true` so the halo claims layout
+ * room and the popup host can offset for it.
  *
- * Only where [BlurDefaults.isHaloAvailable]: at [BlurLevel.Full], from Android 13, where Haze can
- * vary the radius. Elsewhere this does nothing: check it, and keep the element's shadow there.
+ * Active only when [BlurDefaults.isHaloAvailable] is true (Android 13+ at [BlurLevel.Full]);
+ * elsewhere this is a no-op and callers should keep their elevation shadow.
  *
- * Keep it out of the element's own enter and exit animation, and animate [strength] instead: in a
- * scaled or fading layer the halo would spring with the element and be cut to its bounds.
+ * Keep this modifier outside enter and exit animations and animate [strength] instead, because
+ * scaling or fading a layer containing the halo would spring and clip it to the element's bounds.
  *
- * @param strength How far the halo has come into focus, from 0 (none) to 1, read while drawing, so
- *   animating it recomposes nothing. It scales the blur radius and the halo's opacity together, so
- *   the content around the element blurs progressively rather than a full blur fading in over it.
- *   At 0 the halo draws nothing, and still keeps its place in the layout.
+ * @param strength Halo intensity from 0 (hidden, still keeping layout room) to 1, read in the draw
+ *   phase so animations do not recompose. Scales blur radius and opacity together so surrounding
+ *   content blurs progressively rather than fading in at full radius.
  */
 @Composable
 fun Modifier.blurHalo(
@@ -63,7 +62,7 @@ fun Modifier.blurHalo(
     val density = LocalDensity.current
     val spreadPx = with(density) { spread.roundToPx() }
     val dropPx = with(density) { BlurDefaults.haloDrop(spread).roundToPx() }
-    // The halo's room on every side: its spread, plus the drop it reaches further by below.
+    // Reserve spread plus downward drop on every side so the shifted halo stays inside the layer.
     val marginPx = spreadPx + dropPx
     val geometry = remember { HaloGeometry() }
     val progressive = remember(geometry) { HazeProgressive.forShader { geometry.shader(it) } }
@@ -108,8 +107,8 @@ fun Modifier.blurHalo(
 }
 
 /**
- * Where the halo is, read by the shader when Haze builds the effect. Written from layout and read
- * in draw, never in composition, so a moving element does not recompose anything.
+ * Stores halo geometry written during layout and read by the shader during the draw phase, avoiding
+ * recomposition when the element moves or resizes.
  */
 private class HaloGeometry {
     private var nodeWidth = 1f
@@ -117,7 +116,7 @@ private class HaloGeometry {
     private var spread = 0f
     private var drop = 0f
 
-    /** The element's corners, clockwise from the top-left, in the halo's pixels. */
+    // Corner radii clockwise from top-left, in layout pixels.
     private val radii = FloatArray(4)
 
     private var shader: RuntimeShader? = null
@@ -135,18 +134,16 @@ private class HaloGeometry {
                 radii[2] = rect.bottomRightCornerRadius.x
                 radii[3] = rect.bottomLeftCornerRadius.x
             }
-            // A rectangle, or a path the distance cannot follow: its bounds, square.
+            // Rectangles and arbitrary paths fall back to square bounds because the SDF only
+            // handles rounded rects.
             else -> radii.fill(0f)
         }
     }
 
-    /**
-     * Haze asks at the size it blurs at, which is smaller than the layout when it samples down, so
-     * every length is scaled to it.
-     */
+    /** Scales uniforms to the downsampled blur surface size requested by Haze. */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun shader(size: Size): RuntimeShader {
-        // Only reached where isHaloAvailable, which is Android 13 and up.
+        // Guarded by BlurDefaults.isHaloAvailable, which requires Android 13+.
         @Suppress("NewApi") val shader = shader ?: haloShader().also { shader = it }
         val scale = size.width / nodeWidth
         shader.setFloatUniform("size", size.width, size.height)
@@ -168,20 +165,17 @@ private class HaloGeometry {
 private fun haloShader(): RuntimeShader = RuntimeShader(HaloShaderSource)
 
 /**
- * The halo's intensity at each point: the signed distance to the element's rounded rectangle, which
- * sits `margin` in from every edge, eased from 1 at its edge to 0 `spread` away. Inside the element
- * it is 1; the element covers it anyway.
+ * Computes per-pixel halo intensity from the signed distance to the element's rounded rectangle
+ * (inset by `margin`), easing from 1 at the element's edge to 0 at `spread`. Inside the element the
+ * intensity stays 1 and is covered by the element itself.
  *
- * The distance is measured from the element moved down by `drop`, as Material's key light casts a
- * shadow further below an element than above it: the halo reaches further under it, and less over
- * whatever it was opened from.
+ * The rectangle is shifted downward by `drop` to match Material's key-light shadow direction, so
+ * the halo extends further beneath the element than above it.
  *
- * The ease is an exponential decay, rescaled to run from 1 to 0. How blurred text looks is far from
- * linear in the radius: it only visibly changes while the radius is a few pixels, being unreadable
- * above that and sharp below. A decay spends the same distance on every halving of the radius, so
- * that narrow range is spread over a good part of the halo instead of a few pixels of it, and the
- * content eases back into focus. A smoothstep kept the radius high until the very end, and read as
- * a cut. At the edge the radius is under a pixel, so the decay needs no flat end.
+ * Uses a rescaled exponential decay instead of smoothstep because perceived blur changes mostly at
+ * small radii (a few pixels). Exponential decay spreads those small radii across a wide portion of
+ * the halo so text eases smoothly back into focus, whereas smoothstep keeps the radius high until
+ * the end and reads as a hard cutoff.
  */
 private const val HaloShaderSource =
     """
@@ -212,12 +206,10 @@ half4 main(float2 position) {
 """
 
 /**
- * The halo's look: blur, grain and a faint veil of the surface, all fading with the intensity, and
- * all scaled by [strength] while the halo comes into focus.
+ * Builds the halo's blur, grain, and faint surface veil, scaled by [strength].
  *
- * The opacity follows [strength] exactly; the radius in whole dps. A new radius builds the blur
- * again, and a halo coming into focus would otherwise do it on every frame. Twelve steps of a
- * radius under the opacity read as one smooth change.
+ * Opacity tracks [strength] continuously while blur radius steps in whole dps so an animating halo
+ * does not rebuild the blur on every frame; the continuous opacity hides the integer radius steps.
  */
 private fun haloStyle(
     surface: Color,

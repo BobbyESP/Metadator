@@ -98,9 +98,8 @@ internal class LyricsFollowState(val listState: LazyListState) {
 }
 
 /**
- * The rows the wave moves: those on screen after the jump, and as many more on either side as the
- * jump brought in, so that a row coming onto the screen moves with the rest instead of appearing in
- * its place.
+ * Returns the row range animated by the wave, covering visible items plus a margin on both sides
+ * sized to the scroll distance so newly entering rows move smoothly with the rest.
  */
 internal fun waveRange(
     firstVisible: Int,

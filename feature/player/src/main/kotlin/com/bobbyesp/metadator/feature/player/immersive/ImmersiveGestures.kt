@@ -15,14 +15,14 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 
 /*
- * Both watch the pointer from one input node keyed on the controller only, and read whether they
- * are enabled as they go. Re-keying it on `enabled` would restart the node, and that flips as soon
- * as the sheet starts to move: the drag that moved it would be cancelled.
+ * Both modifiers observe pointer events through a single input node keyed only on the controller,
+ * reading `enabled` dynamically. Re-keying on `enabled` would restart the input node whenever the
+ * sheet starts moving, canceling the active drag gesture.
  */
 
 /**
- * Watches the pointer without taking it: a press with the controls shown starts the wait again, and
- * a mouse or stylus moving brings hidden controls back.
+ * Observes pointer events without consuming them, resetting the idle timer on presses while
+ * controls are visible and waking hidden controls on mouse or stylus movement.
  */
 @Composable
 internal fun Modifier.wakeOnPointerActivity(

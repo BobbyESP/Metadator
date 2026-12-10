@@ -125,10 +125,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Finding the lyrics of a selection, in stages: what will be sent, the search, a review of every
- * answer, and the write. Like the batch editor it fills the window it is in, puts what the
- * selection holds beside its songs where there is room, and is built for thousands of songs: the
- * list is lazy, and a row works out its lyrics preview only when opened.
+ * Multi-stage batch lyrics lookup screen covering scope setup, online search, result review, and
+ * saving. Uses the same adaptive column layout as the batch editor and loads lyrics previews lazily
+ * when a row expands so large selections stay responsive.
  */
 @Composable
 internal fun LyricsBatchScreen(
@@ -232,7 +231,7 @@ internal fun LyricsBatchScreen(
                     }
                 }
 
-                // The halo fades on its own rather than travel with the button as it leaves.
+                // Fade the blur halo in place instead of sliding it out with the action button.
                 val halo =
                     animateFloatAsState(
                         targetValue = if (finished) 0f else 1f,
@@ -305,7 +304,6 @@ internal fun LyricsBatchScreen(
     }
 }
 
-/** How many songs, and who is asked about them. */
 @Composable
 private fun subtitle(state: LyricsBatchState): String? {
     if (state.stage == LyricsStage.Loading) return null
@@ -317,7 +315,7 @@ private fun subtitle(state: LyricsBatchState): String? {
         .joinToString(" · ")
 }
 
-/** The one thing to do next: look the songs up, stop, or save what was found. */
+/** Primary floating action button that starts the lookup, stops it, or saves selected lyrics. */
 @Composable
 private fun MainAction(
     state: LyricsBatchState,
@@ -384,7 +382,6 @@ private fun MainAction(
     }
 }
 
-/** Which songs the review shows. */
 private enum class LyricsFilter {
     All,
     Found,
@@ -398,7 +395,7 @@ private fun LyricsEntry.matches(filter: LyricsFilter): Boolean =
         LyricsFilter.NotFound -> found == null && outcome?.wasSearched == true
     }
 
-/** The songs, and beside them, or above them on a phone, where the search stands. */
+/** Arranges the stage status controls beside (or above) the scrollable song list. */
 @Composable
 private fun LyricsContent(
     state: LyricsBatchState,
@@ -467,7 +464,7 @@ private fun LyricsContent(
     )
 }
 
-/** The covers of the selection, and the lyrics its songs have now. */
+/** Shows stacked album covers and counts of existing synced, plain, and missing lyrics. */
 @Composable
 private fun LyricsHeader(state: LyricsBatchState, coverSize: Dp, modifier: Modifier) {
     val overview = state.overview
@@ -521,7 +518,7 @@ private val LyricsScope.description: Int
             LyricsScope.All -> R.string.lyrics_scope_all_description
         }
 
-/** What will be sent, and which songs it will be sent for. */
+/** Displays the privacy notice and scope controls before starting the lookup. */
 @Composable
 private fun SetupCard(state: LyricsBatchState, onIntent: (LyricsBatchIntent) -> Unit) {
     Surface(
@@ -572,7 +569,6 @@ private fun SetupCard(state: LyricsBatchState, onIntent: (LyricsBatchIntent) -> 
     }
 }
 
-/** How far the search is, and what it found so far. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SearchCard(search: LyricsSearchProgress) {
@@ -598,7 +594,7 @@ private fun SearchCard(search: LyricsSearchProgress) {
     }
 }
 
-/** What the search found, and which songs the list shows. */
+/** Summarizes lookup results and lets the user filter the review list. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReviewCard(
@@ -655,7 +651,7 @@ private fun ReviewCard(
     }
 }
 
-/** What the songs looked up so far came to: synced, plain, nothing, or no answer. */
+/** Displays outcome count chips for all songs queried so far. */
 @Composable
 private fun Counts(search: LyricsSearchProgress) {
     val counts =
@@ -788,8 +784,8 @@ private fun LazyListScope.songs(
 }
 
 /**
- * One song. A song with lyrics found opens to show their first lines, and while reviewing has a
- * checkbox to save them or not; any other shows what happened to it.
+ * Displays a single song's lookup status. Songs with found lyrics expand to preview their first
+ * lines and show a selection checkbox during review.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -852,7 +848,7 @@ private fun SongRow(
         onClick = onExpand,
         shapes = GroupShapes.listItemShapes(position, count),
         modifier = modifier,
-        // Open, the cover and the checkbox stay by the title rather than float down the lyrics.
+        // Pin artwork and checkbox to the top when expanded so they stay aligned with the title.
         verticalAlignment = if (expanded) Alignment.Top else Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(
@@ -879,8 +875,8 @@ private fun SongRow(
 }
 
 /**
- * The first lines of the lyrics found, as a player would show them, without their timing. They are
- * read from disk when the row opens: the search keeps no song's lyrics in memory.
+ * Loads and displays the first lines of found lyrics without timestamps when a row expands, so the
+ * batch search does not retain lyrics text in memory.
  */
 @Composable
 private fun LyricsPreview(index: Int, loadLyrics: suspend (Int) -> String?) {

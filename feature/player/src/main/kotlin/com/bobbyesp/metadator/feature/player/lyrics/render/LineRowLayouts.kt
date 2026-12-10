@@ -40,8 +40,8 @@ internal class LineRowLayouts {
             val rowResult = measurer.measure(text.substring(start, end), style, softWrap = false)
             built[r] = rowResult
             lefts[r] = layout.getLineLeft(r)
-            // Aligned by baseline, since a line height or font padding of its own would move the
-            // glow off the letters.
+            // Align by baseline because per-row line height or font padding would shift the glow
+            // off the letters.
             tops[r] = layout.getLineBaseline(r) - rowResult.firstBaseline
         }
         rows = built

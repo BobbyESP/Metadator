@@ -8,10 +8,10 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.window.DialogProperties
 
 /**
- * A dialog's properties, for the screen behind it to go out of focus as it does behind the player,
- * with the lighter scrim that blur allows. The blur is the system's, behind the dialog's window,
- * since a dialog is a window of its own and nothing the app records reaches under it. Below
- * [BlurLevel.Full] these are Material's own: the plain, darker scrim.
+ * Dialog properties that blur the window behind the dialog with a lighter scrim, matching the
+ * player overlay. Uses the system's window blur because a dialog renders in its own window and
+ * cannot sample app-recorded blur sources. Falls back to Material's default darker scrim below
+ * [BlurLevel.Full].
  */
 @Composable
 @ReadOnlyComposable

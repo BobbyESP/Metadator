@@ -4,15 +4,15 @@
 package com.bobbyesp.metadator.analytics.api
 
 /*
- * How things end. Each event has its own list, all of them reported as `outcome`. What fails the
- * same way is called the same in every list.
+ * Event outcome enums, all reported under the `outcome` parameter. Shared failure modes use the
+ * same wire name across every enum.
  */
 
 enum class PermissionResult(override val wire: String) : WireValue {
     Granted("granted"),
     Denied("denied"),
 
-    /** Denied for good: the system will not ask again. */
+    /** Permanently denied because the system will no longer prompt the user. */
     Blocked("blocked"),
 }
 
@@ -67,7 +67,7 @@ enum class LyricsSearchResult(override val wire: String) : WireValue {
     Instrumental("instrumental"),
     NotFound("not_found"),
 
-    /** Not searched: the song has no title or no artist. */
+    /** Skipped because the song has no title or no artist. */
     MissingInfo("missing_info"),
     Offline("offline"),
     Failed("failed"),

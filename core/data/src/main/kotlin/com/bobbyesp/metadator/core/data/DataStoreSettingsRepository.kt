@@ -104,22 +104,19 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         enumValues<T>().firstOrNull { it.name == name } ?: default
 
     private object Keys {
-        // Shared with 1.x.
+        // Legacy 1.x keys kept unchanged so upgrades preserve existing theme settings.
         val ThemeMode = stringPreferencesKey("dark_theme_value")
         val DynamicColor = booleanPreferencesKey("dynamic_coloring")
         val SeedColor = intPreferencesKey("theme_color")
         val PaletteStyle = stringPreferencesKey("palette_style")
         val PureBlack = booleanPreferencesKey("high_contrast")
 
-        // New in 2.0.
         val ColorEditorFromArtwork = booleanPreferencesKey("color_editor_from_artwork")
         val MultiValueMode = stringPreferencesKey("multi_value_mode")
         val MultiValueSeparator = stringPreferencesKey("multi_value_separator")
         val WarnSmallArtwork = booleanPreferencesKey("warn_small_artwork")
         val EnabledProviders = stringSetPreferencesKey("enabled_providers")
         val SuccessfulSaves = intPreferencesKey("successful_saves")
-
-        // Added after 2.0.
         val Blur = stringPreferencesKey("blur_preference")
         val IncludeNonMusic = booleanPreferencesKey("include_non_music")
         val IncludeSystemSounds = booleanPreferencesKey("include_system_sounds")
@@ -131,12 +128,15 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
     }
 
     companion object {
-        /** 1.x's file name, kept so settings carry over. */
+        /** File name from 1.x, kept so existing settings carry over without migration. */
         const val FILE_NAME = "com.bobbyesp.metadator_preferences"
     }
 }
 
-/** The preferences file. Create it once per process: DataStore allows one instance per file. */
+/**
+ * Creates the preferences DataStore. Call once per process because DataStore allows only one
+ * instance per file.
+ */
 fun createSettingsDataStore(context: Context): DataStore<Preferences> =
     PreferenceDataStoreFactory.create(
         corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },

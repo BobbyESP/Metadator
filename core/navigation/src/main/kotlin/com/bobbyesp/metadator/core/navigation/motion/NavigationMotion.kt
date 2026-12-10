@@ -36,7 +36,9 @@ object NavigationMotion {
     private val Peek = CubicBezierEasing(0f, 0f, 0f, 1f)
     private val Leave = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
-    /** Forward: the new screen springs in from the end, over the old one as it steps back. */
+    /**
+     * Forward transition where the new screen springs in from the end as the old screen steps back.
+     */
     fun AnimatedContentTransitionScope<*>.forward(motion: MotionScheme): ContentTransform {
         val travel = motion.defaultSpatialSpec<IntOffset>().toThePixel()
         val arriving =
@@ -48,7 +50,10 @@ object NavigationMotion {
         return arriving togetherWith steppingBack
     }
 
-    /** Backward: the screen leaves to where it came from, and the one behind steps up. */
+    /**
+     * Backward transition where the current screen exits to the end as the previous screen steps
+     * up.
+     */
     fun AnimatedContentTransitionScope<*>.backward(motion: MotionScheme): ContentTransform {
         val travel = motion.defaultSpatialSpec<IntOffset>().toThePixel()
         val steppingUp =
@@ -60,11 +65,12 @@ object NavigationMotion {
     }
 
     /**
-     * The back gesture: the screen shrinks under the finger, showing the one behind, then leaves
-     * the way the finger goes.
+     * Predictive back gesture transition that shrinks the current screen under the finger to reveal
+     * the screen behind, then slides it out in the swipe direction.
      *
-     * Tweens of one length, not the theme's springs: the display seeks this transition by the
-     * gesture's progress, and each spring would run through its own time under the same finger.
+     * Uses equal-duration tweens instead of theme springs because `NavDisplay` seeks this
+     * transition by gesture progress, and springs would advance on separate timelines under the
+     * same gesture.
      */
     fun predictiveBack(@NavigationEvent.SwipeEdge swipeEdge: Int): ContentTransform {
         val direction = if (swipeEdge == NavigationEvent.EDGE_RIGHT) -1 else 1
@@ -75,8 +81,8 @@ object NavigationMotion {
     }
 
     /**
-     * A spring with no threshold settles to a hundredth of a pixel, and the transition, with both
-     * screens composed, runs on long after anything moves.
+     * Adds a 1-pixel visibility threshold so position springs finish promptly instead of keeping
+     * both screens composed while settling sub-pixel deltas.
      */
     private fun FiniteAnimationSpec<IntOffset>.toThePixel(): FiniteAnimationSpec<IntOffset> =
         if (this is SpringSpec) spring(dampingRatio, stiffness, IntOffset.VisibilityThreshold)

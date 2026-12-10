@@ -102,7 +102,8 @@ internal fun MiniPlayerBar(
                 PlayPauseButton(
                     isPlaying = playback.isPlaying,
                     onToggle = player::togglePlayPause,
-                    // The tie first, since it is what sizes the button on the way out.
+                    // Apply the shared-element modifier first so it controls the button's size
+                    // while expanding.
                     modifier = playButtonModifier.size(PlayPauseButtonDefaults.CompactSize),
                 )
                 IconButton(

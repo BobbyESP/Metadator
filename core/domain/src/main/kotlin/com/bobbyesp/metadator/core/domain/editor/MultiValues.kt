@@ -8,9 +8,9 @@ import com.bobbyesp.metadator.tags.api.TagChanges
 import com.bobbyesp.metadator.tags.api.TagField
 
 /**
- * Applies the user's choice for fields with several values just before writing: kept apart, or
- * joined into one for players that only read the first value. Only touches fields the user changed:
- * a file's existing values are never rewritten in another style behind their back.
+ * Formats modified multi-value fields according to the user's [mode] just before writing, either
+ * keeping values separate or joining them with [separator] for players that only read the first
+ * entry. Untouched fields are left unchanged so existing tags are never silently reformatted.
  */
 fun TagChanges.withMultiValueMode(mode: MultiValueMode, separator: String): TagChanges {
     if (mode == MultiValueMode.Separate) return this

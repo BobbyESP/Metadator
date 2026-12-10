@@ -25,17 +25,17 @@ internal class ImmersiveController(initialImmersive: Boolean = false) {
     var isImmersive by mutableStateOf(initialImmersive)
         internal set
 
-    /** Changes on every interaction, which starts the wait before hiding again. */
+    /** Incremented on every user interaction to restart the idle timer. */
     internal var interactionEpoch by mutableIntStateOf(0)
         private set
 
-    /** Shows the controls and starts waiting again. */
+    /** Reveals the controls and restarts the idle timer. */
     fun wake() {
         isImmersive = false
         interactionEpoch++
     }
 
-    /** Starts waiting again, so the controls do not hide while they are being used. */
+    /** Restarts the idle timer so controls stay visible while in use. */
     fun bumpActivity() {
         interactionEpoch++
     }
@@ -57,10 +57,10 @@ internal fun rememberImmersiveController(allowed: Boolean, canHide: Boolean): Im
  * Hides the controls after [timeoutMs] without interaction while [canHide], and shows them as soon
  * as full screen is not [allowed].
  *
- * @param allowed whether the lyrics can have the screen at all: they are synced and showing, and
- *   the sheet is at rest
- * @param canHide whether the controls go by themselves, which is only while the song plays and the
- *   lyrics follow it. Hidden by hand, they stay hidden either way.
+ * @param allowed whether fullscreen mode is permitted (synced lyrics are visible and the sheet is
+ *   settled)
+ * @param canHide whether controls auto-hide when idle (only while playing and auto-following;
+ *   manually hidden controls stay hidden)
  */
 @Composable
 internal fun HideWhenIdle(

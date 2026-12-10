@@ -17,8 +17,8 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * The backdrop without a shader, for Android 8 to 12 and for previews: four radial gradients,
- * larger than the screen and fading to nothing, so none of them shows an edge.
+ * Fallback backdrop for Android 8–12 and previews that draws four oversized radial gradients fading
+ * to transparent so no hard edges appear.
  */
 @Composable
 internal fun RadialOrbsBackdrop(

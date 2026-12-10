@@ -52,13 +52,13 @@ class MenuAction(
 )
 
 /**
- * A menu in Material's expressive style: a floating group whose items take on its rounded corners.
- * Each group is a unit, so a menu with two kinds of items (for example, choices followed by an
- * action) is built as two groups separated by a gap.
+ * Material Expressive floating menu whose grouped items share rounded outer corners. Build menus
+ * with distinct item categories (such as choices followed by an action) as separate
+ * [PopupMenuGroup]s.
  *
- * When shown over a screen the shell records (see [LocalBackdropSource]), the menu has a frosted
- * background and, on devices that can draw one, a blur halo lifting it off the screen. Anywhere
- * else it falls back to Material's standard menu, shadow included.
+ * When shown over a screen recorded in [LocalBackdropSource], renders with a frosted background
+ * and, on supported devices, a blur halo; otherwise falls back to Material's standard menu and
+ * shadow.
  */
 @Composable
 fun PopupMenu(
@@ -81,8 +81,8 @@ fun PopupMenu(
 }
 
 /**
- * One group of a [PopupMenu]: the group at [index] out of [count], which determines its corner
- * shape.
+ * Single visual group inside a [PopupMenu]. [index] and [count] determine its outer and inner
+ * corner radii.
  */
 @Composable
 fun PopupMenuGroup(index: Int = 0, count: Int = 1, content: @Composable ColumnScope.() -> Unit) {
@@ -96,13 +96,11 @@ fun PopupMenuGroup(index: Int = 0, count: Int = 1, content: @Composable ColumnSc
         )
         return
     }
-    // The frost is applied on a wrapper rather than through the group's modifier, because
-    // DropdownMenuGroup applies its modifier inside its own container.
+    // Apply frost on a wrapper because DropdownMenuGroup applies its modifier inside its container.
     val shape = shapes.shape
     Box(
-        // The menu's halo is what lifts the group. Where the halo is unavailable (Android 12),
-        // fall back to Material's shadow. It is drawn here, outside the frost, because the frost
-        // clips to the shape and would cut off a shadow drawn by the group itself.
+        // Fall back to Material's shadow when halos are unavailable (Android 12), drawn outside
+        // the frost so the frost clip does not crop the shadow.
         Modifier.shadow(
                 elevation =
                     if (BlurDefaults.isHaloAvailable) 0.dp else MenuDefaults.ShadowElevation,
@@ -115,8 +113,7 @@ fun PopupMenuGroup(index: Int = 0, count: Int = 1, content: @Composable ColumnSc
             )
     ) {
         DropdownMenuGroup(
-            // Same shape whether hovered or not, so the group always matches the frost clipped
-            // around it.
+            // Keep one shape across hover states so the group always matches the clipped frost.
             shapes = MenuGroupShapes(shape = shape, inactiveShape = shape),
             containerColor = Color.Transparent,
             shadowElevation = 0.dp,
@@ -159,14 +156,11 @@ fun ActionMenu(
 }
 
 /**
- * Material's menu popup, lifted off the content beneath it by a blur halo instead of a shadow: the
- * content around the menu is blurred, most strongly at the menu's edge, fading back to sharp a
- * short distance out.
+ * Material menu popup lifted by a blur halo instead of a shadow.
  *
- * A popup's window is only as large as its content, so the halo needs padding inside the window to
- * draw into. Two adjustments keep that padding invisible:
- * - the menu is positioned where Material would place it, as if the padding were not there;
- * - a tap on the halo dismisses the menu, just like a tap anywhere outside it.
+ * Because a popup window only wraps its content, the halo reserves padding around the menu inside
+ * the window. [HaloMarginPositionProvider] offsets the popup so the menu lands in its standard
+ * position, and taps inside the halo margin dismiss the menu like outside taps.
  */
 @Composable
 private fun HaloMenuPopup(
@@ -184,9 +178,8 @@ private fun HaloMenuPopup(
         remember(menuPosition, marginPx) { HaloMarginPositionProvider(menuPosition, marginPx) }
     val dismiss by rememberUpdatedState(onDismissRequest)
 
-    // The halo runs its own animation instead of Material's open animation. Inside that one it
-    // would be scaled by the menu's spring, overshoot included, and clipped to the menu's bounds
-    // while the menu fades in. The motion scheme's effects specs never overshoot.
+    // Animate halo strength independently with non-overshooting effects specs so Material's spring
+    // open animation never scales or clips the halo.
     val haloStrength = remember { Animatable(0f) }
     val enterSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val exitSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
@@ -202,11 +195,11 @@ private fun HaloMenuPopup(
     DropdownMenuPopup(
         expanded = expanded,
         onDismissRequest = onDismissRequest,
-        // Material applies this modifier outside its scale and fade animation, which affects only
-        // the menu. That keeps the halo out of it.
+        // DropdownMenuPopup applies this modifier outside its scale and fade animation, keeping
+        // the halo independent of the menu transition.
         modifier =
             modifier
-                // A tap in the halo margin, outside the menu itself, dismisses the menu.
+                // Dismiss when tapping inside the transparent halo margin outside the menu bounds.
                 .pointerInput(marginPx) {
                     detectTapGestures { tap ->
                         val menu =
@@ -221,8 +214,7 @@ private fun HaloMenuPopup(
                 }
                 .blurHalo(
                     source = backdrop,
-                    // The halo follows the menu's outer corners, so all its groups read as a
-                    // single menu.
+                    // Follow the menu's outer corners so all groups read as one floating surface.
                     shape = MenuDefaults.groupShape(index = 0, count = 1).shape,
                     spread = spread,
                     strength = { haloStrength.value },
@@ -263,9 +255,8 @@ private class HaloMarginPositionProvider(
 }
 
 /**
- * Material's menu properties, unclipped: the menu itself is kept on screen by the position above,
- * and a window kept on screen as a whole would push the menu off its place to fit a halo that may
- * run past the screen's edge.
+ * Unclipped popup properties for halo menus. [HaloMarginPositionProvider] keeps the menu itself on
+ * screen; enabling window clipping would shift the menu off its anchor just to fit the halo margin.
  */
 private val HaloMenuProperties =
     PopupProperties(

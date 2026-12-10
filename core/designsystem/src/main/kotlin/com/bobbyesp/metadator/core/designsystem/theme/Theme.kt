@@ -56,13 +56,12 @@ fun ThemeMode.isDark(): Boolean =
 fun isDynamicColorSupported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
 /**
- * The app's theme: Material 3 Expressive with the expressive motion scheme, colored from the
- * wallpaper or from the user's seed color.
+ * Root Material 3 Expressive theme with the expressive motion scheme, colored from wallpaper
+ * dynamic colors or the user's seed color.
  *
- * A new color scheme recomposes everything under the theme, so schemes are built only when their
- * inputs change, off the main thread, and kept in a cache. Two exceptions run in composition: the
- * very first scheme, because the first frame needs it, and any scheme already in the cache, which
- * is used in the same frame instead of waiting for the next one.
+ * Because changing a color scheme recomposes the whole tree, schemes are built off the main thread
+ * only when inputs change and cached in an LRU cache. The initial scheme (needed for the first
+ * frame) and cached hits resolve synchronously during composition to avoid a one-frame delay.
  */
 @Composable
 fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable () -> Unit) {
@@ -100,14 +99,13 @@ fun MetadatorTheme(settings: UserSettings = UserSettings(), content: @Composable
 }
 
 /**
- * A theme for a single destination, seeded from [accent] (typically a color taken from a cover) and
- * harmonized with the app's primary color. Only the content inside recomposes; the app's theme is
- * unaffected. Until the accent's scheme is ready, the content keeps the app's scheme.
+ * Nested destination theme seeded from [accent] (typically extracted from artwork) and harmonized
+ * with the app's primary color. Only [content] recomposes; the outer app theme is untouched. Until
+ * the accent scheme is built, [content] uses the app's scheme.
  *
- * @param pending shown instead of [content] until the accent's scheme is first ready, for a screen
- *   heavy enough that composing it in the app's colors and again in the accent's costs a visible
- *   frame. Pass it once the accent is known (null while the screen loads it). Only the first time:
- *   a new accent later on recolors what is shown.
+ * @param pending Optional placeholder shown until the accent scheme is first ready, avoiding a
+ *   double-compose frame drop on heavy screens. Pass it once [accent] is known (`null` while
+ *   loading). Only gates the initial reveal; subsequent accent changes recolor [content] directly.
  */
 @Composable
 fun MetadatorAccentTheme(
@@ -130,7 +128,7 @@ fun MetadatorAccentTheme(
                 )
                 .scheme
         } else appScheme
-    // A plain flag, not state: it only changes in a composition that is already running.
+    // Plain flag rather than snapshot state because it only mutates during an active composition.
     val revealed = remember { BooleanArray(1) }
     val ready = accent == null || themeColors == null || scheme !== appScheme
     if (ready && pending != null) revealed[0] = true
@@ -190,10 +188,10 @@ private fun ColorSchemeSource.build(context: Context): ColorScheme =
     }
 
 /**
- * The system's dark scheme on a pure black background. The platform has no pure black variant, so
- * it is built here by turning black the same roles MaterialKolor turns black for a seeded scheme:
- * "pure black" must mean the same with wallpaper colors as with a seed color. Containers keep their
- * tones; otherwise nothing would stand out from the background.
+ * Adapts the system dark scheme to a pure black background. Because Android has no built-in pure
+ * black dynamic variant, this overrides the same surface roles MaterialKolor overrides for seeded
+ * schemes so "pure black" behaves consistently across both modes while keeping container tones
+ * distinguishable.
  */
 private fun ColorScheme.pureBlack(): ColorScheme =
     copy(
@@ -244,9 +242,8 @@ private fun rememberColorScheme(
             mutableStateOf(BuiltColorScheme(source, scheme))
         }
 
-    // A scheme already in the cache is shown in this frame, not one frame later through the
-    // effect. Built from the same cached instance, it equals what the effect then stores, so that
-    // store triggers no further recomposition.
+    // Return a cached scheme on this frame instead of waiting for LaunchedEffect. Wrapping the
+    // same cached instance makes the effect's subsequent assignment equal and avoids recomposing.
     val cached = if (built.source != source) cache[source] else null
 
     LaunchedEffect(cache, source) {
@@ -261,8 +258,8 @@ private fun rememberColorScheme(
 }
 
 /**
- * The most recently used color schemes, so switching back to a theme or an accent is instant. Only
- * touched on the main thread: schemes are built off it, but stored and read back on it.
+ * LRU cache of recently built color schemes so switching back to a theme or accent is instant.
+ * Schemes are built off the main thread, but this map is read and written only on the main thread.
  */
 internal class ColorSchemeCache :
     LinkedHashMap<ColorSchemeSource, ColorScheme>(CACHED_SCHEMES, 0.75f, true) {

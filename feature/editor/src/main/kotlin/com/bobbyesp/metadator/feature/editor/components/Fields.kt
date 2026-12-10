@@ -26,8 +26,8 @@ import com.bobbyesp.metadator.core.ui.component.RevertFieldButton
 import com.bobbyesp.metadator.core.ui.component.changedState
 
 /**
- * A position and its total, side by side: "Track 3 of 12". Two cells of a group: [first] and [last]
- * say whether theirs is the group's first row and its last one.
+ * Paired number-and-total input row (for example, track or disc "3 of 12"). [first] and [last]
+ * control rounded corners within the surrounding grouped field list.
  */
 @Composable
 fun PositionField(

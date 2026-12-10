@@ -25,7 +25,7 @@ enum class SizeRange(override val wire: String, private val upTo: Int) : WireVal
     }
 }
 
-/** How many songs a library has. Wide on purpose: an exact size can tell a person apart. */
+/** Approximate library size, kept wide so exact counts cannot identify a user. */
 enum class LibrarySize(override val wire: String, private val upTo: Int) : WireValue {
     Empty("0", 0),
     UpTo100("1_100", 100),

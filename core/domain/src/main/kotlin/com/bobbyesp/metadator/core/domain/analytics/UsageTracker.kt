@@ -22,7 +22,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Reports what belongs to no screen, for as long as the app runs, and follows the user's choice.
+ * Tracks app-wide usage events (settings and playback) while respecting the user's opt-in
+ * preference.
  */
 class UsageTracker(
     private val analytics: Analytics,
@@ -59,7 +60,10 @@ class UsageTracker(
             }
     }
 
-    /** Sums up each stretch of listening once it ends: a pause this long, or an empty queue. */
+    /**
+     * Summarizes each listening session once playback stays paused for [PAUSE_ENDS_LISTENING] or
+     * the queue empties.
+     */
     private suspend fun reportPlayback() {
         var played = Duration.ZERO
         var songs = 0

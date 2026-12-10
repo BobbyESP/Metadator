@@ -6,7 +6,10 @@ package com.bobbyesp.metadator.feature.player.lyrics.motion
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.lyrics.api.TimedLine
 
-/** One row of the synced lyrics: a sung line, or a pause long enough to show the dots. */
+/**
+ * One row in the synced lyrics timeline, representing either a sung line or an instrumental
+ * interlude.
+ */
 internal sealed interface LyricSlot {
     val key: String
     val startMs: Long
@@ -28,7 +31,9 @@ internal sealed interface LyricSlot {
     }
 }
 
-/** The rows of the lyrics pane: every line, with a pause before a long intro and long breaks. */
+/**
+ * Builds the timeline rows for the lyrics pane, inserting interludes for long intros and breaks.
+ */
 internal fun buildLyricsTimeline(lines: List<TimedLine>): List<LyricSlot> {
     if (lines.isEmpty()) return emptyList()
     return buildList(lines.size + 4) {
@@ -54,11 +59,10 @@ internal fun buildLyricsTimeline(lines: List<TimedLine>): List<LyricSlot> {
 }
 
 /**
- * The row being sung at [positionMs]: the last one that has started, or `-1` before the first.
+ * Returns the index of the active slot at [positionMs], or `-1` before the first slot starts.
  *
- * A line is taken [LINE_LEAD_IN_MS] early, so that it arrives on the beat rather than after it. Not
- * while the line before it is still being sung, though: a short line keeps at least
- * [MIN_LINE_HOLD_MS], and a line timed by word keeps its last word.
+ * Anticipates the next line by [LINE_LEAD_IN_MS] so its animation lands on the beat, unless the
+ * preceding line is still within [MIN_LINE_HOLD_MS] or has an unfinished timed word.
  */
 internal fun List<LyricSlot>.activeSlotIndexAt(positionMs: Long): Int {
     var low = 0

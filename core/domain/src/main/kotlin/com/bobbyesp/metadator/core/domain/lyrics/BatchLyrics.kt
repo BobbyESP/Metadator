@@ -23,19 +23,21 @@ enum class ExistingLyrics {
     None,
     Plain,
 
-    /** Time-tagged: LRC or TTML, the kind a player follows line by line. */
+    /** Time-tagged lyrics (LRC or TTML) that a player can follow line by line. */
     Synced,
 }
 
 /** Which songs of a selection a search asks about. */
 enum class LyricsScope {
-    /** Songs with no lyrics: the ones that have some are left as they are. */
+    /** Only songs without lyrics; songs that already have lyrics are skipped. */
     WithoutLyrics,
 
     /** Songs with no lyrics or plain ones, to find synced lyrics for the latter. */
     WithoutSynced,
 
-    /** Every song: a recheck. Lyrics found that match the current ones are not written again. */
+    /**
+     * Rechecks every song, skipping writes when the fetched lyrics match what is already embedded.
+     */
     All,
 }
 
@@ -44,14 +46,14 @@ data class LyricsTarget(
     val item: BatchItem,
     val title: String,
     val artist: String?,
-    /** Null when the song has no title or no artist: there is nothing to look up. */
+    /** Null when the song lacks a title or artist and cannot be looked up. */
     val query: LyricsQuery?,
     val existing: ExistingLyrics,
     val album: String? = null,
     val artwork: ContentRef? = null,
     /**
-     * [lyricsDigest] of the lyrics the file has, to tell lyrics found that are the same: a number,
-     * so that thousands of songs do not keep their lyrics in memory.
+     * 64-bit [lyricsDigest] of the file's existing lyrics, used to detect unchanged results without
+     * keeping full lyrics text in memory for thousands of songs.
      */
     val existingDigest: Long? = null,
 ) {
@@ -60,8 +62,8 @@ data class LyricsTarget(
 }
 
 /**
- * What a search for one song ended in. Lyrics found are not part of it: they go to [LyricsDrafts]
- * as they arrive, so a long search holds a word per song in memory, not every song's lyrics.
+ * Outcome of looking up lyrics for one song. Fetched lyrics text is written to [LyricsDrafts]
+ * immediately instead of stored here so large searches keep minimal data in memory.
  */
 sealed interface LyricsOutcome {
     /** Lyrics to write. */
@@ -78,8 +80,8 @@ sealed interface LyricsOutcome {
     data object Instrumental : LyricsOutcome
 
     /**
-     * Only plain lyrics were found, and the song has synced ones: writing them would lose the
-     * timing, so they are kept.
+     * Only plain lyrics were found for a song that already has synced lyrics, so the synced lyrics
+     * were kept to avoid losing timing.
      */
     data object KeptSynced : LyricsOutcome
 
@@ -90,13 +92,13 @@ sealed interface LyricsOutcome {
 
     data class Failed(val message: String) : LyricsOutcome
 
-    /** Not looked up: the song has lyrics that the chosen [LyricsScope] keeps. */
+    /** Skipped because the song already has lyrics kept by the chosen [LyricsScope]. */
     data object HasLyrics : LyricsOutcome
 
-    /** Not looked up: the song lacks a title or an artist. */
+    /** Skipped because the song lacks a title or artist. */
     data object MissingInfo : LyricsOutcome
 
-    /** Not looked up: the search was stopped before its turn. */
+    /** Skipped because the search was stopped before reaching this song. */
     data object NotSearched : LyricsOutcome
 
     /** Whether the provider was asked, or was about to be, for this song. */
@@ -170,13 +172,12 @@ sealed interface LyricsSearchEvent {
 }
 
 /**
- * The state of a search over a list of songs, folded from [LyricsSearchEvent]s.
- *
- * Its counts are worked out once per state, when first asked: a screen reads them on every frame,
- * and a selection can hold thousands of songs.
+ * State of a batch lyrics search folded from [LyricsSearchEvent]s. Summary counts are computed
+ * lazily once per state because the UI reads them every frame across potentially thousands of
+ * songs.
  */
 data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
-    /** Songs the provider is asked about, or was: the ones the search is measured by. */
+    /** Number of songs eligible for lookup, used as the progress denominator. */
     val toSearch: Int by lazy { entries.count { it.outcome?.wasSearched != false } }
 
     val searched: Int by lazy { entries.count { it.outcome?.wasSearched == true } }
@@ -215,8 +216,8 @@ data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
         )
 
     /**
-     * Back to waiting for the songs that were being looked up: after the process was stopped, they
-     * are asked about again.
+     * Resets in-flight entries back to waiting so songs interrupted by process death are looked up
+     * again.
      */
     fun resumable(): LyricsSearchProgress =
         copy(
@@ -228,9 +229,9 @@ data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
         )
 
     /**
-     * This plan with what a search recorded in [drafts] applied, as it stood when the process was
-     * stopped, and the songs ticked for saving: every song with lyrics found, then each choice the
-     * user made, in order. A draft about a song no longer in the plan is left out.
+     * Replays recorded [drafts] onto this plan to restore search state and selected indices after
+     * process death, starting from all found songs and applying user choices in order. Drafts for
+     * songs no longer in the plan are ignored.
      */
     fun replay(drafts: List<LyricsDraft>): Pair<LyricsSearchProgress, Set<Int>> {
         val byUri = HashMap<String, Int>(entries.size * 2)
@@ -242,7 +243,7 @@ data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
                 is LyricsDraft.Answer -> {
                     val index = byUri[draft.uri] ?: return@forEach
                     val outcome = LyricsOutcome.fromCode(draft.outcome) ?: return@forEach
-                    // Lyrics found without their text on disk cannot be written: asked again.
+                    // Re-search songs whose journal entry lacks stored lyrics text on disk.
                     if (outcome is LyricsOutcome.Found && !draft.hasLyrics) return@forEach
                     updated[index] = updated[index].copy(status = LyricsStatus.Done(outcome))
                 }
@@ -295,11 +296,10 @@ data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
 }
 
 /**
- * Looks up the lyrics of many songs, a few at a time: the provider is a free public service, so a
- * long list is asked for gently. Nothing is written; cancelling the collection stops the search and
- * leaves every file as it was.
+ * Looks up lyrics for many songs with bounded concurrency to be polite to the free public provider.
+ * Never writes files; cancelling collection stops the search cleanly.
  *
- * @param concurrency how many songs are asked about at once
+ * @param concurrency maximum number of concurrent lookups
  */
 class FindBatchLyricsUseCase(
     private val find: FindLyricsUseCase,
@@ -341,7 +341,10 @@ class FindBatchLyricsUseCase(
 
     private class Answer(val outcome: LyricsOutcome, val lyrics: String? = null)
 
-    /** What the answer means for this song: lyrics to write, or a reason to keep its own. */
+    /**
+     * Classifies a lookup answer against [target] to decide whether to write or keep existing
+     * lyrics.
+     */
     private fun Answer.judged(target: LyricsTarget, replaceSynced: Boolean): Answer {
         val text = lyrics ?: return this
         if (target.existingDigest != null && target.existingDigest == lyricsDigest(text)) {
@@ -386,9 +389,8 @@ class FindBatchLyricsUseCase(
 }
 
 /**
- * A number standing for [text] as a player would show it: line endings, spaces at the ends of lines
- * and blank lines around the text do not count. Two lyrics with the same digest are the same
- * lyrics; 64 bits make a false match out of reach for a library.
+ * Computes a 64-bit FNV-1a digest of normalized lyrics text, ignoring line-ending differences,
+ * trailing whitespace, and surrounding blank lines.
  */
 fun lyricsDigest(text: String): Long {
     val lines = text.replace("\r\n", "\n").replace('\r', '\n').lines().map { it.trim() }

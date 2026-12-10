@@ -20,27 +20,27 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.offset
 
 /*
- * What Metadator blurs besides surfaces: the screen behind something that opens over it, and what
- * comes and goes as one surface turns into another. Like every modifier in this package they follow
- * LocalBlurLevel on their own, and read what animates while drawing.
+ * Non-surface blur modifiers for dimming screens behind overlays and dissolving content during
+ * surface transitions. Every modifier follows LocalBlurLevel automatically and reads animated
+ * values during the draw phase.
  */
 
 /**
- * What is recorded of the screen for whatever floats over all of it to blur: the menus, and the
- * shell's own player bar. The shell records it and provides it; a screen never does.
+ * Screen-wide blur source recorded by the app shell for elements floating above the entire screen,
+ * such as popup menus and the player bar. Individual screens should never provide this.
  *
- * `null` where nothing is recorded (a preview, the player, an overlay in a window of its own):
- * there a menu keeps Material's container and shadow. Never frost with it something drawn inside
- * the screen itself, which is inside what it records: that takes a source of the screen's own.
+ * Null when nothing is recorded (previews, the player, or separate windows), causing menus to fall
+ * back to Material's container and shadow. Never use this to frost elements drawn inside the screen
+ * itself because it would create a self-blur cycle; use a screen-local [BlurSource] instead.
  */
 val LocalBackdropSource = staticCompositionLocalOf<BlurSource?> { null }
 
 /**
- * Takes this out of focus as something opens over it: blurred, as [outOfFocus] does, and dimmed
- * with [scrim] in step with [fraction], from 0 (as it is) to 1. Where it cannot blur (below
- * [BlurLevel.Full]) it is only dimmed, and more.
+ * Blurs and dims this content with [scrim] in step with [fraction], from 0 (untouched) to 1, as an
+ * overlay opens over it. Below [BlurLevel.Full] it omits the blur and uses a stronger scrim.
  *
- * @param fraction read while drawing, so a gesture can drive it without recomposing anything
+ * @param fraction Overlay progress read during the draw phase so gestures drive it without
+ *   recomposing.
  */
 @Composable
 fun Modifier.outOfFocus(fraction: () -> Float, scrim: Color): Modifier {
@@ -56,15 +56,16 @@ fun Modifier.outOfFocus(fraction: () -> Float, scrim: Color): Modifier {
 }
 
 /**
- * Brings this in, or takes it away, through focus: as faint and as blurred as it is absent, by
- * [presence] from 0 (gone) to 1 (as it is). On the way in it sharpens as it shows. For what one
- * surface has and the surface it turns into has not, which a plain fade would lay, half
- * see-through, over what is still there. Where it cannot blur it only fades.
+ * Fades and blurs this content in step with [presence], from 0 (hidden and blurred) to 1 (opaque
+ * and sharp). Useful for elements unique to one side of a surface transition where a plain fade
+ * would look translucent over the remaining content. Falls back to a plain fade when blur is
+ * unavailable.
  *
- * `Modifier.blur` and not Haze, so it can run during a shared element transition. What travels in
- * that transition is drawn in its overlay, outside this, and stays sharp.
+ * Uses `Modifier.blur` instead of Haze so it can run during shared-element transitions while shared
+ * elements stay sharp in the transition overlay.
  *
- * @param presence read while drawing, so a gesture can drive it without recomposing anything
+ * @param presence Visibility progress read during the draw phase so gestures drive it without
+ *   recomposing.
  */
 @Composable
 fun Modifier.dissolved(presence: () -> Float): Modifier {
@@ -73,14 +74,13 @@ fun Modifier.dissolved(presence: () -> Float): Modifier {
 }
 
 /**
- * Takes this out of focus by [amount], from 0 (sharp) to 1, and nothing else: it stays as solid as
- * it was. For what something else is taking the place of, and must not be seen through meanwhile.
- * Below [BlurLevel.Full] it does nothing.
+ * Blurs this content by [amount], from 0 (sharp) to 1, while keeping it fully opaque. Intended for
+ * content being replaced that must not become see-through during the transition. No-op below
+ * [BlurLevel.Full].
  *
- * @param amount read while drawing, so an animation can drive it without recomposing anything
- * @param bounded whether the blur stops at the edges of this, which is right for what fills its
- *   rectangle (a picture); left unbounded it is right for what does not (a pill, a line of text),
- *   which a blur cut to a rectangle would show the corners of
+ * @param amount Blur intensity read during the draw phase so animations do not recompose.
+ * @param bounded Whether the blur clips to the element's bounds (`true` for rectangular content
+ *   such as images; `false` for non-rectangular shapes like pills or text so corners do not clip).
  */
 @Composable
 fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier {
@@ -97,12 +97,11 @@ fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier 
 }
 
 /**
- * Gives [effect] bounds that reach [room] past this on every side, and changes nothing else about
- * how this is measured or where it draws. A blur or a fade is made in a layer the size of what it
- * is on, which cuts off whatever draws past that, such as a glow.
+ * Expands the layer bounds available to [effect] by [room] on every side without changing this
+ * element's layout size or position. Prevents blurs, fades, or glows from clipping at the element's
+ * own layer bounds.
  *
- * @param room read while measuring, so that the larger layer can be asked for only while there is
- *   something to hold
+ * @param room Extra padding read during layout so the larger layer is only requested when needed.
  */
 @Composable
 fun Modifier.withRoom(room: () -> Dp, effect: @Composable Modifier.() -> Modifier): Modifier =

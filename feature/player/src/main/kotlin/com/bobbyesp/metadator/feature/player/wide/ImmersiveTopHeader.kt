@@ -26,13 +26,13 @@ import com.bobbyesp.metadator.feature.player.components.ExitFullscreenButton
 import com.bobbyesp.metadator.feature.player.components.slidingPresence
 
 /**
- * The song above centered full-screen lyrics, in
- * [com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo.Top]. It has no cover of its own: the song
- * column's travels into the room kept for it here, and the name arrives once it has landed. Tapping
- * it leaves full screen.
+ * Header shown above centered full-screen lyrics in
+ * [com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo.Top]. Leaves a spacer for the cover from
+ * [SongColumn] to travel into, then fades in the track name once the cover lands. Tapping exits
+ * full screen.
  *
- * @param presence how far into full screen the player is, read while drawing
- * @param namePresence how much of the name is there, read while drawing
+ * @param presence fullscreen transition progress, read during the draw phase
+ * @param namePresence track-name visibility, read during the draw phase
  */
 @Composable
 internal fun ImmersiveTopHeader(

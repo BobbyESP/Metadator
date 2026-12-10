@@ -49,7 +49,7 @@ import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.tags.api.FieldKind
 import com.bobbyesp.metadator.tags.api.TagField
 
-/** The fields, grouped as the editor groups them, and the tags the user added. */
+/** Emits the grouped tag fields matching the single-track editor, followed by custom keys. */
 internal fun LazyListScope.fieldGroups(
     state: BatchState,
     onIntent: (BatchIntent) -> Unit,
@@ -122,8 +122,8 @@ internal fun LazyListScope.fieldGroups(
 }
 
 /**
- * One field of every song. Untouched, it shows the value the songs share, or how many they have
- * between them; the menu at its end lists the most common ones to pick from, and clears it.
+ * Renders one tag field across the selection, showing either the shared value or a count of
+ * differing values until edited, with a menu to pick common values or clear the field.
  */
 @Composable
 private fun BatchFieldRow(
@@ -176,7 +176,8 @@ private fun BatchFieldRow(
             trailingIcon = menu,
         )
     } else {
-        // A text field shows its placeholder only once focused, so the label carries it at rest.
+        // Text fields only show placeholders when focused, so include the status in the resting
+        // label.
         TagTextField(
             label = if (placeholder != null && values.isEmpty()) "$label · $placeholder" else label,
             value = values.joinToString(separator),
@@ -184,8 +185,8 @@ private fun BatchFieldRow(
                 onIntent(
                     when {
                         text.isNotEmpty() -> BatchIntent.SetField(key, listOf(text))
-                        // Emptying a shared value clears it; emptying a field that only showed
-                        // how the songs differ goes back to keeping each one's own.
+                        // Clearing a shared value removes it from all songs, whereas clearing a
+                        // mixed field restores per-song values.
                         common is CommonValue.Same -> BatchIntent.SetField(key, emptyList())
                         else -> BatchIntent.ResetField(key)
                     }
@@ -283,7 +284,10 @@ private fun ValuesMenu(
     }
 }
 
-/** Asks for the name of a tag the offered fields don't cover, such as MOOD or RELEASETYPE. */
+/**
+ * Prompts the user for a custom tag key not listed among standard fields, such as MOOD or
+ * RELEASETYPE.
+ */
 @Composable
 internal fun AddTagDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }

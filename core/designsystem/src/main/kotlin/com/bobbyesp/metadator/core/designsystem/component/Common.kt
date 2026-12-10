@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 
-/** A section title over a group: small, upper case, quiet. */
+/** Quiet, uppercase section title displayed above a grouped list. */
 @Composable
 fun SectionHeader(
     title: String,
@@ -62,7 +62,7 @@ fun SectionHeader(
     }
 }
 
-/** A screen still loading: Material's expressive indicator, centered. */
+/** Centered Material Expressive loading indicator filling the available space. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LoadingScreen(modifier: Modifier = Modifier) {
@@ -72,9 +72,9 @@ fun LoadingScreen(modifier: Modifier = Modifier) {
 }
 
 /**
- * Keeps this clear of what is at the sides of the window, for example the camera's cutout with the
- * phone held sideways, a navigation bar on its side... For content that takes only the top of a
- * scaffold's [padding] to scroll under its bars, and would drop the sides along with the bottom.
+ * Applies only the horizontal insets of a scaffold's [padding] (such as display cutouts or a side
+ * navigation bar), letting scrollable content omit bottom padding so it can scroll under the bottom
+ * bar.
  */
 @Composable
 fun Modifier.sidesOf(padding: PaddingValues): Modifier {

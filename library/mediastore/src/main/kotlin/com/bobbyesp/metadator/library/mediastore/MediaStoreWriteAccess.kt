@@ -94,5 +94,5 @@ class MediaStoreWriteAccess(
         }
 }
 
-/** MediaStore refuses a write request for more. */
+/** MediaStore rejects write requests with more than this many URIs. */
 private const val MaxUrisPerRequest = 2000

@@ -120,17 +120,15 @@ object TonalFieldDefaults {
 }
 
 /**
- * The app's text field: a rounded block of tone with the label inside it, without the outline or
- * the bottom indicator line of Material's filled field. When many fields are stacked, as in the
- * editor, outlines turn the screen into a grid of boxes; tone keeps the fields apart more quietly.
+ * Rounded tonal text field with an internal label and no outline or bottom indicator line, keeping
+ * stacked fields (such as in the editor) visually calm instead of forming a grid of boxes.
  *
- * A focused field is one tone higher, and its label takes the primary color.
+ * A focused field steps one tone higher and shifts its label to the primary color.
  *
- * @param emphasized tints the field with the primary color to set it apart from its neighbors. In
- *   the editor, for example, it marks the values that will be written on save.
- * @param colors the container colors. See [TonalFieldDefaults] for variants on dialogs and sheets.
- * @param shape the field's shape. Pass a different one when the field is part of a group (see
- *   `GroupShapes`).
+ * @param emphasized Tints the field toward the primary color to highlight it among neighbors (for
+ *   example, marking modified fields in the editor).
+ * @param colors Container colors; see [TonalFieldDefaults] for dialog and sheet variants.
+ * @param shape Field shape; pass a grouped shape from `GroupShapes` when part of a list group.
  */
 @Composable
 fun TonalTextField(
@@ -152,13 +150,11 @@ fun TonalTextField(
     shape: Shape = TonalFieldDefaults.shape,
     interactionSource: MutableInteractionSource? = null,
 ) {
-    // Material gives a field in error a single container color, focused or not. Tracking focus here
-    // keeps the one-tone-higher focus cue on fields in error too, since they have no indicator
-    // line.
+    // Track focus manually because Material uses one errorContainerColor regardless of focus, and
+    // tonal fields have no indicator line to show focus.
     val interactions = interactionSource ?: remember { MutableInteractionSource() }
     val focused by interactions.collectIsFocusedAsState()
 
-    // Built only when its inputs change, not on every keystroke.
     val primary = MaterialTheme.colorScheme.primary
     val defaults = TextFieldDefaults.colors()
     val fieldColors =

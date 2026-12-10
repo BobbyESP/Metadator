@@ -33,13 +33,13 @@ import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
 /**
- * The player, full screen, where the window is wider than it is tall: the song on one side, and on
- * the other its lyrics or what plays next.
+ * Full-screen player for landscape and tablet windows, pairing the track column with either lyrics
+ * or the queue.
  *
- * While synced lyrics play, the controls and the system bars go after a while without a touch, or
- * by hand, and the lyrics take the screen. [immersiveLyricsInfo] says what stays of the song: the
- * cover and the name beside the lyrics ([ImmersiveLyricsInfo.Side]), in a header above them
- * ([ImmersiveLyricsInfo.Top]), or nothing ([ImmersiveLyricsInfo.Hidden]).
+ * While synced lyrics play, controls and system bars auto-hide after inactivity (or manually) so
+ * lyrics take over. [immersiveLyricsInfo] controls whether track info stays beside the lyrics
+ * ([ImmersiveLyricsInfo.Side]), moves to a top header ([ImmersiveLyricsInfo.Top]), or hides
+ * completely ([ImmersiveLyricsInfo.Hidden]).
  *
  * @param compact whether the controls do not fit under the cover and float over the lyrics instead
  * @param settled whether the sheet is at rest, open. Only then is anything frosted or can the
@@ -96,7 +96,8 @@ internal fun NowPlayingWideContent(
         Box(
             Modifier.fillMaxSize()
                 .wakeOnPointerActivity(controller = state.immersive, enabled = settled)
-                // Away from the line being sung, a tap is for the lyrics and their way back to it.
+                // While the user has scrolled away from the active line, let taps interact with
+                // the lyrics.
                 .wakeOnTapWhenImmersive(
                     controller = state.immersive,
                     enabled = settled && state.lyricsFollowing,

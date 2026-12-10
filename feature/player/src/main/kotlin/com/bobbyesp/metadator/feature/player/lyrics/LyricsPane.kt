@@ -44,8 +44,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * The lyrics of the song that is playing, as its file has them: following the song where they are
- * timed, as text to read where they are not.
+ * Displays the playing track's lyrics, syncing with playback when timed or scrolling as plain text
+ * otherwise.
  *
  * @param lyrics null while they are being read
  * @param bottomClearance the room whatever floats over the bottom of the pane takes
@@ -147,7 +147,7 @@ internal fun LyricsPane(
     }
 }
 
-/** Only once reading takes a while: shown at once, it would flash between every two songs. */
+/** Delays showing the loading indicator so quick track transitions do not flash it. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LateLoadingIndicator() {
@@ -159,7 +159,7 @@ private fun LateLoadingIndicator() {
     if (late) LoadingIndicator()
 }
 
-/** Scrolls, because a card with a button is taller than a phone on its side. */
+/** Wraps notice cards in a scrollable container for short landscape windows. */
 @Composable
 private fun Notice(bottomClearance: Dp, content: @Composable () -> Unit) {
     Box(

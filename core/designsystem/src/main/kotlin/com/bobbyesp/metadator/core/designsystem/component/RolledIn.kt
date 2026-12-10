@@ -24,20 +24,19 @@ import com.bobbyesp.metadator.core.designsystem.blur.dissolved
 import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 
 /**
- * Timing for one element replacing another by passing through focus. The outgoing element starts
- * slowly and accelerates as it leaves; the incoming one starts fast and decelerates to a stop, and
- * begins only once the outgoing one is underway.
+ * Animation timings for elements replacing each other through focus. The outgoing element starts
+ * slowly and accelerates as it leaves, while the incoming element starts once the exit is underway
+ * and decelerates to a stop.
  *
- * These are tweens, while the rest of the app animates with the theme's springs: a spring cannot
- * start slowly and end at its fastest, which is exactly how an element leaves. The curves are
- * Material's emphasized accelerate and emphasized decelerate.
+ * Uses Material's emphasized accelerate and decelerate tweens instead of the theme's springs
+ * because a spring cannot start slowly and end at peak velocity.
  */
 object ThroughFocus {
-    /** Timing for the outgoing element: slow start, fastest at the end. */
+    /** Timing for an outgoing element, accelerating from rest to peak velocity. */
     fun <T> leaving(delayMillis: Int = 0): FiniteAnimationSpec<T> =
         tween(LEAVE_MS, delayMillis = delayMillis, easing = EmphasizedAccelerate)
 
-    /** Timing for the incoming element: fast start, slowing to a stop, after the outgoing one. */
+    /** Timing for an incoming element, delayed behind the outgoing one and decelerating to rest. */
     fun <T> arriving(delayMillis: Int = 0): FiniteAnimationSpec<T> =
         tween(ARRIVE_MS, delayMillis = ARRIVE_AFTER_MS + delayMillis, easing = EmphasizedDecelerate)
 
@@ -63,19 +62,17 @@ object ThroughFocus {
 }
 
 /**
- * Content that rolls into place like the digits of a counter: it slides up from below its slot,
- * blurred by the motion, and comes into focus as it stops. It leaves the same way, rolling out over
- * the top, and a new value rolls the previous one out.
+ * Rolls content vertically into place like counter digits, sliding up from below while sharpening
+ * into focus and rolling out over the top when replaced.
  *
- * Nothing is clipped along the way: by the time the content passes over its neighbors, it is
- * blurred and faint enough not to get in their way.
+ * Leaves transitions unclipped because outgoing content blurs and fades before overlapping its
+ * neighbors.
  *
- * @param target the value to show, or `null` to show nothing.
- * @param modifier the modifier to apply to this layout.
- * @param delayMillis extra delay before this one moves, to stagger several placed in a row.
- * @param room how far [content] draws beyond its bounds, so effects such as a glow are not cut off
- *   while it rolls.
- * @param content the content to show for a given value.
+ * @param target Value to display, or `null` to display nothing.
+ * @param modifier Modifier applied to the outer container.
+ * @param delayMillis Extra stagger delay before this transition starts.
+ * @param room Extra margin beyond bounds so effects like glows are not clipped while rolling.
+ * @param content Composable content for a non-null [target].
  */
 @Composable
 fun <T : Any> RolledIn(
@@ -85,13 +82,13 @@ fun <T : Any> RolledIn(
     room: Dp = 0.dp,
     content: @Composable (T) -> Unit,
 ) {
-    // The caller's modifier goes on a wrapper, not on AnimatedContent. A fixed width there would
-    // make content leaving for `null` slide sideways as well as up.
+    // Apply the caller's modifier on a wrapper rather than AnimatedContent so a fixed width does
+    // not cause content exiting to null to slide sideways as well as up.
     Box(modifier, contentAlignment = Alignment.CenterStart) {
         AnimatedContent(
             targetState = target,
             transitionSpec = {
-                // No fade here since the focus effect below already fades the content in and out.
+                // Omit fade here because dissolved() already fades the content in and out.
                 slideInVertically(ThroughFocus.arriving(delayMillis)) { it } togetherWith
                     slideOutVertically(ThroughFocus.leaving(delayMillis)) { -it } using
                     SizeTransform(clip = false)
@@ -99,10 +96,9 @@ fun <T : Any> RolledIn(
             contentAlignment = Alignment.CenterStart,
             label = "RolledIn",
         ) { shown ->
-            // `shown` never changes within one slot, so this branch is stable. An empty slot
-            // skips the focus animation entirely.
+            // Each slot keeps a constant `shown` value, so skipping the animation for null is safe.
             if (shown != null) {
-                // Same timing as the slide, so the content sharpens exactly as it settles.
+                // Match the slide timing so content sharpens exactly as it settles.
                 val focus =
                     transition.animateFloat(
                         transitionSpec = {
@@ -114,7 +110,7 @@ fun <T : Any> RolledIn(
                     ) {
                         if (it == EnterExitState.Visible) 1f else 0f
                     }
-                // Read only inside the effect, so focus changes skip recomposition.
+                // Read inside the draw-phase effect so focus animation skips recomposition.
                 val presence = remember(focus) { { focus.value } }
                 Box(Modifier.withRoom({ room }) { dissolved(presence) }) { content(shown) }
             }

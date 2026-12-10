@@ -20,9 +20,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
 /**
- * Reads the files of a selection to know what to look up for each, and whether it already has
- * lyrics and of which kind. What a query holds is what the editor's "Find lyrics" sends: the file's
- * own title, first artist and album, and its duration.
+ * Reads tags from selected files to build lookup queries (matching the editor's "Find lyrics"
+ * fields of title, first artist, album, and duration) and classify any existing embedded lyrics.
  */
 class LoadLyricsTargetsUseCase(
     private val fileInfo: AudioFileInfo,
@@ -30,8 +29,8 @@ class LoadLyricsTargetsUseCase(
     private val library: AudioLibrary,
 ) {
     /**
-     * In the order of [refs]. A file that cannot be read is left out: there is nothing to edit.
-     * [onRead] is told how many files have been read so far, for a selection that takes a while.
+     * Loads targets in the order of [refs], omitting unreadable files and reporting completed file
+     * counts to [onRead].
      */
     suspend operator fun invoke(
         refs: List<ContentRef>,

@@ -22,9 +22,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /**
- * [BatchTools] as text for the saved state, so the tools set up outlive the process. Written by
- * hand rather than generated: the domain's types stay plain Kotlin, free of serialization, and a
- * tool this version cannot read is dropped instead of failing the rest.
+ * Serializes [BatchTools] to JSON for [androidx.lifecycle.SavedStateHandle] across process death.
+ * Hand-written so domain types stay free of serialization annotations and any unreadable tool entry
+ * is dropped individually without failing the rest.
  */
 internal object BatchToolsCodec {
     fun encode(tools: BatchTools): String = buildJsonObject {
@@ -144,7 +144,7 @@ internal object BatchToolsCodec {
 
     private fun JsonObject.child(name: String): JsonObject? = this[name] as? JsonObject
 
-    /** What [block] reads, or null when it is missing or of a shape this version does not know. */
+    /** Runs [block] and returns null if a field is missing or has an incompatible JSON shape. */
     private fun <T> JsonObject.read(block: (JsonObject) -> T): T? = runCatching {
         block(this)
     }

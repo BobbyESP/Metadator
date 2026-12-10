@@ -73,7 +73,8 @@ internal fun InterludeDots(
                 val haloRadiusPx = radiusPx * HALO_RADIUS_MULTIPLIER
                 val haloPeak = if (palette.dark) DARK_HALO_ALPHA else LIGHT_HALO_ALPHA
                 val haloBlend = if (palette.dark) BlendMode.Screen else BlendMode.SrcOver
-                // Built once around the origin and moved to each dot, so breathing makes no brush.
+                // Build the halo brush once at the origin and translate per dot so breathing
+                // allocates nothing.
                 val haloBrush =
                     Brush.radialGradient(
                         0f to palette.outerGlow.copy(alpha = haloPeak),

@@ -30,11 +30,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 
 /**
- * Something a list is narrowed down by, or one option of a few: Material's filter chip in its
- * expressive form, which changes shape as it is pressed and once chosen, and ticks under the
- * finger.
+ * Material Expressive filter chip for narrowing a list or toggling a small set of options. Morphs
+ * shape on press and selection and triggers segment-tick haptics.
  *
- * Chosen, it shows a check where its [icon] was: the color alone would not say it to everyone.
+ * Replaces [icon] with a check mark when selected so state does not rely on color alone.
  */
 @Composable
 fun ToggleChip(
@@ -69,10 +68,10 @@ fun ToggleChip(
 }
 
 /**
- * A chip that does something rather than being chosen: it never looks selected, so it is not
- * mistaken for a filter that is on.
+ * Assist chip for triggering an action without a selected state so it is never mistaken for an
+ * active filter.
  *
- * @param opensMenu whether it opens a menu, which an arrow at its end then says
+ * @param opensMenu Adds a trailing dropdown arrow indicating that tapping opens a menu.
  */
 @Composable
 fun ActionChip(
@@ -107,9 +106,8 @@ fun ActionChip(
 }
 
 /**
- * A chip that only says something: what a thing is or belongs to, with an icon for the kind of
- * thing. It is not pressed, so it has neither the outline of the chips that are nor their states: a
- * tonal pill, as Material's expressive badges and labels are.
+ * Non-interactive tonal pill displaying a category or fact alongside an icon, styled without
+ * outlines or interactive states.
  */
 @Composable
 fun LabelChip(label: String, icon: ImageVector, modifier: Modifier = Modifier) {

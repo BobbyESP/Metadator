@@ -34,10 +34,10 @@ internal enum class SidePane {
 }
 
 /**
- * What the wide player keeps between its two columns: which pane shows, whether the controls are
- * hidden for full-screen lyrics, and how far into that it is.
+ * State shared across the wide player's two columns, tracking the active side pane, immersive mode,
+ * and fullscreen transition progress.
  *
- * @param progress how far into full screen it is, from 0 to 1, read while laying out or drawing
+ * @param progress fullscreen progress from 0 to 1, read during layout and draw phases
  */
 @Stable
 internal class WidePlayerState(
@@ -91,7 +91,7 @@ internal class WidePlayerState(
         lyricsFollowing = following
     }
 
-    /** A tap beside the lyrics: brings the controls back, or keeps them from hiding. */
+    /** Wakes hidden controls or resets the idle timer when tapping outside the lyrics. */
     fun onBackgroundTap() {
         if (immersive.isImmersive) immersive.wake() else immersive.bumpActivity()
     }
@@ -113,7 +113,7 @@ internal fun rememberWidePlayerState(
     val paneState = rememberSaveable { mutableStateOf(SidePane.Lyrics) }
     val immersive = remember { ImmersiveController(initialImmersive) }
     val immersiveNow = immersive.isImmersive
-    // The same pace as the stacked player's switch to the lyrics, where the cover travels too.
+    // Match the stacked player's morph curve because the cover travels in both layouts.
     val progress =
         animateFloatAsState(
             targetValue = if (immersiveNow) 1f else 0f,

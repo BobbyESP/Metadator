@@ -14,15 +14,14 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * Moves the lyrics on to the next line as a wave: the list jumps by the line's height at once, and
- * every row on screen is pushed back by as much and springs into its new place a little after the
- * one above it.
+ * Animates lyrics advancing as a staggered wave. When the list jumps by the line's height, every
+ * visible row is offset back by the same distance and springs into place with a slight stagger.
  *
- * The push has to land in the same frame as the jump. An effect per row would run a frame later,
- * and the rows would show at their new place for one frame before going back. So [trigger] is
- * called right after `scrollBy`, and each row reads [offsetFor] while drawing.
+ * The offset must apply in the same frame as the jump because a per-row effect would run a frame
+ * later and flash the rows at their destination first. Call [trigger] immediately after `scrollBy`
+ * and have each row read [offsetFor] during the draw phase.
  *
- * Step it with [stepFrame] from a `withFrameNanos` loop, or with [step] in tests.
+ * Drive frames with [stepFrame] from a `withFrameNanos` loop, or with [step] in tests.
  */
 @Stable
 internal class LyricWaveCoordinator {
@@ -44,9 +43,9 @@ internal class LyricWaveCoordinator {
         private set
 
     /**
-     * Pushes every row in [visibleRange] back by [deltaY], the distance the list just scrolled. A
-     * row still moving from an earlier wave keeps its speed, and one still waiting keeps the
-     * shorter of its two delays: lines changing quickly must not stop the rows mid-way.
+     * Offsets every row in [visibleRange] back by [deltaY], the distance the list just scrolled.
+     * Rows still moving from an earlier wave keep their velocity, and rows still waiting keep the
+     * shorter delay so rapid line changes never stall mid-way.
      */
     fun trigger(visibleRange: IntRange, anchorIndex: Int, deltaY: Float, forward: Boolean) {
         if (abs(deltaY) < 0.5f) return

@@ -207,7 +207,7 @@ class UsageReportsTest {
         launchApp()
         now += 1.days.inWholeMilliseconds
         launchApp()
-        // The clock was set back.
+        // Simulate the device clock moving backward.
         now = 1.days.inWholeMilliseconds
         launchApp()
 

@@ -36,10 +36,10 @@ internal val AudioPermission: String =
 internal enum class PermissionStatus {
     Granted,
 
-    /** Never asked, or asked once and refused: the system will still show its dialog. */
+    /** Never requested, or denied once while the system can still show the permission dialog. */
     Askable,
 
-    /** Refused for good: only the app's settings page can grant it now. */
+    /** Permanently denied, so the user must grant access from the app's system settings page. */
     PermanentlyDenied,
 }
 
@@ -64,8 +64,8 @@ internal class AudioPermissionState(
 }
 
 /**
- * Tracks the audio permission, rechecking it every time the screen comes back: the user may have
- * granted it in the system settings meanwhile.
+ * Tracks audio library permission state and rechecks it on resume in case the user granted it in
+ * system settings.
  */
 @Composable
 internal fun rememberAudioPermissionState(
@@ -112,7 +112,8 @@ private fun currentStatus(
     when {
         ContextCompat.checkSelfPermission(context, AudioPermission) ==
             PackageManager.PERMISSION_GRANTED -> PermissionStatus.Granted
-        // Refused, and the system no longer wants to explain why: it will not ask again.
+        // If already requested and Android no longer shows rationale, future prompts are
+        // suppressed.
         askedOnce && activity?.shouldShowRequestPermissionRationale(AudioPermission) == false ->
             PermissionStatus.PermanentlyDenied
 

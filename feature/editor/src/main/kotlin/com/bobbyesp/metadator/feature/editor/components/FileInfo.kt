@@ -45,19 +45,18 @@ import com.bobbyesp.metadator.core.domain.editor.LoadedTrack
 import com.bobbyesp.metadator.feature.editor.R
 import java.util.Locale
 
-/** One thing known about the audio: what it measures, and how much of it there is. */
 private class FileStat(val icon: ImageVector, val label: String, val value: String)
 
 /**
- * What the file is, read-only: its name under a badge of its format, what is known about its audio
- * as a grid of figures, and where it is. The name and the folder can be selected, to copy them.
+ * Read-only summary card showing the file format badge, selectable filename, two-column audio
+ * properties grid, and selectable folder location.
  */
 @Composable
 fun FileInfoCard(loaded: LoadedTrack, modifier: Modifier = Modifier) {
     val name = loaded.track?.displayName ?: loaded.file?.displayName.orEmpty()
     val stats = fileStats(loaded)
     val location = loaded.track?.folder ?: loaded.file?.location
-    // A figure with no neighbour takes the whole row.
+    // Odd trailing stat tiles span the full row width.
     val statRows = stats.chunked(StatsPerRow)
     val pieces = 1 + statRows.size + if (location != null) 1 else 0
 
@@ -86,7 +85,7 @@ fun FileInfoCard(loaded: LoadedTrack, modifier: Modifier = Modifier) {
         statRows.forEachIndexed { rowIndex, row ->
             val last = rowIndex + 1 == pieces - 1
             Row(
-                // Every figure of a row as tall as the tallest, whose label may wrap.
+                // Match heights across tiles in the same row when a long label wraps.
                 modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
@@ -133,7 +132,7 @@ fun FileInfoCard(loaded: LoadedTrack, modifier: Modifier = Modifier) {
     }
 }
 
-/** What is known about the audio, in the order it is asked about; what is not known is left out. */
+/** Collects available audio properties in display order, omitting unknown values. */
 @Composable
 private fun fileStats(loaded: LoadedTrack): List<FileStat> {
     val audio = loaded.audio
@@ -206,7 +205,7 @@ private fun fileStats(loaded: LoadedTrack): List<FileStat> {
     }
 }
 
-/** The format as the file's badge: its extension, or a file where it has none. */
+/** Displays the uppercase file extension badge, or a generic audio icon when unavailable. */
 @Composable
 private fun FormatBadge(extension: String?) {
     Surface(
@@ -237,7 +236,7 @@ private fun FormatBadge(extension: String?) {
 private fun StatTile(stat: FileStat, shape: Shape, modifier: Modifier = Modifier) {
     FilePiece(
         shape = shape,
-        // Read as one thing: "Bitrate, 320 kbps".
+        // Merge label and value so screen readers announce the stat as a single item.
         modifier = modifier.semantics(mergeDescendants = true) {},
     ) {
         Column(

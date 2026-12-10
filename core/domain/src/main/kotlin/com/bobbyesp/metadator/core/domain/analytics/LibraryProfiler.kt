@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Describes the library, in ranges: once per launch as user properties, and at most once a week as
- * an event. It waits for the library to settle, since a song's missing tags are only known once its
- * file has been read.
+ * Reports anonymized library size and health ranges once per launch as user properties and at most
+ * once a week as an event. Waits for the library to settle because missing tags are only known
+ * after file tags finish loading.
  */
 class LibraryProfiler(
     private val analytics: Analytics,
@@ -37,7 +37,7 @@ class LibraryProfiler(
     private var pending: Job? = null
     private var isDone = false
 
-    /** The library is now [tracks], before any search or filter. */
+    /** Receives the full unfiltered [tracks] whenever the library emits an update. */
     @Synchronized
     fun onLibrary(tracks: List<Track>) {
         if (isDone || !analytics.isAvailable) return
@@ -65,12 +65,12 @@ class LibraryProfiler(
             // back the next one for a week once they say yes.
             if (!settings.settings.first().shareUsageData) return
             val now = clock()
-            // A clock set back must not stop the event for good.
+            // Avoid blocking future reports permanently if the device clock moves backward.
             if (now - usage.profiledAt() in 0 until PERIOD.inWholeMilliseconds) return
             usage.setProfiledAt(now)
             analytics.log(profile)
         } catch (_: IOException) {
-            // Reported on another launch.
+            // Ignore storage errors and try again on the next launch.
         }
     }
 

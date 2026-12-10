@@ -9,8 +9,8 @@ import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricWaveCoordinator
 import com.bobbyesp.metadator.feature.player.lyrics.render.LyricsPalette
 
 /**
- * What every row of the lyrics reads while it draws, the same for all of them. The pane and the
- * preview each have one: the preview has no wave and no edges to fade into.
+ * Shared draw-phase inputs read by every lyrics row. Both the full pane and the preview construct
+ * one, though the preview omits the wave coordinator and edge fading.
  *
  * @param textScale how much larger or smaller than measured the lines are drawn, which lets the
  *   wide player change their size with its layout without measuring them again

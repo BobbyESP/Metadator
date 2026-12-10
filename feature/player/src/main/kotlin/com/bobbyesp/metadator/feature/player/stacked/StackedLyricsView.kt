@@ -54,7 +54,7 @@ import com.bobbyesp.metadator.player.api.PlayerController
  * touch.
  *
  * @param morph this view's side of the switch from the song
- * @param frost whether what floats can be frosted now: not while the sheet or the switch moves
+ * @param frost whether floating chrome may be frosted (disabled while the sheet or view morphs)
  * @param topPadding the bar's room, which the song is drawn in, under the bar
  */
 @Composable
@@ -88,12 +88,12 @@ internal fun StackedLyricsView(
     val presence = remember(hidden) { { 1f - hidden.value } }
     val controlsShown by remember(hidden) { computedStateOf { hidden.value < CONTROLS_GONE } }
     val slidePx = with(LocalDensity.current) { Spacing.huge.toPx() }
-    // Hidden controls are still laid out, slid down, and the button would come up from there: it
-    // is tied only if they were all there as the switch began, and otherwise leaves with the view.
+    // Only share the play button if the floating controls were visible when the switch started;
+    // otherwise the button would fly up from the hidden offscreen position.
     val buttonTied = remember(morph.scope.transition.targetState) { hidden.value == 0f }
 
     var following by remember { mutableStateOf(true) }
-    // Away from the line being sung, a tap is for the lyrics and their way back to it.
+    // While the user has scrolled away from the active line, let taps interact with the lyrics.
     Box(modifier.wakeOnTapWhenImmersive(controller = immersive, enabled = settled && following)) {
         LyricsPane(
             lyrics = lyrics,
@@ -182,8 +182,8 @@ internal fun LyricsHeader(
         horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The moving size is passed on to the cover, which would otherwise keep its own and be
-        // drawn at it in a corner of the moving bounds.
+        // Propagate the animating shared-element bounds to the cover so it resizes continuously
+        // instead of staying at its resting size inside a corner of the bounds.
         Box(Modifier.morphElement(morph, MorphPart.Artwork), propagateMinConstraints = true) {
             TrackArtwork(
                 track = track,

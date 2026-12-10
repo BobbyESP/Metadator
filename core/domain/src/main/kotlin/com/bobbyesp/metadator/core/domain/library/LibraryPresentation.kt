@@ -25,9 +25,9 @@ class LibrarySearchIndex(tracks: List<Track>) {
 }
 
 /**
- * What the library screen derives from the songs alone, not from what the user asked for: computed
- * once when the library changes, then shared by every query made against it. A snapshot is told
- * apart from another by identity, so the caches that depend on it never compare lists.
+ * Derived library data that depends only on [tracks] and not on user filters or sort order.
+ * Computed once per library update and compared by reference identity so downstream caches never
+ * diff track lists.
  */
 class LibrarySnapshot(val tracks: List<Track>) {
     /** Built on first use, so a library nobody searches never pays for it. */
@@ -50,13 +50,13 @@ class LibraryView(
 )
 
 /**
- * Turns a snapshot, a filter and a sort into a [LibraryView], remembering the last visible set. The
- * albums, artists and folders depend on which songs are visible and never on their order, so a
- * change of sort only reorders the songs and reuses them. A change of filter or of snapshot builds
- * everything again.
+ * Builds a [LibraryView] from a snapshot, filter, and sort order while caching the last visible
+ * subset. Because albums, artists, and folders depend only on visible tracks and not their sort
+ * order, changing the sort reuses them and only re-sorts tracks. Changing the filter or snapshot
+ * rebuilds everything.
  *
- * Checks for cancellation between steps, so a newer request can drop the work of an older one. Safe
- * to call from several coroutines: the cache is replaced as a whole.
+ * Checks for cancellation between steps so a newer request drops stale work, and replaces the
+ * cached entry atomically so concurrent coroutines stay safe.
  */
 class LibraryPresenter {
     private class Visible(

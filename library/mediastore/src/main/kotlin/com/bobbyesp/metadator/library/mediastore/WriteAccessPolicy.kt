@@ -23,8 +23,8 @@ internal object WriteAccessPolicy {
             hasWriteGrant -> true
             !isMediaStore -> false
             sdk >= Build.VERSION_CODES.R -> false
-            // Android 10 only says no when writing, and the refusal carries the prompt: until a
-            // write is refused, assume yes.
+            // Android 10 only denies access on write and attaches the prompt to that refusal, so
+            // assume writable until a write fails.
             sdk == Build.VERSION_CODES.Q -> !hasRefusalPrompt
             else -> hasStoragePermission
         }
@@ -40,7 +40,9 @@ internal object WriteAccessPolicy {
 }
 
 internal enum class WritePrompt {
-    /** Only MediaStore files can be asked for: anything else stays as it was handed over. */
+    /**
+     * Non-MediaStore files cannot be requested via a system prompt and keep their initial access.
+     */
     None,
 
     /** `MediaStore.createWriteRequest`, one prompt for many files. */

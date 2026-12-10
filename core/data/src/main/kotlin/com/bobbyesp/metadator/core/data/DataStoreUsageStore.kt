@@ -11,7 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import com.bobbyesp.metadator.core.domain.analytics.UsageStore
 import kotlinx.coroutines.flow.first
 
-/** Kept in the settings' file, which is the one this is given. */
+/** Stores usage counters inside the shared settings DataStore passed to it. */
 class DataStoreUsageStore(private val dataStore: DataStore<Preferences>) : UsageStore {
 
     override suspend fun countSave(known: Int): Int =

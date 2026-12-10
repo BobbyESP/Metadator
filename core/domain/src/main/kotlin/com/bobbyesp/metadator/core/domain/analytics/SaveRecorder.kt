@@ -17,8 +17,8 @@ import kotlinx.coroutines.launch
 /** What the reports need to remember between launches. It never leaves the device as it is. */
 interface UsageStore {
     /**
-     * Counts one more save and returns how many there have been, [known] at least before this one:
-     * the count is newer than the app.
+     * Increments and returns the lifetime save count, flooring the prior value at [known] to
+     * backfill saves made before this counter existed.
      */
     suspend fun countSave(known: Int): Int
 

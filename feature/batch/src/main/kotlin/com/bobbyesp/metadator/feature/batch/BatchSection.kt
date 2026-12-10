@@ -34,7 +34,7 @@ fun EntryProviderScope<NavKey>.batchSection(navigator: Navigator) {
                 BatchEffect.Close -> navigator.removeDestination(key)
             }
         }
-        // Only a selection of one album takes its color: several covers have no one accent.
+        // Derive an accent color only when all selected songs belong to a single album.
         val accent =
             rememberCoverAccent(state.overview.accentCover?.takeIf { state.colorFromCover })
         MetadatorAccentTheme(accent) {

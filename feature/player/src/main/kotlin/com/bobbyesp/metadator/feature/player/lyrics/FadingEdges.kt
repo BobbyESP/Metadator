@@ -31,9 +31,9 @@ internal fun Modifier.fadingEdges(): Modifier = graphicsLayer {
     }
 
 /**
- * How far into the faded band at the top or bottom of the list item [index]'s center is, from 0 to
- * 1. It looks the item up by its offset from the first visible one rather than searching, since it
- *    is read while drawing every line.
+ * Returns how far row [index]'s center lies inside the top or bottom faded band (0 to 1). Looks up
+ * the item directly by offset from the first visible item instead of scanning, since it runs during
+ * the draw phase for every line.
  */
 internal fun LazyListState.edgeFactorOf(index: Int): Float {
     val info = layoutInfo

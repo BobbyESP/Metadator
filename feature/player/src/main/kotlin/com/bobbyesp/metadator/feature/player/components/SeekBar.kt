@@ -45,8 +45,8 @@ internal fun SeekBar(
     val progress =
         if (playback.durationMs <= 0) 0f
         else (positionMs().toFloat() / playback.durationMs).coerceIn(0f, 1f)
-    // Where the user let go, until the player reports it. Without it the thumb jumps back to the
-    // old position for as long as the seek takes.
+    // Holds the target seek fraction until the player catches up so the thumb does not jump back to
+    // the old position while the seek settles.
     var sought by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(progress, state.isDragging, sought) {
         val target = sought

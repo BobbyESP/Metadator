@@ -17,16 +17,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * A library without the folders the user left out, and without the files the app cannot edit unless
- * the user asked for them. Every list of songs comes through here, so a folder or a format
- * disappears from every tab, from search and from "Needs attention" at once, and comes back as soon
- * as it is put back: the source is not asked again.
+ * Filters the library to exclude hidden folders and unsupported formats (unless enabled). Because
+ * every track list flows through here, toggling a folder or format updates all tabs, search, and
+ * "Needs attention" immediately without re-querying [source].
  *
- * It sits above the [TagCompletedAudioLibrary] (see [deviceLibrary]), so a song left out keeps the
- * tags read from its file.
+ * Sits above [TagCompletedAudioLibrary] (see [deviceLibrary]) so excluded songs retain their cached
+ * file tags.
  *
- * Only lists are narrowed. A song asked for by id or by file is still found, so one opened from
- * another app edits as ever.
+ * Direct lookups by ID or [ContentRef] remain unfiltered so files opened from other apps still load
+ * normally.
  */
 class ScopedAudioLibrary(
     private val source: AudioLibrary,
@@ -39,10 +38,9 @@ class ScopedAudioLibrary(
         }
 
     /**
-     * Counts what the library lists before the folder exclusions, so a folder left out can be put
-     * back, but not the files that are never listed: a folder of MIDI files is not a folder of
-     * songs. The source's own counts are used and never its songs, so counting folders does not
-     * start a second pass over every song (and, below a [TagCompletedAudioLibrary], every file).
+     * Reports folder counts before folder exclusions so hidden folders can still be re-included,
+     * while omitting folders that contain only unsupported formats. Uses [source]'s folder counts
+     * directly instead of scanning tracks so listing folders never triggers file tag reads.
      */
     override fun observeFolders(): Flow<List<AudioFolder>> =
         combine(

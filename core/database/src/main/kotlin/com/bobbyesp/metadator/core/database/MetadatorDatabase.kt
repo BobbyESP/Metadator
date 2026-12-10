@@ -55,8 +55,8 @@ interface TagBackupDao {
 }
 
 /**
- * What was read from a song's file to fill in what MediaStore does not know about it. A cache: a
- * row is only good for the file as it was at [dateModified] and [sizeBytes].
+ * Cached file tags read directly from a song to fill in fields MediaStore omits. Each row is valid
+ * only while the file matches [dateModified] and [sizeBytes].
  */
 @Entity(tableName = "track_tags")
 data class TrackTagsEntity(

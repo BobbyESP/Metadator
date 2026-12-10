@@ -79,7 +79,8 @@ class RoomTagBackupStore(
                     File(directory, pictures[index].file).writeBytes(picture.data)
                 }
             } catch (error: Exception) {
-                // A backup without its pictures would restore a file without them.
+                // Roll back the row if picture files fail to write so restoring never drops
+                // artwork.
                 dao.delete(id)
                 files.delete(id)
                 throw error
@@ -116,9 +117,9 @@ class RoomTagBackupStore(
     }
 
     /**
-     * Backups made before 2.2.2 kept no digest of their pictures: it is read from the files once,
-     * then kept, so opening the history again does not read every copy of the cover again. Null
-     * when the pictures of the backup are gone, as [toSummary] would be.
+     * Lazily computes and persists missing picture digests for backups created before 2.2.2 so
+     * reopening history does not re-read every cover file. Returns null if any picture file is
+     * missing, matching [toSummary].
      */
     private suspend fun TagBackupEntity.withDigests(): TagBackupEntity? {
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
@@ -137,7 +138,7 @@ class RoomTagBackupStore(
         return copy(picturesJson = updated)
     }
 
-    /** Null when the pictures of the backup are gone, as [toBackup] would be. */
+    /** Returns null if any backed-up picture file is missing, matching [toBackup]. */
     private fun TagBackupEntity.toSummary(): BackupSummary? {
         val tags = json.decodeFromString<Map<String, List<String>>>(tagsJson)
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
@@ -166,7 +167,7 @@ class RoomTagBackupStore(
         )
     }
 
-    /** Null when the pictures of the backup are gone: restoring it would lose them. */
+    /** Returns null if any backed-up picture file is missing because restoring would lose them. */
     private fun TagBackupEntity.toBackup(): TagBackup? {
         val tags = json.decodeFromString<Map<String, List<String>>>(tagsJson)
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)

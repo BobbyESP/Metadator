@@ -50,6 +50,6 @@ enum class FieldKind {
     Number,
     Date,
 
-    /** A position and an optional total: track 3 of 12. */
+    /** A position with an optional total, such as track 3 of 12. */
     Position,
 }

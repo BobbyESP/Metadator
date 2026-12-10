@@ -15,8 +15,8 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import kotlin.math.PI
 
 /**
- * The backdrop's time. It runs while the music plays and coasts to a stop when it is paused, after
- * which no more frames are asked for.
+ * Drives the backdrop's drift clock, running while audio plays and coasting to a stop when paused
+ * so no frames are requested at rest.
  */
 @Stable
 internal class BackdropDrift {
@@ -25,7 +25,10 @@ internal class BackdropDrift {
 
     private var speed = 0f
 
-    /** Advances by [elapsedMs] on the way to [targetSpeed], 0 or 1. Returns false once at rest. */
+    /**
+     * Advances the clock by [elapsedMs] toward [targetSpeed] (0 or 1), returning false once at
+     * rest.
+     */
     fun step(elapsedMs: Float, targetSpeed: Float): Boolean {
         val clampedMs = elapsedMs.coerceIn(0f, MAX_FRAME_STEP_MS)
         val rampMs = if (targetSpeed > speed) SPEED_UP_MS else SLOW_DOWN_MS

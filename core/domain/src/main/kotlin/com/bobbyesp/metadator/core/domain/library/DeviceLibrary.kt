@@ -9,10 +9,9 @@ import com.bobbyesp.metadator.library.api.TrackTagCache
 import com.bobbyesp.metadator.tags.api.TagReader
 
 /**
- * The library the app shows: [source]'s songs, completed from their files, then narrowed to what
- * the user wants listed. The narrowing comes last so that the completing library still sees a song
- * the user hides, and keeps the tags read from its file instead of forgetting them and reading the
- * file again when the song is shown again.
+ * Builds the app's audio library by completing missing tags from [source]'s files and then
+ * filtering to the user's visible scope. Scoping sits outside tag completion so hidden songs still
+ * retain their cached file tags instead of being evicted and re-read when shown again.
  */
 fun deviceLibrary(
     source: AudioLibrary,

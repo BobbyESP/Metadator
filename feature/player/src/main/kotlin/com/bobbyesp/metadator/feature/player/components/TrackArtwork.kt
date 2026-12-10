@@ -36,11 +36,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * The playing song's cover, in either player. A new song's melts into the old one's: the old one
- * goes out of focus beneath while the new one shows through it, still out of focus, and sharpens.
- * The old one stays solid until covered, so the cover is never seen through and never empty.
+ * Displays the playing track's cover across player layouts. On track changes, the outgoing cover
+ * defocuses underneath while the incoming cover fades in and sharpens over it, keeping the old
+ * cover opaque until covered so the artwork never flashes transparent or empty.
  *
- * @param modifier how it takes its size, and what ties it to the other player's
+ * @param modifier sizing and shared-element modifiers
  */
 @Composable
 internal fun TrackArtwork(track: Track, shape: Shape, modifier: Modifier = Modifier) {
@@ -48,14 +48,15 @@ internal fun TrackArtwork(track: Track, shape: Shape, modifier: Modifier = Modif
     val loaded = rememberLoadedTrack(track) { size }
     AnimatedContent(
         targetState = loaded,
-        // Each picture's focus is its transition, and the one leaving waits for it.
+        // Let each image drive its own focus transition while the outgoing cover stays until it
+        // finishes.
         transitionSpec = {
             EnterTransition.None togetherWith
                 ExitTransition.KeepUntilTransitionsFinished using
                 SizeTransform(clip = false)
         },
         contentKey = { it.id },
-        // Clipped here and not on each picture, since the shape is what a blur must not get past.
+        // Clip the container rather than each child so the blur stays within the cover's shape.
         modifier = modifier.coverGlow(loaded, shape).onSizeChanged { size = it }.clip(shape),
         label = "TrackArtwork",
     ) { shown ->
@@ -82,8 +83,8 @@ internal fun TrackArtwork(track: Track, shape: Shape, modifier: Modifier = Modif
 }
 
 /**
- * [track] once its cover is loaded, and the one before until then: a cover that arrived while the
- * two were already mixing would pop into the middle of it.
+ * Holds the previous track until [track]'s cover finishes preloading, preventing a late-arriving
+ * image from popping in halfway through the crossfade.
  */
 @Composable
 private fun rememberLoadedTrack(track: Track, size: () -> IntSize): Track {
@@ -98,7 +99,7 @@ private fun rememberLoadedTrack(track: Track, size: () -> IntSize): Track {
         }
         loaded = track
     }
-    // The same song with other tags needs no wait.
+    // Skip preloading when only the same track's metadata changed.
     return if (track.id == loaded.id) track else loaded
 }
 

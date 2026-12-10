@@ -23,16 +23,16 @@ import com.bobbyesp.metadator.core.designsystem.theme.ExpressiveShapes
 import com.bobbyesp.metadator.core.designsystem.theme.rememberEntranceMorph
 
 /**
- * An icon over one of Material's cookies, which grows out of a circle as it first shows. This is
- * how the app shows an empty state or a notice. It settles and stays still: an empty pane can stay
- * in view for a long time, and nothing in it should keep drawing.
+ * Icon centered inside a Material cookie shape that morphs in from a circle when first shown, used
+ * for empty states and notices. Stops animating once settled so long-lived empty panes do not keep
+ * redrawing.
  *
- * @param icon the icon to show in the center.
- * @param modifier the modifier to apply to this layout.
- * @param size the width and height of the shape.
- * @param lobes how many bumps the cookie has.
- * @param containerColor the color of the shape.
- * @param contentColor the color of the icon.
+ * @param icon Icon displayed in the center.
+ * @param modifier Modifier applied to this layout.
+ * @param size Width and height of the shape.
+ * @param lobes Number of lobes around the cookie shape.
+ * @param containerColor Background color of the shape.
+ * @param contentColor Tint color of the icon.
  */
 @Composable
 fun ShapedIcon(

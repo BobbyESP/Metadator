@@ -8,8 +8,8 @@ import com.bobbyesp.metadator.tags.api.BackupId
 /** How a save ended. What the user can cause or fix is a result here, not an exception. */
 sealed interface SaveOutcome {
     /**
-     * Written. [notStored] are changed keys the format could not hold as given (a custom key in a
-     * WAV, a full date in ID3v2.3): the rest of the save stands.
+     * Write succeeded. [notStored] lists changed keys the format could not retain as given (such as
+     * a custom key in WAV or a full date in ID3v2.3), while the rest of the save succeeded.
      */
     data class Saved(val backupId: BackupId, val notStored: Set<String> = emptySet()) : SaveOutcome
 

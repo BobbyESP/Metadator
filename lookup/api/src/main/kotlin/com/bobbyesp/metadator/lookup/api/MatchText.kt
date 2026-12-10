@@ -6,7 +6,7 @@ package com.bobbyesp.metadator.lookup.api
 import com.bobbyesp.metadator.core.common.normalizedForComparison
 import com.bobbyesp.metadator.core.common.similarity
 
-/** Like [similarity], but word order does not matter: "Knowles Beyoncé" is "Beyoncé Knowles". */
+/** Like [similarity], ignoring word order (so "Knowles Beyoncé" matches "Beyoncé Knowles"). */
 internal fun textSimilarity(a: String, b: String): Double {
     val direct = similarity(a, b)
     if (direct == 1.0) return 1.0
@@ -134,13 +134,13 @@ internal enum class Variant(val penalty: Double, val phrases: List<String>) {
         ),
     ),
 
-    /** Same performance, mixed for other speakers: a stereo file is not it. */
+    /** Same performance mixed for spatial speakers, which rarely matches a stereo file. */
     Spatial(
         0.95,
         listOf("dolby atmos", "dolby atmos mix", "atmos", "atmos mix", "spatial audio", "binaural"),
     ),
 
-    /** A clean cut is rarely the one in a library: the album version is. */
+    /** Radio or clean edit; libraries usually hold the standard album version instead. */
     Clean(0.95, listOf("clean", "clean version", "clean edit", "radio clean")),
     Mono(0.95, listOf("mono")),
     Remaster(
@@ -186,7 +186,7 @@ private fun classify(decoration: String): Set<Variant>? {
 
     when {
         rest.startsWith(" from ") -> return emptySet()
-        // "(By Gracie Abrams)" credits who a cover is of.
+        // "(By Gracie Abrams)" credits the original artist of a cover.
         rest.startsWith(" by ") -> return setOf(Variant.Cover)
     }
     val found = mutableSetOf<Variant>()
@@ -246,7 +246,7 @@ internal class TitleParts(
     val core: String,
     val variants: Set<Variant>,
     val featured: List<String>,
-    /** What was stripped as a version: "Live From Radio City Music Hall". */
+    /** Version decorations stripped from the title, such as "Live From Radio City Music Hall". */
     val decorations: List<String>,
 )
 
@@ -289,7 +289,7 @@ internal fun detailWords(texts: List<String?>): Set<String> =
 private val FILLER_WORDS =
     setOf("the", "a", "an", "at", "from", "of", "in", "on", "and", "de", "en", "version")
 
-/** The album's name without its edition: "MAYHEM (Deluxe)" is "MAYHEM". */
+/** Strips edition suffixes from an album name (for example, "MAYHEM (Deluxe)" becomes "MAYHEM"). */
 internal fun albumCore(album: String): String {
     fun isEdition(text: String) =
         classify(text) != null ||

@@ -23,9 +23,7 @@ import com.bobbyesp.metadator.feature.player.lyrics.motion.wordRiseAt
 import com.bobbyesp.metadator.lyrics.api.TimedWord
 import kotlin.math.abs
 
-/**
- * What a line timed by word needs on every frame it is drawn, kept so that frames allocate little.
- */
+/** Reusable scratch buffers for word-synced lyric rendering to minimize per-frame allocations. */
 internal class SweepScratch {
     val places = WordPlaces()
     val rowLayouts = LineRowLayouts()
@@ -57,7 +55,7 @@ internal class SweepScratch {
         }
     }
 
-    /** How soft the sweep's front edge is on a word: narrower on a short word. */
+    /** Returns the sweep front-edge feather width, narrowing on shorter words. */
     fun featherFor(wordWidth: Float): Float =
         minOf(featherPx, wordWidth.coerceAtLeast(1f) * SWEEP_FEATHER_RATIO)
             .coerceAtLeast(minFeatherPx)
@@ -68,14 +66,14 @@ internal class SweepScratch {
 }
 
 /**
- * A line timed by word, as it is at [positionMs]: lit up to the voice and through the word being
- * sung, with a soft edge, each sung word lifted, and a glow only where the voice is or just was.
+ * Draws a word-synced lyric line at [positionMs], lighting words with a soft sweeping edge, lifting
+ * sung words, and glowing only where the voice currently is or just passed.
  *
- * Drawn in two passes from the line's own layout, so the letters never move against the glow: first
- * the glow, row by row, then the letters on top.
+ * Renders in two passes from the same text layout—first the row-by-row glow, then the letters on
+ * top—so glyphs stay aligned with their bloom.
  *
- * @param exitFocus 1 while the line is being sung, then down to 0 as it leaves, from where it was
- * @param unsungAlpha how opaque what has not been sung is
+ * @param exitFocus 1 while the line is active, then fades to 0 as it exits
+ * @param unsungAlpha opacity for unsung text
  */
 internal fun DrawScope.drawSweep(
     layout: TextLayoutResult,
@@ -155,8 +153,8 @@ private fun DrawScope.drawRowBloom(
         }
     }
 
-    // The glow rises with the row's highest word, up to where sung words rest, so it lifts once as
-    // the row starts and does not dip each time a new word starts from the bottom.
+    // Raise the glow with the row's highest word (capped at resting rise) so it lifts once when
+    // the row starts instead of dipping as each new word begins.
     val bloomRise = scratch.risePx * minOf(maxRowRise, WORD_REST_RISE) * exitFocus
     val bloomPad = scratch.outerBlurPx * BLOOM_BOUNDS_PAD_MULTIPLIER
     val layerLeft = layout.getLineLeft(row) - bloomPad
@@ -214,9 +212,9 @@ private fun DrawScope.drawRowBloom(
 }
 
 /**
- * Fills [SweepScratch.maskStops] with how much of the row's glow shows across it, from left to
- * right: each word as bright as its own glow, the word being sung up to where the voice is, and a
- * short tail after a lit word, so the glow fades out instead of ending at its last letter.
+ * Populates [SweepScratch.maskStops] with horizontal glow alpha stops across the row so each word
+ * matches its own glow strength, the active word sweeps to the voice position, and lit words fade
+ * out cleanly with a short trailing tail.
  */
 private fun buildBloomMask(
     words: List<TimedWord>,
@@ -301,8 +299,8 @@ private fun buildBloomMask(
                 val front = lerp(left, right + feather, progress)
                 val startFactor = ((front - left) / feather).coerceIn(0f, 1f)
                 val gradStart = (front - feather).coerceAtLeast(left)
-                // Grows from the word's start to a finished word's tail as the word is sung, so
-                // the tail does not jump when the word ends.
+                // Grow the tail smoothly as the word sweeps so it does not jump when the word
+                // finishes.
                 val sweepTailEnd = gradStart + tailPx * startFactor
                 val gradEnd =
                     maxOf(sweepTailEnd, if (prevLitEndAlpha > 0f) prevTailEndX else left)
@@ -328,9 +326,8 @@ private fun buildBloomMask(
 }
 
 /**
- * The letters. Each word is drawn from the whole layout clipped to its part of the row, which is
- * what lets it rise on its own. Runs of words in the same state (not sung yet, or sung and settled)
- * are drawn as one.
+ * Draws the words clipped from the full layout so each can rise independently, batching contiguous
+ * unsung or settled runs together.
  */
 private fun DrawScope.drawSweptWords(
     layout: TextLayoutResult,
@@ -419,8 +416,8 @@ private fun DrawScope.drawSweptWords(
                                 val left = places.startOf(i)
                                 val right = places.endOf(i)
                                 val feather = scratch.featherFor(right - left)
-                                // The edge runs a feather past the word's end, so the whole word
-                                // is lit when it ends and nothing pops.
+                                // Extend the sweep front one feather width past the word's end so
+                                // the word finishes fully lit without popping.
                                 val front = lerp(left, right + feather, progress)
                                 drawText(
                                     layout,

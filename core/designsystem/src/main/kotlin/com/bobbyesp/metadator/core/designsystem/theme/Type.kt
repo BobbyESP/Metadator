@@ -41,8 +41,8 @@ val InstrumentSans: FontFamily =
     )
 
 /**
- * The wordmark's style: "Metadator" is set in semibold italic, slightly tight, as in the logo. For
- * the app's name where it stands as a brand, never for running text.
+ * Wordmark text style matching the "Metadator" logo (semibold italic, slightly tightened tracking).
+ * Use only for branding, never for running text.
  */
 val LogotypeStyle: TextStyle =
     TextStyle(
@@ -55,14 +55,12 @@ val LogotypeStyle: TextStyle =
     )
 
 /**
- * The M3 type scale in Instrument Sans, weighted as the brand guide sets it: Material's regular
- * headlines look flat in this face, so the hierarchy is carried by weight. Display is bold italic,
- * the two largest headlines semibold italic, titles semibold; each emphasized role is one step
- * heavier than its plain one (bold for headlines and titles, semibold for body and labels).
+ * M3 typography scale in Instrument Sans. Because regular headlines look flat in this typeface,
+ * hierarchy relies on weight: display roles are bold italic, the two largest headlines are semibold
+ * italic, titles are semibold, and emphasized roles step one weight heavier than their base roles.
  *
- * Italic is for headlines, as in the brand: screen titles in a large top bar read as the brand
- * does. Everything a user reads at length (lyrics, song titles, fields, the emphasized roles) stays
- * upright.
+ * Italics are reserved for large display and headline titles to carry the brand voice; all body
+ * copy, song metadata, lyrics, fields, and emphasized roles remain upright for legibility.
  */
 internal val MetadatorTypography: Typography =
     Typography().run {
@@ -100,7 +98,6 @@ internal val MetadatorTypography: Typography =
         )
     }
 
-/** This role in Instrument Sans, at [weight] if given, upright unless [italic]. */
 private fun TextStyle.brand(weight: FontWeight? = null, italic: Boolean = false): TextStyle =
     copy(
         fontFamily = InstrumentSans,
@@ -109,16 +106,15 @@ private fun TextStyle.brand(weight: FontWeight? = null, italic: Boolean = false)
     )
 
 /**
- * This style at another size, with every length in it scaled by as much: text set in one is then
- * the text set in the other, only larger or smaller. For a text that grows from one place to
- * another, whose two ends must match glyph for glyph on the way; two roles of the type scale do
- * not, since each has a weight, a line height and a tracking of its own.
+ * Returns a copy scaled proportionally to [fontSize], adjusting sp line height and letter spacing
+ * by the same ratio. Useful when animating text size across shared bounds where two distinct type
+ * scale roles would mismatch in weight, line height, or tracking.
  */
 fun TextStyle.resizedTo(fontSize: TextUnit): TextStyle {
     val scale = fontSize.value / this.fontSize.value
     return copy(
         fontSize = fontSize,
-        // Lengths in em already follow the font size.
+        // Lengths in em scale with fontSize automatically.
         lineHeight = if (lineHeight.isSp) lineHeight * scale else lineHeight,
         letterSpacing = if (letterSpacing.isSp) letterSpacing * scale else letterSpacing,
     )

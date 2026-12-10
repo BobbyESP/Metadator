@@ -15,13 +15,13 @@ import kotlin.math.roundToInt
  *   "(Deluxe Edition)", "feat. …"), and with word order not mattering;
  * - every credited artist, featured ones included, wherever they are written;
  * - duration, which tells apart versions of one song (album cut, radio edit, live);
- * - the version a title names: a live, karaoke, remix or cover recording is a poor match for a song
- *   that is not one, and the other way round;
+ * - recording variants, penalizing mismatches between standard cuts and live, karaoke, remix, or
+ *   cover versions;
  * - compilations, which lose to the original release unless the query asks for them;
  * - other providers listing the same recording, which makes it likelier to be the right one.
  *
- * A query without an artist may have it in the title ("Queen - Bohemian Rhapsody", as file names
- * go), and a title may start with its track number ("01. Halo"): both readings are tried.
+ * A query without an artist may include it in the title ("Queen - Bohemian Rhapsody"), and a title
+ * may start with a track number ("01. Halo"); both readings are tried.
  *
  * Ties go to the candidate with the most metadata, then to the earliest release.
  */
@@ -164,7 +164,7 @@ private fun match(query: QueryReading, candidate: CandidateView): Double {
         add(ALBUM_WEIGHT, albumMatch)
     }
 
-    // Which performance: "Live From Radio City Music Hall" is not any live recording.
+    // Match specific performance details so "Live From Radio City Music Hall" prefers that show.
     if (query.detailWords.isNotEmpty()) {
         add(
             DETAIL_WEIGHT,

@@ -16,16 +16,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The covers of a selection as a fanned stack, the first one on top. Only the first [MaxCovers] are
- * drawn, so a selection of thousands of songs costs the same as one of four.
+ * Displays up to [MaxCovers] selection covers as a fanned stack with the first cover on top, so
+ * large selections draw in constant time.
  *
- * @param covers display models for [ArtworkImage], distinct, most representative first
+ * @param covers Distinct display models for [ArtworkImage], ordered most representative first.
  */
 @Composable
 fun CoverStack(covers: List<Any?>, modifier: Modifier = Modifier, size: Dp = 200.dp) {
     val shown = covers.take(MaxCovers).ifEmpty { listOf(null) }
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        // Drawn back to front: the last shown is the deepest.
+        // Draw back to front so index 0 sits on top.
         shown.indices.reversed().forEach { depth ->
             val fan = FanAngles[shown.size - 1][depth]
             ArtworkImage(
@@ -52,5 +52,5 @@ private const val Inset = 0.06f
 private const val Drift = 0.006f
 private const val Shrink = 0.05f
 
-/** Per number of covers, the angle of each, front first. */
+// Fan rotation angles indexed by stack size, ordered front to back.
 private val FanAngles = listOf(listOf(0f), listOf(-4f, 6f), listOf(-3f, 7f, -9f))

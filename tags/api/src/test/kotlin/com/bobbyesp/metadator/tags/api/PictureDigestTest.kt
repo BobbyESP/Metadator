@@ -11,7 +11,7 @@ import org.junit.Test
 class PictureDigestTest {
     @Test
     fun `a picture read in chunks has the digest of its bytes`() {
-        // Larger than one chunk, as a backup made before digests were kept is read from its file.
+        // Exceeds the 64 KiB buffer so streaming across multiple chunks is exercised.
         val data = ByteArray(200_000) { (it % 251).toByte() }
 
         assertEquals(PictureDigest.of(data), PictureDigest.of(ByteArrayInputStream(data)))

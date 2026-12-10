@@ -6,8 +6,8 @@ package com.bobbyesp.metadator.tags.api
 import com.bobbyesp.metadator.core.model.ContentRef
 
 /**
- * The tags and pictures of a file as they were before Metadator wrote it, kept so a save can be
- * undone. Bounded: the oldest backups go first.
+ * Stores snapshots of a file's tags and pictures taken before each write so saves can be undone.
+ * Storage is bounded and evicts the oldest backups first.
  */
 interface TagBackupStore {
     suspend fun save(ref: ContentRef, snapshot: TagSnapshot, createdAtMillis: Long): BackupId

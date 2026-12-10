@@ -104,9 +104,8 @@ class LyricWaveTest {
         assertTrue(movingBefore < 96f)
         assertEquals(96f, wave.offsetFor(5), 0.001f)
 
-        // Second trigger assigns slot 3 a positive rank (rank 3 when anchor shifts back to 1), yet
-        // because slot 3 is already moving its delay must NOT reset—it keeps progressing on the
-        // very next step without freezing.
+        // Re-triggering assigns slot 3 a positive rank (rank 3 after the anchor shifts to 1), but
+        // because it is already moving, its delay must not reset and it must keep moving next step.
         wave.trigger(visibleRange = 1..6, anchorIndex = 1, deltaY = 80f, forward = true)
         val afterSecondTrigger = wave.offsetFor(3)
         assertEquals(movingBefore + 80f, afterSecondTrigger, 0.001f)

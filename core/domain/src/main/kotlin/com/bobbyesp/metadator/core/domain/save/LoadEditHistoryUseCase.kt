@@ -15,10 +15,10 @@ import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 
 /**
- * A song's saves, newest first, each with what it changed. A backup holds the file as it was before
- * a save, so what that save changed is the difference to the version that followed it: the next
- * backup, or the file as it is now for the newest one. Backups made in the same millisecond are
- * told apart by id, as ids only grow.
+ * Loads a song's edit history newest first with the changes each save made. Since each backup
+ * stores the file before a save, the diff is computed against the following backup (or [current]
+ * for the newest entry). Backups saved in the same millisecond are ordered by monotonically
+ * increasing ID.
  */
 class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
     suspend operator fun invoke(ref: ContentRef, current: TagSnapshot): List<EditHistoryEntry> {
@@ -44,8 +44,8 @@ class LoadEditHistoryUseCase(private val backups: TagBackupStore) {
     }
 
     /**
-     * The picture a cover change replaces or removes, as writing tells it: no stand-in from the
-     * other pictures, or removing the cover would read as replacing it with the back cover.
+     * Identifies the cover picture targeted by cover edits without falling back to unrelated
+     * pictures, so removing the front cover does not appear as replacing it with a back cover.
      */
     private val List<PictureSummary>.ownCover: PictureSummary?
         get() =

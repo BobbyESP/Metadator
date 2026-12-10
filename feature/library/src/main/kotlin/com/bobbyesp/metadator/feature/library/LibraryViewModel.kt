@@ -60,18 +60,18 @@ enum class LibraryTab {
 data class LibraryState(
     val loading: Boolean = true,
     val totalTracks: Int = 0,
-    /** The device has songs, but every folder that holds them is left out of the library. */
+    /** True when the device has audio files, but every folder containing them is excluded. */
     val allFoldersHidden: Boolean = false,
     /**
-     * The visible songs and collections. It compares by identity: the state is compared on every
-     * change, on the main thread, and walking a large library each time stalled it.
+     * Visible songs and collections, compared by reference identity because deep-comparing a large
+     * library on every state emission stalls the main thread.
      */
     val view: LibraryView = EmptyView,
     val tab: LibraryTab = LibraryTab.Songs,
     val filter: LibraryFilter = LibraryFilter(),
     val sort: SortOrder = SortOrder(),
     val showFileNames: Boolean = false,
-    /** Whether an album's or an artist's page takes the colors of its cover. */
+    /** Whether album and artist pages derive their accent colors from cover artwork. */
     val colorFromCover: Boolean = true,
     val formats: List<String> = emptyList(),
     val needsAttentionCount: Int = 0,
@@ -291,7 +291,7 @@ class LibraryViewModel(
         analytics.log(AnalyticsEvent.PlaybackStart(source, queue.size, shuffle))
     }
 
-    /** Once the user stops typing, when the results are in too. */
+    /** Logs the search result after input settles so we do not report per-keystroke events. */
     private fun reportSearch() {
         searchReport?.cancel()
         if (currentState.filter.search.isBlank()) return
@@ -326,15 +326,15 @@ class LibraryViewModel(
                 ) { snapshot, hidden, query ->
                     Inputs(snapshot, hidden, query)
                 }
-                // A newer query drops the presentation still running for an older one.
+                // Cancel any in-flight library presentation when a newer query or snapshot arrives.
                 .mapLatest { present(it) }
                 .flowOn(dispatchers.default)
-                // Each presentation holds the whole library, so only the newest may wait for the
-                // main thread.
+                // Keep only the latest presentation waiting for the main thread because each one
+                // holds the entire library.
                 .conflate()
                 .catch { error ->
-                    // Every allocation here grows with the library, so running out of memory means
-                    // the heap is full: caught, it left the scan stopped halfway with no report.
+                    // Rethrow OutOfMemoryError so the crash is reported instead of silently
+                    // aborting library loading on a full heap.
                     if (error is OutOfMemoryError) throw error
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
@@ -345,7 +345,7 @@ class LibraryViewModel(
 
     private data class Inputs(val snapshot: LibrarySnapshot, val hidden: Boolean, val query: Query)
 
-    /** Everything derived from the library and the query, computed off the main thread. */
+    /** Computes the filtered and sorted library view off the main thread. */
     private suspend fun present(inputs: Inputs): LibraryState.() -> LibraryState {
         val (snapshot, hidden, query) = inputs
         val view = presenter.present(snapshot, query.filter, query.sort)

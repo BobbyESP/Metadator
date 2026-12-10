@@ -8,8 +8,8 @@ import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 
 /**
- * A plain Kotlin module: contracts, models and pure logic. No Android, so it builds and tests on
- * the JVM in seconds, and nothing Android can creep into a domain by accident.
+ * Configures a plain Kotlin JVM module for contracts, models, and pure logic, keeping Android
+ * dependencies out of domain code so tests run directly on the JVM.
  */
 class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) =

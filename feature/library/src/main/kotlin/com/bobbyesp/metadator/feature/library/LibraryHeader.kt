@@ -21,29 +21,29 @@ import androidx.compose.ui.unit.Velocity
 import kotlin.math.roundToInt
 
 /**
- * The tabs and the filters above the library's lists, which leave with the list as it scrolls down
- * and come back as soon as it scrolls up, so the songs get the screen while they are browsed.
+ * Tracks the scroll offset of the library's tab and filter header, sliding it away on downward
+ * scrolls and returning it as soon as the user scrolls up.
  *
- * The header moves only by what the list scrolled, so a list too short to scroll never hides it,
- * and the list's top always arrives with the header shown. Its offset is read while placing, never
- * in composition: scrolling recomposes nothing.
+ * The header moves strictly by the distance the list actually scrolled, so short lists never hide
+ * it and scrolling back to the top always reveals it. Read [offsetPx] during layout placement
+ * rather than composition so scrolling causes no recompositions.
  *
- * @param scrolledPast whether the list is scrolled further than a header that tall: only then can a
- *   header left half hidden settle hidden without leaving a gap above the list's first item
+ * @param scrolledPast whether the list has scrolled past the header's height; only then can a
+ *   partially hidden header snap shut without leaving a gap above the first item.
  */
 @Stable
 internal class QuickReturnHeader(
     private val settleSpec: AnimationSpec<Float>,
     private val scrolledPast: (heightPx: Int) -> Boolean,
 ) {
-    /** The header's height, as measured. */
+    /** Measured height of the header in pixels. */
     var heightPx by mutableIntStateOf(0)
 
-    /** From minus [heightPx], all hidden, to 0, all shown. */
+    /** Vertical offset from -[heightPx] (fully hidden) to 0 (fully visible). */
     var offsetPx by mutableFloatStateOf(0f)
         private set
 
-    /** How much of the header is on screen. */
+    /** Visible height of the header in pixels. */
     val visiblePx: Int
         get() = (heightPx + offsetPx).roundToInt().coerceAtLeast(0)
 
@@ -66,12 +66,12 @@ internal class QuickReturnHeader(
             }
         }
 
-    /** Shows the header at once, for a list that has just been replaced. */
+    /** Reveals the header immediately, such as when the list content is replaced. */
     fun show() {
         offsetPx = 0f
     }
 
-    /** A header left half hidden goes the rest of the way, to whichever end is nearer. */
+    /** Snaps a partially hidden header to whichever edge is closer. */
     private suspend fun settle() {
         val hidden = -heightPx.toFloat()
         val from = offsetPx

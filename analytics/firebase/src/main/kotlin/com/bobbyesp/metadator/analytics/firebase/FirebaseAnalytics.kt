@@ -14,9 +14,9 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics as FirebaseSdk
 
 /**
- * @param collects whether this build sends anything at all. A debug build keeps the switch, so its
- *   screen can be tried, but sends nothing unless it was built to: test runs would otherwise mix
- *   with real use in the reports.
+ * @param collects whether this build actually uploads events. Debug builds keep the settings toggle
+ *   testable while suppressing uploads unless explicitly enabled, so test runs do not mix into
+ *   production reports.
  */
 class FirebaseAnalytics
 private constructor(private val sdk: FirebaseSdk, private val collects: Boolean) : Analytics {

@@ -86,7 +86,7 @@ class MusicBrainzProvider(
         private const val MAX_CANDIDATES = 20
         private const val MIN_INTERVAL_MS = 1_100L
 
-        /** At most this many releases per recording: the rest are reissues of the same thing. */
+        /** Caps releases kept per recording because additional entries are mostly reissues. */
         private const val RELEASES_PER_RECORDING = 3
 
         internal fun buildLuceneQuery(query: LookupQuery): String = buildList {
@@ -113,8 +113,8 @@ class MusicBrainzProvider(
                             .thenBy { it.date ?: "9999" }
                             .thenBy { it.media.firstOrNull()?.position ?: Int.MAX_VALUE }
                     )
-                    // The search lists a release once per medium the recording is on, and the
-                    // same edition once per country or format: one of each name is enough.
+                    // MusicBrainz repeats a release per medium and lists each edition per country
+                    // or format, so keep only one entry per release ID and title.
                     .distinctBy { it.id }
                     .distinctBy { it.title.trim().lowercase() }
                     .take(RELEASES_PER_RECORDING)
@@ -161,8 +161,8 @@ class MusicBrainzProvider(
                     genres = genres,
                     isrc = isrcs.firstOrNull(),
                     durationMs = length ?: track?.length,
-                    // The release group's cover is the one most likely to exist: a group picks
-                    // one of its releases' covers even when this release has none.
+                    // Prefer the release group's cover because Cover Art Archive falls back to
+                    // another release in the group when this release has no art of its own.
                     artworkUrl =
                         releaseGroupId?.let { "$COVER_ART_URL/release-group/$it/front-1200" }
                             ?: "$COVER_ART_URL/release/${release.id}/front-1200",

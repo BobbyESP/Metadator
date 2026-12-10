@@ -163,8 +163,8 @@ internal fun SidePanel(
 }
 
 /**
- * Switches panes along the way the chips are laid out: the chosen pane comes in from its chip's
- * side and the other leaves towards its own, both through focus.
+ * Switches side panes along the direction of the switcher chips, sliding the incoming pane from its
+ * chip's side while dissolving both through focus.
  */
 @Composable
 private fun PaneSwitch(

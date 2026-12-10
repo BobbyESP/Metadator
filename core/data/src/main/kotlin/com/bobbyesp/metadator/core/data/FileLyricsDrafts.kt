@@ -17,13 +17,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * [LyricsDrafts] in two files per session in [dir], the app's cache: a journal of one line per
- * record, and the lyrics themselves one after the other, each read on its own by where it starts.
- * Reading a session back costs its journal, a line per song; the lyrics stay on disk until a song
- * is previewed or written.
+ * Stores [LyricsDrafts] as two files per session in [dir] (the app's cache). A line-based journal
+ * records outcomes and choices, while lyrics text is appended sequentially and read individually by
+ * byte offset. Restoring a session only replays the journal, leaving lyrics on disk until a song is
+ * previewed or written.
  *
- * Nothing is synced to the disk on purpose: the records are there to outlive the process, which the
- * system's file cache does, and a line cut short by a power loss is skipped when read.
+ * Writes intentionally skip fsync because drafts only need to survive process death, which the OS
+ * page cache handles, and any line truncated by power loss is ignored on replay.
  */
 class FileLyricsDrafts(
     private val dir: File,
@@ -33,11 +33,11 @@ class FileLyricsDrafts(
 ) : LyricsDrafts {
     private val lock = Mutex()
 
-    /** Where each song's lyrics start and how long they are, per session read or written. */
+    /** Byte ranges of stored lyrics per session and song URI. */
     private val offsets = HashMap<String, HashMap<String, LongRange>>()
 
     init {
-        // Sessions nobody came back to: the process ended, and the screen was never restored.
+        // Clean up abandoned sessions whose process ended without ever restoring the screen.
         scope.launch(io) {
             val oldest = System.currentTimeMillis() - maxAge.inWholeMilliseconds
             dir.listFiles()?.filter { it.lastModified() < oldest }?.forEach { it.delete() }
@@ -132,7 +132,7 @@ class FileLyricsDrafts(
 
     private fun texts(session: String) = File(dir, "${safe(session)}.txt")
 
-    /** A session is the screen's own id; it never names a path, whatever it holds. */
+    /** Sanitizes the session ID so it can never be interpreted as a file path. */
     private fun safe(session: String) = session.filter { it.isLetterOrDigit() || it == '-' }
 
     private companion object {

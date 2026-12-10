@@ -23,7 +23,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
-/** The two shapes of the player: the bar floating over the library, and the whole screen. */
+/** The two resting states of the player sheet: collapsed mini bar and expanded full screen. */
 internal enum class PlayerSheetValue(val progress: Float) {
     Collapsed(0f),
     Expanded(1f);
@@ -43,7 +43,8 @@ internal enum class PlayerSheetValue(val progress: Float) {
  * [transition] is the shared element transition, which goes from one state to the other and never
  * past either. [sync] keeps it seeked to [position].
  *
- * Only a settle launches a coroutine, one at a time: a new touch or a new settle cancels it.
+ * Only a settle launches a coroutine, one at a time, so any new touch or settle cancels the
+ * previous one.
  */
 @Stable
 internal class PlayerSheetState(
@@ -204,7 +205,7 @@ internal class PlayerSheetState(
         position = position.coerceIn(0f, 1f)
     }
 
-    /** Puts the sheet at [to] now, where it is going as well. */
+    /** Sets both [position] and [heading] immediately to [to]. */
     private fun jumpTo(to: Float) {
         position = to
         heading = to
@@ -224,8 +225,8 @@ internal class PlayerSheetState(
         cancelSettle()
         collapsing = target == PlayerSheetValue.Collapsed
         heading = target.progress
-        // Started only once it is recorded as the current one, so that its end, which may come in
-        // the same frame, never clears the flag of a settle that has replaced it.
+        // Start lazily after recording the job as `settle` so an immediate completion in the same
+        // frame cannot clear the state of a newer settle that replaced it.
         val job =
             scope.launch(start = CoroutineStart.LAZY) {
                 try {

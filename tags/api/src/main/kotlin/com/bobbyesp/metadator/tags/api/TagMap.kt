@@ -4,11 +4,11 @@
 package com.bobbyesp.metadator.tags.api
 
 /**
- * Every tag of a file, as TagLib's property map names them: upper-case keys, each with a list of
- * values. A key with no values is not in the map.
+ * Immutable map of all tags in a file using TagLib's uppercase property keys, each mapped to a
+ * non-empty list of values.
  *
- * Immutable on purpose. The editor never changes the map it read; it builds a new one, which is
- * what lets a save write back exactly what it read for every key the user did not touch.
+ * Kept immutable so the editor never mutates the map it read and saves write back untouched keys
+ * verbatim.
  */
 class TagMap private constructor(private val entries: Map<String, List<String>>) {
 
