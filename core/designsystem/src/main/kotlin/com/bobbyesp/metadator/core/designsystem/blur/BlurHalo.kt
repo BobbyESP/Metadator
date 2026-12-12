@@ -13,6 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
@@ -66,10 +68,19 @@ fun Modifier.blurHalo(
     // before the layer boundary and never leaves a hairline clip seam.
     val marginPx = with(density) { BlurDefaults.haloMargin(spread).roundToPx() }
     val geometry = remember { HaloGeometry() }
-    val progressive = remember(geometry) { HazeProgressive.forShader { geometry.shader(it) } }
+    val progressive =
+        remember(geometry) { HazeProgressive.forShader { geometry.progressiveShader(it) } }
+    val mask =
+        remember(geometry) {
+            object : ShaderBrush() {
+                override fun createShader(size: Size): Shader = geometry.maskShader(size)
+            }
+        }
     val surface = MaterialTheme.colorScheme.surface
     val style =
-        remember(surface, progressive, strength) { haloStyle(surface, progressive, strength) }
+        remember(surface, progressive, mask, strength) {
+            haloStyle(surface, progressive, mask, strength)
+        }
 
     return this.layout { measurable, constraints ->
             val grow = 2 * marginPx
@@ -120,7 +131,8 @@ private class HaloGeometry {
     // Corner radii clockwise from top-left, in layout pixels.
     private val radii = FloatArray(4)
 
-    private var shader: RuntimeShader? = null
+    private var progressiveShader: RuntimeShader? = null
+    private var maskShader: RuntimeShader? = null
 
     fun update(nodeWidth: Float, margin: Float, spread: Float, drop: Float, outline: Outline) {
         this.nodeWidth = nodeWidth.coerceAtLeast(1f)
@@ -141,11 +153,28 @@ private class HaloGeometry {
         }
     }
 
-    /** Scales uniforms to the downsampled blur surface size requested by Haze. */
+    /** Scales uniforms to the blur surface size requested by Haze. */
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    fun shader(size: Size): RuntimeShader {
+    fun progressiveShader(size: Size): RuntimeShader {
         // Guarded by BlurDefaults.isHaloAvailable, which requires Android 13+.
-        @Suppress("NewApi") val shader = shader ?: haloShader().also { shader = it }
+        @Suppress("NewApi")
+        val shader =
+            progressiveShader
+                ?: RuntimeShader(HaloProgressiveShaderSource).also { progressiveShader = it }
+        return configure(shader, size)
+    }
+
+    /** Scales uniforms for the alpha mask that dissolves the outer halo edge to 0. */
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun maskShader(size: Size): RuntimeShader {
+        // Guarded by BlurDefaults.isHaloAvailable, which requires Android 13+.
+        @Suppress("NewApi")
+        val shader = maskShader ?: RuntimeShader(HaloMaskShaderSource).also { maskShader = it }
+        return configure(shader, size)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun configure(shader: RuntimeShader, size: Size): RuntimeShader {
         val scale = size.width / nodeWidth
         shader.setFloatUniform("size", size.width, size.height)
         shader.setFloatUniform("margin", margin * scale)
@@ -162,23 +191,7 @@ private class HaloGeometry {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.TIRAMISU)
-private fun haloShader(): RuntimeShader = RuntimeShader(HaloShaderSource)
-
-/**
- * Computes per-pixel halo intensity from the signed distance to the element's rounded rectangle
- * (inset by `margin`), easing from 1 at the element's edge to 0 at `spread`. Inside the element the
- * intensity stays 1 and is covered by the element itself.
- *
- * The rectangle is shifted downward by `drop` to match Material's key-light shadow direction, so
- * the halo extends further beneath the element than above it.
- *
- * Uses a rescaled exponential decay instead of smoothstep because perceived blur changes mostly at
- * small radii (a few pixels). Exponential decay spreads those small radii across a wide portion of
- * the halo so text eases smoothly back into focus, whereas smoothstep keeps the radius high until
- * the end and reads as a hard cutoff.
- */
-private const val HaloShaderSource =
+private const val HaloSdfPrologue =
     """
 uniform float2 size;
 uniform float margin;
@@ -186,7 +199,7 @@ uniform float spread;
 uniform float drop;
 uniform float4 radii;
 
-half4 main(float2 position) {
+float haloProgress(float2 position) {
     float2 center = size * 0.5;
     float2 halfExtent = max(center - margin, float2(0.0));
     float2 fromCenter = position - center - float2(0.0, drop);
@@ -198,13 +211,38 @@ half4 main(float2 position) {
 
     float2 q = abs(fromCenter) - halfExtent + radius;
     float distance = min(max(q.x, q.y), 0.0) + length(max(q, float2(0.0))) - radius;
+    return clamp(distance / spread, 0.0, 1.0);
+}
+"""
 
-    // Rescaled exponential decay multiplied by a C1-smooth outer taper so both intensity and its
-    // slope reach 0 cleanly before the halo boundary.
-    float t = clamp(distance / spread, 0.0, 1.0);
+/**
+ * Computes per-pixel halo blur intensity from the signed distance to the element's rounded
+ * rectangle (inset by `margin`). Keeps a soft non-zero floor so Haze's progressive shader never
+ * crosses its abrupt r=1 to r=0 discretization cliff; [HaloMaskShaderSource] fades the outer tail
+ * smoothly to transparent.
+ */
+private const val HaloProgressiveShaderSource =
+    HaloSdfPrologue +
+        """
+half4 main(float2 position) {
+    float t = haloProgress(position);
     float expDecay = (exp(-3.0 * t) - 0.049787) / (1.0 - 0.049787);
-    float intensity = expDecay * smoothstep(1.0, 0.72, t);
-    return half4(0.0, 0.0, 0.0, clamp(intensity, 0.0, 1.0));
+    float intensity = mix(0.12, 1.0, clamp(expDecay, 0.0, 1.0));
+    return half4(0.0, 0.0, 0.0, intensity);
+}
+"""
+
+/**
+ * Alpha mask that fades the halo layer to 0 before `spread`, preventing Haze's downsampled buffer
+ * from drawing a rectangular resolution seam around the floating element.
+ */
+private const val HaloMaskShaderSource =
+    HaloSdfPrologue +
+        """
+half4 main(float2 position) {
+    float t = haloProgress(position);
+    float alpha = smoothstep(0.96, 0.35, t);
+    return half4(0.0, 0.0, 0.0, alpha);
 }
 """
 
@@ -217,6 +255,7 @@ half4 main(float2 position) {
 private fun haloStyle(
     surface: Color,
     progressive: HazeProgressive,
+    mask: ShaderBrush,
     strength: () -> Float,
 ): HazeBlurStyle {
     val veil = listOf(HazeColorEffect.tint(surface.copy(alpha = BlurDefaults.HaloVeilOpacity)))
@@ -227,6 +266,7 @@ private fun haloStyle(
         backgroundColor(surface)
         colorEffects(veil)
         progressive(progressive)
+        mask(mask)
         alpha(amount)
     }
 }

@@ -75,7 +75,7 @@ internal fun BarHalo(
         )
     // Detach the halo as soon as it fades out on drag/expansion so the shell BlurSource stops
     // recording the screen behind the player.
-    val drawn by remember { computedStateOf { active || strength.value > 0f } }
+    val drawn by remember(active) { computedStateOf { active || strength.value > 0f } }
     if (!drawn) return
 
     val height = with(LocalDensity.current) { barHeight.toDp() }

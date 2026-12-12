@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shader
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.luminance
@@ -150,15 +152,23 @@ fun Modifier.fadingFrost(
     if (!BlurDefaults.isHaloAvailable) return this
     val fadePx = with(LocalDensity.current) { fade.toPx() }
     val geometry = remember { FadingFrostGeometry() }
-    val progressive = remember(geometry) { HazeProgressive.forShader { geometry.shader(it) } }
+    val progressive =
+        remember(geometry) { HazeProgressive.forShader { geometry.progressiveShader(it) } }
+    val mask =
+        remember(geometry) {
+            object : ShaderBrush() {
+                override fun createShader(size: Size): Shader = geometry.maskShader(size)
+            }
+        }
     val style =
-        remember(containerColor, containerOpacity, amount, progressive) {
+        remember(containerColor, containerOpacity, amount, progressive, mask) {
             frostStyle(
                 containerColor,
                 BlurDefaults.SurfaceRadius,
                 containerOpacity,
                 amount,
                 progressive,
+                mask,
             )
         }
     return layout { measurable, constraints ->
@@ -174,14 +184,16 @@ fun Modifier.fadingFrost(
 }
 
 /**
- * Holds [fadingFrost] dimensions updated in layout and read by the progressive AGSL shader in draw,
- * avoiding a Frame-1 `onSizeChanged` recomposition while keeping a C1-smooth clear edge.
+ * Holds [fadingFrost] dimensions updated in layout and read by the progressive and mask AGSL
+ * shaders in draw, avoiding a Frame-1 `onSizeChanged` recomposition while keeping a seamless clear
+ * edge.
  */
 private class FadingFrostGeometry {
     private var nodeHeight = 1f
     private var fadePx = 1f
     private var fromTop = 1f
-    private var shader: RuntimeShader? = null
+    private var progressiveShader: RuntimeShader? = null
+    private var maskShader: RuntimeShader? = null
 
     fun update(nodeHeight: Float, fadePx: Float, fromTop: Boolean) {
         this.nodeHeight = nodeHeight.coerceAtLeast(1f)
@@ -190,14 +202,28 @@ private class FadingFrostGeometry {
     }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)
-    fun shader(size: Size): RuntimeShader {
+    fun progressiveShader(size: Size): RuntimeShader {
         // Guarded by BlurDefaults.isHaloAvailable, which requires Android 13+.
         @Suppress("NewApi")
         val shader =
-            shader
-                ?: RuntimeShader(FadingFrostShaderSource).also {
-                    shader = it
+            progressiveShader
+                ?: RuntimeShader(FadingFrostProgressiveShaderSource).also {
+                    progressiveShader = it
                 }
+        return configure(shader, size)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    fun maskShader(size: Size): RuntimeShader {
+        // Guarded by BlurDefaults.isHaloAvailable, which requires Android 13+.
+        @Suppress("NewApi")
+        val shader =
+            maskShader ?: RuntimeShader(FadingFrostMaskShaderSource).also { maskShader = it }
+        return configure(shader, size)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    private fun configure(shader: RuntimeShader, size: Size): RuntimeShader {
         val scale = size.height / nodeHeight
         val fadeSpan = (fadePx * scale).coerceIn(1f, size.height.coerceAtLeast(1f))
         shader.setFloatUniform("height", size.height.coerceAtLeast(1f))
@@ -208,10 +234,11 @@ private class FadingFrostGeometry {
 }
 
 /**
- * Smoothstep vertical fade inset 12% from the clear edge so both intensity and slope are strictly 0
- * before the Haze layer boundary, preventing a faint horizontal cutoff line.
+ * Progressive blur curve kept above Haze's 0.5 px r=0/r=1 discretization cliff so the blur radius
+ * never jumps abruptly across a horizontal line; [FadingFrostMaskShaderSource] fades the soft floor
+ * to transparent before the clear edge.
  */
-private const val FadingFrostShaderSource =
+private const val FadingFrostProgressiveShaderSource =
     """
 uniform float height;
 uniform float fadeSpan;
@@ -220,9 +247,27 @@ uniform float fromTop;
 half4 main(float2 position) {
     float dist = fromTop > 0.5 ? position.y : (height - position.y);
     float raw = clamp(dist / fadeSpan, 0.0, 1.0);
-    float t = clamp((raw - 0.12) / 0.88, 0.0, 1.0);
-    float intensity = smoothstep(0.0, 1.0, t);
+    float curve = smoothstep(0.0, 1.0, raw);
+    float intensity = mix(0.08, 1.0, curve * curve);
     return half4(0.0, 0.0, 0.0, intensity);
+}
+"""
+
+/**
+ * Alpha mask that fades the complete Haze layer to 0 at the clear edge so the downsampled buffer
+ * never creates a resolution seam against native content above it.
+ */
+private const val FadingFrostMaskShaderSource =
+    """
+uniform float height;
+uniform float fadeSpan;
+uniform float fromTop;
+
+half4 main(float2 position) {
+    float dist = fromTop > 0.5 ? position.y : (height - position.y);
+    float raw = clamp(dist / fadeSpan, 0.0, 1.0);
+    float alpha = smoothstep(0.04, 0.55, raw);
+    return half4(0.0, 0.0, 0.0, alpha);
 }
 """
 
@@ -232,6 +277,7 @@ private fun frostStyle(
     containerOpacity: Float?,
     amount: () -> Float,
     progressive: HazeProgressive? = null,
+    mask: ShaderBrush? = null,
 ): HazeBlurStyle {
     val opacity =
         containerOpacity?.coerceIn(0f, 1f)
@@ -248,6 +294,7 @@ private fun frostStyle(
         colorEffects(tint)
         fallbackColorEffect(fallback)
         progressive?.let { progressive(it) }
+        mask?.let { mask(it) }
         alpha(amount())
     }
 }
@@ -273,8 +320,9 @@ fun Modifier.outOfFocus(bounded: Boolean = true, radius: () -> Dp): Modifier {
     val treatment = if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
     return blur {
         val r = radius()
-        // Quantize to 0.5 dp steps so continuous drags do not reallocate RenderEffects every pixel.
-        val stepped = if (r > 0.dp) ((r.value * 2f).roundToInt() / 2f).dp else 0.dp
+        // Quantize to whole dp steps so continuous drags do not reallocate full-screen
+        // RenderEffects on every pixel of movement.
+        val stepped = if (r > 0.dp) r.value.roundToInt().dp else 0.dp
         blurRadiusSpec = BlurRadiusSpec.uniform(stepped)
         edgeTreatment = treatment
     }

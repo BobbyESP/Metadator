@@ -99,8 +99,8 @@ fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier 
     val blurring by remember(amount) { computedStateOf { amount() > 0f } }
     if (!blurring) return this
     return blur {
-        val raw = BlurDefaults.DissolveRadius.value * amount().coerceIn(0f, 1f)
-        val stepped = ((raw * 2f).roundToInt() / 2f).dp
+        val stepped =
+            (BlurDefaults.DissolveRadius.value * amount().coerceIn(0f, 1f)).roundToInt().dp
         blurRadiusSpec = BlurRadiusSpec.uniform(stepped)
         edgeTreatment =
             if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
