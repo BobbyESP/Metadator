@@ -105,6 +105,11 @@ by user exclusions so the empty state links to `LibrarySettings`.
 
 ## ViewModels & navigation
 
+- **ViewModel vs. screen-local state:** Keep pure ephemeral UI chrome (menu expanded, discard dialog
+  open, single expanded row) in screen-local `rememberSaveable`. Keep anything that filters, sorts,
+  groups, or transforms song/file collections—or needs background dispatchers or unit tests—in the
+  destination's ViewModel (`dispatchers.default`), never inside `remember(...)` during composition
+  (see [performance.md](performance.md)).
 - **System prompts:** ViewModels never hold a `Context`. Permissions and MediaStore write requests
   go through `ActivityResultHost`: each activity registers its launchers in `onCreate`, the
   foreground activity displays the prompt, and the calling use case suspends for the answer.
