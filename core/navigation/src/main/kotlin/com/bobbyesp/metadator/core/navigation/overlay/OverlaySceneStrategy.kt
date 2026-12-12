@@ -24,6 +24,7 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
+import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 
 /** How an overlay destination is being presented. */
 enum class OverlayPresentation {
@@ -191,7 +192,11 @@ private data class SheetScene<T : Any>(
         sheetState = state
 
         ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
-            CompositionLocalProvider(LocalOverlayContext provides overlayContext) {
+            // Clear the shell backdrop because sheets live in a separate window.
+            CompositionLocalProvider(
+                LocalOverlayContext provides overlayContext,
+                LocalBackdropSource provides null,
+            ) {
                 entry.Content()
             }
         }
@@ -233,7 +238,12 @@ private data class DialogScene<T : Any>(
     override val previousEntries: List<NavEntry<T>> = overlaidEntries
 
     override val content: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalOverlayContext provides overlayContext) { entry.Content() }
+        CompositionLocalProvider(
+            LocalOverlayContext provides overlayContext,
+            LocalBackdropSource provides null,
+        ) {
+            entry.Content()
+        }
     }
 }
 

@@ -71,4 +71,23 @@
     <string name="field_add_value">Weiteren Wert hinzufügen</string>
     <string name="field_add_value_hint">Eingeben und Enter drücken</string>
     <string name="field_remove_value">%1$s entfernen</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">Dateien speichern</string>
+    <string name="write_mode_safe">Sicherer Modus (Empfohlen)</string>
+    <string name="write_mode_safe_description">Kopiert jeden Titel vor dem Schreiben in einen temporären Cache, prüft, ob die Audiodatei noch abspielbar ist, und stellt bei Fehlern das Original wieder her. Etwas langsamer und nutzt temporären Speicher.</string>
+    <string name="write_mode_fast">Schneller Modus</string>
+    <string name="write_mode_fast_description">Schreibt Tags ohne temporäre Kopie direkt in jede Datei. Schneller und ohne Cache-Verbrauch, kann eine Datei aber nicht automatisch reparieren, falls Android den Schreibvorgang unterbricht.</string>
+    <string name="write_cache_limit_title">Limit für Sicherheits-Cache</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">Empfohlen für deine Bibliothek: %1$d MB</string>
+    <string name="write_cache_zone_low">Zu klein für deine Bibliothek. Metadator muss Cache-Dateien häufig löschen und neu schreiben, und große Titel passen möglicherweise nicht.</string>
+    <string name="write_cache_zone_moderate">Ausreichend für schnelle Änderungen. Große Stapelbearbeitungen löschen und schreiben Cache-Dateien häufiger neu.</string>
+    <string name="write_cache_zone_recommended">Gut geeignet für deine Bibliothek. Flüssige Stapelbearbeitungen mit minimalen Cache-Wechseln.</string>
+    <string name="write_cache_used">Aktuell belegt: %1$s</string>
+    <string name="write_cache_use_recommended">Empfehlung übernehmen (%1$d MB)</string>
+    <string name="write_cache_clear">Cache leeren</string>
+    <string name="write_cache_cleared">Sicherheits-Cache geleert</string>
+    <string name="batch_write_mode_guide_title">So speichert Metadator deine Musik</string>
+    <string name="batch_write_mode_guide_intro">Wähle vor deiner ersten Stapelbearbeitung, wie Metadator Änderungen in deine Audiodateien schreiben soll. Du kannst das jederzeit in den Einstellungen ändern.</string>
+    <string name="batch_write_mode_guide_continue">Weiter</string>
 </resources>

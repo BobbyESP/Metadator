@@ -29,6 +29,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
+import com.bobbyesp.metadator.core.ui.component.artworkModel
 import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
@@ -61,7 +62,14 @@ internal fun LazyListScope.upNextItems(
                 ListItemDefaults.segmentedColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 ),
-            leadingContent = { ArtworkImage(next.artworkRef?.uri, null, Modifier.size(44.dp)) },
+            leadingContent = {
+                ArtworkImage(
+                    next.artworkModel(),
+                    null,
+                    Modifier.size(44.dp),
+                    cacheKey = "track:${next.ref.uri}:${next.dateModifiedEpochSeconds}",
+                )
+            },
             supportingContent = {
                 Text(next.artist ?: stringResource(CoreUiR.string.unknown_artist), maxLines = 1)
             },

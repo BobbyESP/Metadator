@@ -538,30 +538,34 @@ private fun SetupCard(state: LyricsBatchState, onIntent: (LyricsBatchIntent) -> 
         }
     }
     SectionHeader(stringResource(R.string.lyrics_scope_title))
-    Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-        LyricsScope.entries.forEachIndexed { index, scope ->
-            RadioItem(
-                title = stringResource(scope.title),
-                supportingText = stringResource(scope.description),
-                selected = state.scope == scope,
-                onClick = { onIntent(LyricsBatchIntent.SetScope(scope)) },
-                shapes = GroupShapes.listItemShapes(index, LyricsScope.entries.size),
+    Column {
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            LyricsScope.entries.forEachIndexed { index, scope ->
+                RadioItem(
+                    title = stringResource(scope.title),
+                    supportingText = stringResource(scope.description),
+                    selected = state.scope == scope,
+                    onClick = { onIntent(LyricsBatchIntent.SetScope(scope)) },
+                    shapes = GroupShapes.listItemShapes(index, LyricsScope.entries.size),
+                )
+            }
+        }
+        val motion = MaterialTheme.motionScheme
+        AnimatedVisibility(
+            visible = state.scope == LyricsScope.All,
+            enter =
+                expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            SwitchItem(
+                title = stringResource(R.string.lyrics_batch_replace_synced),
+                supportingText = stringResource(R.string.lyrics_batch_replace_synced_description),
+                icon = Icons.Rounded.Sync,
+                checked = state.replaceSynced,
+                onCheckedChange = { onIntent(LyricsBatchIntent.SetReplaceSynced(it)) },
+                modifier = Modifier.padding(top = Spacing.medium),
             )
         }
-    }
-    val motion = MaterialTheme.motionScheme
-    AnimatedVisibility(
-        visible = state.scope == LyricsScope.All,
-        enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
-        exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
-    ) {
-        SwitchItem(
-            title = stringResource(R.string.lyrics_batch_replace_synced),
-            supportingText = stringResource(R.string.lyrics_batch_replace_synced_description),
-            icon = Icons.Rounded.Sync,
-            checked = state.replaceSynced,
-            onCheckedChange = { onIntent(LyricsBatchIntent.SetReplaceSynced(it)) },
-        )
     }
     val missingInfo = remember(state.targets) { state.targets.count { it.query == null } }
     if (missingInfo > 0) {

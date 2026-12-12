@@ -59,6 +59,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.common.formatDuration
+import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.component.ItemIcon
 import com.bobbyesp.metadator.core.designsystem.component.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
@@ -117,31 +119,40 @@ fun LookupSheet(
         rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = SheetValues)
     val motion = MaterialTheme.motionScheme
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        // Key by stage visibility rather than the Comparison object so toggling checkboxes updates
-        // in place without re-running the slide transition.
-        AnimatedContent(
-            targetState = state.comparison,
-            contentKey = { it != null },
-            transitionSpec = {
-                val direction = if (targetState != null) 1 else -1
-                (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
-                    fadeIn(motion.defaultEffectsSpec())) togetherWith
-                    (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
-                        fadeOut(motion.fastEffectsSpec()))
-            },
-            label = "LookupStage",
-        ) { comparison ->
-            if (comparison == null) {
-                SearchStage(state, onTitleChange, onArtistChange, onAlbumChange, onSearch, onOpen)
-            } else {
-                ComparisonStage(
-                    comparison = comparison,
-                    onToggle = onToggle,
-                    onCheckOnly = onCheckOnly,
-                    onToggleCover = onToggleCover,
-                    onBack = onBackToResults,
-                    onApply = onApply,
-                )
+        CompositionLocalProvider(LocalBackdropSource provides null) {
+            // Key by stage visibility rather than the Comparison object so toggling checkboxes
+            // updates in place without re-running the slide transition.
+            AnimatedContent(
+                targetState = state.comparison,
+                contentKey = { it != null },
+                transitionSpec = {
+                    val direction = if (targetState != null) 1 else -1
+                    (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
+                        fadeIn(motion.defaultEffectsSpec())) togetherWith
+                        (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
+                            fadeOut(motion.fastEffectsSpec()))
+                },
+                label = "LookupStage",
+            ) { comparison ->
+                if (comparison == null) {
+                    SearchStage(
+                        state,
+                        onTitleChange,
+                        onArtistChange,
+                        onAlbumChange,
+                        onSearch,
+                        onOpen,
+                    )
+                } else {
+                    ComparisonStage(
+                        comparison = comparison,
+                        onToggle = onToggle,
+                        onCheckOnly = onCheckOnly,
+                        onToggleCover = onToggleCover,
+                        onBack = onBackToResults,
+                        onApply = onApply,
+                    )
+                }
             }
         }
     }

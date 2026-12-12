@@ -7,6 +7,7 @@ import android.os.ParcelFileDescriptor
 import android.system.Os
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.library.api.AccessMode
 import com.bobbyesp.metadator.library.api.AudioFileOpener
 import com.bobbyesp.metadator.library.api.OpenResult
@@ -20,6 +21,7 @@ import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.WriteSafetySettings
 import com.kyant.taglib.AudioPropertiesReadStyle
 import com.kyant.taglib.Picture
 import com.kyant.taglib.TagLib
@@ -35,6 +37,10 @@ import kotlinx.coroutines.withContext
 class TagLibTagFiles(
     private val opener: AudioFileOpener,
     private val dispatchers: AppDispatchers,
+    private val safetyCache: FileWriteSafetyCache? = null,
+    private val writeSettings: suspend () -> WriteSafetySettings = {
+        WriteSafetySettings(WriteMode.Fast, 0)
+    },
 ) : TagReader, TagWriter {
 
     override suspend fun read(ref: ContentRef, includePictures: Boolean): TagReadResult =
@@ -88,15 +94,71 @@ class TagLibTagFiles(
         pictures: List<EmbeddedPicture>?,
     ): TagWriteResult =
         withContext(dispatchers.io) {
+            val safety = writeSettings()
             when (val open = opener.open(ref, AccessMode.ReadWrite)) {
                 OpenResult.NotFound -> TagWriteResult.NotFound
                 OpenResult.AccessDenied -> TagWriteResult.NeedsAccess
                 is OpenResult.Failed -> TagWriteResult.Failed(open.message)
-                is OpenResult.Opened -> open.file.use { file -> write(file, tags, pictures) }
+                is OpenResult.Opened ->
+                    open.file.use { file ->
+                        if (safety.mode == WriteMode.Safe && safetyCache != null) {
+                            writeSafely(file, tags, pictures, safety.cacheLimitMb)
+                        } else {
+                            writeDirect(file, tags, pictures)
+                        }
+                    }
             }
         }
 
-    private fun write(
+    private fun writeSafely(
+        file: OpenedAudioFile,
+        tags: TagMap,
+        pictures: List<EmbeddedPicture>?,
+        cacheLimitMb: Int,
+    ): TagWriteResult {
+        val cache = safetyCache ?: return writeDirect(file, tags, pictures)
+        val limitBytes = cacheLimitMb.toLong().coerceAtLeast(0L) * BYTES_PER_MB
+        val baseline = readProperties(file)
+        val backup =
+            cache.prepareBackup(file, limitBytes)
+                ?: return TagWriteResult.Failed("Could not create a temporary safety copy")
+
+        val result = writeDirect(file, tags, pictures)
+        if (result != TagWriteResult.Written) {
+            cache.restore(backup, file)
+            backup.delete()
+            return result
+        }
+
+        val after = readProperties(file)
+        val damaged =
+            after == null ||
+                (baseline != null && baseline.durationMs > 0 && after.durationMs <= 0) ||
+                (baseline != null && baseline.sampleRateHz > 0 && after.sampleRateHz <= 0)
+        if (damaged) {
+            cache.restore(backup, file)
+            backup.delete()
+            return TagWriteResult.Failed("Audio verification failed after writing")
+        }
+
+        cache.onWriteSucceeded(backup, limitBytes)
+        return TagWriteResult.Written
+    }
+
+    private fun readProperties(file: OpenedAudioFile): AudioProperties? =
+        guarded(onError = { null }) {
+            TagLib.getAudioProperties(file.detachDuplicateFd(), AudioPropertiesReadStyle.Fast)
+                ?.let {
+                    AudioProperties(
+                        durationMs = it.length.toLong(),
+                        bitrateKbps = it.bitrate,
+                        sampleRateHz = it.sampleRate,
+                        channels = it.channels,
+                    )
+                }
+        }
+
+    private fun writeDirect(
         file: OpenedAudioFile,
         tags: TagMap,
         pictures: List<EmbeddedPicture>?,
@@ -161,6 +223,10 @@ class TagLibTagFiles(
         } catch (error: Throwable) {
             onError(error.message ?: error::class.java.simpleName)
         }
+
+    private companion object {
+        const val BYTES_PER_MB = 1024L * 1024L
+    }
 }
 
 internal fun Map<String, Array<String>>.toTagMap(): TagMap =

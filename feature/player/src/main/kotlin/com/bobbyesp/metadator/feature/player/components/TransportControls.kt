@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.feature.player.components
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -51,66 +52,69 @@ internal fun TransportControls(
     player: PlayerController,
     playButtonModifier: Modifier,
 ) {
-    ButtonGroup(
-        overflowIndicator = {},
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        customItem(
-            buttonGroupContent = {
-                val interactions = remember { MutableInteractionSource() }
-                FilledTonalIconButton(
-                    onClick = player::skipToPrevious,
-                    shapes = IconButtonDefaults.shapes(),
-                    interactionSource = interactions,
-                    modifier =
-                        Modifier.weight(1f).height(TransportHeight).animateWidth(interactions),
-                ) {
-                    Icon(
-                        Icons.Rounded.SkipPrevious,
-                        stringResource(R.string.previous),
-                        Modifier.size(TransportIconSize),
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < MinTransportGroupWidth) return@BoxWithConstraints
+        ButtonGroup(
+            overflowIndicator = {},
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            customItem(
+                buttonGroupContent = {
+                    val interactions = remember { MutableInteractionSource() }
+                    FilledTonalIconButton(
+                        onClick = player::skipToPrevious,
+                        shapes = IconButtonDefaults.shapes(),
+                        interactionSource = interactions,
+                        modifier =
+                            Modifier.weight(1f).height(TransportHeight).animateWidth(interactions),
+                    ) {
+                        Icon(
+                            Icons.Rounded.SkipPrevious,
+                            stringResource(R.string.previous),
+                            Modifier.size(TransportIconSize),
+                        )
+                    }
+                },
+                menuContent = {},
+            )
+            customItem(
+                buttonGroupContent = {
+                    val interactions = remember { MutableInteractionSource() }
+                    PlayPauseButton(
+                        isPlaying = playback.isPlaying,
+                        onToggle = player::togglePlayPause,
+                        interactionSource = interactions,
+                        modifier =
+                            Modifier.weight(1.5f)
+                                .height(TransportHeight)
+                                .animateWidth(interactions)
+                                .then(playButtonModifier),
                     )
-                }
-            },
-            menuContent = {},
-        )
-        customItem(
-            buttonGroupContent = {
-                val interactions = remember { MutableInteractionSource() }
-                PlayPauseButton(
-                    isPlaying = playback.isPlaying,
-                    onToggle = player::togglePlayPause,
-                    interactionSource = interactions,
-                    modifier =
-                        Modifier.weight(1.5f)
-                            .height(TransportHeight)
-                            .animateWidth(interactions)
-                            .then(playButtonModifier),
-                )
-            },
-            menuContent = {},
-        )
-        customItem(
-            buttonGroupContent = {
-                val interactions = remember { MutableInteractionSource() }
-                FilledTonalIconButton(
-                    onClick = player::skipToNext,
-                    enabled = playback.hasNext,
-                    shapes = IconButtonDefaults.shapes(),
-                    interactionSource = interactions,
-                    modifier =
-                        Modifier.weight(1f).height(TransportHeight).animateWidth(interactions),
-                ) {
-                    Icon(
-                        Icons.Rounded.SkipNext,
-                        stringResource(R.string.next),
-                        Modifier.size(TransportIconSize),
-                    )
-                }
-            },
-            menuContent = {},
-        )
+                },
+                menuContent = {},
+            )
+            customItem(
+                buttonGroupContent = {
+                    val interactions = remember { MutableInteractionSource() }
+                    FilledTonalIconButton(
+                        onClick = player::skipToNext,
+                        enabled = playback.hasNext,
+                        shapes = IconButtonDefaults.shapes(),
+                        interactionSource = interactions,
+                        modifier =
+                            Modifier.weight(1f).height(TransportHeight).animateWidth(interactions),
+                    ) {
+                        Icon(
+                            Icons.Rounded.SkipNext,
+                            stringResource(R.string.next),
+                            Modifier.size(TransportIconSize),
+                        )
+                    }
+                },
+                menuContent = {},
+            )
+        }
     }
 }
 
@@ -175,3 +179,4 @@ internal fun RepeatButton(playback: PlaybackState, player: PlayerController) {
 
 private val TransportHeight = 80.dp
 private val TransportIconSize = 32.dp
+private val MinTransportGroupWidth = 48.dp

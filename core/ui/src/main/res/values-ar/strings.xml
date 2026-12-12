@@ -75,4 +75,23 @@
     <string name="field_add_value">إضافة قيمة أخرى</string>
     <string name="field_add_value_hint">اكتب ثم اضغط على Enter</string>
     <string name="field_remove_value">إزالة «%1$s»</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">حفظ الملفات</string>
+    <string name="write_mode_safe">الوضع الآمن (موصى به)</string>
+    <string name="write_mode_safe_description">ينسخ كل أغنية إلى ذاكرة تخزين مؤقتة قبل الكتابة، ويتحقق من أن الصوت لا يزال يعمل، ويستعيد الأصل إذا حدث أي خطأ. أبطأ قليلاً ويستخدم مساحة مؤقتة.</string>
+    <string name="write_mode_fast">الوضع السريع</string>
+    <string name="write_mode_fast_description">يكتب الوسوم مباشرة في كل ملف دون نسخة مؤقتة. أسرع ولا يستخدم مساحة تخزين مؤقتة، لكنه لا يستطيع إصلاح الملف تلقائياً إذا أوقف Android الكتابة.</string>
+    <string name="write_cache_limit_title">حد ذاكرة الأمان المؤقتة</string>
+    <string name="write_cache_mb">%1$d م.ب</string>
+    <string name="write_cache_recommended">الموصى به لمكتبتك: %1$d م.ب</string>
+    <string name="write_cache_zone_low">صغير جداً لمكتبتك. سيقوم Metadator بحذف ملفات الذاكرة المؤقتة وإعادة كتابتها كثيراً، وقد لا تتسع الأغاني الكبيرة.</string>
+    <string name="write_cache_zone_moderate">مناسب للتعديلات السريعة. التعديلات الجماعية الكبيرة ستحذف وتعيد كتابة ملفات الذاكرة المؤقتة بشكل متكرر.</string>
+    <string name="write_cache_zone_recommended">مناسب تماماً لمكتبتك. كتابة جماعية سلسة مع أقل قدر من التبديل في الذاكرة المؤقتة.</string>
+    <string name="write_cache_used">المستخدم حالياً: %1$s</string>
+    <string name="write_cache_use_recommended">استخدام الموصى به (%1$d م.ب)</string>
+    <string name="write_cache_clear">مسح الذاكرة المؤقتة</string>
+    <string name="write_cache_cleared">تم مسح ذاكرة الأمان المؤقتة</string>
+    <string name="batch_write_mode_guide_title">كيف يحفظ Metadator موسيقاك</string>
+    <string name="batch_write_mode_guide_intro">قبل أول تعديل جماعي، اختر كيف تريد أن يكتب Metadator التغييرات على ملفات الصوت. يمكنك تغيير هذا في أي وقت من الإعدادات.</string>
+    <string name="batch_write_mode_guide_continue">متابعة</string>
 </resources>

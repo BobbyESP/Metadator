@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalInspectionMode
 import com.bobbyesp.metadator.core.designsystem.theme.LocalDarkTheme
 import com.bobbyesp.metadator.core.model.Track
+import com.bobbyesp.metadator.core.ui.component.artworkModel
 import com.bobbyesp.metadator.core.ui.component.rememberArtworkWash
 import com.bobbyesp.metadator.feature.player.components.artworkCacheKey
 
@@ -41,8 +42,8 @@ internal fun PlayerBackdrop(
     val motion = MaterialTheme.motionScheme
 
     val wash =
-        if (track?.artworkRef != null) {
-            rememberArtworkWash(track.artworkRef?.uri, track.artworkCacheKey)
+        if (track != null) {
+            rememberArtworkWash(track.artworkModel(), track.artworkCacheKey)
         } else {
             null
         }

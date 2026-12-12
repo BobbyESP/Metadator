@@ -37,6 +37,12 @@ data class UserSettings(
     val immersiveLyricsInfo: ImmersiveLyricsInfo = ImmersiveLyricsInfo.Side,
     /** Whether how the app is used is reported, in the builds that can. */
     val shareUsageData: Boolean = true,
+    /** Whether tag writes make a temporary audio copy and verify the file afterward. */
+    val writeMode: WriteMode = WriteMode.Safe,
+    /** Maximum size in megabytes for the temporary safety cache used in [WriteMode.Safe]. */
+    val writeCacheLimitMb: Int = DEFAULT_WRITE_CACHE_MB,
+    /** Whether the user has seen the write-mode guide before their first batch edit. */
+    val hasSeenBatchWriteModeGuide: Boolean = false,
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */
@@ -45,9 +51,23 @@ data class UserSettings(
         /** The seed until 2.x, still offered for whoever prefers the old colors. */
         const val LEGACY_SEED_COLOR: Int = 0xFF415F76.toInt()
 
+        const val DEFAULT_WRITE_CACHE_MB: Int = 256
+
         const val PROVIDER_MUSICBRAINZ = "musicbrainz"
         const val PROVIDER_DEEZER = "deezer"
     }
+}
+
+/**
+ * How Metadator writes tag changes to audio files.
+ *
+ * [Safe] copies the audio file to temporary storage before modifying it, verifies the file's audio
+ * properties afterward, and restores the original file if anything went wrong. [Fast] writes
+ * directly in place with no temporary copy.
+ */
+enum class WriteMode {
+    Safe,
+    Fast,
 }
 
 enum class ThemeMode {

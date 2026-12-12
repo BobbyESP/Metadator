@@ -205,6 +205,12 @@
     <string name="batch_cancelled">Gestopt. De nummers die al zijn opgeslagen, behouden hun wijzigingen.</string>
     <string name="batch_undo_all">Alles ongedaan maken</string>
     <string name="batch_finish">Voltooien</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d nummer kon niet alle velden opslaan</item>
+        <item quantity="other">%1$d nummers konden niet alle velden opslaan</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Sommige velden zijn niet opgeslagen</string>
+    <string name="batch_not_stored_fields">Niet opgeslagen door dit formaat: %1$s</string>
     <string name="batch_failed_section">Niet opgeslagen</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">niet toegestaan</string>

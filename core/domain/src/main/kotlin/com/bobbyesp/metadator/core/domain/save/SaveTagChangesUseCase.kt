@@ -104,8 +104,18 @@ class SaveTagChangesUseCase(
                     verify.snapshot.tags[key] != target.tags[key]
                 }
             } else emptySet()
+        val coverNotStored =
+            if (verify is TagReadResult.Success) {
+                when (val artwork = changes.artwork) {
+                    ArtworkChange.Unchanged -> false
+                    is ArtworkChange.Replace ->
+                        verify.snapshot.frontCover?.data?.contentEquals(artwork.picture.data) !=
+                            true
+                    ArtworkChange.Remove -> verify.snapshot.frontCover != null
+                }
+            } else false
 
         indexer.rescan(listOf(ref))
-        return SaveOutcome.Saved(backupId, notStored)
+        return SaveOutcome.Saved(backupId, notStored, coverNotStored)
     }
 }

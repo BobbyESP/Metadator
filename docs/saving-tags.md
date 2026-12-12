@@ -29,9 +29,27 @@ keys (an empty list removes a key) plus `ArtworkChange` (`Unchanged`, `Replace`,
 2. Merges only changed keys into that map; untouched keys stay byte-for-byte intact.
 3. Writes pictures only when `ArtworkChange != Unchanged`, touching only the front cover.
 4. Backs up current tags and pictures to `TagBackupStore` (Room + picture files; newest 100 kept).
-5. Writes to the file. On failure, restores the backup; if rollback also fails, keeps the backup.
-6. Re-reads and reports changed keys the format dropped (`SaveOutcome.Saved.notStored`).
+5. Writes to the file. In **Safe mode** (default, `WriteMode.Safe`), `TagLibTagFiles` first copies
+   the audio file to `cacheDir/write-backup/` (respecting the user's configured cache size limit
+   `UserSettings.writeCacheLimitMb`), verifies `AudioProperties` after writing, and restores the
+   original audio bytes automatically if writing fails or audio properties become unreadable. In
+   **Fast mode** (`WriteMode.Fast`), TagLib writes directly in place with no temporary file copy.
+   On failure, `SaveTagChangesUseCase` also restores tag backups; if rollback fails, the backup is
+   kept.
+6. Re-reads and reports changed keys or cover changes the format dropped
+   (`SaveOutcome.Saved.notStored`, `SaveOutcome.Saved.coverNotStored`).
 7. Requests a MediaStore rescan so the library and other players see the updated tags.
+
+## Write modes & safety cache
+
+- **Safe mode (`WriteMode.Safe`)** vs. **Fast mode (`WriteMode.Fast`)** can be configured in
+  *Settings → Editor → Saving files*, and is introduced on the user's first batch edit
+  (`UserSettings.hasSeenBatchWriteModeGuide`).
+- `TagBackupStore` (Edit history) stores **tags and embedded pictures only**, not audio streams.
+  Audio-stream protection during a write comes from `FileWriteSafetyCache` in `WriteMode.Safe`.
+- `WriteCacheRecommendation` (`:core:model`) computes a library-aware recommended cache size and
+  red/yellow/green thresholds from track count, average file size, and largest track size. Stale
+  safety copies older than 3 days are pruned on startup.
 
 ## Undo & edit history
 

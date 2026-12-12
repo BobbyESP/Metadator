@@ -191,6 +191,11 @@
     <string name="batch_cancelled">已停止。目前已保存的歌曲会保留其更改。</string>
     <string name="batch_undo_all">全部撤销</string>
     <string name="batch_finish">完成</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="other">%1$d 首歌曲未能保存全部字段</item>
+    </plurals>
+    <string name="batch_partially_stored_section">部分字段未能保存</string>
+    <string name="batch_not_stored_fields">此格式未保存：%1$s</string>
     <string name="batch_failed_section">未保存</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">未获许可</string>

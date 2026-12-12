@@ -219,6 +219,12 @@
     <string name="batch_cancelled">Interrotto. I brani salvati finora mantengono le modifiche.</string>
     <string name="batch_undo_all">Annulla tutto</string>
     <string name="batch_finish">Fine</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d brano non ha potuto salvare tutti i campi</item>
+        <item quantity="other">%1$d brani non hanno potuto salvare tutti i campi</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Alcuni campi non sono stati salvati</string>
+    <string name="batch_not_stored_fields">Non salvato da questo formato: %1$s</string>
     <string name="batch_failed_section">Non salvati</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">non consentito</string>

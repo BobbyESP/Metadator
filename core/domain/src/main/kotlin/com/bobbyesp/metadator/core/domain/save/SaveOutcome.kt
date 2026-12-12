@@ -9,9 +9,14 @@ import com.bobbyesp.metadator.tags.api.BackupId
 sealed interface SaveOutcome {
     /**
      * Write succeeded. [notStored] lists changed keys the format could not retain as given (such as
-     * a custom key in WAV or a full date in ID3v2.3), while the rest of the save succeeded.
+     * a custom key in WAV or a full date in ID3v2.3), and [coverNotStored] is true when a cover
+     * change was not retained by the format, while the rest of the save succeeded.
      */
-    data class Saved(val backupId: BackupId, val notStored: Set<String> = emptySet()) : SaveOutcome
+    data class Saved(
+        val backupId: BackupId,
+        val notStored: Set<String> = emptySet(),
+        val coverNotStored: Boolean = false,
+    ) : SaveOutcome
 
     data object NothingToSave : SaveOutcome
 

@@ -11,9 +11,12 @@ import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.WriteAccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Write access to other apps' files, the way each Android version asks for it
@@ -30,14 +33,20 @@ class MediaStoreWriteAccess(
     private val context: Context,
     private val host: ActivityResultHost,
     private val recoverable: RecoverableAccessCache,
+    private val dispatchers: AppDispatchers,
 ) : WriteAccess {
 
-    override suspend fun canWrite(refs: List<ContentRef>): Boolean = missing(refs).isEmpty()
+    override suspend fun canWrite(refs: List<ContentRef>): Boolean =
+        withContext(dispatchers.io) { missing(refs).isEmpty() }
 
     override suspend fun request(refs: List<ContentRef>): AccessResult {
-        val missing = missing(refs)
+        val (missing, targets) =
+            withContext(dispatchers.io) {
+                val missing = missing(refs)
+                val targets = missing.map { writeTargetOf(context, it.uri.toUri()) }
+                missing to targets
+            }
         if (missing.isEmpty()) return AccessResult.Granted
-        val targets = missing.map { writeTargetOf(context, it.uri.toUri()) }
 
         // The policy picks each prompt only where it exists; the version checks are for lint.
         return when (
@@ -47,8 +56,16 @@ class MediaStoreWriteAccess(
             WritePrompt.WriteRequest ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     for (chunk in targets.chunked(MaxUrisPerRequest)) {
-                        val request = MediaStore.createWriteRequest(context.contentResolver, chunk)
-                        val answer = host.launch(request.intentSender)
+                        // createWriteRequest performs a synchronous Binder IPC into MediaProvider
+                        // that can take several seconds for large batches, so keep it off Main.
+                        val request =
+                            withContext(dispatchers.io) {
+                                MediaStore.createWriteRequest(context.contentResolver, chunk)
+                            }
+                        val answer =
+                            withContext(Dispatchers.Main.immediate) {
+                                host.launch(request.intentSender)
+                            }
                         if (answer != true) return answer.toAccessResult()
                     }
                     AccessResult.Granted
@@ -60,14 +77,20 @@ class MediaStoreWriteAccess(
                     val exception =
                         recoverable.take(ref) as? RecoverableSecurityException
                             ?: return AccessResult.Denied
-                    val answer = host.launch(exception.userAction.actionIntent.intentSender)
+                    val answer =
+                        withContext(Dispatchers.Main.immediate) {
+                            host.launch(exception.userAction.actionIntent.intentSender)
+                        }
                     if (answer != true) return answer.toAccessResult()
                 }
                 AccessResult.Granted
             }
 
             WritePrompt.StoragePermission ->
-                host.requestPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE).toAccessResult()
+                withContext(Dispatchers.Main.immediate) {
+                        host.requestPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    }
+                    .toAccessResult()
         }
     }
 

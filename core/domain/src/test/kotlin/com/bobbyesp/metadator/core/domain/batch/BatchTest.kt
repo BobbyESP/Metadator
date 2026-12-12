@@ -337,4 +337,39 @@ class BatchTest {
                 .preview(item(), 1, 3, TagMap.of("TRACKNUMBER" to listOf("7")))
         assertEquals(listOf(FieldChange("TRACKNUMBER", listOf("7"), listOf("2/3"))), preview)
     }
+
+    @Test
+    fun `batch progress surfaces songs with unstored fields or cover`() {
+        val ok =
+            BatchItemResult(
+                item("ok.mp3"),
+                com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
+                    com.bobbyesp.metadator.tags.api.BackupId(1)
+                ),
+            )
+        val missingKey =
+            BatchItemResult(
+                item("podcast.wav"),
+                com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
+                    com.bobbyesp.metadator.tags.api.BackupId(2),
+                    notStored = setOf("ARTIST"),
+                ),
+            )
+        val missingCover =
+            BatchItemResult(
+                item("nocover.ogg"),
+                com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
+                    com.bobbyesp.metadator.tags.api.BackupId(3),
+                    coverNotStored = true,
+                ),
+            )
+        val progress =
+            BatchProgress(
+                total = 3,
+                results = listOf(ok, missingKey, missingCover),
+                isRunning = false,
+            )
+
+        assertEquals(listOf(missingKey, missingCover), progress.partiallyStored)
+    }
 }

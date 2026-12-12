@@ -103,12 +103,18 @@ internal fun BatchReviewContent(
     val rows =
         remember(state.targets, state.excluded, state.files, summary, filter) {
             val targets =
-                state.targets.mapIndexed { index, file ->
-                    ReviewRow(file, index, summary?.changed?.get(index))
-                }
+                state.targets
+                    .filter { it.key !in state.excluded }
+                    .mapIndexed { index, file ->
+                        ReviewRow(file, index, summary?.changed?.getOrNull(index))
+                    }
+            val targetKeys = targets.mapTo(HashSet(targets.size)) { it.file.key }
             val excluded =
                 if (state.excluded.isEmpty()) emptyList()
-                else state.files.filter { it.key in state.excluded }.map { ReviewRow(it, -1, null) }
+                else
+                    state.files
+                        .filter { it.key in state.excluded && it.key !in targetKeys }
+                        .map { ReviewRow(it, -1, null) }
             when (filter) {
                 ReviewFilter.Changing -> targets.filter { it.changes != false }
                 ReviewFilter.Unchanged -> targets.filter { it.changes == false } + excluded
@@ -429,6 +435,8 @@ internal fun ResultContent(
     onUndoAll: () -> Unit,
 ) {
     val failed = progress.failed
+    val partial = progress.partiallyStored
+    val hasDetails = failed.isNotEmpty() || partial.isNotEmpty()
     val reasons =
         remember(failed) {
             failed
@@ -437,10 +445,10 @@ internal fun ResultContent(
                 .entries
                 .sortedByDescending { it.value }
         }
-    // Collapse to a single centered column when there are no failed files to list beside the
-    // summary.
+    // Collapse to a single centered column when there are no failed or partially stored files to
+    // list beside the summary.
     BatchColumns(
-        layout = if (failed.isEmpty()) layout.copy(sideWidth = null) else layout,
+        layout = if (!hasDetails) layout.copy(sideWidth = null) else layout,
         lead = {
             item(key = "result", contentType = "result") {
                 Column(
@@ -469,6 +477,17 @@ internal fun ResultContent(
                     if (progress.wasCancelled) {
                         Text(
                             stringResource(R.string.batch_cancelled),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (partial.isNotEmpty()) {
+                        Text(
+                            pluralStringResource(
+                                R.plurals.batch_partially_stored,
+                                partial.size,
+                                partial.size,
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -512,6 +531,26 @@ internal fun ResultContent(
             }
         },
         main = {
+            if (partial.isNotEmpty()) {
+                item(key = "partial-header", contentType = "header-text") {
+                    SectionHeader(
+                        stringResource(R.string.batch_partially_stored_section),
+                        Modifier.readableWidth(),
+                    )
+                }
+                itemsIndexed(
+                    partial,
+                    key = { _, result -> ItemKey.of("batch-partial", result.item.ref.uri) },
+                    contentType = { _, _ -> "partial" },
+                ) { index, result ->
+                    PartialRow(
+                        result,
+                        index,
+                        partial.size,
+                        Modifier.readableWidth().padding(bottom = ListItemDefaults.SegmentedGap),
+                    )
+                }
+            }
             if (failed.isNotEmpty()) {
                 item(key = "failed-header", contentType = "header-text") {
                     SectionHeader(
@@ -534,6 +573,34 @@ internal fun ResultContent(
             }
         },
     )
+}
+
+@Composable
+private fun PartialRow(
+    result: BatchItemResult,
+    index: Int,
+    size: Int,
+    modifier: Modifier = Modifier,
+) {
+    val saved = result.outcome as? com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved
+    val coverLabel = stringResource(CoreUiR.string.cover)
+    val labels = buildList {
+        saved?.notStored?.sorted()?.forEach { add(fieldLabel(it)) }
+        if (saved?.coverNotStored == true) add(coverLabel)
+    }
+    ListItem(
+        modifier = modifier.clip(GroupShapes.itemShape(index, size)),
+        colors =
+            ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        supportingContent = {
+            Text(
+                stringResource(R.string.batch_not_stored_fields, labels.joinToString(", ")),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) {
+        Text(result.item.displayName, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+    }
 }
 
 @Composable

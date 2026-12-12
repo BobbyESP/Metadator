@@ -61,6 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,6 +81,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.component.CheckItem
 import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
 import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
@@ -228,34 +230,44 @@ internal fun ToolSheet(
     var page by rememberSaveable(tool) { mutableStateOf(ToolPage.Settings) }
     val motion = MaterialTheme.motionScheme
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        NavigationBackHandler(
-            state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-            isBackEnabled = page != ToolPage.Settings,
-            onBackCompleted = { page = ToolPage.Settings },
-        )
-        AnimatedContent(
-            targetState = page,
-            transitionSpec = {
-                val direction = if (targetState == ToolPage.Settings) -1 else 1
-                (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
-                    fadeIn(motion.defaultEffectsSpec())) togetherWith
-                    (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
-                        fadeOut(motion.fastEffectsSpec())) using
-                    SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() }
-            },
-            label = "ToolPage",
-        ) { shown ->
-            Column(
-                Modifier.fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.screen)
-                    .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-            ) {
-                if (shown == ToolPage.Settings) {
-                    ToolSettings(tool, state, set, onOpen = { page = it }, onDone = onDismiss)
-                } else {
-                    ToolPicker(shown, tool, state.tools, set, onBack = { page = ToolPage.Settings })
+        // Clear the shell backdrop because this sheet runs in its own window; menus opened inside
+        // it must fall back to Material's container instead of sampling MainActivity behind it.
+        CompositionLocalProvider(LocalBackdropSource provides null) {
+            NavigationBackHandler(
+                state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+                isBackEnabled = page != ToolPage.Settings,
+                onBackCompleted = { page = ToolPage.Settings },
+            )
+            AnimatedContent(
+                targetState = page,
+                transitionSpec = {
+                    val direction = if (targetState == ToolPage.Settings) -1 else 1
+                    (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
+                        fadeIn(motion.defaultEffectsSpec())) togetherWith
+                        (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
+                            fadeOut(motion.fastEffectsSpec())) using
+                        SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() }
+                },
+                label = "ToolPage",
+            ) { shown ->
+                Column(
+                    Modifier.fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = Spacing.screen)
+                        .navigationBarsPadding(),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+                ) {
+                    if (shown == ToolPage.Settings) {
+                        ToolSettings(tool, state, set, onOpen = { page = it }, onDone = onDismiss)
+                    } else {
+                        ToolPicker(
+                            shown,
+                            tool,
+                            state.tools,
+                            set,
+                            onBack = { page = ToolPage.Settings },
+                        )
+                    }
                 }
             }
         }
@@ -272,74 +284,80 @@ private fun ToolSettings(
 ) {
     val tools = state.tools
     Text(stringResource(tool.title), style = MaterialTheme.typography.headlineSmall)
-    when (tool) {
-        BatchTool.Numbering -> NumberingTool(tools, state.targets.size, set, onOpen)
-        BatchTool.Pattern -> PatternTool(tools, set)
-        BatchTool.FindReplace ->
-            TransformTool(
-                current = tools.findReplace,
-                default = { FieldTransform.FindReplace(setOf(TagField.Title.key), "", "") },
-                onChange = { set(tools.copy(findReplace = it)) },
-            ) { draft, update ->
-                FindReplaceSettings(draft, update, onOpen)
-            }
+    // Group conditional Revealed blocks in an unspaced Column so their top padding animates with
+    // shrinkVertically instead of snapping away when Arrangement.spacedBy drops the finished child.
+    Column {
+        when (tool) {
+            BatchTool.Numbering -> NumberingTool(tools, state.targets.size, set, onOpen)
+            BatchTool.Pattern -> PatternTool(tools, set)
+            BatchTool.FindReplace ->
+                TransformTool(
+                    current = tools.findReplace,
+                    default = { FieldTransform.FindReplace(setOf(TagField.Title.key), "", "") },
+                    onChange = { set(tools.copy(findReplace = it)) },
+                ) { draft, update ->
+                    FindReplaceSettings(draft, update, onOpen)
+                }
 
-        BatchTool.ChangeCase ->
-            TransformTool(
-                current = tools.changeCase,
-                default = { FieldTransform.ChangeCase(setOf(TagField.Title.key), TextCase.Title) },
-                onChange = { set(tools.copy(changeCase = it)) },
-            ) { draft, update ->
-                FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
-                Group {
-                    TextCase.entries.forEachIndexed { index, case ->
-                        RadioItem(
-                            title = stringResource(case.label),
-                            supportingText = case.apply(CaseSample),
-                            selected = draft.case == case,
-                            onClick = { update(draft.copy(case = case)) },
-                            shapes = GroupShapes.listItemShapes(index, TextCase.entries.size),
-                            colors = GroupedItemDefaults.sheetColors(),
-                        )
+            BatchTool.ChangeCase ->
+                TransformTool(
+                    current = tools.changeCase,
+                    default = {
+                        FieldTransform.ChangeCase(setOf(TagField.Title.key), TextCase.Title)
+                    },
+                    onChange = { set(tools.copy(changeCase = it)) },
+                ) { draft, update ->
+                    FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
+                    Group {
+                        TextCase.entries.forEachIndexed { index, case ->
+                            RadioItem(
+                                title = stringResource(case.label),
+                                supportingText = case.apply(CaseSample),
+                                selected = draft.case == case,
+                                onClick = { update(draft.copy(case = case)) },
+                                shapes = GroupShapes.listItemShapes(index, TextCase.entries.size),
+                                colors = GroupedItemDefaults.sheetColors(),
+                            )
+                        }
                     }
                 }
-            }
 
-        BatchTool.CopyField ->
-            TransformTool(
-                current = tools.copyField,
-                default = {
-                    FieldTransform.CopyField(TagField.Artist.key, TagField.AlbumArtist.key)
-                },
-                onChange = { set(tools.copy(copyField = it)) },
-            ) { draft, update ->
-                FromTo(
-                    from = draft.from,
-                    to = draft.to,
-                    onFrom = { onOpen(ToolPage.CopyFrom) },
-                    onTo = { onOpen(ToolPage.CopyTo) },
-                    onSwap = { update(draft.copy(from = draft.to, to = draft.from)) },
-                )
-                SwitchItem(
-                    title = stringResource(R.string.batch_copy_only_empty),
-                    supportingText = null,
-                    icon = Icons.Rounded.ContentCopy,
-                    checked = draft.onlyIfEmpty,
-                    onCheckedChange = { update(draft.copy(onlyIfEmpty = it)) },
-                    colors = GroupedItemDefaults.sheetColors(),
-                )
-            }
+            BatchTool.CopyField ->
+                TransformTool(
+                    current = tools.copyField,
+                    default = {
+                        FieldTransform.CopyField(TagField.Artist.key, TagField.AlbumArtist.key)
+                    },
+                    onChange = { set(tools.copy(copyField = it)) },
+                ) { draft, update ->
+                    FromTo(
+                        from = draft.from,
+                        to = draft.to,
+                        onFrom = { onOpen(ToolPage.CopyFrom) },
+                        onTo = { onOpen(ToolPage.CopyTo) },
+                        onSwap = { update(draft.copy(from = draft.to, to = draft.from)) },
+                    )
+                    SwitchItem(
+                        title = stringResource(R.string.batch_copy_only_empty),
+                        supportingText = null,
+                        icon = Icons.Rounded.ContentCopy,
+                        checked = draft.onlyIfEmpty,
+                        onCheckedChange = { update(draft.copy(onlyIfEmpty = it)) },
+                        colors = GroupedItemDefaults.sheetColors(),
+                    )
+                }
 
-        BatchTool.CleanUp ->
-            TransformTool(
-                current = tools.cleanUp,
-                default = { FieldTransform.CleanUp(ToolKeys.toSet()) },
-                onChange = { set(tools.copy(cleanUp = it)) },
-            ) { draft, _ ->
-                FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
-            }
+            BatchTool.CleanUp ->
+                TransformTool(
+                    current = tools.cleanUp,
+                    default = { FieldTransform.CleanUp(ToolKeys.toSet()) },
+                    onChange = { set(tools.copy(cleanUp = it)) },
+                ) { draft, _ ->
+                    FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
+                }
+        }
+        Revealed(tool.isOn(tools)) { ToolPreview(state) }
     }
-    Revealed(tool.isOn(tools)) { ToolPreview(state) }
     Button(
         onClick = onDone,
         shapes = ButtonDefaults.shapes(),
@@ -352,7 +370,7 @@ private fun ToolSettings(
 /** Sample phrase formatted with each [TextCase] option in the picker. */
 private const val CaseSample = "back in black"
 
-/** Expands and collapses conditional settings beneath a toggle switch. */
+/** Expands and collapses conditional settings beneath a toggle switch without spacing jumps. */
 @Composable
 private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
@@ -361,7 +379,11 @@ private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Un
         enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium), content = content)
+        Column(
+            modifier = Modifier.padding(top = Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+            content = content,
+        )
     }
 }
 
@@ -460,6 +482,7 @@ private fun NumberingTool(
         checked = tools.disc != null,
         onCheckedChange = { set(tools.copy(disc = if (it) disc else null)) },
         colors = GroupedItemDefaults.sheetColors(),
+        modifier = Modifier.padding(top = Spacing.medium),
     )
     Revealed(tools.disc != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {

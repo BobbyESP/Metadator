@@ -64,6 +64,9 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.ShowFileNames] = updated.showFileNames
             preferences[Keys.ImmersiveLyricsInfo] = updated.immersiveLyricsInfo.name
             preferences[Keys.ShareUsageData] = updated.shareUsageData
+            preferences[Keys.WriteMode] = updated.writeMode.name
+            preferences[Keys.WriteCacheLimitMb] = updated.writeCacheLimitMb
+            preferences[Keys.HasSeenBatchWriteModeGuide] = updated.hasSeenBatchWriteModeGuide
         }
     }
 
@@ -97,6 +100,10 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             immersiveLyricsInfo =
                 enumOrDefault(this[Keys.ImmersiveLyricsInfo], defaults.immersiveLyricsInfo),
             shareUsageData = this[Keys.ShareUsageData] ?: defaults.shareUsageData,
+            writeMode = enumOrDefault(this[Keys.WriteMode], defaults.writeMode),
+            writeCacheLimitMb = this[Keys.WriteCacheLimitMb] ?: defaults.writeCacheLimitMb,
+            hasSeenBatchWriteModeGuide =
+                this[Keys.HasSeenBatchWriteModeGuide] ?: defaults.hasSeenBatchWriteModeGuide,
         )
     }
 
@@ -125,6 +132,9 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val ShowFileNames = booleanPreferencesKey("show_file_names")
         val ImmersiveLyricsInfo = stringPreferencesKey("immersive_lyrics_info")
         val ShareUsageData = booleanPreferencesKey("share_usage_data")
+        val WriteMode = stringPreferencesKey("write_mode")
+        val WriteCacheLimitMb = intPreferencesKey("write_cache_limit_mb")
+        val HasSeenBatchWriteModeGuide = booleanPreferencesKey("has_seen_batch_write_mode_guide")
     }
 
     companion object {

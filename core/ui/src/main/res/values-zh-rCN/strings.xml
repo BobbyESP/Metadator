@@ -70,4 +70,23 @@
     <string name="field_add_value">再添加一个</string>
     <string name="field_add_value_hint">输入后按回车键</string>
     <string name="field_remove_value">移除“%1$s”</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">保存文件</string>
+    <string name="write_mode_safe">安全模式（推荐）</string>
+    <string name="write_mode_safe_description">写入前先将每首歌曲复制到临时缓存，写入后验证音频是否仍可正常播放，若出错则自动还原原文件。速度稍慢并会占用临时空间。</string>
+    <string name="write_mode_fast">快速模式</string>
+    <string name="write_mode_fast_description">不创建临时副本，直接向文件写入标签。速度更快且不占用缓存空间，但如果系统中断写入，则无法自动修复损坏的文件。</string>
+    <string name="write_cache_limit_title">安全缓存上限</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">针对你的音乐库推荐：%1$d MB</string>
+    <string name="write_cache_zone_low">对你的音乐库来说过小。Metadator 将频繁删除并重写缓存文件，较大的歌曲可能无法完整放入。</string>
+    <string name="write_cache_zone_moderate">适合少量编辑。大批量编辑时仍会较频繁地删除和重写缓存文件。</string>
+    <string name="write_cache_zone_recommended">非常适合你的音乐库。批量写入流畅，缓存擦写最少。</string>
+    <string name="write_cache_used">当前已用：%1$s</string>
+    <string name="write_cache_use_recommended">使用推荐值（%1$d MB）</string>
+    <string name="write_cache_clear">清理缓存</string>
+    <string name="write_cache_cleared">安全缓存已清理</string>
+    <string name="batch_write_mode_guide_title">Metadator 如何保存你的音乐</string>
+    <string name="batch_write_mode_guide_intro">在首次批量编辑之前，请选择 Metadator 写入音频文件的方式。你随时可以在设置中更改。</string>
+    <string name="batch_write_mode_guide_continue">继续</string>
 </resources>

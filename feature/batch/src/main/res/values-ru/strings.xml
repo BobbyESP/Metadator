@@ -233,6 +233,14 @@
     <string name="batch_cancelled">Остановлено. Уже сохранённые песни остаются с изменениями.</string>
     <string name="batch_undo_all">Отменить все</string>
     <string name="batch_finish">Завершить</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">Для %1$d трека не удалось сохранить все поля</item>
+        <item quantity="few">Для %1$d треков не удалось сохранить все поля</item>
+        <item quantity="many">Для %1$d треков не удалось сохранить все поля</item>
+        <item quantity="other">Для %1$d треков не удалось сохранить все поля</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Некоторые поля не сохранены</string>
+    <string name="batch_not_stored_fields">Не поддерживается форматом: %1$s</string>
     <string name="batch_failed_section">Не сохранены</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">нет разрешения</string>

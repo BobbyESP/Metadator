@@ -814,8 +814,10 @@ private fun EditorProblem(
                     description = stringResource(R.string.file_gone_description),
                     icon = Icons.Rounded.SearchOff,
                     isError = true,
-                    actionText = stringResource(R.string.go_back),
-                    onAction = onClose,
+                    actionText = stringResource(R.string.retry),
+                    onAction = onRetry,
+                    secondaryActionText = stringResource(R.string.go_back),
+                    onSecondaryAction = onClose,
                 )
 
             EditorStatus.AccessDenied ->

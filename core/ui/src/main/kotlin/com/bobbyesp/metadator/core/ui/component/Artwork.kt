@@ -138,6 +138,11 @@ suspend fun loadArtworkWash(context: Context, model: Any, cacheKey: String? = nu
 // Each wash is at most 128 px (~64 KB), so caching the last four is inexpensive.
 private val Washes = LruCache<String, ImageBitmap>(4)
 
+/** Clears cached downsampled washes after cover artwork is edited. */
+fun clearArtworkWashes() {
+    Washes.evictAll()
+}
+
 private suspend fun loadWash(context: Context, model: Any, cacheKey: String?): ImageBitmap? {
     val request =
         ImageRequest.Builder(context)

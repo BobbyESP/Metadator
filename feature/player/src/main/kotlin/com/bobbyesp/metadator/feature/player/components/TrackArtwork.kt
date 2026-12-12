@@ -31,6 +31,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.defocused
 import com.bobbyesp.metadator.core.designsystem.component.ThroughFocus
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
+import com.bobbyesp.metadator.core.ui.component.artworkModel
 import com.bobbyesp.metadator.core.ui.component.preloadArtwork
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.withTimeoutOrNull
@@ -70,7 +71,7 @@ internal fun TrackArtwork(track: Track, shape: Shape, modifier: Modifier = Modif
         val blur = remember(focus) { { 1f - focus.value } }
         val leaving = transition.targetState == EnterExitState.PostExit
         ArtworkImage(
-            model = shown.artworkRef?.uri,
+            model = shown.artworkModel(),
             contentDescription = null,
             modifier =
                 Modifier.fillMaxSize().defocused(blur, bounded = true).graphicsLayer {
@@ -91,10 +92,9 @@ private fun rememberLoadedTrack(track: Track, size: () -> IntSize): Track {
     val context = LocalContext.current
     var loaded by remember { mutableStateOf(track) }
     LaunchedEffect(track) {
-        val uri = track.artworkRef?.uri
-        if (uri != null && track.id != loaded.id) {
+        if (track.id != loaded.id) {
             withTimeoutOrNull(COVER_WAIT) {
-                preloadArtwork(context, uri, track.artworkCacheKey, size())
+                preloadArtwork(context, track.artworkModel(), track.artworkCacheKey, size())
             }
         }
         loaded = track
@@ -126,5 +126,5 @@ internal fun Cover(
  * The key the cover is cached under. The two players ask for it at different sizes, and sharing the
  * key lets the one arriving start from the picture the other already has.
  */
-internal val Track.artworkCacheKey: String?
-    get() = artworkRef?.uri?.let { "artwork:$it" }
+internal val Track.artworkCacheKey: String
+    get() = "artwork:${ref.uri}:$dateModifiedEpochSeconds"

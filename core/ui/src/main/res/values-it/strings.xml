@@ -72,4 +72,23 @@
     <string name="field_add_value">Aggiungi un altro</string>
     <string name="field_add_value_hint">Scrivi e premi Invio</string>
     <string name="field_remove_value">Rimuovi %1$s</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">Salvataggio file</string>
+    <string name="write_mode_safe">Modalità sicura (Consigliata)</string>
+    <string name="write_mode_safe_description">Copia ogni brano in una cache temporanea prima di scrivere, verifica che l\'audio funzioni ancora e ripristina l\'originale in caso di errori. Leggermente più lenta e usa spazio temporaneo.</string>
+    <string name="write_mode_fast">Modalità veloce</string>
+    <string name="write_mode_fast_description">Scrive i tag direttamente in ogni file senza copia temporanea. Più veloce e senza uso di cache, ma non può riparare automaticamente un file se Android interrompe la scrittura.</string>
+    <string name="write_cache_limit_title">Limite cache di sicurezza</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">Consigliato per la tua libreria: %1$d MB</string>
+    <string name="write_cache_zone_low">Troppo piccolo per la tua libreria. Metadator dovrà eliminare e riscrivere spesso i file in cache e i brani grandi potrebbero non entrarci.</string>
+    <string name="write_cache_zone_moderate">Adatto per modifiche rapide. I batch grandi elimineranno e riscriveranno la cache più spesso.</string>
+    <string name="write_cache_zone_recommended">Ideale per la tua libreria. Scritture in batch fluide con minimo ricambio di cache.</string>
+    <string name="write_cache_used">Attualmente in uso: %1$s</string>
+    <string name="write_cache_use_recommended">Usa consigliato (%1$d MB)</string>
+    <string name="write_cache_clear">Svuota cache</string>
+    <string name="write_cache_cleared">Cache di sicurezza svuotata</string>
+    <string name="batch_write_mode_guide_title">Come Metadator salva la tua musica</string>
+    <string name="batch_write_mode_guide_intro">Prima della tua prima modifica in blocco, scegli come Metadator deve scrivere le modifiche nei file audio. Puoi cambiarlo in qualsiasi momento nelle Impostazioni.</string>
+    <string name="batch_write_mode_guide_continue">Continua</string>
 </resources>

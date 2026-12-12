@@ -54,10 +54,17 @@ class ContentResolverFileOpener(
                     if (mode == AccessMode.Read) "r" else "rw",
                 ) ?: return OpenResult.NotFound
             OpenResult.Opened(ParcelAudioFile(pfd))
-        } catch (_: FileNotFoundException) {
-            // Some providers report a file they will not open for writing as missing.
-            if (mode == AccessMode.ReadWrite && canRead(ref)) OpenResult.AccessDenied
-            else OpenResult.NotFound
+        } catch (notFound: FileNotFoundException) {
+            // Some providers report a file they will not open for writing as missing, and
+            // MediaStore can throw FileNotFoundException on transient or permission errors while
+            // the row still exists.
+            when {
+                mode == AccessMode.ReadWrite && canRead(ref) -> OpenResult.AccessDenied
+                isMediaStoreUri(uri) && mediaStoreRowExists(uri) ->
+                    if (mode == AccessMode.ReadWrite) OpenResult.AccessDenied
+                    else OpenResult.Failed(notFound.message ?: "Could not open file")
+                else -> OpenResult.NotFound
+            }
         } catch (security: SecurityException) {
             if (
                 Build.VERSION.SDK_INT == Build.VERSION_CODES.Q &&
@@ -78,6 +85,14 @@ class ContentResolverFileOpener(
     private fun canRead(ref: ContentRef): Boolean =
         runCatching {
             context.contentResolver.openFileDescriptor(ref.uri.toUri(), "r")?.use { true }
+        }
+            .getOrNull() == true
+
+    private fun mediaStoreRowExists(uri: android.net.Uri): Boolean =
+        runCatching {
+            context.contentResolver
+                .query(uri, arrayOf(MediaStore.MediaColumns._ID), null, null, null)
+                ?.use { it.moveToFirst() }
         }
             .getOrNull() == true
 }

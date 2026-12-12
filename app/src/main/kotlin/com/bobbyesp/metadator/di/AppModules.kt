@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.di
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import coil3.imageLoader
 import com.bobbyesp.metadator.BuildConfig
 import com.bobbyesp.metadator.ScreenReporter
 import com.bobbyesp.metadator.core.common.AppDispatchers
@@ -44,6 +45,7 @@ import com.bobbyesp.metadator.core.network.HttpClientFactory
 import com.bobbyesp.metadator.core.network.KtorArtworkDownloader
 import com.bobbyesp.metadator.core.ui.artwork.AndroidArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
+import com.bobbyesp.metadator.core.ui.component.clearArtworkWashes
 import com.bobbyesp.metadator.feature.batch.batchModule
 import com.bobbyesp.metadator.feature.editor.editorModule
 import com.bobbyesp.metadator.feature.library.libraryModule
@@ -72,11 +74,15 @@ import com.bobbyesp.metadator.player.media3.Media3PlayerController
 import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.WriteSafetyCache
+import com.bobbyesp.metadator.tags.api.WriteSafetySettings
+import com.bobbyesp.metadator.tags.taglib.FileWriteSafetyCache
 import com.bobbyesp.metadator.tags.taglib.TagLibTagFiles
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
@@ -147,9 +153,36 @@ private val engineModule = module {
         )
     }
     single<AudioFileInfo> { ContentResolverFileInfo(androidContext(), get()) }
-    single<WriteAccess> { MediaStoreWriteAccess(androidContext(), get(), get()) }
-    single<MediaIndexer> { MediaStoreIndexer(androidContext(), get()) }
-    single { TagLibTagFiles(get(), get()) } binds arrayOf(TagReader::class, TagWriter::class)
+    single<WriteAccess> { MediaStoreWriteAccess(androidContext(), get(), get(), get()) }
+    single<MediaIndexer> {
+        val context = androidContext()
+        MediaStoreIndexer(
+            context = context,
+            dispatchers = get(),
+            onRescanned = {
+                context.imageLoader.memoryCache?.clear()
+                clearArtworkWashes()
+            },
+        )
+    }
+    single {
+        FileWriteSafetyCache(
+            directory = File(androidContext().cacheDir, "write-backup"),
+            dispatchers = get(),
+        )
+    } binds arrayOf(WriteSafetyCache::class)
+    single {
+        val settingsRepo: SettingsRepository = get()
+        TagLibTagFiles(
+            opener = get(),
+            dispatchers = get(),
+            safetyCache = get(),
+            writeSettings = {
+                val current = settingsRepo.settings.first()
+                WriteSafetySettings(current.writeMode, current.writeCacheLimitMb)
+            },
+        )
+    } binds arrayOf(TagReader::class, TagWriter::class)
 
     single { HttpClientFactory.create(HttpClientFactory.userAgent(BuildConfig.VERSION_NAME)) }
     single<ArtworkDownloader> { KtorArtworkDownloader(get()) }

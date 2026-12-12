@@ -149,10 +149,11 @@ private fun TrackArtwork(track: Track, selected: Boolean) {
         )
     Box(contentAlignment = Alignment.Center) {
         ArtworkImage(
-            model = track.artworkRef?.uri,
+            model = track.artworkModel(),
             contentDescription = null,
             modifier = Modifier.size(ArtworkSize),
             shape = RoundedCornerShape(corner),
+            cacheKey = "track:${track.ref.uri}:${track.dateModifiedEpochSeconds}",
         )
         AnimatedVisibility(
             visible = selected,

@@ -70,4 +70,23 @@
     <string name="field_add_value">さらに追加</string>
     <string name="field_add_value_hint">入力して Enter を押す</string>
     <string name="field_remove_value">%1$sを削除</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">ファイルの保存</string>
+    <string name="write_mode_safe">安全モード（推奨）</string>
+    <string name="write_mode_safe_description">書き込み前に各曲を一時キャッシュにコピーし、音声が再生できることを確認して、問題があれば元に戻します。少し時間がかかり一時容量を使用します。</string>
+    <string name="write_mode_fast">高速モード</string>
+    <string name="write_mode_fast_description">一時コピーを作らずファイルに直接タグを書き込みます。高速でキャッシュを使いませんが、書き込み中に中断されても自動復元できません。</string>
+    <string name="write_cache_limit_title">安全キャッシュの上限</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">ライブラリへの推奨値: %1$d MB</string>
+    <string name="write_cache_zone_low">ライブラリに対して小さすぎます。キャッシュの削除と再書き込みが頻繁に発生し、大きな曲が収まらない場合があります。</string>
+    <string name="write_cache_zone_moderate">少ない編集には十分ですが、大量の一括編集ではキャッシュの削除と再書き込みが増えます。</string>
+    <string name="write_cache_zone_recommended">ライブラリに最適です。キャッシュの入れ替えを最小限に抑えてスムーズに一括保存できます。</string>
+    <string name="write_cache_used">現在の使用量: %1$s</string>
+    <string name="write_cache_use_recommended">推奨値を使用（%1$d MB）</string>
+    <string name="write_cache_clear">キャッシュを削除</string>
+    <string name="write_cache_cleared">安全キャッシュを削除しました</string>
+    <string name="batch_write_mode_guide_title">Metadator の保存方法</string>
+    <string name="batch_write_mode_guide_intro">最初の一括編集の前に、Metadator が音声ファイルへ変更を書き込む方法を選んでください。設定からいつでも変更できます。</string>
+    <string name="batch_write_mode_guide_continue">続行</string>
 </resources>

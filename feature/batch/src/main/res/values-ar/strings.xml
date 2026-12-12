@@ -261,6 +261,16 @@
     <string name="batch_cancelled">تم الإيقاف. الأغاني المحفوظة حتى الآن تحتفظ بتغييراتها.</string>
     <string name="batch_undo_all">التراجع عن الكل</string>
     <string name="batch_finish">إنهاء</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="zero">لم تتمكن %1$d أغنية من حفظ جميع الحقول</item>
+        <item quantity="one">لم تتمكن أغنية واحدة من حفظ جميع الحقول</item>
+        <item quantity="two">لم تتمكن أغنيتان من حفظ جميع الحقول</item>
+        <item quantity="few">لم تتمكن %1$d أغانٍ من حفظ جميع الحقول</item>
+        <item quantity="many">لم تتمكن %1$d أغنية من حفظ جميع الحقول</item>
+        <item quantity="other">لم تتمكن %1$d أغنية من حفظ جميع الحقول</item>
+    </plurals>
+    <string name="batch_partially_stored_section">لم يتم حفظ بعض الحقول</string>
+    <string name="batch_not_stored_fields">غير مدعوم في هذه الصيغة: %1$s</string>
     <string name="batch_failed_section">لم تُحفظ</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">غير مسموح</string>
