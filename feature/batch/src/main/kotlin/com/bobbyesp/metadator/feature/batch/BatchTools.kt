@@ -6,15 +6,11 @@ package com.bobbyesp.metadator.feature.batch
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,14 +50,12 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -81,9 +75,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.component.CheckItem
 import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
 import com.bobbyesp.metadator.core.designsystem.component.PopupMenuGroup
 import com.bobbyesp.metadator.core.designsystem.component.RadioItem
@@ -92,6 +86,7 @@ import com.bobbyesp.metadator.core.designsystem.component.SelectorItem
 import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.sheetStepTransition
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.batch.FieldTransform
@@ -229,45 +224,40 @@ internal fun ToolSheet(
     val set: (BatchTools) -> Unit = { onIntent(BatchIntent.SetTools(it)) }
     var page by rememberSaveable(tool) { mutableStateOf(ToolPage.Settings) }
     val motion = MaterialTheme.motionScheme
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        // Clear the shell backdrop because this sheet runs in its own window; menus opened inside
-        // it must fall back to Material's container instead of sampling MainActivity behind it.
-        CompositionLocalProvider(LocalBackdropSource provides null) {
-            NavigationBackHandler(
-                state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-                isBackEnabled = page != ToolPage.Settings,
-                onBackCompleted = { page = ToolPage.Settings },
-            )
-            AnimatedContent(
-                targetState = page,
-                transitionSpec = {
-                    val direction = if (targetState == ToolPage.Settings) -1 else 1
-                    (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
-                        fadeIn(motion.defaultEffectsSpec())) togetherWith
-                        (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
-                            fadeOut(motion.fastEffectsSpec())) using
-                        SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() }
-                },
-                label = "ToolPage",
-            ) { shown ->
-                Column(
-                    Modifier.fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Spacing.screen)
-                        .navigationBarsPadding(),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-                ) {
-                    if (shown == ToolPage.Settings) {
-                        ToolSettings(tool, state, set, onOpen = { page = it }, onDone = onDismiss)
-                    } else {
-                        ToolPicker(
-                            shown,
-                            tool,
-                            state.tools,
-                            set,
-                            onBack = { page = ToolPage.Settings },
-                        )
-                    }
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        NavigationBackHandler(
+            state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
+            isBackEnabled = page != ToolPage.Settings,
+            onBackCompleted = { page = ToolPage.Settings },
+        )
+        AnimatedContent(
+            targetState = page,
+            transitionSpec = {
+                sheetStepTransition(
+                    motion,
+                    forward = targetState != ToolPage.Settings,
+                    resize = true,
+                )
+            },
+            label = "ToolPage",
+        ) { shown ->
+            Column(
+                Modifier.fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.screen)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+            ) {
+                if (shown == ToolPage.Settings) {
+                    ToolSettings(tool, state, set, onOpen = { page = it }, onDone = onDismiss)
+                } else {
+                    ToolPicker(
+                        shown,
+                        tool,
+                        state.tools,
+                        set,
+                        onBack = { page = ToolPage.Settings },
+                    )
                 }
             }
         }

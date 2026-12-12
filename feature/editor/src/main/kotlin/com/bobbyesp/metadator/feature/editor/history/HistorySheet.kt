@@ -36,7 +36,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
@@ -45,7 +44,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,9 +61,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.LabelChip
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
@@ -97,10 +95,8 @@ internal fun HistorySheet(
     sheetState: SheetState,
 ) {
     var confirming by rememberSaveable { mutableStateOf<Long?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        CompositionLocalProvider(LocalBackdropSource provides null) {
-            HistoryList(history = history, onRestore = { confirming = it.id.value })
-        }
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        HistoryList(history = history, onRestore = { confirming = it.id.value })
     }
 
     val entry = history?.entries?.firstOrNull { it.id.value == confirming }

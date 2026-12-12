@@ -71,7 +71,7 @@ fun ActionButtonGroup(
     modifier: Modifier = Modifier,
     prominent: Boolean = true,
 ) {
-    val actions = listOf(primary) + secondary
+    val actions = remember(primary, secondary) { listOf(primary) + secondary }
     val widths = rememberNaturalWidths(actions)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val spacing = ButtonGroupDefaults.HorizontalArrangement.spacing * (actions.size - 1)

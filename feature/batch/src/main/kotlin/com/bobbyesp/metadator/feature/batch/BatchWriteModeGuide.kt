@@ -19,12 +19,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -32,8 +30,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
@@ -66,57 +64,55 @@ internal fun BatchWriteModeGuideSheet(
     }
     val motion = MaterialTheme.motionScheme
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        CompositionLocalProvider(LocalBackdropSource provides null) {
-            Column(
-                modifier =
-                    Modifier.readableWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Spacing.screen)
-                        .padding(bottom = Spacing.large)
-                        .navigationBarsPadding(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.medium),
-            ) {
-                Text(
-                    stringResource(CoreUiR.string.batch_write_mode_guide_title),
-                    style = MaterialTheme.typography.headlineSmallEmphasized,
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        Column(
+            modifier =
+                Modifier.readableWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.screen)
+                    .padding(bottom = Spacing.large)
+                    .navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+        ) {
+            Text(
+                stringResource(CoreUiR.string.batch_write_mode_guide_title),
+                style = MaterialTheme.typography.headlineSmallEmphasized,
+            )
+            Text(
+                stringResource(CoreUiR.string.batch_write_mode_guide_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column {
+                WriteModeChoices(
+                    mode = selectedMode,
+                    onSelect = { selectedMode = it },
+                    colors = GroupedItemDefaults.sheetColors(),
                 )
-                Text(
-                    stringResource(CoreUiR.string.batch_write_mode_guide_intro),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Column {
-                    WriteModeChoices(
-                        mode = selectedMode,
-                        onSelect = { selectedMode = it },
-                        colors = GroupedItemDefaults.sheetColors(),
-                    )
-                    AnimatedVisibility(
-                        visible = selectedMode == WriteMode.Safe,
-                        enter =
-                            expandVertically(motion.defaultSpatialSpec()) +
-                                fadeIn(motion.defaultEffectsSpec()),
-                        exit =
-                            shrinkVertically(motion.fastSpatialSpec()) +
-                                fadeOut(motion.fastEffectsSpec()),
-                    ) {
-                        WriteCacheLimitCard(
-                            limitMb = cacheLimitMb,
-                            recommendation = recommendation,
-                            onLimitChange = { cacheLimitMb = it },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.padding(top = Spacing.medium),
-                        )
-                    }
-                }
-                Button(
-                    onClick = { onConfirm(selectedMode, cacheLimitMb) },
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.small),
+                AnimatedVisibility(
+                    visible = selectedMode == WriteMode.Safe,
+                    enter =
+                        expandVertically(motion.defaultSpatialSpec()) +
+                            fadeIn(motion.defaultEffectsSpec()),
+                    exit =
+                        shrinkVertically(motion.fastSpatialSpec()) +
+                            fadeOut(motion.fastEffectsSpec()),
                 ) {
-                    Text(stringResource(CoreUiR.string.batch_write_mode_guide_continue))
+                    WriteCacheLimitCard(
+                        limitMb = cacheLimitMb,
+                        recommendation = recommendation,
+                        onLimitChange = { cacheLimitMb = it },
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.padding(top = Spacing.medium),
+                    )
                 }
+            }
+            Button(
+                onClick = { onConfirm(selectedMode, cacheLimitMb) },
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.small),
+            ) {
+                Text(stringResource(CoreUiR.string.batch_write_mode_guide_continue))
             }
         }
     }

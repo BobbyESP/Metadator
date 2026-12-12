@@ -4,11 +4,6 @@
 package com.bobbyesp.metadator.feature.editor.lookup
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -51,7 +46,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -59,7 +53,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,13 +69,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.common.formatDuration
-import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
 import com.bobbyesp.metadator.core.designsystem.component.ItemIcon
 import com.bobbyesp.metadator.core.designsystem.component.LabelChip
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.ToggleChip
 import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.sheetStepTransition
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lookup.FieldProposal
@@ -118,41 +112,26 @@ fun LookupSheet(
     val sheetState =
         rememberBottomSheetState(initialValue = SheetValue.Hidden, enabledValues = SheetValues)
     val motion = MaterialTheme.motionScheme
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        CompositionLocalProvider(LocalBackdropSource provides null) {
-            // Key by stage visibility rather than the Comparison object so toggling checkboxes
-            // updates in place without re-running the slide transition.
-            AnimatedContent(
-                targetState = state.comparison,
-                contentKey = { it != null },
-                transitionSpec = {
-                    val direction = if (targetState != null) 1 else -1
-                    (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
-                        fadeIn(motion.defaultEffectsSpec())) togetherWith
-                        (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
-                            fadeOut(motion.fastEffectsSpec()))
-                },
-                label = "LookupStage",
-            ) { comparison ->
-                if (comparison == null) {
-                    SearchStage(
-                        state,
-                        onTitleChange,
-                        onArtistChange,
-                        onAlbumChange,
-                        onSearch,
-                        onOpen,
-                    )
-                } else {
-                    ComparisonStage(
-                        comparison = comparison,
-                        onToggle = onToggle,
-                        onCheckOnly = onCheckOnly,
-                        onToggleCover = onToggleCover,
-                        onBack = onBackToResults,
-                        onApply = onApply,
-                    )
-                }
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+        // Key by stage visibility rather than the Comparison object so toggling checkboxes
+        // updates in place without re-running the slide transition.
+        AnimatedContent(
+            targetState = state.comparison,
+            contentKey = { it != null },
+            transitionSpec = { sheetStepTransition(motion, forward = targetState != null) },
+            label = "LookupStage",
+        ) { comparison ->
+            if (comparison == null) {
+                SearchStage(state, onTitleChange, onArtistChange, onAlbumChange, onSearch, onOpen)
+            } else {
+                ComparisonStage(
+                    comparison = comparison,
+                    onToggle = onToggle,
+                    onCheckOnly = onCheckOnly,
+                    onToggleCover = onToggleCover,
+                    onBack = onBackToResults,
+                    onApply = onApply,
+                )
             }
         }
     }

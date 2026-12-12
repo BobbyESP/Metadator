@@ -68,15 +68,6 @@ import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.tags.api.ArtworkChange
 import com.bobbyesp.metadator.tags.api.TagField
 
-private enum class ReviewFilter {
-    Changing,
-    Unchanged,
-    All,
-}
-
-/** Review list entry where [index] is the song's write order, or -1 when excluded. */
-private class ReviewRow(val file: BatchFile, val index: Int, val changes: Boolean?)
-
 /**
  * Lists every selected song and its pending changes. Each visible row computes its own diff preview
  * lazily so large selections open immediately.
@@ -97,30 +88,9 @@ internal fun BatchReviewContent(
         )
         return
     }
-    var filter by rememberSaveable { mutableStateOf(ReviewFilter.All) }
     var expanded by rememberSaveable { mutableStateOf<String?>(null) }
     val summary = state.summary?.takeIf { it.changed.size == state.targets.size }
-    val rows =
-        remember(state.targets, state.excluded, state.files, summary, filter) {
-            val targets =
-                state.targets
-                    .filter { it.key !in state.excluded }
-                    .mapIndexed { index, file ->
-                        ReviewRow(file, index, summary?.changed?.getOrNull(index))
-                    }
-            val targetKeys = targets.mapTo(HashSet(targets.size)) { it.file.key }
-            val excluded =
-                if (state.excluded.isEmpty()) emptyList()
-                else
-                    state.files
-                        .filter { it.key in state.excluded && it.key !in targetKeys }
-                        .map { ReviewRow(it, -1, null) }
-            when (filter) {
-                ReviewFilter.Changing -> targets.filter { it.changes != false }
-                ReviewFilter.Unchanged -> targets.filter { it.changes == false } + excluded
-                ReviewFilter.All -> targets + excluded
-            }
-        }
+    val rows = state.reviewRows
     val edit = state.edit
     val count = state.targets.size
 
@@ -154,8 +124,8 @@ internal fun BatchReviewContent(
                                 Icons.Rounded.RemoveDone,
                             ),
                         ),
-                    selected = filter,
-                    onSelect = { filter = it },
+                    selected = state.reviewFilter,
+                    onSelect = { onIntent(BatchIntent.SetReviewFilter(it)) },
                     fill = true,
                     modifier = Modifier.readableWidth(),
                 )

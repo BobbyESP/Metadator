@@ -23,6 +23,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -93,7 +97,8 @@ fun WriteCacheLimitCard(
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
 ) {
     val clamped = limitMb.coerceIn(recommendation.minMb, recommendation.maxMb)
-    val zone = recommendation.zoneFor(clamped)
+    var displayedMb by remember(clamped) { mutableIntStateOf(clamped) }
+    val zone = recommendation.zoneFor(displayedMb)
     val steps =
         ((recommendation.maxMb - recommendation.minMb) / WriteCacheRecommendation.STEP_MB - 1)
             .coerceAtLeast(0)
@@ -117,12 +122,23 @@ fun WriteCacheLimitCard(
                     stringResource(R.string.write_cache_limit_title),
                     style = MaterialTheme.typography.titleMedium,
                 )
-                Text(
-                    stringResource(R.string.write_cache_mb, clamped),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = zoneColor(zone),
-                )
+                val badgeColor = zoneColor(zone)
+                Surface(
+                    shape = MaterialTheme.shapes.small,
+                    color = badgeColor.copy(alpha = 0.14f),
+                    contentColor = badgeColor,
+                ) {
+                    Text(
+                        stringResource(R.string.write_cache_mb, displayedMb),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier =
+                            Modifier.padding(
+                                horizontal = Spacing.small,
+                                vertical = Spacing.extraSmall,
+                            ),
+                    )
+                }
             }
 
             Text(
@@ -132,7 +148,7 @@ fun WriteCacheLimitCard(
             )
 
             val span = (recommendation.maxMb - recommendation.minMb).coerceAtLeast(1)
-            val fraction = ((clamped - recommendation.minMb).toFloat() / span).coerceIn(0f, 1f)
+            val fraction = ((displayedMb - recommendation.minMb).toFloat() / span).coerceIn(0f, 1f)
             val sliderState = rememberSliderState(steps = steps)
             LaunchedEffect(fraction, sliderState.isDragging) {
                 if (!sliderState.isDragging) sliderState.value = fraction
@@ -145,13 +161,16 @@ fun WriteCacheLimitCard(
                     val stepped =
                         (mb / WriteCacheRecommendation.STEP_MB).roundToInt() *
                             WriteCacheRecommendation.STEP_MB
-                    onLimitChange(stepped.coerceIn(recommendation.minMb, recommendation.maxMb))
+                    displayedMb = stepped.coerceIn(recommendation.minMb, recommendation.maxMb)
+                },
+                onValueChangeFinished = {
+                    if (displayedMb != clamped) onLimitChange(displayedMb)
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
 
             WriteCacheZoneBar(
-                limitMb = clamped,
+                limitMb = displayedMb,
                 recommendation = recommendation,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -169,17 +188,18 @@ fun WriteCacheLimitCard(
             )
 
             if (usedBytes != null) {
+                val formattedUsed =
+                    remember(context, usedBytes) {
+                        Formatter.formatShortFileSize(context, usedBytes)
+                    }
                 Text(
-                    stringResource(
-                        R.string.write_cache_used,
-                        Formatter.formatShortFileSize(context, usedBytes),
-                    ),
+                    stringResource(R.string.write_cache_used, formattedUsed),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            val showRecommend = clamped != recommendation.recommendedMb
+            val showRecommend = displayedMb != recommendation.recommendedMb
             val showClear = onClearCache != null && usedBytes != null && usedBytes > 0L
             if (showRecommend || showClear) {
                 FlowRow(
@@ -187,7 +207,12 @@ fun WriteCacheLimitCard(
                     verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
                 ) {
                     if (showRecommend) {
-                        TextButton(onClick = { onLimitChange(recommendation.recommendedMb) }) {
+                        TextButton(
+                            onClick = {
+                                displayedMb = recommendation.recommendedMb
+                                onLimitChange(recommendation.recommendedMb)
+                            }
+                        ) {
                             Text(
                                 stringResource(
                                     R.string.write_cache_use_recommended,
