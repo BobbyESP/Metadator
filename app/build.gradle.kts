@@ -1,3 +1,5 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
+
 plugins {
     id("metadator.android.application")
     id("metadator.android.compose")
@@ -10,6 +12,11 @@ val hasGoogleServices =
 if (hasGoogleServices) {
     apply(plugin = libs.plugins.google.gms.get().pluginId)
     apply(plugin = libs.plugins.firebase.crashlytics.get().pluginId)
+
+    // Both plugins reach every variant, and the FOSS one has no Firebase to configure or report to.
+    tasks
+        .matching { it.name.startsWith("processFoss") && it.name.endsWith("GoogleServices") }
+        .configureEach { enabled = false }
 }
 
 val signingStorePath: String? = System.getenv("SIGNING_KEY_STORE_PATH")
@@ -61,10 +68,18 @@ android {
     flavorDimensions += "distribution"
     productFlavors {
         create("playstore") { dimension = "distribution" }
-        create("foss") { dimension = "distribution" }
+        create("foss") {
+            dimension = "distribution"
+            if (hasGoogleServices) {
+                configure<CrashlyticsExtension> { mappingFileUploadEnabled = false }
+            }
+        }
     }
 
     buildFeatures { buildConfig = true }
+
+    // CI lints both flavors before a release, so its build does not do it again.
+    lint { checkReleaseBuilds = false }
 
     androidResources { generateLocaleConfig = true }
 

@@ -74,8 +74,9 @@ jobs:
         with:
           cache-read-only: ${{ env.GRADLE_CACHE_READ_ONLY }}
 
+      # lint alone analyzes the foss debug variant, which leaves out the playstore sources.
       - name: Lint
-        run: ./gradlew lint --continue
+        run: ./gradlew lint :app:lintPlaystoreDebug --continue
 
       - name: Upload the lint reports
         if: ${{ !cancelled() }}
