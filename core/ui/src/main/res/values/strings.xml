@@ -73,4 +73,28 @@
     <string name="field_add_value">Add another</string>
     <string name="field_add_value_hint">Type and press enter</string>
     <string name="field_remove_value">Remove %1$s</string>
+
+    <!-- Saving files and write safety -->
+    <string name="write_mode_section">Saving files</string>
+    <string name="write_mode_safe">Safe mode (Recommended)</string>
+    <string name="write_mode_safe_description">Copies each song to a temporary cache before writing, checks that the audio still plays, and restores the original if anything goes wrong. Slightly slower and uses temporary storage.</string>
+    <string name="write_mode_fast">Fast mode</string>
+    <string name="write_mode_fast_description">Writes tags directly to each file with no temporary copy. Faster and uses no cache space, but cannot automatically repair a file if Android interrupts the write.</string>
+    <string name="write_cache_limit_title">Safety cache limit</string>
+    <!-- %1$d is the cache size in megabytes -->
+    <string name="write_cache_mb">%1$d MB</string>
+    <!-- %1$d is the recommended cache size in megabytes for the user's library -->
+    <string name="write_cache_recommended">Recommended for your library: %1$d MB</string>
+    <string name="write_cache_zone_low">Too small for your library. Metadator will delete and rewrite cache files often, and large songs may not fit.</string>
+    <string name="write_cache_zone_moderate">Workable for quick edits. Large batches will delete and rewrite cache files more often.</string>
+    <string name="write_cache_zone_recommended">Good fit for your library. Smooth batch writes with minimal cache churn.</string>
+    <!-- %1$s is a formatted file size such as 12 MB -->
+    <string name="write_cache_used">Currently used: %1$s</string>
+    <!-- %1$d is the recommended cache size in megabytes -->
+    <string name="write_cache_use_recommended">Use recommended (%1$d MB)</string>
+    <string name="write_cache_clear">Clear cache</string>
+    <string name="write_cache_cleared">Safety cache cleared</string>
+    <string name="batch_write_mode_guide_title">How Metadator saves your music</string>
+    <string name="batch_write_mode_guide_intro">Before your first batch edit, choose how Metadator should write changes to your audio files. You can change this anytime in Settings.</string>
+    <string name="batch_write_mode_guide_continue">Continue</string>
 </resources>

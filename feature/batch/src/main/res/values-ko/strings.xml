@@ -191,6 +191,11 @@
     <string name="batch_cancelled">중지되었습니다. 지금까지 저장된 곡의 변경사항은 유지됩니다.</string>
     <string name="batch_undo_all">모두 실행취소</string>
     <string name="batch_finish">마침</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="other">%1$d곡에서 일부 항목을 저장하지 못했습니다</item>
+    </plurals>
+    <string name="batch_partially_stored_section">일부 항목이 저장되지 않음</string>
+    <string name="batch_not_stored_fields">이 형식에서 저장되지 않음: %1$s</string>
     <string name="batch_failed_section">저장되지 않음</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">권한 없음</string>

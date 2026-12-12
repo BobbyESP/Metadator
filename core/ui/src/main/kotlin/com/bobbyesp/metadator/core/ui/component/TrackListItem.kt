@@ -3,14 +3,13 @@
  */
 package com.bobbyesp.metadator.core.ui.component
 
-import androidx.compose.animation.AnimatedContent
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,11 +38,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,14 +79,15 @@ fun TrackListItem(
     isPlaying: Boolean = false,
     isPlaybackRunning: Boolean = isPlaying,
     showFileName: Boolean = false,
+    context: Context = LocalContext.current,
 ) {
-    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
-    val selectedLabel = stringResource(R.string.selected)
+    val selectedLabel = if (selected) stringResource(R.string.selected) else null
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
         shapes = shapes,
-        modifier = modifier.semantics { if (selected) stateDescription = selectedLabel },
+        modifier =
+            modifier.semantics { if (selectedLabel != null) stateDescription = selectedLabel },
         onLongClick = onLongClick,
         onLongClickLabel = stringResource(R.string.select),
         verticalAlignment = Alignment.CenterVertically,
@@ -93,17 +95,12 @@ fun TrackListItem(
             ListItemDefaults.segmentedColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-        leadingContent = { TrackArtwork(track, selected) },
+        leadingContent = { TrackArtwork(track, selected, selecting, context) },
         supportingContent = { TrackSubtitle(track, showFileName) },
-        trailingContent = {
-            AnimatedContent(
-                targetState = selecting,
-                transitionSpec = {
-                    (scaleIn(spatial) + fadeIn()) togetherWith (scaleOut() + fadeOut())
-                },
-                label = "TrackTrailing",
-            ) { isSelecting ->
-                if (!isSelecting) {
+        trailingContent =
+            if (selecting) null
+            else {
+                {
                     IconButton(onClick = onPlay, shapes = IconButtonDefaults.shapes()) {
                         if (isPlaying) {
                             val nowPlaying = stringResource(R.string.now_playing)
@@ -121,8 +118,7 @@ fun TrackListItem(
                         }
                     }
                 }
-            }
-        },
+            },
     ) {
         Text(
             text = track.title,
@@ -137,9 +133,26 @@ fun TrackListItem(
 }
 
 // Morphs the cover into a circular check badge when selected so feedback stays under the user's
-// touch.
+// touch. Outside selection mode, skip the per-row animation state so initial list load stays light.
 @Composable
-private fun TrackArtwork(track: Track, selected: Boolean) {
+private fun TrackArtwork(
+    track: Track,
+    selected: Boolean,
+    selecting: Boolean,
+    context: Context,
+) {
+    val cacheKey = "track:${track.ref.uri}:${track.dateModifiedEpochSeconds}"
+    if (!selecting && !selected) {
+        ArtworkImage(
+            model = track.artworkModel(),
+            contentDescription = null,
+            modifier = Modifier.size(ArtworkSize),
+            shape = DefaultArtworkShape,
+            cacheKey = cacheKey,
+            context = context,
+        )
+        return
+    }
     val motion = MaterialTheme.motionScheme
     val corner by
         animateDpAsState(
@@ -149,10 +162,12 @@ private fun TrackArtwork(track: Track, selected: Boolean) {
         )
     Box(contentAlignment = Alignment.Center) {
         ArtworkImage(
-            model = track.artworkRef?.uri,
+            model = track.artworkModel(),
             contentDescription = null,
             modifier = Modifier.size(ArtworkSize),
             shape = RoundedCornerShape(corner),
+            cacheKey = cacheKey,
+            context = context,
         )
         AnimatedVisibility(
             visible = selected,
@@ -177,15 +192,13 @@ private fun TrackArtwork(track: Track, selected: Boolean) {
 }
 
 private val ArtworkSize = 52.dp
+private val DefaultArtworkShape = RoundedCornerShape(12.dp)
 
 @Composable
 private fun TrackSubtitle(track: Track, showFileName: Boolean) {
-    val subtitle =
-        listOf(
-                track.artist ?: stringResource(R.string.unknown_artist),
-                track.album ?: stringResource(R.string.unknown_album),
-            )
-            .joinToString(" · ")
+    val artist = track.artist ?: stringResource(R.string.unknown_artist)
+    val album = track.album ?: stringResource(R.string.unknown_album)
+    val subtitle = remember(artist, album) { "$artist · $album" }
     val editable = track.isEditable
     val missing = if (editable) missingTagsText(track.missingFields) else null
     if (editable && missing == null && !showFileName) {
@@ -205,14 +218,14 @@ private fun TrackSubtitle(track: Track, showFileName: Boolean) {
             )
         }
         if (!editable) {
+            val formatNote = stringResource(R.string.format_not_editable)
+            val text =
+                remember(track.fileExtension, formatNote) {
+                    if (track.fileExtension.isEmpty()) formatNote
+                    else "${track.fileExtension.uppercase()} · $formatNote"
+                }
             TrackNote(
-                text =
-                    listOf(
-                            track.fileExtension.uppercase(),
-                            stringResource(R.string.format_not_editable),
-                        )
-                        .filter { it.isNotEmpty() }
-                        .joinToString(" · "),
+                text = text,
                 icon = Icons.Rounded.Block,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -251,6 +264,7 @@ fun CollectionCard(
     artwork: Any?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    context: Context = LocalContext.current,
 ) {
     Surface(
         onClick = onClick,
@@ -264,6 +278,7 @@ fun CollectionCard(
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 shape = MaterialTheme.shapes.large,
+                context = context,
             )
             Column(
                 modifier = Modifier.padding(12.dp),

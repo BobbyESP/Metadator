@@ -71,4 +71,23 @@
     <string name="field_add_value">Nog een toevoegen</string>
     <string name="field_add_value_hint">Typ en druk op Enter</string>
     <string name="field_remove_value">%1$s verwijderen</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">Bestanden opslaan</string>
+    <string name="write_mode_safe">Veilige modus (Aanbevolen)</string>
+    <string name="write_mode_safe_description">Kopieert elk nummer eerst naar een tijdelijke cache, controleert of de audio nog werkt en herstelt het origineel als er iets misgaat. Iets langzamer en gebruikt tijdelijke opslag.</string>
+    <string name="write_mode_fast">Snelle modus</string>
+    <string name="write_mode_fast_description">Schrijft tags direct in elk bestand zonder tijdelijke kopie. Sneller en gebruikt geen cache, maar kan een bestand niet automatisch herstellen als Android het schrijven onderbreekt.</string>
+    <string name="write_cache_limit_title">Limiet veiligheidscache</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">Aanbevolen voor je bibliotheek: %1$d MB</string>
+    <string name="write_cache_zone_low">Te klein voor je bibliotheek. Metadator moet cachebestanden vaak verwijderen en opnieuw schrijven, en grote nummers passen mogelijk niet.</string>
+    <string name="write_cache_zone_moderate">Werkbaar voor snelle aanpassingen. Grote batches verwijderen en herschrijven cachebestanden vaker.</string>
+    <string name="write_cache_zone_recommended">Goede keuze voor je bibliotheek. Soepel batchgewijs opslaan met minimale cachewisselingen.</string>
+    <string name="write_cache_used">Momenteel gebruikt: %1$s</string>
+    <string name="write_cache_use_recommended">Aanbevolen gebruiken (%1$d MB)</string>
+    <string name="write_cache_clear">Cache wissen</string>
+    <string name="write_cache_cleared">Veiligheidscache gewist</string>
+    <string name="batch_write_mode_guide_title">Hoe Metadator je muziek opslaat</string>
+    <string name="batch_write_mode_guide_intro">Kies vóór je eerste batchbewerking hoe Metadator wijzigingen naar je audiobestanden schrijft. Je kunt dit altijd aanpassen in Instellingen.</string>
+    <string name="batch_write_mode_guide_continue">Doorgaan</string>
 </resources>

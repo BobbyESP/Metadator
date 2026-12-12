@@ -14,10 +14,14 @@ import com.bobbyesp.metadator.core.domain.library.withFolderExcluded
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.tags.api.TagBackupStore
+import com.bobbyesp.metadator.tags.api.WriteSafetyCache
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -31,6 +35,7 @@ data class ProviderInfo(val id: String, val name: String)
 class SettingsViewModel(
     private val repository: SettingsRepository,
     private val backups: TagBackupStore,
+    private val safetyCache: WriteSafetyCache,
     library: AudioLibrary,
     dispatchers: AppDispatchers,
     lookup: LookupService,
@@ -43,6 +48,30 @@ class SettingsViewModel(
             SharingStarted.WhileSubscribed(5_000),
             UserSettings(),
         )
+
+    /** Library-aware safety cache bounds and recommended limit for safe write mode. */
+    val cacheRecommendation: StateFlow<WriteCacheRecommendation> =
+        library
+            .observeTracks()
+            .map(WriteCacheRecommendation::forLibrary)
+            .catch { emit(WriteCacheRecommendation.forLibrary(emptyList())) }
+            .flowOn(dispatchers.default)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                WriteCacheRecommendation.forLibrary(emptyList()),
+            )
+
+    private val _safetyCacheBytes = MutableStateFlow(0L)
+    val safetyCacheBytes: StateFlow<Long> = _safetyCacheBytes.asStateFlow()
+
+    init {
+        refreshSafetyCacheUsage()
+    }
+
+    fun refreshSafetyCacheUsage() {
+        viewModelScope.launch { _safetyCacheBytes.value = safetyCache.usedBytes() }
+    }
 
     /** Device audio folders with their exclusion state, or null while loading. */
     val folders: StateFlow<List<FolderEntry>?> =
@@ -81,6 +110,14 @@ class SettingsViewModel(
     fun clearHistory(onDone: () -> Unit) {
         viewModelScope.launch {
             backups.clear()
+            onDone()
+        }
+    }
+
+    fun clearSafetyCache(onDone: () -> Unit) {
+        viewModelScope.launch {
+            safetyCache.clear()
+            _safetyCacheBytes.value = 0L
             onDone()
         }
     }

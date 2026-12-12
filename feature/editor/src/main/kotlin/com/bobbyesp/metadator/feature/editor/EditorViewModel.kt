@@ -378,13 +378,13 @@ class EditorViewModel(
                 clearPendingFields()
                 reloadAfterWrite()
                 settingsRepository.update { it.copy(successfulSaves = it.successfulSaves + 1) }
+                val unstored = buildList {
+                    addAll(outcome.notStored)
+                    if (outcome.coverNotStored) add(strings.get(CoreUiR.string.cover))
+                }
                 val text =
-                    if (outcome.notStored.isEmpty()) strings.get(R.string.saved)
-                    else
-                        strings.get(
-                            R.string.saved_some_unsupported,
-                            outcome.notStored.joinToString(", "),
-                        )
+                    if (unstored.isEmpty()) strings.get(R.string.saved)
+                    else strings.get(R.string.saved_some_unsupported, unstored.joinToString(", "))
                 showMessage(
                     UiMessage(
                         text = text,
@@ -406,7 +406,16 @@ class EditorViewModel(
             }
 
             SaveOutcome.FileGone -> {
-                setState { copy(saving = false, status = EditorStatus.NotFound) }
+                // Keep the editor open so the user does not lose their draft on a transient error.
+                setState { copy(saving = false) }
+                showMessage(
+                    UiMessage(
+                        text = strings.get(R.string.file_gone_title),
+                        actionLabel = strings.get(R.string.retry),
+                        onAction = { save() },
+                        long = true,
+                    )
+                )
             }
 
             SaveOutcome.Unsupported -> {

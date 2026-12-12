@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.core.designsystem.component
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -70,45 +71,72 @@ fun ActionButtonGroup(
     modifier: Modifier = Modifier,
     prominent: Boolean = true,
 ) {
-    val actions = listOf(primary) + secondary
+    val actions = remember(primary, secondary) { listOf(primary) + secondary }
     val widths = rememberNaturalWidths(actions)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val spacing = ButtonGroupDefaults.HorizontalArrangement.spacing * (actions.size - 1)
         val roomForLabels = widths.sum() + spacing <= maxWidth
-        ButtonGroup(
-            // Required by ButtonGroup even though secondary labels collapse to icons before
-            // overflow occurs.
-            overflowIndicator = { menuState ->
-                ButtonGroupDefaults.OverflowIndicator(menuState = menuState)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            actions.forEachIndexed { index, action ->
-                val isPrimary = index == 0
-                val showLabel = isPrimary || (action.labeled && roomForLabels)
-                customItem(
-                    buttonGroupContent = {
-                        val interactions = remember { MutableInteractionSource() }
-                        if (showLabel) {
-                            LabeledAction(
-                                action = action,
-                                filled = isPrimary && prominent,
-                                interactions = interactions,
-                                modifier =
-                                    Modifier.weight(widths.labeled[index].value)
-                                        .animateWidth(interactions),
-                            )
-                        } else {
-                            IconAction(
-                                action = action,
-                                interactions = interactions,
-                                modifier = Modifier.animateWidth(interactions),
-                            )
-                        }
-                    },
-                    menuContent = { menuState -> MenuAction(action, menuState) },
-                )
+        val iconWidth = IconButtonDefaults.mediumContainerSize().width
+        val fixedCount =
+            actions.indices.count { index ->
+                index != 0 && !(actions[index].labeled && roomForLabels)
+            }
+        val fixedWidth = iconWidth * fixedCount + spacing
+        // Material 3's ButtonGroupMeasurePolicy subtracts non-weighted children and spacing from
+        // maxWidth without clamping to >= 0, which crashes during narrow lookahead passes.
+        if (maxWidth > fixedWidth + MinWeightedButtonWidth) {
+            ButtonGroup(
+                overflowIndicator = {},
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions.forEachIndexed { index, action ->
+                    val isPrimary = index == 0
+                    val showLabel = isPrimary || (action.labeled && roomForLabels)
+                    customItem(
+                        buttonGroupContent = {
+                            val interactions = remember { MutableInteractionSource() }
+                            if (showLabel) {
+                                LabeledAction(
+                                    action = action,
+                                    filled = isPrimary && prominent,
+                                    interactions = interactions,
+                                    modifier =
+                                        Modifier.weight(widths.labeled[index].value)
+                                            .animateWidth(interactions),
+                                )
+                            } else {
+                                IconAction(
+                                    action = action,
+                                    interactions = interactions,
+                                    modifier = Modifier.animateWidth(interactions),
+                                )
+                            }
+                        },
+                        menuContent = { menuState -> MenuAction(action, menuState) },
+                    )
+                }
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = ButtonGroupDefaults.HorizontalArrangement,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions.forEachIndexed { index, action ->
+                    val isPrimary = index == 0
+                    val interactions = remember { MutableInteractionSource() }
+                    if (isPrimary) {
+                        LabeledAction(
+                            action = action,
+                            filled = prominent,
+                            interactions = interactions,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        IconAction(action = action, interactions = interactions)
+                    }
+                }
             }
         }
     }
@@ -199,6 +227,9 @@ private fun MenuAction(action: GroupAction, menuState: ButtonGroupMenuState) {
 
 // Medium button height gives header actions prominence directly beneath the screen title.
 private val Height = ButtonDefaults.MediumContainerHeight
+
+// Minimum remaining width reserved for weighted buttons before falling back to a plain Row.
+private val MinWeightedButtonWidth = 48.dp
 
 /**
  * Uncropped widths for each action (with label when eligible, otherwise icon width), measured once

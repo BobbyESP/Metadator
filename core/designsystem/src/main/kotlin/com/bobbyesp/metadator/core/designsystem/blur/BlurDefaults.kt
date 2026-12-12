@@ -75,11 +75,14 @@ object BlurDefaults {
      */
     private const val HaloDropFraction = 0.25f
 
+    /** Extra margin past spread + drop so Haze's downsampled blur never clips non-zero pixels. */
+    private val HaloEdgePadding: Dp = 8.dp
+
     /** Vertical downward offset applied to a halo of [spread]; see [HaloDropFraction]. */
     fun haloDrop(spread: Dp): Dp = spread * HaloDropFraction
 
     /** Total margin required on each side for a halo of [spread]. */
-    fun haloMargin(spread: Dp = HaloSpread): Dp = spread + haloDrop(spread)
+    fun haloMargin(spread: Dp = HaloSpread): Dp = spread + haloDrop(spread) + HaloEdgePadding
 
     /**
      * Whether [blurHalo] can render on this device. Requires [BlurLevel.Full] and Android 13+,

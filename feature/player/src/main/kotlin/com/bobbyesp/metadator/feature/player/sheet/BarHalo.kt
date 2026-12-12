@@ -64,15 +64,18 @@ internal fun BarHalo(
 
     val wanted by rememberUpdatedState(available && barHeight > 0)
     val atRest by remember(sheet) { computedStateOf { sheet.fraction == 0f } }
+    val active = wanted && atRest
     val strength =
         animateFloatAsState(
-            targetValue = if (wanted && atRest) 1f else 0f,
-            animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+            targetValue = if (active) 1f else 0f,
+            animationSpec =
+                if (active) MaterialTheme.motionScheme.defaultEffectsSpec()
+                else MaterialTheme.motionScheme.fastEffectsSpec(),
             label = "BarHalo",
         )
-    // Remove the halo composable when invisible so the BlurSource stops recording underlying
-    // content.
-    val drawn by remember { computedStateOf { wanted || strength.value > 0f } }
+    // Detach the halo as soon as it fades out on drag/expansion so the shell BlurSource stops
+    // recording the screen behind the player.
+    val drawn by remember(active) { computedStateOf { active || strength.value > 0f } }
     if (!drawn) return
 
     val height = with(LocalDensity.current) { barHeight.toDp() }

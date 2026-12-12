@@ -219,6 +219,13 @@
     <string name="batch_cancelled">Arrêté. Les morceaux déjà enregistrés gardent leurs modifications.</string>
     <string name="batch_undo_all">Tout annuler</string>
     <string name="batch_finish">Terminer</string>
+    <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d morceau n\'a pas pu enregistrer tous les champs</item>
+        <item quantity="many">%1$d morceaux n\'ont pas pu enregistrer tous les champs</item>
+        <item quantity="other">%1$d morceaux n\'ont pas pu enregistrer tous les champs</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Certains champs n\'ont pas été enregistrés</string>
+    <string name="batch_not_stored_fields">Non pris en charge par ce format : %1$s</string>
     <string name="batch_failed_section">Non enregistrés</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">non autorisé</string>

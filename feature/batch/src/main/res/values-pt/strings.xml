@@ -219,6 +219,12 @@
     <string name="batch_cancelled">Interrompido. As músicas salvas até agora mantêm as alterações.</string>
     <string name="batch_undo_all">Desfazer tudo</string>
     <string name="batch_finish">Concluir</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d música não pôde salvar todos os campos</item>
+        <item quantity="other">%1$d músicas não puderam salvar todos os campos</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Alguns campos não foram salvos</string>
+    <string name="batch_not_stored_fields">Não salvo por este formato: %1$s</string>
     <string name="batch_failed_section">Não salvas</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">sem permissão</string>

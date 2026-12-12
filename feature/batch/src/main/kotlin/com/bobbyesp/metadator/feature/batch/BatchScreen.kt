@@ -241,6 +241,18 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
         }
     }
 
+    if (state.showWriteModeGuide && !state.loading && !finished && progress?.isRunning != true) {
+        BatchWriteModeGuideSheet(
+            initialMode = state.writeMode,
+            initialCacheLimitMb = state.writeCacheLimitMb,
+            recommendation = state.cacheRecommendation,
+            onConfirm = { mode, limitMb ->
+                onIntent(BatchIntent.ConfirmWriteModeGuide(mode, limitMb))
+            },
+            onDismiss = { onIntent(BatchIntent.DismissWriteModeGuide) },
+        )
+    }
+
     if (progress?.isRunning == true) {
         WritingDialog(progress.done, progress.total, onCancel = { onIntent(BatchIntent.Cancel) })
     }

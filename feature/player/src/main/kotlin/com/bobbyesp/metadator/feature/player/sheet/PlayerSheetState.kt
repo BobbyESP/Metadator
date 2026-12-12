@@ -153,8 +153,13 @@ internal class PlayerSheetState(
      * composed while it is still bouncing.
      */
     suspend fun sync() {
-        snapshotFlow { fraction to (dragging || settling) }
-            .collectLatest { (position, moving) ->
+        // Pack fraction + moving flag into a Long to avoid allocating a Pair on every drag frame.
+        snapshotFlow {
+            (fraction.toRawBits().toLong() shl 1) or (if (dragging || settling) 1L else 0L)
+        }
+            .collectLatest { packed ->
+                val position = Float.fromBits((packed ushr 1).toInt())
+                val moving = (packed and 1L) != 0L
                 val from = transition.currentState
                 when {
                     position == from.progress ->

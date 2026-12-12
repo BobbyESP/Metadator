@@ -205,6 +205,12 @@
     <string name="batch_cancelled">Angehalten. Die bisher gespeicherten Songs behalten ihre Änderungen.</string>
     <string name="batch_undo_all">Alles rückgängig machen</string>
     <string name="batch_finish">Fertig</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d Titel konnte nicht alle Felder speichern</item>
+        <item quantity="other">%1$d Titel konnten nicht alle Felder speichern</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Einige Felder wurden nicht gespeichert</string>
+    <string name="batch_not_stored_fields">Von diesem Format nicht gespeichert: %1$s</string>
     <string name="batch_failed_section">Nicht gespeichert</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">nicht erlaubt</string>

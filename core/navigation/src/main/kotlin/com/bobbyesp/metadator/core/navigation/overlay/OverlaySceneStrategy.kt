@@ -4,7 +4,6 @@
 package com.bobbyesp.metadator.core.navigation.overlay
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -24,6 +23,8 @@ import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
+import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 
 /** How an overlay destination is being presented. */
 enum class OverlayPresentation {
@@ -190,7 +191,7 @@ private data class SheetScene<T : Any>(
             )
         sheetState = state
 
-        ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
+        MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = state) {
             CompositionLocalProvider(LocalOverlayContext provides overlayContext) {
                 entry.Content()
             }
@@ -233,7 +234,14 @@ private data class DialogScene<T : Any>(
     override val previousEntries: List<NavEntry<T>> = overlaidEntries
 
     override val content: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalOverlayContext provides overlayContext) { entry.Content() }
+        // Clear Haze's MainActivity backdrop for popups inside dialogs; the dialog window itself
+        // still gets system blur behind it via blurBehindDialogProperties().
+        CompositionLocalProvider(
+            LocalOverlayContext provides overlayContext,
+            LocalBackdropSource provides null,
+        ) {
+            entry.Content()
+        }
     }
 }
 

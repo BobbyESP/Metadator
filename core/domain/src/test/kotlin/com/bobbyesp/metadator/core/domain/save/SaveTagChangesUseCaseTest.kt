@@ -205,4 +205,37 @@ class SaveTagChangesUseCaseTest {
         assertEquals(original, files.files.getValue(ref))
         assertTrue(outcome.backupId !in backups.backups)
     }
+
+    @Test
+    fun `reports when a format does not store a cover change`() = runTest {
+        val ref = ContentRef("content://audio/9")
+        val initial = TagSnapshot(TagMap.of("TITLE" to listOf("Song")), emptyList())
+        val files = FakeTagFiles(mutableMapOf(ref to initial))
+        val droppingWriter =
+            object : com.bobbyesp.metadator.tags.api.TagWriter {
+                override suspend fun write(
+                    ref: ContentRef,
+                    tags: TagMap,
+                    pictures: List<EmbeddedPicture>?,
+                ): TagWriteResult {
+                    // Simulate a format that stores tags but drops pictures silently.
+                    files.files[ref] = TagSnapshot(tags, emptyList())
+                    return TagWriteResult.Written
+                }
+            }
+        val save =
+            SaveTagChangesUseCase(
+                files,
+                droppingWriter,
+                FakeBackupStore(),
+                FakeIndexer(),
+                FakeWriteAccess(),
+            )
+        val cover =
+            EmbeddedPicture(byteArrayOf(1, 2, 3), "image/jpeg", type = PictureType.FrontCover)
+
+        val outcome = save(ref, TagChanges(artwork = ArtworkChange.Replace(cover)))
+
+        assertTrue(outcome is SaveOutcome.Saved && outcome.coverNotStored)
+    }
 }

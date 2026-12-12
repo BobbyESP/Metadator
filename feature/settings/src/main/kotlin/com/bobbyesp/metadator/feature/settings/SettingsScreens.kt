@@ -6,10 +6,12 @@ package com.bobbyesp.metadator.feature.settings
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -120,6 +122,8 @@ import com.bobbyesp.metadator.core.model.MultiValueMode
 import com.bobbyesp.metadator.core.model.PaletteStyle
 import com.bobbyesp.metadator.core.model.ThemeMode
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
+import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.core.navigation.About
 import com.bobbyesp.metadator.core.navigation.AppearanceSettings
 import com.bobbyesp.metadator.core.navigation.EditorSettings
@@ -128,6 +132,8 @@ import com.bobbyesp.metadator.core.navigation.LookupSettings
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.core.ui.component.WriteCacheLimitCard
+import com.bobbyesp.metadator.core.ui.component.WriteModeChoices
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
@@ -269,13 +275,28 @@ fun EntryProviderScope<NavKey>.settingsSection(navigator: Navigator) {
     entry<EditorSettings> {
         val viewModel: SettingsViewModel = koinViewModel()
         val settings by viewModel.settings.collectAsStateWithLifecycle()
+        val recommendation by viewModel.cacheRecommendation.collectAsStateWithLifecycle()
+        val safetyCacheBytes by viewModel.safetyCacheBytes.collectAsStateWithLifecycle()
         val snackbar = LocalSnackbarHostState.current
         val scope = androidx.compose.runtime.rememberCoroutineScope()
         val cleared = stringResource(R.string.history_cleared)
+        val cacheCleared = stringResource(CoreUiR.string.write_cache_cleared)
+        LaunchedEffect(Unit) { viewModel.refreshSafetyCacheUsage() }
         SettingsPage(stringResource(R.string.editor), onBack = navigator::goBack) {
-            editor(settings, viewModel::update) {
-                viewModel.clearHistory { scope.launch { snackbar.showSnackbar(cleared) } }
-            }
+            editor(
+                settings = settings,
+                recommendation = recommendation,
+                safetyCacheBytes = safetyCacheBytes,
+                update = viewModel::update,
+                onClearSafetyCache = {
+                    viewModel.clearSafetyCache {
+                        scope.launch { snackbar.showSnackbar(cacheCleared) }
+                    }
+                },
+                onClearHistory = {
+                    viewModel.clearHistory { scope.launch { snackbar.showSnackbar(cleared) } }
+                },
+            )
         }
     }
 
@@ -824,9 +845,40 @@ private const val MAX_FOLDER_INDENT = 3
 
 private fun LazyListScope.editor(
     settings: UserSettings,
+    recommendation: WriteCacheRecommendation,
+    safetyCacheBytes: Long,
     update: ((UserSettings) -> UserSettings) -> Unit,
+    onClearSafetyCache: () -> Unit,
     onClearHistory: () -> Unit,
 ) {
+    item(key = "write-mode-header", contentType = "header") {
+        SectionHeader(stringResource(CoreUiR.string.write_mode_section), Modifier.readableWidth())
+    }
+    item(key = "write-mode", contentType = "write-mode") {
+        WriteModeChoices(
+            mode = settings.writeMode,
+            onSelect = { mode -> update { it.copy(writeMode = mode) } },
+            modifier = Modifier.readableWidth(),
+        )
+    }
+    item(key = "write-cache", contentType = "write-cache") {
+        val motion = MaterialTheme.motionScheme
+        AnimatedVisibility(
+            visible = settings.writeMode == WriteMode.Safe,
+            enter =
+                expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            WriteCacheLimitCard(
+                limitMb = settings.writeCacheLimitMb,
+                recommendation = recommendation,
+                usedBytes = safetyCacheBytes,
+                onLimitChange = { mb -> update { it.copy(writeCacheLimitMb = mb) } },
+                onClearCache = onClearSafetyCache,
+                modifier = Modifier.readableWidth().padding(top = Spacing.medium),
+            )
+        }
+    }
     item(key = "multi-header", contentType = "header") {
         SectionHeader(stringResource(R.string.multi_values), Modifier.readableWidth())
     }

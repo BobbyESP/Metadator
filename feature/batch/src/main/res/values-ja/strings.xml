@@ -191,6 +191,11 @@
     <string name="batch_cancelled">停止しました。これまでに保存した曲の変更は保持されます。</string>
     <string name="batch_undo_all">すべて元に戻す</string>
     <string name="batch_finish">終了</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="other">%1$d 曲で一部の項目を保存できませんでした</item>
+    </plurals>
+    <string name="batch_partially_stored_section">保存できなかった項目があります</string>
+    <string name="batch_not_stored_fields">この形式では保存されませんでした: %1$s</string>
     <string name="batch_failed_section">保存されなかった曲</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">許可されていません</string>

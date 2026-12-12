@@ -182,6 +182,13 @@ data class BatchProgress(
     val saved: List<BatchItemResult>
         get() = results.filter { it.outcome is SaveOutcome.Saved }
 
+    /** Songs that saved, but whose format could not retain one or more changed fields or cover. */
+    val partiallyStored: List<BatchItemResult>
+        get() = results.filter {
+            val saved = it.outcome as? SaveOutcome.Saved
+            saved != null && (saved.notStored.isNotEmpty() || saved.coverNotStored)
+        }
+
     val failed: List<BatchItemResult>
         get() = results.filter {
             it.outcome !is SaveOutcome.Saved && it.outcome != SaveOutcome.NothingToSave

@@ -205,6 +205,12 @@
     <string name="batch_cancelled">रोक दिया गया। अब तक सेव हुए गानों के बदलाव बने रहेंगे।</string>
     <string name="batch_undo_all">सभी पहले जैसे करें</string>
     <string name="batch_finish">पूरा करें</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d गाना सभी फ़ील्ड सहेज नहीं सका</item>
+        <item quantity="other">%1$d गाने सभी फ़ील्ड सहेज नहीं सके</item>
+    </plurals>
+    <string name="batch_partially_stored_section">कुछ फ़ील्ड सहेजे नहीं गए</string>
+    <string name="batch_not_stored_fields">इस फ़ॉर्मेट में सहेजा नहीं गया: %1$s</string>
     <string name="batch_failed_section">सेव नहीं हुए</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">अनुमति नहीं है</string>

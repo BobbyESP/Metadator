@@ -6,15 +6,11 @@ package com.bobbyesp.metadator.feature.batch
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,7 +50,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -82,6 +77,7 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import com.bobbyesp.metadator.core.designsystem.component.CheckItem
 import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
 import com.bobbyesp.metadator.core.designsystem.component.PopupMenuGroup
 import com.bobbyesp.metadator.core.designsystem.component.RadioItem
@@ -90,6 +86,7 @@ import com.bobbyesp.metadator.core.designsystem.component.SelectorItem
 import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.sheetStepTransition
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.batch.FieldTransform
@@ -227,7 +224,7 @@ internal fun ToolSheet(
     val set: (BatchTools) -> Unit = { onIntent(BatchIntent.SetTools(it)) }
     var page by rememberSaveable(tool) { mutableStateOf(ToolPage.Settings) }
     val motion = MaterialTheme.motionScheme
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         NavigationBackHandler(
             state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
             isBackEnabled = page != ToolPage.Settings,
@@ -236,12 +233,11 @@ internal fun ToolSheet(
         AnimatedContent(
             targetState = page,
             transitionSpec = {
-                val direction = if (targetState == ToolPage.Settings) -1 else 1
-                (slideInHorizontally(motion.defaultSpatialSpec()) { direction * it / 4 } +
-                    fadeIn(motion.defaultEffectsSpec())) togetherWith
-                    (slideOutHorizontally(motion.defaultSpatialSpec()) { -direction * it / 4 } +
-                        fadeOut(motion.fastEffectsSpec())) using
-                    SizeTransform(clip = false) { _, _ -> motion.defaultSpatialSpec() }
+                sheetStepTransition(
+                    motion,
+                    forward = targetState != ToolPage.Settings,
+                    resize = true,
+                )
             },
             label = "ToolPage",
         ) { shown ->
@@ -255,7 +251,13 @@ internal fun ToolSheet(
                 if (shown == ToolPage.Settings) {
                     ToolSettings(tool, state, set, onOpen = { page = it }, onDone = onDismiss)
                 } else {
-                    ToolPicker(shown, tool, state.tools, set, onBack = { page = ToolPage.Settings })
+                    ToolPicker(
+                        shown,
+                        tool,
+                        state.tools,
+                        set,
+                        onBack = { page = ToolPage.Settings },
+                    )
                 }
             }
         }
@@ -272,74 +274,80 @@ private fun ToolSettings(
 ) {
     val tools = state.tools
     Text(stringResource(tool.title), style = MaterialTheme.typography.headlineSmall)
-    when (tool) {
-        BatchTool.Numbering -> NumberingTool(tools, state.targets.size, set, onOpen)
-        BatchTool.Pattern -> PatternTool(tools, set)
-        BatchTool.FindReplace ->
-            TransformTool(
-                current = tools.findReplace,
-                default = { FieldTransform.FindReplace(setOf(TagField.Title.key), "", "") },
-                onChange = { set(tools.copy(findReplace = it)) },
-            ) { draft, update ->
-                FindReplaceSettings(draft, update, onOpen)
-            }
+    // Group conditional Revealed blocks in an unspaced Column so their top padding animates with
+    // shrinkVertically instead of snapping away when Arrangement.spacedBy drops the finished child.
+    Column {
+        when (tool) {
+            BatchTool.Numbering -> NumberingTool(tools, state.targets.size, set, onOpen)
+            BatchTool.Pattern -> PatternTool(tools, set)
+            BatchTool.FindReplace ->
+                TransformTool(
+                    current = tools.findReplace,
+                    default = { FieldTransform.FindReplace(setOf(TagField.Title.key), "", "") },
+                    onChange = { set(tools.copy(findReplace = it)) },
+                ) { draft, update ->
+                    FindReplaceSettings(draft, update, onOpen)
+                }
 
-        BatchTool.ChangeCase ->
-            TransformTool(
-                current = tools.changeCase,
-                default = { FieldTransform.ChangeCase(setOf(TagField.Title.key), TextCase.Title) },
-                onChange = { set(tools.copy(changeCase = it)) },
-            ) { draft, update ->
-                FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
-                Group {
-                    TextCase.entries.forEachIndexed { index, case ->
-                        RadioItem(
-                            title = stringResource(case.label),
-                            supportingText = case.apply(CaseSample),
-                            selected = draft.case == case,
-                            onClick = { update(draft.copy(case = case)) },
-                            shapes = GroupShapes.listItemShapes(index, TextCase.entries.size),
-                            colors = GroupedItemDefaults.sheetColors(),
-                        )
+            BatchTool.ChangeCase ->
+                TransformTool(
+                    current = tools.changeCase,
+                    default = {
+                        FieldTransform.ChangeCase(setOf(TagField.Title.key), TextCase.Title)
+                    },
+                    onChange = { set(tools.copy(changeCase = it)) },
+                ) { draft, update ->
+                    FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
+                    Group {
+                        TextCase.entries.forEachIndexed { index, case ->
+                            RadioItem(
+                                title = stringResource(case.label),
+                                supportingText = case.apply(CaseSample),
+                                selected = draft.case == case,
+                                onClick = { update(draft.copy(case = case)) },
+                                shapes = GroupShapes.listItemShapes(index, TextCase.entries.size),
+                                colors = GroupedItemDefaults.sheetColors(),
+                            )
+                        }
                     }
                 }
-            }
 
-        BatchTool.CopyField ->
-            TransformTool(
-                current = tools.copyField,
-                default = {
-                    FieldTransform.CopyField(TagField.Artist.key, TagField.AlbumArtist.key)
-                },
-                onChange = { set(tools.copy(copyField = it)) },
-            ) { draft, update ->
-                FromTo(
-                    from = draft.from,
-                    to = draft.to,
-                    onFrom = { onOpen(ToolPage.CopyFrom) },
-                    onTo = { onOpen(ToolPage.CopyTo) },
-                    onSwap = { update(draft.copy(from = draft.to, to = draft.from)) },
-                )
-                SwitchItem(
-                    title = stringResource(R.string.batch_copy_only_empty),
-                    supportingText = null,
-                    icon = Icons.Rounded.ContentCopy,
-                    checked = draft.onlyIfEmpty,
-                    onCheckedChange = { update(draft.copy(onlyIfEmpty = it)) },
-                    colors = GroupedItemDefaults.sheetColors(),
-                )
-            }
+            BatchTool.CopyField ->
+                TransformTool(
+                    current = tools.copyField,
+                    default = {
+                        FieldTransform.CopyField(TagField.Artist.key, TagField.AlbumArtist.key)
+                    },
+                    onChange = { set(tools.copy(copyField = it)) },
+                ) { draft, update ->
+                    FromTo(
+                        from = draft.from,
+                        to = draft.to,
+                        onFrom = { onOpen(ToolPage.CopyFrom) },
+                        onTo = { onOpen(ToolPage.CopyTo) },
+                        onSwap = { update(draft.copy(from = draft.to, to = draft.from)) },
+                    )
+                    SwitchItem(
+                        title = stringResource(R.string.batch_copy_only_empty),
+                        supportingText = null,
+                        icon = Icons.Rounded.ContentCopy,
+                        checked = draft.onlyIfEmpty,
+                        onCheckedChange = { update(draft.copy(onlyIfEmpty = it)) },
+                        colors = GroupedItemDefaults.sheetColors(),
+                    )
+                }
 
-        BatchTool.CleanUp ->
-            TransformTool(
-                current = tools.cleanUp,
-                default = { FieldTransform.CleanUp(ToolKeys.toSet()) },
-                onChange = { set(tools.copy(cleanUp = it)) },
-            ) { draft, _ ->
-                FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
-            }
+            BatchTool.CleanUp ->
+                TransformTool(
+                    current = tools.cleanUp,
+                    default = { FieldTransform.CleanUp(ToolKeys.toSet()) },
+                    onChange = { set(tools.copy(cleanUp = it)) },
+                ) { draft, _ ->
+                    FieldsSelector(draft.keys, onOpen, GroupShapes.listItemShapes(0, 1))
+                }
+        }
+        Revealed(tool.isOn(tools)) { ToolPreview(state) }
     }
-    Revealed(tool.isOn(tools)) { ToolPreview(state) }
     Button(
         onClick = onDone,
         shapes = ButtonDefaults.shapes(),
@@ -352,7 +360,7 @@ private fun ToolSettings(
 /** Sample phrase formatted with each [TextCase] option in the picker. */
 private const val CaseSample = "back in black"
 
-/** Expands and collapses conditional settings beneath a toggle switch. */
+/** Expands and collapses conditional settings beneath a toggle switch without spacing jumps. */
 @Composable
 private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val motion = MaterialTheme.motionScheme
@@ -361,7 +369,11 @@ private fun Revealed(visible: Boolean, content: @Composable ColumnScope.() -> Un
         enter = expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
         exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium), content = content)
+        Column(
+            modifier = Modifier.padding(top = Spacing.medium),
+            verticalArrangement = Arrangement.spacedBy(Spacing.medium),
+            content = content,
+        )
     }
 }
 
@@ -460,6 +472,7 @@ private fun NumberingTool(
         checked = tools.disc != null,
         onCheckedChange = { set(tools.copy(disc = if (it) disc else null)) },
         colors = GroupedItemDefaults.sheetColors(),
+        modifier = Modifier.padding(top = Spacing.medium),
     )
     Revealed(tools.disc != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {

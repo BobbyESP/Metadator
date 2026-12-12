@@ -69,6 +69,21 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   - Color schemes build off the main thread and are cached; theme changes swap schemes rather than
     animating per frame.
 
+### Compose composition & `remember` discipline
+
+- **Keep collection work out of composition:** Never filter, sort, group, or join large lists
+  (`tracks`, `files`, `targets`) inside `remember(...)` on the main thread. Compute derived lists in
+  the ViewModel on `dispatchers.default` (as `LibraryViewModel` and `BatchViewModel.buildReviewRows`
+  do) and pass ready-to-render state into the composable.
+- **Remember allocations, not O(1) primitives:** Wrapping cheap scalar arithmetic (`coerceIn`,
+  `a - b`, `a != b`, `dp * count`) in `remember(...)` adds slot-table, key-comparison, and boxing
+  overhead instead of saving work. Reserve `remember` for allocations (`listOf(...) + ...`,
+  `ImageRequest`), locale/file-size formatting (`Formatter.formatShortFileSize`), regex compilation,
+  and text measurements (`rememberTextMeasurer`).
+- **Defer persistence during continuous gestures:** Sliders and drag controls should update local UI
+  state on `onValueChange` and persist to DataStore/repositories only on `onValueChangeFinished`
+  rather than writing to disk on every drag frame.
+
 ## Process death & Binder 1 MB budget
 
 Android caps saved instance state at **1 MB per Binder transaction**. Debug builds automatically

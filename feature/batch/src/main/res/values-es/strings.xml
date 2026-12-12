@@ -219,6 +219,12 @@
     <string name="batch_cancelled">Detenido. Las canciones guardadas hasta ahora mantienen sus cambios.</string>
     <string name="batch_undo_all">Deshacer todo</string>
     <string name="batch_finish">Terminar</string>
+        <plurals name="batch_partially_stored">
+        <item quantity="one">%1$d canción no pudo guardar todos los campos</item>
+        <item quantity="other">%1$d canciones no pudieron guardar todos los campos</item>
+    </plurals>
+    <string name="batch_partially_stored_section">Algunos campos no se guardaron</string>
+    <string name="batch_not_stored_fields">No guardado por este formato: %1$s</string>
     <string name="batch_failed_section">No guardadas</string>
     <!-- Why a song couldn't be saved -->
     <string name="batch_reason_access">sin permiso</string>

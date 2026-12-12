@@ -71,4 +71,23 @@
     <string name="field_add_value">एक और जोड़ें</string>
     <string name="field_add_value_hint">टाइप करें और Enter दबाएं</string>
     <string name="field_remove_value">“%1$s” हटाएं</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">फ़ाइलें सहेजना</string>
+    <string name="write_mode_safe">सुरक्षित मोड (अनुशंसित)</string>
+    <string name="write_mode_safe_description">लिखने से पहले प्रत्येक गाने को अस्थायी कैश में कॉपी करता है, जांचता है कि ऑडियो अभी भी चलता है, और कोई समस्या होने पर मूल फ़ाइल वापस लाता है। थोड़ा धीमा है और अस्थायी स्टोरेज का उपयोग करता है।</string>
+    <string name="write_mode_fast">तेज़ मोड</string>
+    <string name="write_mode_fast_description">बिना अस्थायी कॉपी के सीधे प्रत्येक फ़ाइल में टैग लिखता है। तेज़ है और कैश स्पेस नहीं लेता, लेकिन यदि Android बीच में लिखना रोक दे तो फ़ाइल अपने आप ठीक नहीं हो सकती।</string>
+    <string name="write_cache_limit_title">सुरक्षा कैश सीमा</string>
+    <string name="write_cache_mb">%1$d MB</string>
+    <string name="write_cache_recommended">आपकी लाइब्रेरी के लिए अनुशंसित: %1$d MB</string>
+    <string name="write_cache_zone_low">आपकी लाइब्रेरी के लिए बहुत कम है। Metadator को बार-बार कैश फ़ाइलें हटानी और लिखनी पड़ेंगी, और बड़े गाने इसमें फिट नहीं हो सकते।</string>
+    <string name="write_cache_zone_moderate">छोटे बदलावों के लिए ठीक है। बड़े बैच में कैश फ़ाइलें अधिक बार हटाई और लिखी जाएँगी।</string>
+    <string name="write_cache_zone_recommended">आपकी लाइब्रेरी के लिए उपयुक्त। कम कैश बदलाव के साथ सुचारु बैच लेखन।</string>
+    <string name="write_cache_used">वर्तमान में उपयोग किया गया: %1$s</string>
+    <string name="write_cache_use_recommended">अनुशंसित उपयोग करें (%1$d MB)</string>
+    <string name="write_cache_clear">कैश साफ़ करें</string>
+    <string name="write_cache_cleared">सुरक्षा कैश साफ़ किया गया</string>
+    <string name="batch_write_mode_guide_title">Metadator आपका संगीत कैसे सहेजता है</string>
+    <string name="batch_write_mode_guide_intro">अपने पहले बैच संपादन से पहले चुनें कि Metadator आपकी ऑडियो फ़ाइलों में बदलाव कैसे लिखे। आप इसे कभी भी सेटिंग्स में बदल सकते हैं।</string>
+    <string name="batch_write_mode_guide_continue">जारी रखें</string>
 </resources>

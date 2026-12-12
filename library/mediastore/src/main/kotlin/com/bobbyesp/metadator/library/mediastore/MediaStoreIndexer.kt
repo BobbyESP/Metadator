@@ -23,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 class MediaStoreIndexer(
     private val context: Context,
     private val dispatchers: AppDispatchers,
+    private val onRescanned: () -> Unit = {},
 ) : MediaIndexer {
 
     override suspend fun rescan(refs: List<ContentRef>) {
@@ -31,16 +32,18 @@ class MediaStoreIndexer(
                 refs.mapNotNull { ref -> pathOf(ref.uri.toUri()) }
             }
         refs.forEach { context.contentResolver.notifyChange(it.uri.toUri(), null) }
-        if (paths.isEmpty()) return
-        withTimeoutOrNull(SCAN_TIMEOUT_MS.milliseconds) {
-            suspendCancellableCoroutine { continuation ->
-                var pending = paths.size
-                MediaScannerConnection.scanFile(context, paths.toTypedArray(), null) { _, _ ->
-                    pending--
-                    if (pending == 0 && continuation.isActive) continuation.resume(Unit)
+        if (paths.isNotEmpty()) {
+            withTimeoutOrNull(SCAN_TIMEOUT_MS.milliseconds) {
+                suspendCancellableCoroutine { continuation ->
+                    var pending = paths.size
+                    MediaScannerConnection.scanFile(context, paths.toTypedArray(), null) { _, _ ->
+                        pending--
+                        if (pending == 0 && continuation.isActive) continuation.resume(Unit)
+                    }
                 }
             }
         }
+        onRescanned()
     }
 
     /**

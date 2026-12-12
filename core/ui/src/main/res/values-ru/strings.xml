@@ -73,4 +73,23 @@
     <string name="field_add_value">Добавить ещё</string>
     <string name="field_add_value_hint">Введите и нажмите Enter</string>
     <string name="field_remove_value">Удалить: %1$s</string>
+<!-- Saving files and write safety -->
+    <string name="write_mode_section">Сохранение файлов</string>
+    <string name="write_mode_safe">Безопасный режим (Рекомендуется)</string>
+    <string name="write_mode_safe_description">Копирует каждый трек во временный кэш перед записью, проверяет работоспособность аудио и восстанавливает оригинал при сбое. Немного медленнее и использует временное хранилище.</string>
+    <string name="write_mode_fast">Быстрый режим</string>
+    <string name="write_mode_fast_description">Записывает теги прямо в файл без временной копии. Быстрее и не занимает кэш, но не сможет автоматически восстановить файл, если Android прервёт запись.</string>
+    <string name="write_cache_limit_title">Лимит защитного кэша</string>
+    <string name="write_cache_mb">%1$d МБ</string>
+    <string name="write_cache_recommended">Рекомендуется для вашей медиатеки: %1$d МБ</string>
+    <string name="write_cache_zone_low">Слишком мало для вашей медиатеки. Metadator будет часто удалять и перезаписывать файлы кэша, а крупные треки могут не поместиться.</string>
+    <string name="write_cache_zone_moderate">Подойдёт для небольших правок. При больших пакетах кэш будет часто очищаться и перезаписываться.</string>
+    <string name="write_cache_zone_recommended">Оптимально для вашей медиатеки. Плавная пакетная запись с минимальной перезаписью кэша.</string>
+    <string name="write_cache_used">Сейчас занято: %1$s</string>
+    <string name="write_cache_use_recommended">Использовать рекомендованное (%1$d МБ)</string>
+    <string name="write_cache_clear">Очистить кэш</string>
+    <string name="write_cache_cleared">Защитный кэш очищен</string>
+    <string name="batch_write_mode_guide_title">Как Metadator сохраняет музыку</string>
+    <string name="batch_write_mode_guide_intro">Перед первым пакетным редактированием выберите способ записи изменений в аудиофайлы. Его можно изменить в любое время в Настройках.</string>
+    <string name="batch_write_mode_guide_continue">Продолжить</string>
 </resources>

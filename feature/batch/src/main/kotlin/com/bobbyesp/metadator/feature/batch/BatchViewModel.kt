@@ -27,6 +27,9 @@ import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
+import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
@@ -105,6 +108,15 @@ enum class BatchStage {
     Review,
 }
 
+enum class ReviewFilter {
+    Changing,
+    Unchanged,
+    All,
+}
+
+/** Review list entry where [index] is the song's write order, or -1 when excluded. */
+data class ReviewRow(val file: BatchFile, val index: Int, val changes: Boolean?)
+
 /** Active batch tool configurations, where a null field disables that tool. */
 data class BatchTools(
     val numbering: TrackNumbering? = null,
@@ -147,10 +159,21 @@ data class BatchState(
     /** Included songs sorted in the order used for track numbering and writing. */
     val targets: List<BatchFile> = emptyList(),
     val summary: BatchSummary? = null,
+    val reviewFilter: ReviewFilter = ReviewFilter.All,
+    /**
+     * Pre-filtered review rows built off the main thread so composition never scans thousands of
+     * files.
+     */
+    val reviewRows: List<ReviewRow> = emptyList(),
     val stage: BatchStage = BatchStage.Edit,
     val progress: BatchProgress? = null,
     val separator: String = "; ",
     val colorFromCover: Boolean = true,
+    val writeMode: WriteMode = WriteMode.Safe,
+    val writeCacheLimitMb: Int = UserSettings.DEFAULT_WRITE_CACHE_MB,
+    val cacheRecommendation: WriteCacheRecommendation =
+        WriteCacheRecommendation.forLibrary(emptyList()),
+    val showWriteModeGuide: Boolean = false,
 ) {
     val edit: BatchEdit =
         BatchEdit(
@@ -196,6 +219,8 @@ sealed interface BatchIntent {
 
     data class ShowStage(val stage: BatchStage) : BatchIntent
 
+    data class SetReviewFilter(val filter: ReviewFilter) : BatchIntent
+
     data object Apply : BatchIntent
 
     data object Cancel : BatchIntent
@@ -203,6 +228,10 @@ sealed interface BatchIntent {
     data object UndoAll : BatchIntent
 
     data object Dismiss : BatchIntent
+
+    data class ConfirmWriteModeGuide(val mode: WriteMode, val cacheLimitMb: Int) : BatchIntent
+
+    data object DismissWriteModeGuide : BatchIntent
 }
 
 sealed interface BatchEffect {
@@ -210,7 +239,7 @@ sealed interface BatchEffect {
 }
 
 class BatchViewModel(
-    private val refs: List<String>,
+    refs: List<String>,
     private val source: Source,
     private val reader: TagReader,
     private val library: AudioLibrary,
@@ -224,9 +253,12 @@ class BatchViewModel(
     private val reporter: BatchReporter,
     private val dispatchers: AppDispatchers,
     private val savedState: SavedStateHandle,
-) : BaseViewModel<BatchIntent, BatchState, BatchEffect>(BatchState(total = refs.size)) {
+) : BaseViewModel<BatchIntent, BatchState, BatchEffect>(BatchState(total = refs.distinct().size)) {
+
+    private val refs: List<String> = refs.distinct()
 
     private var summaryJob: Job? = null
+    private var applyJob: Job? = null
 
     /**
      * Stable session ID for cache files (such as a picked cover) that must survive process death.
@@ -251,6 +283,9 @@ class BatchViewModel(
                     copy(
                         separator = it.multiValueSeparator,
                         colorFromCover = it.colorEditorFromArtwork,
+                        writeMode = it.writeMode,
+                        writeCacheLimitMb = it.writeCacheLimitMb,
+                        showWriteModeGuide = !it.hasSeenBatchWriteModeGuide,
                     )
                 }
             }
@@ -304,10 +339,16 @@ class BatchViewModel(
 
             is BatchIntent.SetExcluded -> {
                 setState {
-                    copy(
-                        excluded =
-                            if (intent.excluded) excluded + intent.key else excluded - intent.key
-                    )
+                    val updatedExcluded =
+                        if (intent.excluded) excluded + intent.key else excluded - intent.key
+                    val updatedTargets =
+                        when {
+                            intent.excluded -> targets.filterNot { it.key == intent.key }
+                            tools.numbering?.order == null ->
+                                files.filter { it.key !in updatedExcluded }
+                            else -> targets
+                        }
+                    copy(excluded = updatedExcluded, targets = updatedTargets)
                 }
                 persistExcluded()
                 retarget()
@@ -315,9 +356,15 @@ class BatchViewModel(
 
             is BatchIntent.IncludeAll -> {
                 setState {
-                    copy(
-                        excluded = if (intent.included) emptySet() else files.map { it.key }.toSet()
-                    )
+                    val updatedExcluded =
+                        if (intent.included) emptySet() else files.map { it.key }.toSet()
+                    val updatedTargets =
+                        when {
+                            !intent.included -> emptyList()
+                            tools.numbering?.order == null -> files
+                            else -> targets
+                        }
+                    copy(excluded = updatedExcluded, targets = updatedTargets)
                 }
                 persistExcluded()
                 retarget()
@@ -330,6 +377,7 @@ class BatchViewModel(
                         cover = ArtworkChange.Unchanged,
                         tools = BatchTools(pattern = tools.pattern),
                         excluded = emptySet(),
+                        targets = files,
                     )
                 }
                 forgetCover(null)
@@ -342,6 +390,11 @@ class BatchViewModel(
                 setState { copy(stage = intent.stage) }
             }
 
+            is BatchIntent.SetReviewFilter -> {
+                setState { copy(reviewFilter = intent.filter) }
+                refreshReviewRows()
+            }
+
             BatchIntent.Apply -> apply()
             BatchIntent.Cancel -> runner.cancel()
             BatchIntent.UndoAll -> undoAll()
@@ -349,6 +402,24 @@ class BatchViewModel(
                 runner.clear()
                 clearPending()
                 sendEffect(BatchEffect.Close)
+            }
+
+            is BatchIntent.ConfirmWriteModeGuide -> {
+                setState { copy(showWriteModeGuide = false) }
+                launch {
+                    settings.update {
+                        it.copy(
+                            writeMode = intent.mode,
+                            writeCacheLimitMb = intent.cacheLimitMb,
+                            hasSeenBatchWriteModeGuide = true,
+                        )
+                    }
+                }
+            }
+
+            BatchIntent.DismissWriteModeGuide -> {
+                setState { copy(showWriteModeGuide = false) }
+                launch { settings.update { it.copy(hasSeenBatchWriteModeGuide = true) } }
             }
         }
     }
@@ -391,10 +462,17 @@ class BatchViewModel(
                     .awaitAll()
                     .filterNotNull()
             }
-            val (overview, common) =
+            val (overview, common, recommendation) =
                 withContext(dispatchers.default) {
-                    overviewOf(files) to
-                        (currentState.fieldKeys).associateWith { commonValue(files, it) }
+                    val tracks = runCatching {
+                        library.observeTracks().first()
+                    }
+                        .getOrDefault(emptyList())
+                    Triple(
+                        overviewOf(files),
+                        (currentState.fieldKeys).associateWith { commonValue(files, it) },
+                        WriteCacheRecommendation.forLibrary(tracks),
+                    )
                 }
             setState {
                 copy(
@@ -404,6 +482,7 @@ class BatchViewModel(
                     unreadable = unreadable.toList(),
                     overview = overview,
                     common = common,
+                    cacheRecommendation = recommendation,
                 )
             }
             retarget()
@@ -429,7 +508,7 @@ class BatchViewModel(
         )
     }
 
-    /** Rebuilds the ordered target list and recomputes the change summary. */
+    /** Rebuilds the ordered target list, summary, and pre-filtered review rows off Main. */
     private fun retarget() {
         summaryJob?.cancel()
         summaryJob = viewModelScope.launch {
@@ -441,8 +520,35 @@ class BatchViewModel(
                     if (order == null) included
                     else numberingOrder(included, order, { it.item.displayName }, { it.tags })
                 }
-            setState { copy(targets = targets) }
+            val initialRows =
+                withContext(dispatchers.default) {
+                    buildReviewRows(
+                        targets = targets,
+                        files = state.files,
+                        excluded = state.excluded,
+                        summary = null,
+                        filter = state.reviewFilter,
+                    )
+                }
+            setState { copy(targets = targets, reviewRows = initialRows) }
             summarize()
+        }
+    }
+
+    private fun refreshReviewRows() {
+        val state = currentState
+        viewModelScope.launch {
+            val rows =
+                withContext(dispatchers.default) {
+                    buildReviewRows(
+                        targets = state.targets,
+                        files = state.files,
+                        excluded = state.excluded,
+                        summary = state.summary?.takeIf { it.changed.size == state.targets.size },
+                        filter = state.reviewFilter,
+                    )
+                }
+            setState { copy(reviewRows = rows) }
         }
     }
 
@@ -456,17 +562,26 @@ class BatchViewModel(
 
     private suspend fun summarize() {
         val state = currentState
-        val summary =
+        val (summary, rows) =
             withContext(dispatchers.default) {
-                state.edit.summarize(state.targets.map { it.item to it.tags })
+                val computed = state.edit.summarize(state.targets.map { it.item to it.tags })
+                val rows =
+                    buildReviewRows(
+                        targets = state.targets,
+                        files = state.files,
+                        excluded = state.excluded,
+                        summary = computed,
+                        filter = state.reviewFilter,
+                    )
+                computed to rows
             }
-        setState { copy(summary = summary) }
+        setState { copy(summary = summary, reviewRows = rows) }
     }
 
     private fun apply() {
         val state = currentState
-        if (!state.canApply) return
-        launch {
+        if (!state.canApply || applyJob?.isActive == true) return
+        applyJob = launch {
             val refs = state.targets.map { it.item.ref }
             val run = reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
             if (!writeAccess.canWrite(refs) && writeAccess.request(refs) != AccessResult.Granted) {
@@ -695,6 +810,33 @@ class BatchViewModel(
                     if (albums.size == 1 && albums.keys.single() != null) covers.firstOrNull()
                     else null,
             )
+        }
+
+        internal fun buildReviewRows(
+            targets: List<BatchFile>,
+            files: List<BatchFile>,
+            excluded: Set<String>,
+            summary: BatchSummary?,
+            filter: ReviewFilter,
+        ): List<ReviewRow> {
+            val targetRows =
+                targets
+                    .filter { it.key !in excluded }
+                    .mapIndexed { index, file ->
+                        ReviewRow(file, index, summary?.changed?.getOrNull(index))
+                    }
+            val targetKeys = targetRows.mapTo(HashSet(targetRows.size)) { it.file.key }
+            val excludedRows =
+                if (excluded.isEmpty()) emptyList()
+                else
+                    files
+                        .filter { it.key in excluded && it.key !in targetKeys }
+                        .map { ReviewRow(it, -1, null) }
+            return when (filter) {
+                ReviewFilter.Changing -> targetRows.filter { it.changes != false }
+                ReviewFilter.Unchanged -> targetRows.filter { it.changes == false } + excludedRows
+                ReviewFilter.All -> targetRows + excludedRows
+            }
         }
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.theme.LocalDarkTheme
 import com.bobbyesp.metadator.core.model.Track
+import com.bobbyesp.metadator.core.ui.component.artworkModel
 import com.bobbyesp.metadator.core.ui.component.loadArtworkWash
 import com.bobbyesp.metadator.feature.player.backdrop.tonedForBackdrop
 import kotlinx.coroutines.Dispatchers
@@ -72,12 +73,12 @@ internal fun Modifier.coverGlow(track: Track, shape: Shape): Modifier {
     val presence by rememberUpdatedState(LocalCoverGlow.current)
     val fills = remember { GlowFills() }
 
-    val uri = track.artworkRef?.uri
+    val model = track.artworkModel()
     val cacheKey = track.artworkCacheKey
-    LaunchedEffect(uri, cacheKey, dark) {
+    LaunchedEffect(model, cacheKey, dark) {
         // Skip loading the wash while the glow is hidden (such as in the mini bar or when paused).
         snapshotFlow { presence() > 0f }.first { it }
-        val wash = uri?.let { glowWash(context, it, cacheKey, dark) }
+        val wash = glowWash(context, model, cacheKey, dark)
         fills.show(GlowFill(wash), spec)
     }
 
