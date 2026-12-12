@@ -17,7 +17,9 @@ import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
+import kotlin.math.roundToInt
 
 /*
  * Non-surface blur modifiers for dimming screens behind overlays and dissolving content during
@@ -69,7 +71,15 @@ fun Modifier.outOfFocus(fraction: () -> Float, scrim: Color): Modifier {
  */
 @Composable
 fun Modifier.dissolved(presence: () -> Float): Modifier {
-    val absence = remember(presence) { { 1f - presence() } }
+    // Detach the RenderEffect blur when completely hidden (alpha == 0) as well as when settled
+    // (alpha == 1), avoiding offscreen blur passes on invisible layers during sheet drags.
+    val absence =
+        remember(presence) {
+            {
+                val p = presence().coerceIn(0f, 1f)
+                if (p <= 0f || p >= 1f) 0f else 1f - p
+            }
+        }
     return defocused(absence).graphicsLayer { alpha = presence().coerceIn(0f, 1f) }
 }
 
@@ -89,8 +99,9 @@ fun Modifier.defocused(amount: () -> Float, bounded: Boolean = false): Modifier 
     val blurring by remember(amount) { computedStateOf { amount() > 0f } }
     if (!blurring) return this
     return blur {
-        blurRadiusSpec =
-            BlurRadiusSpec.uniform(BlurDefaults.DissolveRadius * amount().coerceIn(0f, 1f))
+        val raw = BlurDefaults.DissolveRadius.value * amount().coerceIn(0f, 1f)
+        val stepped = ((raw * 2f).roundToInt() / 2f).dp
+        blurRadiusSpec = BlurRadiusSpec.uniform(stepped)
         edgeTreatment =
             if (bounded) BlurredEdgeTreatment.Rectangle else BlurredEdgeTreatment.Unbounded
     }

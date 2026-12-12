@@ -62,8 +62,9 @@ fun Modifier.blurHalo(
     val density = LocalDensity.current
     val spreadPx = with(density) { spread.roundToPx() }
     val dropPx = with(density) { BlurDefaults.haloDrop(spread).roundToPx() }
-    // Reserve spread plus downward drop on every side so the shifted halo stays inside the layer.
-    val marginPx = spreadPx + dropPx
+    // Reserve spread, downward drop, and outer edge padding so the downsampled halo reaches 0
+    // before the layer boundary and never leaves a hairline clip seam.
+    val marginPx = with(density) { BlurDefaults.haloMargin(spread).roundToPx() }
     val geometry = remember { HaloGeometry() }
     val progressive = remember(geometry) { HazeProgressive.forShader { geometry.shader(it) } }
     val surface = MaterialTheme.colorScheme.surface
@@ -198,9 +199,11 @@ half4 main(float2 position) {
     float2 q = abs(fromCenter) - halfExtent + radius;
     float distance = min(max(q.x, q.y), 0.0) + length(max(q, float2(0.0))) - radius;
 
-    // e^(-3t), rescaled so that it is exactly 1 at the element and 0 at the halo's edge.
+    // Rescaled exponential decay multiplied by a C1-smooth outer taper so both intensity and its
+    // slope reach 0 cleanly before the halo boundary.
     float t = clamp(distance / spread, 0.0, 1.0);
-    float intensity = (exp(-3.0 * t) - 0.049787) / (1.0 - 0.049787);
+    float expDecay = (exp(-3.0 * t) - 0.049787) / (1.0 - 0.049787);
+    float intensity = expDecay * smoothstep(1.0, 0.72, t);
     return half4(0.0, 0.0, 0.0, clamp(intensity, 0.0, 1.0));
 }
 """

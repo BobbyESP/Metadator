@@ -53,9 +53,9 @@ fun ArtworkImage(
     shape: Shape = MaterialTheme.shapes.medium,
     placeholderIconFraction: Float = 0.45f,
     cacheKey: String? = null,
+    context: Context = LocalContext.current,
 ) {
     var failed by remember(model) { mutableStateOf(false) }
-    val context = LocalContext.current
     val request =
         remember(context, model, cacheKey) {
             ImageRequest.Builder(context)
