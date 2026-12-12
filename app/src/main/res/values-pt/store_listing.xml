@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <!-- Store listing -->
+    <string name="store_title">Metadator: editor de tags MP3</string>
+    <string name="store_short_description">Editor de metadados: tags MP3 e FLAC, capas e letras. Grátis, sem anúncios.</string>
+    <string name="store_full_description">"O Metadator é um editor de tags de música gratuito, de código aberto e sem anúncios para o seu celular ou tablet. Use como editor de metadados para seus arquivos MP3, FLAC e M4A: corrija as tags, adicione capas e letras sincronizadas e organize álbuns inteiros sem perder nada do que seus arquivos já têm.
+
+EDITE TODAS AS TAGS
+Título, artistas, álbum, artistas do álbum, ano, gêneros, números de faixa e de disco, créditos, letra e qualquer outra tag do arquivo. Tags ID3 em MP3, comentários Vorbis em FLAC e Ogg e as tags de M4A, tudo em um só editor.
+
+ENCONTRE METADADOS ONLINE
+Pesquise no MusicBrainz e no Deezer ao mesmo tempo, compare cada campo com o que a música já tem e escolha o que manter. Consiga também capas de álbum em alta qualidade, de até 1200 px.
+
+CAPAS DE ÁLBUM
+Adicione, troque ou remova a capa de uma música pelo celular ou pela busca online. As outras imagens do arquivo são mantidas.
+
+LETRAS
+Encontre letras simples ou sincronizadas no LRCLIB e salve dentro do arquivo, para uma música ou um álbum inteiro, depois de conferir o que foi encontrado. Elas aparecem em qualquer player que leia letras incorporadas.
+
+EDIÇÃO EM LOTE
+Edite os metadados de várias músicas de uma vez: defina o álbum, o artista do álbum ou a capa de um álbum inteiro, numere as faixas ou leia tags dos nomes de arquivo. Um editor de tags para álbuns inteiros, não só para músicas avulsas.
+
+VEJA O QUE FALTA
+Pesquise, ordene e filtre sua biblioteca por músicas, álbuns, artistas ou pastas e encontre num relance as músicas com tags faltando.
+
+SEGURO DESDE O INÍCIO
+Só os campos que você muda são gravados, e cada arquivo ganha um backup antes de cada salvamento. Desfaça qualquer edição pelo Histórico de edições.
+
+OUÇA SUAS MÚSICAS
+Um player de música com reprodução em segundo plano e letras sincronizadas, para ouvir o que você acabou de editar.
+
+FEITO PARA A SUA TELA
+Material 3 Expressive, cores do seu papel de parede ou da capa e dois painéis em tablets e dobráveis.
+
+FORMATOS COMPATÍVEIS
+MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA e APE.
+
+PRIVACIDADE
+Seus arquivos nunca saem do aparelho. Título, artista, álbum e duração de uma música só são enviados quando você busca metadados ou letras. Sem conta, sem anúncios, sem compras no app.
+Esta versão também envia relatórios de falhas e dados de uso: quais recursos são usados, o que falha e o tamanho e os formatos da sua biblioteca em faixas amplas. Nunca suas músicas, as tags delas ou nomes de arquivos. Você pode desativar os dados de uso em Configurações → Compartilhar dados de uso."</string>
+    <!-- Phone screenshots -->
+    <string name="store_headline_01">Encontre músicas\nsem tags</string>
+    <string name="store_headline_02">Edite as tags.\nCores da capa.</string>
+    <string name="store_headline_03">Encontre os\nmetadados certos</string>
+    <string name="store_headline_04">Arrume um álbum\ninteiro</string>
+    <string name="store_headline_05">Letras sincronizadas,\ndentro do arquivo</string>
+    <string name="store_headline_06">Letras para um\nálbum inteiro</string>
+    <string name="store_headline_07">Desfaça mudanças\npelo histórico</string>
+    <string name="store_headline_08">Toque com\nsuas cores</string>
+    <string name="store_category_01">Biblioteca sem tags</string>
+    <string name="store_category_04">Edição em lote</string>
+    <string name="store_line_03">MusicBrainz × Deezer · Campo a campo</string>
+    <!-- Tablet screenshots -->
+    <string name="store_tablet_title_01">Biblioteca e\neditor, lado\na lado.</string>
+    <string name="store_tablet_title_02">Encontre os\nmetadados\ncertos.</string>
+    <string name="store_tablet_title_03">Edite um álbum\ninteiro.</string>
+    <string name="store_tablet_title_04">Letras,\nno ritmo.</string>
+    <string name="store_tablet_subtitle_01">Navegue e edite em dois painéis.</string>
+    <string name="store_tablet_subtitle_02">Escolha o que manter, campo a campo.</string>
+    <string name="store_tablet_subtitle_03">Atualize várias faixas de uma vez.</string>
+    <string name="store_tablet_subtitle_04">Acompanhe a letra enquanto a música toca.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s de 04"</string>
+    <!-- Feature graphic -->
+    <string name="store_feature_title">Sua música.\nEm ordem.</string>
+    <string name="store_feature_subtitle">Tags, capas e letras.</string>
+    <string name="store_feature_note">No seu aparelho. Sob seu controle.</string>
+</resources>

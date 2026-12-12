@@ -1,0 +1,49 @@
+# The Google Play listing, drawn from the app and uploaded without touching any build or release.
+# What is written, and from where, is in scripts/store/README.md.
+
+default_platform(:android)
+
+ROOT = File.expand_path("..", __dir__)
+
+def node(script, *arguments)
+  sh("node", File.join(ROOT, "scripts/store", script), *arguments)
+end
+
+platform :android do
+  desc "Take the app's screens on the managed devices (locale:es,fr for only those)"
+  lane :captures do |options|
+    node("capture.mjs", *(["--locale", options[:locale].to_s] if options[:locale]))
+  end
+
+  desc "Upload the listing's text"
+  lane :store_text do
+    node("listing.mjs")
+    upload_to_play_store(**listing_release, skip_upload_images: true, skip_upload_screenshots: true)
+  end
+
+  desc "Take the screens, draw the graphics and upload them with the text (captures:false reuses them)"
+  lane :store do |options|
+    node("listing.mjs")
+    node("capture.mjs") unless options[:captures] == false
+    node("render.mjs")
+    upload_to_play_store(**listing_release, sync_image_upload: true)
+  end
+
+  # supply edits a listing only along with a release, even when it uploads none, and fails if the
+  # production track is empty. Any release serves, so this names the newest of the first track
+  # that has one.
+  private_lane :listing_release do
+    release = %w[production beta alpha internal].lazy.filter_map do |track|
+      newest = google_play_track_version_codes(track: track).max
+      { track: track, version_code: newest } if newest
+    end.first
+    UI.user_error!("The listing can only be uploaded once a release exists.") unless release
+
+    release.merge(
+      metadata_path: File.join(ROOT, "fastlane/metadata/android"),
+      skip_upload_apk: true,
+      skip_upload_aab: true,
+      skip_upload_changelogs: true,
+    )
+  end
+end

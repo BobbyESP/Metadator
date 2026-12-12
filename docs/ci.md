@@ -10,7 +10,7 @@ Runs on every pull request, push to `master` and `v2`, merge queue, and `workflo
 |---|---|---|
 | Format | `./gradlew spotlessCheck` | — |
 | Unit tests | `./gradlew test --continue` | Test reports (on failure) |
-| Lint | `./gradlew lint --continue` | Lint reports |
+| Lint | `./gradlew lint :app:lintPlaystoreDebug --continue` | Lint reports |
 | Debug build | `./gradlew :app:assembleFossDebug :app:assemblePlaystoreDebug` | FOSS debug APK |
 | `CI` | Gate requiring all four jobs above to succeed | — |
 
@@ -27,14 +27,23 @@ treats skipped or cancelled jobs as failures).
   action pins and Gradle dependencies weekly.
 - **Cache policy:** Only pushes on `master` and `v2` write the Gradle cache; PRs read it read-only
   to protect cache quota.
+- **Lint covers both flavors here only:** the app sets `checkReleaseBuilds = false`, so a release
+  build skips `lintVital`. `lint` analyzes the `fossDebug` variant of the app, hence the extra
+  `:app:lintPlaystoreDebug`.
 - **Concurrency:** New pushes cancel previous PR runs; `master` and `v2` runs always finish.
 - **Fork-safe:** No secrets required, so fork PRs run identical checks.
 
 ## Release (`release.yml`)
 
 Triggered manually (`workflow_dispatch`) on the branch or tag to release. Runs `ci.yml` first, then
-builds `:app:assembleFossRelease` and `:app:bundlePlaystoreRelease` into the `metadator-release`
-artifact (FOSS APK + Play `.aab`).
+builds both flavors in parallel jobs, since R8 takes most of the time and runs once for each:
+
+| Job | Command | Artifact |
+|---|---|---|
+| `foss` | `:app:assembleFossRelease` | `metadator-foss-apk` |
+| `playstore` | `:app:bundlePlaystoreRelease` | `metadator-playstore-bundle` (`.aab`) |
+
+Only the `playstore` job is given `google-services.json`.
 
 Builds pass `--no-build-cache --no-configuration-cache` so stamped metadata (git revision,
 Crashlytics mapping ID) always reflects the exact release commit.
@@ -57,7 +66,7 @@ Set all secrets via GitHub CLI using `scripts/set-release-secrets.ps1` (validate
 # Optional flags: -GoogleServicesJson app\google-services.json, -KeyPassword ..., -PrintOnly
 ```
 
-- Fails fast if any signing secret is missing, and verifies that both the APK and `.aab` are signed
+- Fails fast if any signing secret is missing, and verifies that the APK and the `.aab` are signed
   (Gradle otherwise succeeds with unsigned outputs).
 - Without `GOOGLE_SERVICES_JSON_BASE64`, warns and builds the Play bundle without Firebase.
 

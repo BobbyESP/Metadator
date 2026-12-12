@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <!-- Store listing -->
+    <string name="store_title">Metadator: muziektag-editor</string>
+    <string name="store_short_description">Metadata-editor voor MP3- en FLAC-tags, albumhoezen en songteksten. Gratis.</string>
+    <string name="store_full_description">"Metadator is een gratis, opensource muziektag-editor zonder advertenties voor je telefoon of tablet. Gebruik hem als metadata-editor voor je MP3-, FLAC- en M4A-bestanden: verbeter hun tags, voeg albumhoezen en gesynchroniseerde songteksten toe en breng hele albums op orde, zonder iets te verliezen van wat al in je bestanden staat.
+
+BEWERK ELKE TAG
+Titel, artiesten, album, albumartiesten, jaar, genres, track- en schijfnummers, credits, songteksten en elke andere tag in het bestand. ID3-tags in MP3’s, Vorbis-comments in FLAC en Ogg en de tags van M4A, allemaal in één editor.
+
+ZOEK METADATA ONLINE
+Zoek tegelijk in MusicBrainz en Deezer, vergelijk elk veld met wat het nummer al heeft en kies wat je houdt. Ook albumhoezen van hoge kwaliteit, tot 1200 px.
+
+ALBUMHOEZEN
+Voeg de hoes van een nummer toe, vervang of verwijder hem, vanaf je telefoon of via online zoeken. Andere afbeeldingen in het bestand blijven behouden.
+
+SONGTEKSTEN
+Zoek gewone of gesynchroniseerde songteksten op LRCLIB en sla ze op in het bestand, voor één nummer of een heel album, nadat je hebt gecontroleerd wat er is gevonden. Ze verschijnen in elke speler die ingesloten songteksten leest.
+
+BATCHBEWERKING
+Bewerk de metadata van veel nummers tegelijk: stel het album, de albumartiest of de hoes van een heel album in, nummer de tracks of lees tags uit bestandsnamen. Een tag-editor voor hele albums, niet alleen voor losse nummers.
+
+ZIE WAT ER ONTBREEKT
+Zoek, sorteer en filter je bibliotheek op nummers, albums, artiesten of mappen, en zie in één oogopslag welke nummers tags missen.
+
+VEILIG GEBOUWD
+Alleen de velden die je wijzigt worden geschreven, en van elk bestand wordt vóór elke opslag een back-up gemaakt. Maak elke bewerking ongedaan via Bewerkingsgeschiedenis.
+
+LUISTER JE MUZIEK
+Een muziekspeler met afspelen op de achtergrond en gesynchroniseerde songteksten, om te horen wat je net hebt getagd.
+
+GEMAAKT VOOR JE SCHERM
+Material 3 Expressive, kleuren uit je achtergrond of de hoes en twee panelen op tablets en vouwbare toestellen.
+
+ONDERSTEUNDE FORMATEN
+MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA en APE.
+
+PRIVACY
+Je bestanden verlaten nooit je apparaat. Titel, artiest, album en duur van een nummer worden alleen verstuurd als je metadata of songteksten zoekt. Geen account, geen advertenties, geen in-app aankopen.
+Deze versie verstuurt ook crashrapporten en gebruiksgegevens: welke functies worden gebruikt, wat er misgaat en de omvang en formaten van je bibliotheek in grove klassen. Nooit je nummers, hun tags of bestandsnamen. Gebruiksgegevens zet je uit via Instellingen → Gebruiksgegevens delen."</string>
+    <!-- Phone screenshots -->
+    <string name="store_headline_01">Vind nummers\nzonder tags</string>
+    <string name="store_headline_02">Tags bewerken.\nKleuren uit de hoes.</string>
+    <string name="store_headline_03">Vind de juiste\nmetadata</string>
+    <string name="store_headline_04">Een heel album\nop orde</string>
+    <string name="store_headline_05">Gesynchroniseerde\ntekst in het bestand</string>
+    <string name="store_headline_06">Songteksten voor\neen heel album</string>
+    <string name="store_headline_07">Ongedaan maken\nvia de geschiedenis</string>
+    <string name="store_headline_08">Speel in\njouw kleuren</string>
+    <string name="store_category_01">Bibliotheek zonder tags</string>
+    <string name="store_category_04">Bulkbewerking</string>
+    <string name="store_line_03">MusicBrainz × Deezer · Veld voor veld</string>
+    <!-- Tablet screenshots -->
+    <string name="store_tablet_title_01">Bibliotheek en\neditor naast\nelkaar.</string>
+    <string name="store_tablet_title_02">Vind de juiste\nmetadata.</string>
+    <string name="store_tablet_title_03">Bewerk een\nheel album.</string>
+    <string name="store_tablet_title_04">Songtekst,\nin de maat.</string>
+    <string name="store_tablet_subtitle_01">Bladeren en bewerken in twee panelen.</string>
+    <string name="store_tablet_subtitle_02">Kies per veld wat je houdt.</string>
+    <string name="store_tablet_subtitle_03">Werk meerdere nummers tegelijk bij.</string>
+    <string name="store_tablet_subtitle_04">Volg de tekst terwijl het nummer speelt.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s van 04"</string>
+    <!-- Feature graphic -->
+    <string name="store_feature_title">Jouw muziek.\nOp orde.</string>
+    <string name="store_feature_subtitle">Tags, hoezen en songteksten.</string>
+    <string name="store_feature_note">Op je apparaat. Jij hebt de regie.</string>
+</resources>

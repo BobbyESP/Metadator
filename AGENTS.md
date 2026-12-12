@@ -138,6 +138,7 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 | Debug APK (no Google services) | `./gradlew :app:assembleFossDebug` |
 | Unit tests, every module | `./gradlew test` |
 | Format, then verify | `./gradlew spotlessApply`, then `./gradlew spotlessCheck` |
+| Play listing: screens, graphics, text | `node scripts/store/capture.mjs`, `render.mjs`, `listing.mjs` ([scripts/store](scripts/store/README.md)) |
 
 - Spotless formats Kotlin with ktfmt 0.64 (kotlinlang style) and adds the license header from
   `spotless/copyright.txt`. Run it before every commit.

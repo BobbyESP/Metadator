@@ -28,6 +28,12 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
   and drop keys unsupported by the format).
 - **Write a failing test before fixing a bug.**
 
+## Store screenshots
+
+`StoreCaptureTest`, in `app/src/androidTest`, takes the screens of the Play listing on managed
+devices. It checks nothing about the app and is skipped unless a `store…` Gradle task runs it (see
+[scripts/store](../scripts/store/README.md)).
+
 ## Device verification checklist
 
 Areas JVM unit tests cannot exercise—verify on a phone and a tablet (covering API 26–28, API 29,

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <!-- Store listing -->
+    <string name="store_title">Metadator: محرر وسوم الموسيقى</string>
+    <string name="store_short_description">محرر بيانات وصفية للموسيقى: وسوم MP3 وFLAC والأغلفة والكلمات. مجاني بلا إعلانات.</string>
+    <string name="store_full_description">"Metadator محرر وسوم موسيقى مجاني ومفتوح المصدر وبلا إعلانات لهاتفك أو جهازك اللوحي. استخدمه محررًا للبيانات الوصفية (metadata) لملفات MP3 وFLAC وM4A: أصلح وسومها، وأضف أغلفة الألبومات والكلمات المتزامنة، ورتّب ألبومات كاملة دون أن تفقد شيئًا مما تحتويه ملفاتك.
+
+عدّل كل الوسوم
+العنوان والفنانون والألبوم وفنانو الألبوم والسنة والأنواع وأرقام المقطع والقرص والمساهمون والكلمات وأي وسم آخر في الملف. وسوم ID3 في MP3، وتعليقات Vorbis في FLAC وOgg، ووسوم M4A، كلها في محرر واحد.
+
+ابحث عن البيانات الوصفية على الإنترنت
+ابحث في MusicBrainz وDeezer معًا، وقارن كل حقل بما في الأغنية، واختر ما تحتفظ به. واحصل أيضًا على أغلفة عالية الجودة حتى 1200 بكسل.
+
+أغلفة الألبومات
+أضف غلاف الأغنية أو غيّره أو احذفه من هاتفك أو من البحث على الإنترنت. تبقى الصور الأخرى في الملف كما هي.
+
+الكلمات
+ابحث عن كلمات عادية أو متزامنة في LRCLIB واحفظها داخل الملف، لأغنية واحدة أو لألبوم كامل، بعد مراجعة ما وُجد. تظهر في أي مشغّل يقرأ الكلمات المضمّنة.
+
+التعديل الجماعي
+عدّل البيانات الوصفية لأغانٍ كثيرة دفعة واحدة: اضبط الألبوم أو فنان الألبوم أو غلاف ألبوم كامل، ورقّم المقاطع، أو اقرأ الوسوم من أسماء الملفات. محرر وسوم لألبومات كاملة، لا لأغانٍ منفردة فقط.
+
+اعرف ما ينقص
+ابحث في مكتبتك ورتّبها وصفّها حسب الأغاني أو الألبومات أو الفنانين أو المجلدات، واعثر بنظرة واحدة على الأغاني الناقصة الوسوم.
+
+آمن بطبيعته
+لا يُكتب إلا ما تغيّره من حقول، ويُنسخ كل ملف احتياطيًا قبل كل حفظ. تراجع عن أي تعديل من سجلّ التعديلات.
+
+استمع إلى موسيقاك
+مشغّل موسيقى مع تشغيل في الخلفية وكلمات متزامنة، لتسمع ما وسمته للتو.
+
+مصمّم لشاشتك
+Material 3 Expressive، وألوان من خلفيتك أو من الغلاف، ولوحتان على الأجهزة اللوحية والقابلة للطي.
+
+الصيغ المدعومة
+MP3 وFLAC وM4A وOgg وOpus وWAV وAIFF وWMA وAPE.
+
+الخصوصية
+ملفاتك لا تغادر جهازك أبدًا. لا يُرسل عنوان الأغنية وفنانها وألبومها ومدتها إلا عند بحثك عن بيانات وصفية أو كلمات. بلا حساب ولا إعلانات ولا عمليات شراء داخل التطبيق.
+يرسل هذا الإصدار أيضًا تقارير الأعطال وبيانات الاستخدام: الميزات المستخدمة، وما يتعطل، وحجم مكتبتك وصيغها ضمن نطاقات تقريبية. ولا تشمل أبدًا أغانيك أو وسومها أو أسماء ملفاتك. يمكنك إيقاف بيانات الاستخدام من الإعدادات ← مشاركة بيانات الاستخدام."</string>
+    <!-- Phone screenshots -->
+    <string name="store_headline_01">اعثر على الأغاني\nبلا وسوم</string>
+    <string name="store_headline_02">عدّل الوسوم.\nألوان من الغلاف.</string>
+    <string name="store_headline_03">اعثر على البيانات\nالصحيحة</string>
+    <string name="store_headline_04">أصلح ألبومًا\nكاملًا</string>
+    <string name="store_headline_05">كلمات متزامنة\nداخل الملف</string>
+    <string name="store_headline_06">كلمات\nلألبوم كامل</string>
+    <string name="store_headline_07">تراجع عن التغييرات\nمن السجلّ</string>
+    <string name="store_headline_08">شغّل موسيقاك\nبألوانك</string>
+    <string name="store_category_01">مكتبة بلا وسوم</string>
+    <string name="store_category_04">تعديل جماعي</string>
+    <string name="store_line_03">MusicBrainz × Deezer · حقلًا بحقل</string>
+    <!-- Tablet screenshots -->
+    <string name="store_tablet_title_01">المكتبة\nوالمحرر\nجنبًا إلى جنب.</string>
+    <string name="store_tablet_title_02">اعثر على البيانات\nالصحيحة.</string>
+    <string name="store_tablet_title_03">عدّل ألبومًا\nكاملًا.</string>
+    <string name="store_tablet_title_04">الكلمات\nبتزامن.</string>
+    <string name="store_tablet_subtitle_01">تصفّح وعدّل في لوحتين.</string>
+    <string name="store_tablet_subtitle_02">اختر ما تحتفظ به، حقلًا بحقل.</string>
+    <string name="store_tablet_subtitle_03">حدّث عدة أغانٍ دفعة واحدة.</string>
+    <string name="store_tablet_subtitle_04">تابع الكلمات أثناء تشغيل الأغنية.</string>
+    <string name="store_tablet_counter">"الجهاز اللوحي   /   %1$s من 04"</string>
+    <!-- Feature graphic -->
+    <string name="store_feature_title">موسيقاك.\nمرتّبة.</string>
+    <string name="store_feature_subtitle">الوسوم والأغلفة والكلمات.</string>
+    <string name="store_feature_note">على جهازك. وتحت تحكمك.</string>
+</resources>

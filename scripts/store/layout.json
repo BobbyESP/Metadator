@@ -1,0 +1,92 @@
+{
+  "colors": {
+    "violet": "#381080",
+    "acid": "#dfff00",
+    "lavender": "#f1e9ff",
+    "white": "#ffffff"
+  },
+  "phone": {
+    "size": [1080, 1920],
+    "device": { "width": 507.6, "height": 1112.4, "radius": 68.4, "bezel": [16.2, 28.2], "screenRadius": 54 },
+    "wave": { "x": -180, "y": 758, "step": 1080, "width": 9120 },
+    "header": {
+      "logo": { "x": 80, "y": 80, "width": 301.64 },
+      "pulse": { "x": 944.2, "y": 80, "barWidth": 4.84, "gap": 6.41, "bars": [24, 48, 72, 54, 30] },
+      "category": { "x": 80, "y": 190, "width": 920, "size": 32, "lineHeight": 40, "numberSize": 24 }
+    },
+    "headline": { "x": 80, "width": 920, "maxHeight": 340, "lineGap": 32, "lineSize": 24, "lineHeight": 30 },
+    "frames": [
+      {
+        "background": "acid", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [570.55, 1219.68], "width": 507.6, "angle": -6 },
+        "headline": { "y": 250, "size": 132, "lineHeight": 126.72, "align": "start" },
+        "category": "category_01"
+      },
+      {
+        "background": "white", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [515.38, 738.4], "width": 513.24, "angle": 10 },
+        "headline": { "y": 1460, "size": 116, "lineHeight": 111.36, "align": "start" }
+      },
+      {
+        "background": "violet", "ink": "acid", "wave": "acid", "body": "lavender",
+        "device": { "center": [615.08, 1230.92], "width": 530.16, "angle": 0 },
+        "headline": { "y": 135, "size": 128, "lineHeight": 124, "align": "end" },
+        "line": "line_03", "lineColor": "white"
+      },
+      {
+        "background": "white", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [524.61, 1213.4], "width": 496.32, "angle": 5 },
+        "headline": { "y": 270, "size": 140, "lineHeight": 132, "align": "center" },
+        "category": "category_04"
+      },
+      {
+        "background": "acid", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [463.92, 686.33], "width": 479.4, "angle": -9 },
+        "headline": { "y": 1450, "size": 128, "lineHeight": 124, "align": "center" }
+      },
+      {
+        "background": "white", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [463.92, 686.33], "width": 479.4, "angle": -9 },
+        "headline": { "y": 1450, "size": 126, "lineHeight": 120.96, "align": "center" }
+      },
+      {
+        "background": "acid", "ink": "violet", "wave": "violet", "body": "violet",
+        "device": { "center": [615.08, 1230.92], "width": 530.16, "angle": 0 },
+        "headline": { "y": 135, "size": 128, "lineHeight": 122.88, "align": "end" }
+      },
+      {
+        "background": "violet", "ink": "acid", "wave": "acid", "body": "lavender",
+        "device": { "center": [615.49, 729.83], "width": 496.32, "angle": -4 },
+        "headline": { "y": 1430, "size": 132, "lineHeight": 126.72, "align": "end" }
+      }
+    ]
+  },
+  "tablet": {
+    "size": [1920, 1080],
+    "device": { "x": 588, "y": 138, "width": 1264, "height": 804, "radius": 42, "bezel": [24, 22], "screenRadius": 20 },
+    "band": { "x": 624, "y": 422, "width": 1536, "height": 228 },
+    "logo": { "x": 80, "y": 80, "width": 343.84 },
+    "copy": { "x": 80, "centerY": 540, "width": 492, "gap": 26, "maxHeight": 440 },
+    "title": { "size": 80, "lineHeight": 88, "spacing": -2 },
+    "subtitle": { "size": 28, "lineHeight": 36, "spacing": -0.3 },
+    "counter": { "x": 80, "y": 975, "size": 14, "lineHeight": 20, "spacing": 0.7 },
+    "frames": [
+      { "background": "acid", "ink": "violet", "band": "violet", "body": "violet" },
+      { "background": "violet", "ink": "acid", "detail": "lavender", "band": "acid", "body": "lavender" },
+      { "background": "lavender", "ink": "violet", "band": "violet", "body": "violet" },
+      { "background": "acid", "ink": "violet", "band": "violet", "body": "violet" }
+    ]
+  },
+  "feature": {
+    "size": [1024, 500],
+    "background": "lavender",
+    "ink": "violet",
+    "panel": { "x": 728, "width": 296, "color": "acid" },
+    "wave": { "x": -38, "y": -166, "width": 446 },
+    "logo": { "x": 40, "y": 40, "width": 251.2 },
+    "copy": { "x": 40, "y": 139, "width": 648, "gap": 22, "maxHeight": 215 },
+    "title": { "size": 104, "lineHeight": 96, "spacing": -4.5 },
+    "subtitle": { "size": 28, "lineHeight": 36, "spacing": -0.3 },
+    "note": { "x": 40, "y": 432, "size": 21, "lineHeight": 28 }
+  }
+}
