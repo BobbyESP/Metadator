@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Play listing and the text on its graphics, read by scripts/store. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <!-- Store listing -->
+    <string name="store_title">Metadator: Music Tag Editor</string>
+    <string name="store_short_description">Music metadata editor for MP3 &amp; FLAC tags, album art and lyrics. Free, no ads.</string>
+    <string name="store_full_description">"Metadator is a free, open-source music tag editor for your phone or tablet, with no ads. Use it as a metadata editor for your MP3, FLAC and M4A files: fix their tags, add album art and synced lyrics, and put whole albums in order, without losing anything your files already hold.
+
+EDIT EVERY TAG
+Title, artists, album, album artists, year, genres, track and disc numbers, credits, lyrics and any other tag in the file. ID3 tags in MP3s, Vorbis comments in FLAC and Ogg, and the tags of M4A, all in one editor.
+
+FIND METADATA ONLINE
+Search MusicBrainz and Deezer at once, compare each field with what the song has, and choose what to keep. Get high-quality album art too, up to 1200 px.
+
+ALBUM ART
+Add, change or remove a song\'s cover from your phone or from online search. Other pictures in the file are kept.
+
+LYRICS
+Find plain or synced lyrics on LRCLIB and save them inside the file, for one song or a whole album, after checking what was found. They show up in any player that reads embedded lyrics.
+
+BATCH EDITING
+Edit the metadata of many songs at once: set the album, album artist or album art of a whole album, number the tracks, or read tags from file names. A tag editor for whole albums, not only single songs.
+
+SEE WHAT NEEDS FIXING
+Search, sort and filter your library by songs, albums, artists or folders, and spot the songs with missing tags at a glance.
+
+SAFE BY DESIGN
+Only the fields you change are written, and each file is backed up before every save. Undo any edit from Edit history.
+
+PLAY YOUR MUSIC
+A music player with background playback and synced lyrics, to hear what you just tagged.
+
+MADE FOR YOUR SCREEN
+Material 3 Expressive, colors from your wallpaper or from the album art, and two panes on tablets and foldables.
+
+SUPPORTED FORMATS
+MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA and APE.
+
+PRIVACY
+Your files never leave your device. A song\'s title, artist, album and length are sent only when you search for metadata or lyrics. No account, no ads, no in-app purchases.
+This version also sends crash reports and usage data: which features are used, what fails, and your library\'s size and formats in broad ranges. It never includes your songs, their tags or file names. You can turn usage data off in Settings → Share usage data."</string>
+    <!-- Phone screenshots -->
+    <string name="store_headline_01">Find untagged\ntracks</string>
+    <string name="store_headline_02">Edit tags.\nCover colors.</string>
+    <string name="store_headline_03">Find the right\nmetadata</string>
+    <string name="store_headline_04">Fix a whole\nalbum</string>
+    <string name="store_headline_05">Synced lyrics,\ninside the file</string>
+    <string name="store_headline_06">Lyrics for\na whole album</string>
+    <string name="store_headline_07">Undo changes\nfrom history</string>
+    <string name="store_headline_08">Play in\nyour colors</string>
+    <string name="store_category_01">Untagged library</string>
+    <string name="store_category_04">Batch editing</string>
+    <string name="store_line_03">MusicBrainz × Deezer · Field by field</string>
+    <!-- Tablet screenshots -->
+    <string name="store_tablet_title_01">Library and\neditor, side\nby side.</string>
+    <string name="store_tablet_title_02">Find the right\nmetadata.</string>
+    <string name="store_tablet_title_03">Edit a whole\nalbum.</string>
+    <string name="store_tablet_title_04">Lyrics,\nin sync.</string>
+    <string name="store_tablet_subtitle_01">Browse and edit in two panels.</string>
+    <string name="store_tablet_subtitle_02">Choose what to keep, field by field.</string>
+    <string name="store_tablet_subtitle_03">Update multiple tracks at once.</string>
+    <string name="store_tablet_subtitle_04">Follow the lyrics as the track plays.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s of 04"</string>
+    <!-- Feature graphic -->
+    <string name="store_feature_title">Your music.\nIn order.</string>
+    <string name="store_feature_subtitle">Tags, covers &amp; lyrics.</string>
+    <string name="store_feature_note">On your device. In your control.</string>
+</resources>

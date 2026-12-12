@@ -1,0 +1,202 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: Instrument;
+    font-weight: 400 700;
+    src: url("../../core/designsystem/src/main/res/font/instrument_sans.ttf");
+  }
+  @font-face {
+    font-family: Instrument;
+    font-style: italic;
+    font-weight: 400 700;
+    src: url("../../core/designsystem/src/main/res/font/instrument_sans_italic.ttf");
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { overflow: hidden; font-family: Instrument, "Segoe UI", sans-serif; }
+  :lang(ja) { font-family: Instrument, "Yu Gothic UI", sans-serif; }
+  :lang(ko) { font-family: Instrument, "Malgun Gothic", sans-serif; }
+  :lang(zh) { font-family: Instrument, "Microsoft YaHei", sans-serif; }
+  /* These scripts have no true italic, and spacing their letters apart breaks them. */
+  :is(:lang(ar), :lang(hi), :lang(ja), :lang(ko), :lang(zh)) * {
+    font-style: normal !important;
+    letter-spacing: 0 !important;
+  }
+
+  #canvas { position: relative; overflow: hidden; }
+  .layer { position: absolute; }
+  .layer svg { display: block; width: 100%; height: auto; }
+  .headline { font-style: italic; font-weight: 700; white-space: pre; }
+  .strong { font-weight: 600; white-space: pre; }
+  .wrap { font-weight: 600; text-wrap: balance; }
+</style>
+<div id="canvas"></div>
+<script>
+  /** Scripts that need more room between their lines than the design's Latin does. */
+  const LINE_HEIGHT = { ar: 1.3, hi: 1.3, ja: 1.25, ko: 1.25, zh: 1.25 };
+  /** The share of its designed size down to which a text may shrink. */
+  const SMALLEST = 0.6;
+
+  const canvas = document.getElementById("canvas");
+  let colors, assets, rtl;
+
+  /** An absolutely positioned box. `x` counts from the side reading starts at. */
+  function add({ x = 0, y = 0, width, height, color, radius, classes }, parent = canvas) {
+    const node = document.createElement("div");
+    if (parent === canvas) {
+      node.className = "layer";
+      node.style.insetInlineStart = `${x}px`;
+      node.style.top = `${y}px`;
+    }
+    if (classes) node.classList.add(classes);
+    if (width) node.style.width = `${width}px`;
+    if (height) node.style.height = `${height}px`;
+    if (color) node.style.background = colors[color];
+    if (radius) node.style.borderRadius = `${radius}px`;
+    parent.append(node);
+    return node;
+  }
+
+  function svg(name, box, color) {
+    const node = add(box);
+    node.innerHTML = assets[name];
+    node.style.color = colors[color];
+    return node;
+  }
+
+  /** Adds a text, as large as designed or as large as still fits its width and `maxHeight`. */
+  function text(parent, content, { size, lineHeight, spacing = 0, color, align = "start", classes, maxHeight }) {
+    const node = add({ classes }, parent);
+    node.textContent = content;
+    Object.assign(node.style, { color: colors[color], textAlign: align });
+    const ratio = Math.max(lineHeight / size, LINE_HEIGHT[document.documentElement.lang.slice(0, 2)] ?? 0);
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    for (let fitted = size; fitted >= size * SMALLEST; fitted--) {
+      node.style.fontSize = `${fitted}px`;
+      node.style.lineHeight = `${fitted * ratio}px`;
+      node.style.letterSpacing = `${spacing * fitted / size}px`;
+      const fits = range.getBoundingClientRect().width <= node.clientWidth + 1
+        && (!maxHeight || node.offsetHeight <= maxHeight);
+      if (fits) return node;
+    }
+    throw new Error(`Too long to fit: ${JSON.stringify(content)}`);
+  }
+
+  function device(spec, { x, y, color, screen }) {
+    const [bezelX, bezelY] = spec.bezel;
+    const body = add({ x, y, width: spec.width, height: spec.height, color, radius: spec.radius });
+    const image = new Image(spec.width - 2 * bezelX, spec.height - 2 * bezelY);
+    image.src = screen;
+    Object.assign(image.style, {
+      position: "absolute",
+      left: `${bezelX}px`,
+      top: `${bezelY}px`,
+      objectFit: "cover",
+      borderRadius: `${spec.screenRadius}px`,
+    });
+    body.append(image);
+    return body;
+  }
+
+  const draw = {
+    phone({ layout, frame, index, number, copy, screen }) {
+      const wave = svg("wave", {
+        x: layout.wave.x - layout.wave.step * index,
+        y: layout.wave.y,
+        width: layout.wave.width,
+      }, frame.wave);
+      // Mirrored with the rest, so that it still runs on from one frame to the next.
+      if (rtl) wave.style.transform = "scaleX(-1)";
+
+      if (frame.category) {
+        const { logo, pulse, category } = layout.header;
+        svg("logo", logo, frame.ink);
+        const tallest = Math.max(...pulse.bars);
+        pulse.bars.forEach((height, bar) => add({
+          x: pulse.x + bar * (pulse.barWidth + pulse.gap),
+          y: pulse.y + (tallest - height) / 2,
+          width: pulse.barWidth,
+          height,
+          color: frame.ink,
+          radius: 5,
+        }));
+        const row = add(category);
+        Object.assign(row.style, { display: "flex", justifyContent: "space-between", alignItems: "center" });
+        text(row, copy.category, { ...category, color: frame.ink, classes: "strong" });
+        text(row, number, { ...category, size: category.numberSize, color: frame.ink, classes: "strong" }).dir = "ltr";
+      }
+
+      const { center: [centerX, centerY], width, angle } = frame.device;
+      const spec = layout.device;
+      const body = device(spec, { x: centerX - spec.width / 2, y: centerY - spec.height / 2, color: frame.body, screen });
+      body.style.transform = `rotate(${rtl ? -angle : angle}deg) scale(${width / spec.width})`;
+
+      const { x, width: columnWidth, maxHeight, lineGap, lineSize, lineHeight } = layout.headline;
+      const column = add({ x, y: frame.headline.y, width: columnWidth });
+      const { align } = frame.headline;
+      text(column, copy.headline, { ...frame.headline, color: frame.ink, align, classes: "headline", maxHeight });
+      if (copy.line) {
+        const line = text(column, copy.line, { size: lineSize, lineHeight, color: frame.lineColor, align, classes: "strong" });
+        line.style.marginTop = `${lineGap}px`;
+      }
+    },
+
+    tablet({ layout, frame, copy, screen }) {
+      const { band, logo, title, subtitle, counter } = layout;
+      const detail = frame.detail ?? frame.ink;
+      add({ ...band, color: frame.band, radius: band.height / 2 });
+      svg("logo", logo, detail);
+      const spec = layout.device;
+      device(spec, { x: spec.x, y: spec.y, color: frame.body, screen });
+
+      const column = add({ x: layout.copy.x, y: layout.copy.centerY, width: layout.copy.width });
+      column.style.transform = "translateY(-50%)";
+      text(column, copy.title, { ...title, color: frame.ink, classes: "headline", maxHeight: layout.copy.maxHeight });
+      const below = text(column, copy.subtitle, {
+        ...subtitle, color: detail, classes: "wrap", maxHeight: 2 * subtitle.lineHeight * 1.3,
+      });
+      below.style.marginTop = `${layout.copy.gap}px`;
+
+      const foot = add({ x: counter.x, y: counter.y, width: layout.copy.width });
+      text(foot, copy.counter, { ...counter, color: detail, classes: "strong" }).style.textTransform = "uppercase";
+    },
+
+    feature({ layout, copy }) {
+      const panel = add({ x: layout.panel.x, width: layout.panel.width, height: layout.size[1], color: layout.panel.color });
+      panel.style.overflow = "hidden";
+      const wave = svg("waveFeature", layout.wave, layout.ink);
+      panel.append(wave);
+      if (rtl) panel.style.transform = "scaleX(-1)";
+      svg("logo", layout.logo, layout.ink);
+
+      const { title, subtitle, note } = layout;
+      const column = add(layout.copy);
+      text(column, copy.title, { ...title, color: layout.ink, classes: "headline", maxHeight: layout.copy.maxHeight });
+      const below = text(column, copy.subtitle, { ...subtitle, color: layout.ink, classes: "strong" });
+      below.style.marginTop = `${layout.copy.gap}px`;
+      const foot = add({ x: note.x, y: note.y, width: layout.copy.width });
+      text(foot, copy.note, { ...note, color: layout.ink, classes: "strong" });
+    },
+  };
+
+  async function render(kind, data) {
+    ({ colors, assets } = data);
+    rtl = data.language === "ar";
+    document.documentElement.lang = data.locale;
+    document.documentElement.dir = rtl ? "rtl" : "ltr";
+    // Text is measured to be fitted, so the brand's font has to be there first.
+    await Promise.all(["italic 700 100px Instrument", "600 100px Instrument"].map(font => document.fonts.load(font)));
+
+    const [width, height] = data.layout.size;
+    Object.assign(canvas.style, {
+      width: `${width}px`,
+      height: `${height}px`,
+      background: colors[data.frame?.background ?? data.layout.background],
+    });
+    draw[kind](data);
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(image => image.decode()));
+  }
+</script>

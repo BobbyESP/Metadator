@@ -1,0 +1,4 @@
+# The key of the Play Console service account never enters the repository: point
+# PLAY_STORE_JSON_KEY at it, or leave it at fastlane/play-store-key.json, which git ignores.
+json_key_file(ENV.fetch("PLAY_STORE_JSON_KEY", "fastlane/play-store-key.json"))
+package_name("com.bobbyesp.metadator")

@@ -60,11 +60,13 @@ import org.koin.compose.koinInject
  * Root app shell hosting a single back stack and navigation display. Scene strategies choose the
  * layout, placing overlays first and then list-detail to show the editor beside the library on wide
  * windows. The shell also owns the global snackbar and the expandable player sheet.
+ *
+ * @param startStack the screens open at start, the last on top
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun MetadatorApp(onExit: () -> Unit) {
-    val backStack = rememberNavBackStack(Library)
+fun MetadatorApp(onExit: () -> Unit, startStack: List<NavKey> = listOf(Library)) {
+    val backStack = rememberNavBackStack(*startStack.toTypedArray())
     val navigator = rememberNavigator(backStack, onExit)
     val overlay = rememberOverlaySceneStrategy<NavKey>()
     val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = paneDirective())

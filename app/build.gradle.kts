@@ -21,6 +21,11 @@ if (hasGoogleServices) {
 
 val signingStorePath: String? = System.getenv("SIGNING_KEY_STORE_PATH")
 
+// True for the managed-device tasks that take the store screenshots, such as
+// storeGroupFossDebugAndroidTest.
+val takesStoreCaptures =
+    gradle.startParameter.taskNames.any { it.substringAfterLast(':').startsWith("store") }
+
 android {
     namespace = "com.bobbyesp.metadator"
 
@@ -28,6 +33,40 @@ android {
         applicationId = "com.bobbyesp.metadator"
         versionCode = rootProject.extra["versionCode"] as Int
         versionName = rootProject.extra["versionName"] as String
+        if (takesStoreCaptures) testInstrumentationRunnerArguments["storeCaptures"] = "true"
+    }
+
+    // The songs on screen are the developer's own, kept out of the repository.
+    if (takesStoreCaptures) {
+        sourceSets.getByName("androidTest") {
+            assets.directories.add(
+                providers
+                    .gradleProperty("metadator.storeMusic")
+                    .getOrElse(rootProject.file("store-music").path)
+            )
+        }
+    }
+
+    testOptions {
+        managedDevices {
+            // AOSP images rather than the test-only ATD ones, which draw no status bar.
+            val phone =
+                localDevices.create("storePhone") {
+                    device = "Pixel 7"
+                    apiLevel = 36
+                    systemImageSource = "aosp"
+                }
+            val tablet =
+                localDevices.create("storeTablet") {
+                    device = "Pixel Tablet"
+                    apiLevel = 36
+                    systemImageSource = "aosp"
+                }
+            groups.create("store") {
+                targetDevices.add(phone)
+                targetDevices.add(tablet)
+            }
+        }
     }
 
     signingConfigs {
@@ -132,4 +171,8 @@ dependencies {
     "playstoreImplementation"(libs.play.review)
 
     debugImplementation(libs.leakcanary)
+
+    androidTestImplementation(libs.androidx.test.core)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }

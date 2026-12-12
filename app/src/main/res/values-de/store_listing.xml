@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
+    <!-- Store listing -->
+    <string name="store_title">Metadator: Musik-Tag-Editor</string>
+    <string name="store_short_description">Metadaten-Editor für MP3- &amp; FLAC-Tags, Cover und Songtexte. Gratis, werbefrei.</string>
+    <string name="store_full_description">"Metadator ist ein kostenloser, werbefreier Open-Source-Musik-Tag-Editor für dein Smartphone oder Tablet. Nutze ihn als Metadaten-Editor für deine MP3-, FLAC- und M4A-Dateien: Korrigiere ihre Tags, ergänze Cover und synchronisierte Songtexte und bring ganze Alben in Ordnung, ohne etwas zu verlieren, was in deinen Dateien steckt.
+
+ALLE TAGS BEARBEITEN
+Titel, Interpreten, Album, Albuminterpreten, Jahr, Genres, Track- und CD-Nummern, Mitwirkende, Songtexte und jedes andere Tag der Datei. ID3-Tags in MP3s, Vorbis-Kommentare in FLAC und Ogg sowie M4A-Tags, alles in einem Editor.
+
+METADATEN ONLINE FINDEN
+Durchsuche MusicBrainz und Deezer gleichzeitig, vergleiche jedes Feld mit dem, was der Song schon hat, und wähle, was du behältst. Dazu Cover in hoher Qualität, bis 1200 px.
+
+ALBUM-COVER
+Füge das Cover eines Songs hinzu, ändere oder entferne es, von deinem Smartphone oder aus der Online-Suche. Andere Bilder in der Datei bleiben erhalten.
+
+SONGTEXTE
+Finde einfache oder synchronisierte Songtexte (Lyrics) auf LRCLIB und speichere sie in der Datei, für einen Song oder ein ganzes Album, nachdem du das Gefundene geprüft hast. Sie erscheinen in jedem Player, der eingebettete Songtexte liest.
+
+STAPELBEARBEITUNG
+Bearbeite die Metadaten vieler Songs auf einmal: Setze Album, Albuminterpret oder Cover eines ganzen Albums, nummeriere die Tracks oder lies Tags aus Dateinamen. Ein Tag-Editor für ganze Alben, nicht nur für einzelne Songs.
+
+SIEH, WAS FEHLT
+Durchsuche, sortiere und filtere deine Bibliothek nach Songs, Alben, Interpreten oder Ordnern und erkenne auf einen Blick, welchen Songs Tags fehlen.
+
+SICHER GEBAUT
+Nur die Felder, die du änderst, werden geschrieben, und jede Datei wird vor jedem Speichern gesichert. Mach jede Änderung im Bearbeitungsverlauf rückgängig.
+
+HÖR DEINE MUSIK
+Ein Musikplayer mit Wiedergabe im Hintergrund und synchronisierten Songtexten, um zu hören, was du gerade getaggt hast.
+
+FÜR DEINEN BILDSCHIRM GEMACHT
+Material 3 Expressive, Farben aus deinem Hintergrundbild oder dem Cover und zwei Bereiche auf Tablets und Foldables.
+
+UNTERSTÜTZTE FORMATE
+MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA und APE.
+
+DATENSCHUTZ
+Deine Dateien verlassen nie dein Gerät. Titel, Künstler, Album und Länge eines Songs werden nur gesendet, wenn du nach Metadaten oder Songtexten suchst. Kein Konto, keine Werbung, keine In-App-Käufe.
+Diese Version sendet außerdem Absturzberichte und Nutzungsdaten: welche Funktionen genutzt werden, was fehlschlägt sowie Größe und Formate deiner Bibliothek in groben Bereichen. Niemals deine Songs, ihre Tags oder Dateinamen. Die Nutzungsdaten kannst du unter Einstellungen → Nutzungsdaten teilen abschalten."</string>
+    <!-- Phone screenshots -->
+    <string name="store_headline_01">Songs ohne\nTags finden</string>
+    <string name="store_headline_02">Tags bearbeiten.\nFarben vom Cover.</string>
+    <string name="store_headline_03">Die richtigen\nMetadaten</string>
+    <string name="store_headline_04">Ein ganzes Album\nin Ordnung</string>
+    <string name="store_headline_05">Synchrone Texte,\ndirekt in der Datei</string>
+    <string name="store_headline_06">Songtexte fürs\nganze Album</string>
+    <string name="store_headline_07">Änderungen im\nVerlauf rückgängig</string>
+    <string name="store_headline_08">Musik in\ndeinen Farben</string>
+    <string name="store_category_01">Bibliothek ohne Tags</string>
+    <string name="store_category_04">Stapelbearbeitung</string>
+    <string name="store_line_03">MusicBrainz × Deezer · Feld für Feld</string>
+    <!-- Tablet screenshots -->
+    <string name="store_tablet_title_01">Bibliothek und\nEditor, Seite\nan Seite.</string>
+    <string name="store_tablet_title_02">Die richtigen\nMetadaten.</string>
+    <string name="store_tablet_title_03">Ein ganzes\nAlbum auf\neinmal.</string>
+    <string name="store_tablet_title_04">Songtexte,\nim Takt.</string>
+    <string name="store_tablet_subtitle_01">Stöbern und bearbeiten in zwei Bereichen.</string>
+    <string name="store_tablet_subtitle_02">Wähle Feld für Feld, was bleibt.</string>
+    <string name="store_tablet_subtitle_03">Mehrere Titel auf einmal aktualisieren.</string>
+    <string name="store_tablet_subtitle_04">Folge dem Text, während der Song läuft.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s von 04"</string>
+    <!-- Feature graphic -->
+    <string name="store_feature_title">Deine Musik.\nIn Ordnung.</string>
+    <string name="store_feature_subtitle">Tags, Cover und Songtexte.</string>
+    <string name="store_feature_note">Auf deinem Gerät. In deiner Hand.</string>
+</resources>

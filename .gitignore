@@ -42,3 +42,15 @@ mapping.txt
 
 # Extra
 /docs/others/
+
+# The songs the store screenshots show, which are not the repository's to share
+/store-music/
+
+# What scripts/store installs, captures and draws, and the key that uploads it
+/scripts/store/node_modules/
+/scripts/store/captures/
+/fastlane/metadata/
+/fastlane/play-store-key.json
+# Written by fastlane after each run
+/fastlane/report.xml
+/fastlane/README.md
