@@ -114,4 +114,38 @@ class SongLyricsTest {
             SongLyrics.parse("[00:10.50]<00:10.10>First <00:10.60>second") as SongLyrics.Synced
         assertEquals(10_100L, earlyWord.lines.first().startMs)
     }
+
+    @Test
+    fun `parses Lyricsfile YAML into word-synced SongLyrics and detects formats`() {
+        val yaml =
+            """
+            version: '1.0'
+            metadata:
+              title: Song
+              artist: Artist
+            lines:
+              - text: 'Hi there'
+                start_ms: 1000
+                end_ms: 2000
+                words:
+                  - text: 'Hi '
+                    start_ms: 1000
+                    end_ms: 1400
+                  - text: 'there'
+                    start_ms: 1400
+                    end_ms: 2000
+            """
+                .trimIndent()
+
+        val lyrics = SongLyrics.parse(yaml) as SongLyrics.Synced
+        assertTrue(lyrics.isWordByWord)
+        assertEquals(LyricsFormat.Lyricsfile, LyricsFormat.detect(yaml))
+        assertEquals(LyricsFormat.Ttml, LyricsFormat.detect("<tt><body></body></tt>"))
+        assertEquals(
+            LyricsFormat.EnhancedLrc,
+            LyricsFormat.detect("[00:01.00]<00:01.00>Hi"),
+        )
+        assertEquals(LyricsFormat.StandardLrc, LyricsFormat.detect("[00:01.00]Hi"))
+        assertEquals(LyricsFormat.Plain, LyricsFormat.detect("Just text"))
+    }
 }

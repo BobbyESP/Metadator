@@ -63,6 +63,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FolderOff
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.LibraryMusic
@@ -176,6 +177,7 @@ internal fun LibraryScreen(
     onOpenCollection: (TrackCollection) -> Unit,
     onEditTracks: (List<Track>) -> Unit,
     onFindLyrics: (List<Track>) -> Unit,
+    onEditLyrics: (Track) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenLibrarySettings: () -> Unit,
     onOpenFile: () -> Unit,
@@ -281,12 +283,16 @@ internal fun LibraryScreen(
 
             SelectionToolbar(
                 selecting = state.selecting,
+                selectedCount = state.selectedTracks.size,
                 playerActive = state.playerActive,
                 source = source,
                 haloed = selectionHaloed,
                 haloStrength = { selectionHalo.value },
                 onEdit = { onEditTracks(latestState.selectedTracks) },
                 onFindLyrics = { onFindLyrics(latestState.selectedTracks) },
+                onEditLyrics = {
+                    latestState.selectedTracks.singleOrNull()?.let(onEditLyrics)
+                },
                 onPlay = { onIntent(LibraryIntent.PlaySelection) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -441,12 +447,14 @@ private fun SelectionTopBar(count: Int, onClose: () -> Unit, onSelectAll: () -> 
 @Composable
 private fun SelectionToolbar(
     selecting: Boolean,
+    selectedCount: Int,
     playerActive: Boolean,
     source: BlurSource,
     haloed: Boolean,
     haloStrength: () -> Float,
     onEdit: () -> Unit,
     onFindLyrics: () -> Unit,
+    onEditLyrics: () -> Unit,
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -489,6 +497,14 @@ private fun SelectionToolbar(
                     Icons.Rounded.Lyrics,
                     contentDescription = stringResource(CoreUiR.string.lyrics_find),
                 )
+            }
+            if (selectedCount == 1) {
+                IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
+                    Icon(
+                        Icons.Rounded.EditNote,
+                        contentDescription = stringResource(CoreUiR.string.edit_lyrics),
+                    )
+                }
             }
         }
     }

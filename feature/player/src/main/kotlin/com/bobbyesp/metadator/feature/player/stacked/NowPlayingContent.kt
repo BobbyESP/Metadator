@@ -76,6 +76,7 @@ internal fun NowPlayingContent(
     settled: Boolean,
     onClose: () -> Unit,
     onEdit: (String) -> Unit,
+    onEditLyrics: (String) -> Unit = onEdit,
     modifier: Modifier = Modifier,
     lyrics: TrackLyrics? = null,
     showLyrics: Boolean = false,
@@ -139,6 +140,7 @@ internal fun NowPlayingContent(
                         track = track,
                         onClose = onClose,
                         onShowLyricsChange = onShowLyricsChange,
+                        onEditLyrics = track?.let { { onEditLyrics(it.ref.uri) } },
                         modifier = topBarModifier,
                     )
                 },
@@ -157,6 +159,7 @@ internal fun NowPlayingContent(
                     return@Scaffold
                 }
                 val onEditTrack = { onEdit(track.ref.uri) }
+                val onEditTrackLyrics = { onEditLyrics(track.ref.uri) }
                 lyricsShown.AnimatedContent(
                     // Shared elements travel over the transition, so fade out outgoing content
                     // early and bring in incoming content as the morph lands to avoid overlap.
@@ -185,6 +188,7 @@ internal fun NowPlayingContent(
                             source = source,
                             onFollowingChanged = { lyricsFollowing = it },
                             onEdit = onEditTrack,
+                            onEditLyrics = onEditTrackLyrics,
                             topPadding = padding.calculateTopPadding(),
                             bottomPadding = padding.calculateBottomPadding(),
                             artworkShape = coverShape,

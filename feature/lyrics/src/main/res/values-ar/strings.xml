@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">تعديل</string>
+    <string name="mode_sync">مزامنة</string>
+    <string name="mode_review">مراجعة</string>
+    <string name="action_save">حفظ</string>
+    <string name="action_apply">تطبيق</string>
+    <string name="action_apply_timing">تطبيق التوقيت</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_clear">مسح</string>
+    <string name="action_discard">تجاهل</string>
+    <string name="action_keep_editing">متابعة التعديل</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_undo">تراجع</string>
+    <string name="action_redo">إعادة</string>
+    <string name="action_paste">لصق</string>
+    <string name="action_copy">نسخ</string>
+    <string name="action_import_file">استيراد ملف</string>
+    <string name="action_export_file">تصدير ملف</string>
+    <string name="action_jump">انتقال</string>
+    <string name="saving_label">جارٍ الحفظ…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">لا توجد كلمات بعد</string>
+    <string name="empty_lyrics_desc">ابحث عبر الإنترنت أو الصق كلمات موجودة أو استورد ملفاً أو ابدأ بكتابة الأسطر للمزامنة.</string>
+    <string name="action_start_typing">بدء الكتابة</string>
+    <string name="action_bulk_edit">النص الكامل</string>
+    <string name="action_add_line">إضافة سطر</string>
+    <string name="action_add_gap">إضافة فاصل</string>
+    <string name="instrumental_label">موسيقية</string>
+    <string name="instrumental_track_title">مقطع موسيقي بدون غناء</string>
+    <string name="instrumental_track_desc">تم تمييزه كمقطع دون كلمات مغناة. أوقف الوضع الموسيقي لإضافة أو مزامنة الأسطر.</string>
+    <string name="instrumental_turn_off">إضافة كلمات بدلاً من ذلك</string>
+    <string name="instrumental_break_label">فاصل موسيقي</string>
+    <string name="line_label">السطر %1$d</string>
+    <string name="bulk_text_label">نص الكلمات الكامل</string>
+    <string name="bulk_text_placeholder">سطر غنائي واحد لكل سطر. تبقى الطوابع الزمنية الحالية متوافقة مع الأسطر المطابقة.</string>
+    <string name="bulk_synced_detected">تم اكتشاف طوابع زمنية أو تنسيق كلمات</string>
+    <string name="bulk_parse_timings">تحليل التوقيت</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">تقسيم المقاطع</string>
+    <string name="action_edit_timing">تعديل التوقيت</string>
+    <string name="action_insert_above">إدراج سطر للأعلى</string>
+    <string name="action_insert_below">إدراج سطر للأسفل</string>
+    <string name="action_duplicate_line">تكرار السطر</string>
+    <string name="action_merge_next">دمج مع السطر التالي</string>
+    <string name="action_move_up">تحريك للأعلى</string>
+    <string name="action_move_down">تحريك للأسفل</string>
+    <string name="action_delete_line">حذف السطر</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">توقيت السطر %1$d</string>
+    <string name="timing_start_label">البداية (mm:ss.xx)</string>
+    <string name="timing_end_label">النهاية (اختياري)</string>
+    <string name="timing_use_now_start">تعيين البداية الآن</string>
+    <string name="timing_use_now_end">تعيين النهاية الآن</string>
+    <string name="timing_clear">مسح التوقيت</string>
+    <string name="clear_timings_title">مسح كل التوقيتات</string>
+    <string name="clear_timings_desc">إزالة جميع الطوابع الزمنية للأسطر والكلمات مع الاحتفاظ بنص الكلمات؟</string>
+    <string name="syllable_editor_title">كلمات ومقاطع السطر %1$d</string>
+    <string name="syllable_editor_description">انقر على كلمة لضبط توقيتها أو قسّمها إلى مقاطع صوتية لمزامنة الكاريوكي.</string>
+    <string name="syllable_split_section">تقسيم إلى مقاطع</string>
+    <string name="syllable_split_hint">انقر بين الحروف لتقسيم هذه الكلمة</string>
+    <string name="syllable_auto_split">تقسيم المقاطع تلقائياً</string>
+    <string name="syllable_merge_next">دمج مع التالي</string>
+    <string name="syllable_timing_section">توقيت الجزء</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">لا يوجد شيء للمزامنة بعد</string>
+    <string name="sync_no_lines_desc">أضف أو الصق أسطر كلمات في وضع التعديل أولاً، ثم عد إلى هنا للنقر مع الأغنية.</string>
+    <string name="sync_granularity_lines">الأسطر</string>
+    <string name="sync_granularity_words">الكلمات</string>
+    <string name="sync_tap_line">نقر / تثبيت للسطر</string>
+    <string name="sync_tap_word">نقر / تثبيت للكلمة</string>
+    <string name="sync_step_back">خطوة للخلف</string>
+    <string name="sync_set_end">تحديد النهاية والتالي</string>
+    <string name="sync_prev_line">السطر السابق</string>
+    <string name="sync_next_line">السطر التالي</string>
+    <string name="sync_line_counter">السطر %1$d من %2$d</string>
+    <string name="sync_loop_line">تكرار السطر</string>
+    <string name="sync_latency_badge">إزاحة -%1$dms</string>
+    <string name="sync_latency_zero">إزاحة النقر</string>
+    <string name="sync_clear_line_words">مسح كلمات السطر</string>
+    <string name="seek_back_5s">رجوع 5 ثوانٍ</string>
+    <string name="seek_forward_5s">تقديم 5 ثوانٍ</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">إزاحة كل التوقيتات</string>
+    <string name="offset_shift_description">تحريك الطوابع الزمنية مبكراً (سالب) أو متأخراً (موجب) بالميلي ثانية.</string>
+    <string name="offset_shift_label">الإزاحة (مللي ثانية)</string>
+    <string name="offset_scope_all">كل الأسطر</string>
+    <string name="offset_scope_from_line">من السطر %1$d فصاعداً</string>
+    <string name="options_sheet_title">خيارات المزامنة والتصدير</string>
+    <string name="sync_tap_latency_title">تعويض سرعة الاستجابة</string>
+    <string name="sync_tap_latency_subtitle">يطرح تأخير رد فعلك عند النقر على مزامنة</string>
+    <string name="ms_value">%1$d مللي ثانية</string>
+    <string name="output_format_section">تنسيق الإخراج</string>
+    <string name="lrc_formatting_section">تنسيق LRC</string>
+    <string name="lrc_opt_headers">تضمين ترويسات [ti:] / [ar:]</string>
+    <string name="lrc_opt_headers_desc">تضمين بيانات المقطع في أعلى مخرجات LRC</string>
+    <string name="lrc_opt_millis">دقة الميلي ثانية (.xxx)</string>
+    <string name="lrc_opt_millis_desc">ثلاثة أرقام عشرية بدلاً من اثنين</string>
+    <string name="lrc_opt_gaps">علامات الفواصل الموسيقية</string>
+    <string name="lrc_opt_gaps_desc">إصدار طوابع فارغة لإنهاء الأسطر قبل الفواصل</string>
+    <string name="lrc_opt_word_end">طوابع انتهاء الكلمات</string>
+    <string name="lrc_opt_word_end_desc">تضمين علامات انتهاء الكلمات قبل الفواصل</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">معاينة مباشرة</string>
+    <string name="review_inspector_raw">الفاحص والنص الخام</string>
+    <string name="review_tap_line_to_seek">انقر على أي سطر للانتقال والتحقق</string>
+    <string name="review_diagnostics_section">فحوصات التوقيت</string>
+    <string name="review_output_section">التنسيق والتصدير</string>
+    <string name="review_empty_output">لا يوجد شيء للتصدير بعد.</string>
+    <string name="preview_empty_title">لا يوجد شيء للمعاينة بعد</string>
+    <string name="preview_empty_desc">أضف كلمات أو طوابع زمنية لمعاينتها مع الصوت.</string>
+    <string name="diagnostics_all_clean">لم يتم العثور على مشاكل في التوقيت أو التنسيق.</string>
+    <string name="diagnostics_sort_order">فرز زمنياً</string>
+    <string name="diag_unsynced_lines">%1$d سطر/أسطر ليس لها وقت بداية بعد.</string>
+    <string name="diag_partial_words">السطر %1$d يحتوي على %2$d كلمة غير مؤقتة.</string>
+    <string name="diag_out_of_order_line">السطر %1$d يبدأ قبل السطر الذي يسبقه.</string>
+    <string name="diag_out_of_order_word">الكلمة %1$d في السطر %2$d خارج الترتيب.</string>
+    <string name="diag_invalid_range">السطر %1$d له وقت انتهاء يسبق بدايته.</string>
+    <string name="diag_exceeds_duration">السطر %1$d يتجاوز مدة الملف الصوتي.</string>
+    <string name="diag_overlapping_lines">السطر %1$d يتداخل مع السطر الذي يسبقه.</string>
+    <string name="diag_format_downgrade">الحفظ بتنسيق %1$s سيهمل بيانات التوقيت الأدق.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">النشر على LRCLIB</string>
+    <string name="publish_sheet_title">النشر على LRCLIB</string>
+    <string name="publish_sheet_privacy">يرفع هذا عنوان المقطع وفنانه وألبومه ومدته وكلماته بشكل علني إلى LRCLIB بتنسيق Lyricsfile YAML.</string>
+    <string name="publish_meta_title">العنوان</string>
+    <string name="publish_meta_artist">الفنان</string>
+    <string name="publish_meta_album">الألبوم</string>
+    <string name="publish_meta_duration">المدة</string>
+    <string name="publish_missing_value">مفقود</string>
+    <string name="publish_missing_requirements">أكمل هذه العناصر قبل النشر:</string>
+    <string name="publish_err_title">عنوان المقطع مطلوب</string>
+    <string name="publish_err_artist">اسم الفنان مطلوب</string>
+    <string name="publish_err_album">اسم الألبوم مطلوب من LRCLIB</string>
+    <string name="publish_err_duration">مدة الصوت غير متوفرة</string>
+    <string name="publish_err_lyrics">أضف كلمات أو ميّز كمقطع موسيقي</string>
+    <string name="publish_stage_challenge">جارٍ طلب تحدي LRCLIB…</string>
+    <string name="publish_stage_solving">جارٍ حل إثبات العمل…</string>
+    <string name="publish_stage_uploading">جارٍ رفع الكلمات…</string>
+    <string name="publish_confirm_button">نشر علناً</string>
+    <string name="publish_missing_details_err">تفاصيل المقطع المطلوبة لـ LRCLIB مفقودة.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">أضف عنواناً وفناناً قبل البحث عبر الإنترنت</string>
+    <string name="lyrics_editor_found_online">تم تحميل الكلمات من LRCLIB</string>
+    <string name="lyrics_editor_found_instrumental">يميز LRCLIB هذا المقطع كموسيقي</string>
+    <string name="lyrics_editor_not_found">لم يتم العثور على كلمات لهذا المقطع عبر الإنترنت</string>
+    <string name="lyrics_editor_offline">أنت غير متصل بالإنترنت</string>
+    <string name="lyrics_editor_find_failed">تعذر جلب الكلمات عبر الإنترنت</string>
+    <string name="lyrics_editor_imported">تم استيراد الكلمات</string>
+    <string name="lyrics_editor_import_failed">تعذرت قراءة ملف الكلمات هذا</string>
+    <string name="lyrics_editor_exported">تم تصدير الكلمات</string>
+    <string name="lyrics_editor_export_failed">تعذر تصدير ملف الكلمات</string>
+    <string name="lyrics_publish_success">تم النشر على LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">رفض LRCLIB الإرسال: %1$s</string>
+    <string name="lyrics_publish_rate_limited">تم بلوغ حد الطلبات في LRCLIB. حاول مجدداً بعد قليل.</string>
+    <string name="lyrics_publish_failed">تعذر النشر على LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">تعذر النشر: %1$s</string>
+    <string name="lyrics_editor_saved">تم حفظ الكلمات</string>
+    <string name="lyrics_editor_undo_save">تراجع</string>
+    <string name="lyrics_editor_undone">تمت استعادة الكلمات</string>
+    <string name="lyrics_editor_undo_failed">تعذرت استعادة الكلمات السابقة</string>
+    <string name="lyrics_editor_nothing_changed">لا توجد تغييرات للحفظ</string>
+    <string name="lyrics_editor_write_denied">تم رفض إذن الكتابة</string>
+    <string name="lyrics_editor_write_refused">رفض Android صلاحية الكتابة لهذا الملف</string>
+    <string name="lyrics_editor_read_only">تم فتح هذا الملف للقراءة فقط</string>
+    <string name="lyrics_editor_file_gone">لم يعد بالإمكان العثور على الملف</string>
+    <string name="lyrics_editor_unsupported">هذا التنسيق لا يمكنه تخزين وسوم الكلمات</string>
+    <string name="lyrics_editor_save_failed">تعذر حفظ الكلمات: %1$s</string>
+    <string name="copied_to_clipboard">تم النسخ إلى الحافظة</string>
+    <string name="clipboard_empty">الحافظة فارغة</string>
+    <string name="discard_lyrics_title">تجاهل تغييرات الكلمات؟</string>
+    <string name="discard_lyrics_desc">ستفقد تعديلات الكلمات غير المحفوظة.</string>
+    <string name="problem_not_found_title">لم يتم العثور على الأغنية</string>
+    <string name="problem_not_found_desc">ربما تم نقل هذا الملف أو حذفه.</string>
+    <string name="problem_denied_title">لا يوجد وصول إلى هذا الملف</string>
+    <string name="problem_denied_desc">امنح إذن التخزين لقراءة هذه الأغنية وتعديلها.</string>
+    <string name="problem_unsupported_title">تنسيق غير مدعوم</string>
+    <string name="problem_unsupported_desc">لا يستطيع Metadator قراءة الوسوم أو كتابتها لهذا التنسيق.</string>
+    <string name="problem_failed_title">تعذر فتح الأغنية</string>
+    <string name="problem_failed_desc">حدث خطأ غير متوقع أثناء قراءة الملف.</string>
+</resources>

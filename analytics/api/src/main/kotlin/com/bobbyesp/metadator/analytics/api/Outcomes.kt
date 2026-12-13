@@ -92,3 +92,11 @@ enum class LibrarySearchResult(override val wire: String) : WireValue {
     Found("found"),
     Empty("empty"),
 }
+
+enum class LyricsPublishResult(override val wire: String) : WireValue {
+    Published("published"),
+    ValidationError("validation_error"),
+    RateLimited("rate_limited"),
+    Offline("offline"),
+    Failed("failed"),
+}

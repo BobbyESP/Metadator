@@ -61,6 +61,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Cerca testo</string>
+    <string name="lyrics_editor">Editor testi</string>
+    <string name="edit_lyrics">Modifica testo</string>
+    <string name="lyrics_format_plain">Testo semplice</string>
+    <string name="lyrics_format_standard_lrc">LRC standard</string>
+    <string name="lyrics_format_enhanced_lrc">LRC avanzato</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">Semplice</string>
+    <string name="lyrics_type_line_synced">Sincronizzato per riga</string>
+    <string name="lyrics_type_word_synced">Sincronizzato per parola</string>
     <string name="immersive_lyrics_info">Testo a schermo intero</string>
     <string name="immersive_info_side">Laterale</string>
     <string name="immersive_info_top">In alto</string>

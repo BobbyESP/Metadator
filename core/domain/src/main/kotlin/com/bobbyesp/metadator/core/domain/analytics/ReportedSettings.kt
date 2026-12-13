@@ -9,6 +9,7 @@ import com.bobbyesp.metadator.core.model.BlurPreference
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.MultiValueMode
 import com.bobbyesp.metadator.core.model.PaletteStyle
+import com.bobbyesp.metadator.core.model.PreferredLyricsFormat
 import com.bobbyesp.metadator.core.model.ThemeMode
 import com.bobbyesp.metadator.core.model.UserSettings
 
@@ -66,6 +67,13 @@ internal fun UserSettings.reported(): Map<Setting, SettingValue> {
                 ImmersiveLyricsInfo.Side -> SettingValue.Side
                 ImmersiveLyricsInfo.Top -> SettingValue.Top
                 ImmersiveLyricsInfo.Hidden -> SettingValue.Hidden
+            },
+        Setting.PreferredLyricsFormat to
+            when (preferredLyricsFormat) {
+                PreferredLyricsFormat.EnhancedLrc -> SettingValue.EnhancedLrc
+                PreferredLyricsFormat.StandardLrc -> SettingValue.StandardLrc
+                PreferredLyricsFormat.Ttml -> SettingValue.Ttml
+                PreferredLyricsFormat.Lyricsfile -> SettingValue.Lyricsfile
             },
     )
 }

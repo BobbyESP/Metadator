@@ -36,6 +36,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.History
@@ -121,7 +122,7 @@ import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
 import com.bobbyesp.metadator.feature.editor.components.PositionField
-import com.bobbyesp.metadator.lyrics.api.Lrc
+import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.tags.api.FieldKind
 import com.bobbyesp.metadator.tags.api.TagField
 
@@ -268,7 +269,10 @@ internal fun EditorScreen(
                         }
 
                     val lyrics = draft.tags.first(TagField.Lyrics.key).orEmpty()
-                    val syncedLyrics = remember(lyrics) { Lrc.isSynced(lyrics) }
+                    val lyricsFormat =
+                        remember(lyrics) {
+                            lyrics.takeIf { it.isNotBlank() }?.let(LyricsFormat::detect)
+                        }
                     val tagKeys = draft.tags.keys
                     val originalKeys = draft.original.tags.keys
                     val otherKeys =
@@ -294,7 +298,7 @@ internal fun EditorScreen(
                                     contentPadding =
                                         PaddingValues(bottom = Spacing.floatingClearance),
                                 ) {
-                                    fields(state, draft, otherKeys, syncedLyrics, onIntent)
+                                    fields(state, draft, otherKeys, lyricsFormat, onIntent)
                                 }
                             }
                         } else {
@@ -310,7 +314,7 @@ internal fun EditorScreen(
                                 item(key = "cover", contentType = "cover") {
                                     cover(Modifier.padding(vertical = Spacing.large))
                                 }
-                                fields(state, draft, otherKeys, syncedLyrics, onIntent)
+                                fields(state, draft, otherKeys, lyricsFormat, onIntent)
                                 item(key = "file-header", contentType = FieldsContent.Header) {
                                     SectionHeader(stringResource(R.string.section_file))
                                 }
@@ -463,12 +467,22 @@ private fun EditorToolbar(
     }
 }
 
+@Composable
+private fun lyricsFormatLabel(format: LyricsFormat): String =
+    when (format) {
+        LyricsFormat.Plain -> stringResource(CoreUiR.string.lyrics_format_plain)
+        LyricsFormat.StandardLrc -> stringResource(CoreUiR.string.lyrics_format_standard_lrc)
+        LyricsFormat.EnhancedLrc -> stringResource(CoreUiR.string.lyrics_format_enhanced_lrc)
+        LyricsFormat.Ttml -> stringResource(CoreUiR.string.lyrics_format_ttml)
+        LyricsFormat.Lyricsfile -> stringResource(CoreUiR.string.lyrics_format_lyricsfile)
+    }
+
 /** Emits all editable tag sections as grouped items in the editor list. */
 private fun LazyListScope.fields(
     state: EditorState,
     draft: TagDraft,
     otherKeys: List<String>,
-    syncedLyrics: Boolean,
+    lyricsFormat: LyricsFormat?,
     onIntent: (EditorIntent) -> Unit,
 ) {
     val separator = state.settings.multiValueSeparator
@@ -539,10 +553,30 @@ private fun LazyListScope.fields(
             },
         )
     }
-    if (syncedLyrics) {
-        item(key = "lyrics-synced", contentType = "lyrics-synced") {
-            Box(Modifier.padding(bottom = Spacing.small).animateItem()) {
-                LabelChip(stringResource(R.string.lyrics_synced), Icons.Rounded.Schedule)
+    item(key = "lyrics-actions", contentType = "lyrics-actions") {
+        @OptIn(ExperimentalLayoutApi::class)
+        FlowRow(
+            modifier = Modifier.padding(bottom = Spacing.small).animateItem(),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            verticalArrangement = Arrangement.spacedBy(Spacing.small),
+        ) {
+            FilledTonalButton(
+                onClick = { onIntent(EditorIntent.OpenLyricsEditor) },
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Icon(Icons.Rounded.EditNote, null, Modifier.size(ButtonDefaults.IconSize))
+                Text(
+                    stringResource(CoreUiR.string.lyrics_editor),
+                    Modifier.padding(start = ButtonDefaults.IconSpacing),
+                )
+            }
+            if (lyricsFormat != null) {
+                LabelChip(
+                    label = lyricsFormatLabel(lyricsFormat),
+                    icon =
+                        if (lyricsFormat == LyricsFormat.Plain) Icons.Rounded.Lyrics
+                        else Icons.Rounded.Schedule,
+                )
             }
         }
     }

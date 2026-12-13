@@ -20,6 +20,7 @@ import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.navigation.Editor
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
@@ -40,6 +41,9 @@ fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
             uri = key.uri,
             source = key.source,
             onClose = { navigator.removeDestination(key) },
+            onOpenLyricsEditor = {
+                navigator.goTo(LyricsEditor(key.uri, Source.Editor, returnToEditor = true))
+            },
         )
     }
 }
@@ -50,7 +54,12 @@ fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
+fun EditorDestination(
+    uri: String,
+    source: Source,
+    onClose: () -> Unit,
+    onOpenLyricsEditor: () -> Unit = {},
+) {
     val viewModel: EditorViewModel =
         koinViewModel(key = uri) { parametersOf(ContentRef(uri), source) }
     val lookup: LookupViewModel = koinViewModel(key = "lookup:$uri")
@@ -79,6 +88,7 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
                 } finally {
                     showHistory = false
                 }
+            EditorEffect.OpenLyricsEditor -> onOpenLyricsEditor()
         }
     }
 

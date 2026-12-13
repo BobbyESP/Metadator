@@ -37,6 +37,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.navigation.Collection
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.Library
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.MetadatorNavDisplay
 import com.bobbyesp.metadator.core.navigation.overlay.rememberOverlaySceneStrategy
 import com.bobbyesp.metadator.core.navigation.pane.sharingTheWindow
@@ -48,6 +49,7 @@ import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.feature.batch.batchSection
 import com.bobbyesp.metadator.feature.editor.editorSection
 import com.bobbyesp.metadator.feature.library.librarySection
+import com.bobbyesp.metadator.feature.lyrics.lyricsSection
 import com.bobbyesp.metadator.feature.player.PlayerLayout
 import com.bobbyesp.metadator.feature.player.PlayerSheet
 import com.bobbyesp.metadator.feature.player.PlayerSheetDefaults
@@ -78,6 +80,7 @@ fun MetadatorApp(onExit: () -> Unit, startStack: List<NavKey> = listOf(Library))
             entryProvider {
                 librarySection(navigator)
                 editorSection(navigator)
+                lyricsSection(navigator)
                 batchSection(navigator)
                 settingsSection(navigator)
             }
@@ -151,6 +154,7 @@ fun MetadatorApp(onExit: () -> Unit, startStack: List<NavKey> = listOf(Library))
             PlayerSheet(
                 visible = showPlayer,
                 onEdit = { uri -> navigator.goTo(Editor(uri, Source.Player)) },
+                onEditLyrics = { uri -> navigator.goTo(LyricsEditor(uri, Source.Player)) },
                 layout = playerLayout,
                 expansion = playerExpansion,
                 backdrop = backdrop,

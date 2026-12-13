@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">Edit</string>
+    <string name="mode_sync">Sync</string>
+    <string name="mode_review">Review</string>
+    <string name="action_save">Save</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_apply_timing">Apply timing</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_retry">Try again</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_paste">Paste</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_import_file">Import file</string>
+    <string name="action_export_file">Export file</string>
+    <string name="action_jump">Go</string>
+    <string name="saving_label">Saving…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">No lyrics yet</string>
+    <string name="empty_lyrics_desc">Search online, paste existing lyrics, import a file, or start typing lines to sync.</string>
+    <string name="action_start_typing">Start typing</string>
+    <string name="action_bulk_edit">Bulk text</string>
+    <string name="action_add_line">Add line</string>
+    <string name="action_add_gap">Add gap</string>
+    <string name="instrumental_label">Instrumental</string>
+    <string name="instrumental_track_title">Instrumental track</string>
+    <string name="instrumental_track_desc">Marked as having no vocal lyrics. Turn off instrumental mode to add or sync lines.</string>
+    <string name="instrumental_turn_off">Add lyrics instead</string>
+    <string name="instrumental_break_label">Instrumental break</string>
+    <string name="line_label">Line %1$d</string>
+    <string name="bulk_text_label">Full lyrics text</string>
+    <string name="bulk_text_placeholder">One lyric line per line. Existing timestamps stay aligned on matching lines.</string>
+    <string name="bulk_synced_detected">Timestamps or lyrics markup detected</string>
+    <string name="bulk_parse_timings">Parse timings</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">Split syllables</string>
+    <string name="action_edit_timing">Edit timing</string>
+    <string name="action_insert_above">Insert line above</string>
+    <string name="action_insert_below">Insert line below</string>
+    <string name="action_duplicate_line">Duplicate line</string>
+    <string name="action_merge_next">Merge with next line</string>
+    <string name="action_move_up">Move up</string>
+    <string name="action_move_down">Move down</string>
+    <string name="action_delete_line">Delete line</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">Line %1$d timing</string>
+    <string name="timing_start_label">Start (mm:ss.xx)</string>
+    <string name="timing_end_label">End (optional)</string>
+    <string name="timing_use_now_start">Set start to now</string>
+    <string name="timing_use_now_end">Set end to now</string>
+    <string name="timing_clear">Clear timing</string>
+    <string name="clear_timings_title">Clear all timings</string>
+    <string name="clear_timings_desc">Remove every line and word timestamp, keeping the lyrics text?</string>
+    <string name="syllable_editor_title">Line %1$d words &amp; syllables</string>
+    <string name="syllable_editor_description">Tap a word to adjust its timing or split it into syllable segments for karaoke sync.</string>
+    <string name="syllable_split_section">Split into syllables</string>
+    <string name="syllable_split_hint">Tap between letters to split this word</string>
+    <string name="syllable_auto_split">Auto-split syllables</string>
+    <string name="syllable_merge_next">Merge with next</string>
+    <string name="syllable_timing_section">Segment timing</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">Nothing to sync yet</string>
+    <string name="sync_no_lines_desc">Add or paste lyric lines in Edit mode first, then come back to tap along with the song.</string>
+    <string name="sync_granularity_lines">Lines</string>
+    <string name="sync_granularity_words">Words</string>
+    <string name="sync_tap_line">TAP / HOLD LINE</string>
+    <string name="sync_tap_word">TAP / HOLD WORD</string>
+    <string name="sync_step_back">Step back</string>
+    <string name="sync_set_end">Set end &amp; next</string>
+    <string name="sync_prev_line">Previous line</string>
+    <string name="sync_next_line">Next line</string>
+    <string name="sync_line_counter">Line %1$d of %2$d</string>
+    <string name="sync_loop_line">Loop line</string>
+    <string name="sync_latency_badge">Offset -%1$dms</string>
+    <string name="sync_latency_zero">Tap offset</string>
+    <string name="sync_clear_line_words">Clear line words</string>
+    <string name="seek_back_5s">Back 5 seconds</string>
+    <string name="seek_forward_5s">Forward 5 seconds</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">Shift all timings</string>
+    <string name="offset_shift_description">Move timestamps earlier (negative) or later (positive) in milliseconds.</string>
+    <string name="offset_shift_label">Offset (ms)</string>
+    <string name="offset_scope_all">All lines</string>
+    <string name="offset_scope_from_line">From line %1$d onward</string>
+    <string name="options_sheet_title">Sync &amp; export options</string>
+    <string name="sync_tap_latency_title">Tap reaction compensation</string>
+    <string name="sync_tap_latency_subtitle">Subtracts your reaction delay when tapping Sync</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="output_format_section">Output format</string>
+    <string name="lrc_formatting_section">LRC formatting</string>
+    <string name="lrc_opt_headers">Include [ti:] / [ar:] headers</string>
+    <string name="lrc_opt_headers_desc">Embed track metadata lines at the top of LRC output</string>
+    <string name="lrc_opt_millis">Millisecond precision (.xxx)</string>
+    <string name="lrc_opt_millis_desc">Three fractional digits instead of two</string>
+    <string name="lrc_opt_gaps">Instrumental gap markers</string>
+    <string name="lrc_opt_gaps_desc">Emit empty timestamps to end lines before breaks</string>
+    <string name="lrc_opt_word_end">Word end timestamps</string>
+    <string name="lrc_opt_word_end_desc">Include trailing word end marks before gaps</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">Live preview</string>
+    <string name="review_inspector_raw">Inspector &amp; raw</string>
+    <string name="review_tap_line_to_seek">Tap any line to jump &amp; verify</string>
+    <string name="review_diagnostics_section">Timing checks</string>
+    <string name="review_output_section">Format &amp; export</string>
+    <string name="review_empty_output">Nothing to export yet.</string>
+    <string name="preview_empty_title">Nothing to preview yet</string>
+    <string name="preview_empty_desc">Add lyrics or timestamps to preview them with audio.</string>
+    <string name="diagnostics_all_clean">No timing or format issues found.</string>
+    <string name="diagnostics_sort_order">Sort chronologically</string>
+    <string name="diag_unsynced_lines">%1$d line(s) do not have a start time yet.</string>
+    <string name="diag_partial_words">Line %1$d has %2$d untimed word(s).</string>
+    <string name="diag_out_of_order_line">Line %1$d starts earlier than the line before it.</string>
+    <string name="diag_out_of_order_word">Word %1$d on line %2$d starts out of order.</string>
+    <string name="diag_invalid_range">Line %1$d has an end time earlier than its start.</string>
+    <string name="diag_exceeds_duration">Line %1$d extends past the audio duration.</string>
+    <string name="diag_overlapping_lines">Line %1$d overlaps with the line before it.</string>
+    <string name="diag_format_downgrade">Saving as %1$s will omit finer timing data.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">Publish to LRCLIB</string>
+    <string name="publish_sheet_title">Publish to LRCLIB</string>
+    <string name="publish_sheet_privacy">This uploads your track\'s title, artist, album, duration, and lyrics publicly to LRCLIB as Lyricsfile YAML.</string>
+    <string name="publish_meta_title">Title</string>
+    <string name="publish_meta_artist">Artist</string>
+    <string name="publish_meta_album">Album</string>
+    <string name="publish_meta_duration">Duration</string>
+    <string name="publish_missing_value">Missing</string>
+    <string name="publish_missing_requirements">Complete these before publishing:</string>
+    <string name="publish_err_title">Track title is required</string>
+    <string name="publish_err_artist">Artist name is required</string>
+    <string name="publish_err_album">Album name is required by LRCLIB</string>
+    <string name="publish_err_duration">Audio duration is unavailable</string>
+    <string name="publish_err_lyrics">Add lyrics or mark as instrumental</string>
+    <string name="publish_stage_challenge">Requesting LRCLIB challenge…</string>
+    <string name="publish_stage_solving">Solving proof-of-work challenge…</string>
+    <string name="publish_stage_uploading">Uploading lyrics…</string>
+    <string name="publish_confirm_button">Publish publicly</string>
+    <string name="publish_missing_details_err">Missing required track details for LRCLIB.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">Add a title and artist before searching online</string>
+    <string name="lyrics_editor_found_online">Lyrics loaded from LRCLIB</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB marks this track as instrumental</string>
+    <string name="lyrics_editor_not_found">No lyrics found online for this track</string>
+    <string name="lyrics_editor_offline">You\'re offline</string>
+    <string name="lyrics_editor_find_failed">Couldn\'t fetch lyrics online</string>
+    <string name="lyrics_editor_imported">Lyrics imported</string>
+    <string name="lyrics_editor_import_failed">Couldn\'t read that lyrics file</string>
+    <string name="lyrics_editor_exported">Lyrics exported</string>
+    <string name="lyrics_editor_export_failed">Couldn\'t export lyrics file</string>
+    <string name="lyrics_publish_success">Published to LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB rejected submission: %1$s</string>
+    <string name="lyrics_publish_rate_limited">LRCLIB rate limit reached. Try again shortly.</string>
+    <string name="lyrics_publish_failed">Couldn\'t publish to LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">Couldn\'t publish: %1$s</string>
+    <string name="lyrics_editor_saved">Lyrics saved</string>
+    <string name="lyrics_editor_undo_save">Undo</string>
+    <string name="lyrics_editor_undone">Lyrics restored</string>
+    <string name="lyrics_editor_undo_failed">Couldn\'t restore previous lyrics</string>
+    <string name="lyrics_editor_nothing_changed">No changes to save</string>
+    <string name="lyrics_editor_write_denied">Write permission was denied</string>
+    <string name="lyrics_editor_write_refused">Android refused write access to this file</string>
+    <string name="lyrics_editor_read_only">This file was opened read-only</string>
+    <string name="lyrics_editor_file_gone">The file could no longer be found</string>
+    <string name="lyrics_editor_unsupported">This format cannot store lyrics tags</string>
+    <string name="lyrics_editor_save_failed">Couldn\'t save lyrics: %1$s</string>
+    <string name="copied_to_clipboard">Copied to clipboard</string>
+    <string name="clipboard_empty">Clipboard is empty</string>
+    <string name="discard_lyrics_title">Discard lyrics changes?</string>
+    <string name="discard_lyrics_desc">Your unsaved lyrics edits will be lost.</string>
+    <string name="problem_not_found_title">Song not found</string>
+    <string name="problem_not_found_desc">This file may have been moved or deleted.</string>
+    <string name="problem_denied_title">No access to this file</string>
+    <string name="problem_denied_desc">Grant storage permission to read and edit this song.</string>
+    <string name="problem_unsupported_title">Format not supported</string>
+    <string name="problem_unsupported_desc">Metadator cannot read or write tags for this file format.</string>
+    <string name="problem_failed_title">Couldn\'t open song</string>
+    <string name="problem_failed_desc">An unexpected error occurred while reading the file.</string>
+</resources>

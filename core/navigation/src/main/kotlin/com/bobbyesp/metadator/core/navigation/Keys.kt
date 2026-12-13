@@ -34,6 +34,25 @@ class Editor(val uri: String, val source: Source = Source.Other) : NavKey {
     override fun toString() = "Editor(uri=$uri)"
 }
 
+/**
+ * Dedicated lyrics editor, syncer, and previewer for one file. [returnToEditor] distinguishes a
+ * handoff session opened from the tag editor from standalone editing opened from the player or
+ * library.
+ */
+@Serializable
+class LyricsEditor(
+    val uri: String,
+    val source: Source = Source.Other,
+    val returnToEditor: Boolean = false,
+) : NavKey {
+    override fun equals(other: Any?) =
+        other is LyricsEditor && other.uri == uri && other.returnToEditor == returnToEditor
+
+    override fun hashCode() = 31 * uri.hashCode() + returnToEditor.hashCode()
+
+    override fun toString() = "LyricsEditor(uri=$uri, returnToEditor=$returnToEditor)"
+}
+
 /** Editing several files at once. */
 @Serializable
 data class BatchEditor(val files: FileList, val source: Source = Source.Other) : NavKey {

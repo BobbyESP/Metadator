@@ -62,6 +62,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Найти текст</string>
+    <string name="lyrics_editor">Редактор текста</string>
+    <string name="edit_lyrics">Редактировать текст</string>
+    <string name="lyrics_format_plain">Обычный текст</string>
+    <string name="lyrics_format_standard_lrc">Стандартный LRC</string>
+    <string name="lyrics_format_enhanced_lrc">Расширенный LRC</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">Обычный</string>
+    <string name="lyrics_type_line_synced">По строкам</string>
+    <string name="lyrics_type_word_synced">По словам</string>
     <string name="immersive_lyrics_info">Текст на весь экран</string>
     <string name="immersive_info_side">Сбоку</string>
     <string name="immersive_info_top">Сверху</string>

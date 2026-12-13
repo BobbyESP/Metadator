@@ -29,7 +29,7 @@ This file is the map and the rules. How each part works, and why, is in [`docs/`
 | `:lyrics:api` / `:lyrics:lrclib` | Lyrics: finding them, and reading LRC and TTML. | Plain Kotlin. |
 | `:player:api` / `:player:media3` | The music player. | |
 | `:analytics:api` / `:analytics:firebase` | Usage data. | The contract is plain Kotlin. Only the `playstore` flavor depends on the implementation; FOSS uses `NoAnalytics`. |
-| `:feature:*` | `library`, `editor`, `batch`, `player`, `settings`. | Depend on `:core:*` and `*:api` only, never on an implementation or another feature. The `metadator.android.feature` convention fails the build otherwise. |
+| `:feature:*` | `library`, `editor`, `lyrics`, `batch`, `player`, `settings`. | Depend on `:core:*` and `*:api` only, never on an implementation or another feature. The `metadator.android.feature` convention fails the build otherwise. |
 
 Build setup: `buildSrc` holds the convention plugins (`metadator.jvm.library`,
 `metadator.android.library`, `metadator.android.compose`, `metadator.android.feature`,

@@ -120,6 +120,7 @@ import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.model.MultiValueMode
 import com.bobbyesp.metadator.core.model.PaletteStyle
+import com.bobbyesp.metadator.core.model.PreferredLyricsFormat
 import com.bobbyesp.metadator.core.model.ThemeMode
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
@@ -920,6 +921,121 @@ private fun LazyListScope.editor(
             onCheckedChange = { checked -> update { it.copy(warnSmallArtwork = checked) } },
             modifier = Modifier.readableWidth(),
         )
+    }
+    item(key = "lyrics-format-header", contentType = "header") {
+        SectionHeader(stringResource(R.string.lyrics_settings_section), Modifier.readableWidth())
+    }
+    item(key = "lyrics-format-description", contentType = "description") {
+        Text(
+            stringResource(R.string.lyrics_preferred_format_description),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier =
+                Modifier.readableWidth()
+                    .padding(start = Spacing.small, end = Spacing.small, bottom = Spacing.medium),
+        )
+    }
+    item(key = "lyrics-format", contentType = "lyrics-format") {
+        Column(
+            Modifier.readableWidth(),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+        ) {
+            val formats =
+                listOf(
+                    Triple(
+                        PreferredLyricsFormat.EnhancedLrc,
+                        CoreUiR.string.lyrics_format_enhanced_lrc,
+                        R.string.lyrics_format_enhanced_lrc_description,
+                    ),
+                    Triple(
+                        PreferredLyricsFormat.StandardLrc,
+                        CoreUiR.string.lyrics_format_standard_lrc,
+                        R.string.lyrics_format_standard_lrc_description,
+                    ),
+                    Triple(
+                        PreferredLyricsFormat.Ttml,
+                        CoreUiR.string.lyrics_format_ttml,
+                        R.string.lyrics_format_ttml_description,
+                    ),
+                    Triple(
+                        PreferredLyricsFormat.Lyricsfile,
+                        CoreUiR.string.lyrics_format_lyricsfile,
+                        R.string.lyrics_format_lyricsfile_description,
+                    ),
+                )
+            formats.forEachIndexed { index, (format, titleId, descId) ->
+                RadioItem(
+                    title = stringResource(titleId),
+                    supportingText = stringResource(descId),
+                    selected = settings.preferredLyricsFormat == format,
+                    onClick = { update { it.copy(preferredLyricsFormat = format) } },
+                    shapes = GroupShapes.listItemShapes(index, formats.size),
+                )
+            }
+        }
+    }
+    item(key = "lrc-options", contentType = "lrc-options") {
+        val motion = MaterialTheme.motionScheme
+        val isLrc =
+            settings.preferredLyricsFormat == PreferredLyricsFormat.EnhancedLrc ||
+                settings.preferredLyricsFormat == PreferredLyricsFormat.StandardLrc
+        AnimatedVisibility(
+            visible = isLrc,
+            enter =
+                expandVertically(motion.defaultSpatialSpec()) + fadeIn(motion.defaultEffectsSpec()),
+            exit = shrinkVertically(motion.fastSpatialSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            val count =
+                if (settings.preferredLyricsFormat == PreferredLyricsFormat.EnhancedLrc) 4 else 3
+            Column(
+                Modifier.readableWidth().padding(top = Spacing.medium),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
+            ) {
+                SwitchItem(
+                    title = stringResource(R.string.lrc_include_headers),
+                    supportingText = stringResource(R.string.lrc_include_headers_description),
+                    icon = Icons.Rounded.Description,
+                    checked = settings.lrcIncludeHeaders,
+                    onCheckedChange = { checked ->
+                        update { it.copy(lrcIncludeHeaders = checked) }
+                    },
+                    shapes = GroupShapes.listItemShapes(0, count),
+                )
+                SwitchItem(
+                    title = stringResource(R.string.lrc_millisecond_precision),
+                    supportingText = stringResource(R.string.lrc_millisecond_precision_description),
+                    icon = Icons.Rounded.Lyrics,
+                    checked = settings.lrcMillisecondPrecision,
+                    onCheckedChange = { checked ->
+                        update { it.copy(lrcMillisecondPrecision = checked) }
+                    },
+                    shapes = GroupShapes.listItemShapes(1, count),
+                )
+                SwitchItem(
+                    title = stringResource(R.string.lrc_include_gap_markers),
+                    supportingText = stringResource(R.string.lrc_include_gap_markers_description),
+                    icon = Icons.Rounded.Lyrics,
+                    checked = settings.lrcIncludeGapMarkers,
+                    onCheckedChange = { checked ->
+                        update { it.copy(lrcIncludeGapMarkers = checked) }
+                    },
+                    shapes = GroupShapes.listItemShapes(2, count),
+                )
+                if (settings.preferredLyricsFormat == PreferredLyricsFormat.EnhancedLrc) {
+                    SwitchItem(
+                        title = stringResource(R.string.lrc_include_word_end_times),
+                        supportingText =
+                            stringResource(R.string.lrc_include_word_end_times_description),
+                        icon = Icons.Rounded.Lyrics,
+                        checked = settings.lrcIncludeWordEndTimes,
+                        onCheckedChange = { checked ->
+                            update { it.copy(lrcIncludeWordEndTimes = checked) }
+                        },
+                        shapes = GroupShapes.listItemShapes(3, 4),
+                    )
+                }
+            }
+        }
     }
     item(key = "history-header", contentType = "header") {
         SectionHeader(stringResource(R.string.history), Modifier.readableWidth())

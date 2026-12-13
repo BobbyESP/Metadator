@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">Правка</string>
+    <string name="mode_sync">Синхро</string>
+    <string name="mode_review">Обзор</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_apply">Применить</string>
+    <string name="action_apply_timing">Применить время</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_clear">Очистить</string>
+    <string name="action_discard">Отменить</string>
+    <string name="action_keep_editing">Продолжить</string>
+    <string name="action_retry">Повторить</string>
+    <string name="action_undo">Отменить</string>
+    <string name="action_redo">Вернуть</string>
+    <string name="action_paste">Вставить</string>
+    <string name="action_copy">Копировать</string>
+    <string name="action_import_file">Импорт файла</string>
+    <string name="action_export_file">Экспорт файла</string>
+    <string name="action_jump">Перейти</string>
+    <string name="saving_label">Сохранение…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">Текста пока нет</string>
+    <string name="empty_lyrics_desc">Найдите в сети, вставьте готовый текст, импортируйте файл или начните вводить строки для синхронизации.</string>
+    <string name="action_start_typing">Начать ввод</string>
+    <string name="action_bulk_edit">Весь текст</string>
+    <string name="action_add_line">Добавить строку</string>
+    <string name="action_add_gap">Добавить паузу</string>
+    <string name="instrumental_label">Инструментал</string>
+    <string name="instrumental_track_title">Инструментальный трек</string>
+    <string name="instrumental_track_desc">Отмечен как трек без вокала. Отключите инструментальный режим, чтобы добавить строки.</string>
+    <string name="instrumental_turn_off">Добавить текст</string>
+    <string name="instrumental_break_label">Инструментальная пауза</string>
+    <string name="line_label">Строка %1$d</string>
+    <string name="bulk_text_label">Полный текст песни</string>
+    <string name="bulk_text_placeholder">По одной строке куплета на строку. Существующие метки времени сохранятся на совпадающих строках.</string>
+    <string name="bulk_synced_detected">Обнаружены метки времени или разметка текста</string>
+    <string name="bulk_parse_timings">Разобрать метки</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">Разбить на слоги</string>
+    <string name="action_edit_timing">Изменить время</string>
+    <string name="action_insert_above">Вставить строку выше</string>
+    <string name="action_insert_below">Вставить строку ниже</string>
+    <string name="action_duplicate_line">Дублировать строку</string>
+    <string name="action_merge_next">Объединить со следующей</string>
+    <string name="action_move_up">Переместить вверх</string>
+    <string name="action_move_down">Переместить вниз</string>
+    <string name="action_delete_line">Удалить строку</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">Время строки %1$d</string>
+    <string name="timing_start_label">Начало (mm:ss.xx)</string>
+    <string name="timing_end_label">Конец (необязательно)</string>
+    <string name="timing_use_now_start">Начало — сейчас</string>
+    <string name="timing_use_now_end">Конец — сейчас</string>
+    <string name="timing_clear">Сбросить время</string>
+    <string name="clear_timings_title">Сбросить все метки</string>
+    <string name="clear_timings_desc">Удалить все метки времени строк и слов, сохранив текст песни?</string>
+    <string name="syllable_editor_title">Слова и слоги — Строка %1$d</string>
+    <string name="syllable_editor_description">Нажмите на слово для настройки времени или разбейте его на слоги для караоке.</string>
+    <string name="syllable_split_section">Разбить на слоги</string>
+    <string name="syllable_split_hint">Нажмите между буквами, чтобы разделить слово</string>
+    <string name="syllable_auto_split">Разбить слоги автоматически</string>
+    <string name="syllable_merge_next">Объединить со следующим</string>
+    <string name="syllable_timing_section">Время фрагмента</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">Пока нечего синхронизировать</string>
+    <string name="sync_no_lines_desc">Сначала добавьте или вставьте строки в режиме правки, затем вернитесь и отбивайте ритм.</string>
+    <string name="sync_granularity_lines">Строки</string>
+    <string name="sync_granularity_words">Слова</string>
+    <string name="sync_tap_line">НАЖАТЬ / ДЕРЖАТЬ СТРОКУ</string>
+    <string name="sync_tap_word">НАЖАТЬ / ДЕРЖАТЬ СЛОВО</string>
+    <string name="sync_step_back">Шаг назад</string>
+    <string name="sync_set_end">Конец и далее</string>
+    <string name="sync_prev_line">Пред. строка</string>
+    <string name="sync_next_line">След. строка</string>
+    <string name="sync_line_counter">Строка %1$d из %2$d</string>
+    <string name="sync_loop_line">Повтор строки</string>
+    <string name="sync_latency_badge">Сдвиг -%1$dms</string>
+    <string name="sync_latency_zero">Сдвиг нажатия</string>
+    <string name="sync_clear_line_words">Очистить слова строки</string>
+    <string name="seek_back_5s">Назад на 5 секунд</string>
+    <string name="seek_forward_5s">Вперёд на 5 секунд</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">Сдвинуть все метки</string>
+    <string name="offset_shift_description">Смещает метки времени раньше (отрицат.) или позже (положит.) в миллисекундах.</string>
+    <string name="offset_shift_label">Сдвиг (мс)</string>
+    <string name="offset_scope_all">Все строки</string>
+    <string name="offset_scope_from_line">Начиная со строки %1$d</string>
+    <string name="options_sheet_title">Параметры синхронизации и экспорта</string>
+    <string name="sync_tap_latency_title">Компенсация реакции</string>
+    <string name="sync_tap_latency_subtitle">Вычитает вашу задержку реакции при нажатии</string>
+    <string name="ms_value">%1$d мс</string>
+    <string name="output_format_section">Формат вывода</string>
+    <string name="lrc_formatting_section">Форматирование LRC</string>
+    <string name="lrc_opt_headers">Включать заголовки [ti:] / [ar:]</string>
+    <string name="lrc_opt_headers_desc">Записывает строки метаданных трека в начале LRC</string>
+    <string name="lrc_opt_millis">Точность до миллисекунд (.xxx)</string>
+    <string name="lrc_opt_millis_desc">Три знака после запятой вместо двух</string>
+    <string name="lrc_opt_gaps">Метки инструментальных пауз</string>
+    <string name="lrc_opt_gaps_desc">Добавляет пустые метки времени перед длинными паузами</string>
+    <string name="lrc_opt_word_end">Метки окончания слов</string>
+    <string name="lrc_opt_word_end_desc">Добавляет метки окончания после слов перед паузами</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">Живой просмотр</string>
+    <string name="review_inspector_raw">Проверка и код</string>
+    <string name="review_tap_line_to_seek">Нажмите строку для перехода и проверки</string>
+    <string name="review_diagnostics_section">Проверка таймингов</string>
+    <string name="review_output_section">Формат и экспорт</string>
+    <string name="review_empty_output">Пока нечего экспортировать.</string>
+    <string name="preview_empty_title">Нечего предпросмотреть</string>
+    <string name="preview_empty_desc">Добавьте текст или метки времени для проверки со звуком.</string>
+    <string name="diagnostics_all_clean">Ошибок времени и формата не найдено.</string>
+    <string name="diagnostics_sort_order">Сортировать по времени</string>
+    <string name="diag_unsynced_lines">У %1$d строк(и) пока нет времени начала.</string>
+    <string name="diag_partial_words">В строке %1$d %2$d слов(а) без времени.</string>
+    <string name="diag_out_of_order_line">Строка %1$d начинается раньше предыдущей.</string>
+    <string name="diag_out_of_order_word">Слово %1$d в строке %2$d не по порядку.</string>
+    <string name="diag_invalid_range">Строка %1$d заканчивается раньше начала.</string>
+    <string name="diag_exceeds_duration">Строка %1$d выходит за длительность аудио.</string>
+    <string name="diag_overlapping_lines">Строка %1$d перекрывается с предыдущей.</string>
+    <string name="diag_format_downgrade">Сохранение в %1$s отбросит более точные тайминги.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">Опубликовать на LRCLIB</string>
+    <string name="publish_sheet_title">Опубликовать на LRCLIB</string>
+    <string name="publish_sheet_privacy">Загружает название, исполнителя, альбом, длительность и текст этого трека на LRCLIB в формате Lyricsfile YAML.</string>
+    <string name="publish_meta_title">Название</string>
+    <string name="publish_meta_artist">Исполнитель</string>
+    <string name="publish_meta_album">Альбом</string>
+    <string name="publish_meta_duration">Длительность</string>
+    <string name="publish_missing_value">Отсутствует</string>
+    <string name="publish_missing_requirements">Заполните перед публикацией:</string>
+    <string name="publish_err_title">Требуется название трека</string>
+    <string name="publish_err_artist">Требуется имя исполнителя</string>
+    <string name="publish_err_album">LRCLIB требует название альбома</string>
+    <string name="publish_err_duration">Длительность аудио недоступна</string>
+    <string name="publish_err_lyrics">Добавьте текст или отметьте как инструментал</string>
+    <string name="publish_stage_challenge">Запрос задачи LRCLIB…</string>
+    <string name="publish_stage_solving">Решение proof-of-work…</string>
+    <string name="publish_stage_uploading">Загрузка текста…</string>
+    <string name="publish_confirm_button">Опубликовать публично</string>
+    <string name="publish_missing_details_err">Не хватает обязательных данных для LRCLIB.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">Укажите название и исполнителя перед поиском в сети</string>
+    <string name="lyrics_editor_found_online">Текст загружен из LRCLIB</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB отмечает этот трек как инструментальный</string>
+    <string name="lyrics_editor_not_found">Текст для этого трека в сети не найден</string>
+    <string name="lyrics_editor_offline">Нет подключения к сети</string>
+    <string name="lyrics_editor_find_failed">Не удалось получить текст из сети</string>
+    <string name="lyrics_editor_imported">Текст импортирован</string>
+    <string name="lyrics_editor_import_failed">Не удалось прочитать файл текста</string>
+    <string name="lyrics_editor_exported">Текст экспортирован</string>
+    <string name="lyrics_editor_export_failed">Не удалось экспортировать файл текста</string>
+    <string name="lyrics_publish_success">Опубликовано на LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB отклонил отправку: %1$s</string>
+    <string name="lyrics_publish_rate_limited">Достигнут лимит запросов LRCLIB. Попробуйте чуть позже.</string>
+    <string name="lyrics_publish_failed">Не удалось опубликовать на LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">Не удалось опубликовать: %1$s</string>
+    <string name="lyrics_editor_saved">Текст сохранён</string>
+    <string name="lyrics_editor_undo_save">Отменить</string>
+    <string name="lyrics_editor_undone">Текст восстановлен</string>
+    <string name="lyrics_editor_undo_failed">Не удалось восстановить предыдущий текст</string>
+    <string name="lyrics_editor_nothing_changed">Нет изменений для сохранения</string>
+    <string name="lyrics_editor_write_denied">Отказано в доступе на запись</string>
+    <string name="lyrics_editor_write_refused">Android отклонил запись в этот файл</string>
+    <string name="lyrics_editor_read_only">Этот файл открыт только для чтения</string>
+    <string name="lyrics_editor_file_gone">Файл больше не найден</string>
+    <string name="lyrics_editor_unsupported">Этот формат не поддерживает теги текста</string>
+    <string name="lyrics_editor_save_failed">Не удалось сохранить текст: %1$s</string>
+    <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
+    <string name="clipboard_empty">Буфер обмена пуст</string>
+    <string name="discard_lyrics_title">Отменить изменения текста?</string>
+    <string name="discard_lyrics_desc">Несохранённые правки текста будут потеряны.</string>
+    <string name="problem_not_found_title">Песня не найдена</string>
+    <string name="problem_not_found_desc">Этот файл мог быть перемещён или удалён.</string>
+    <string name="problem_denied_title">Нет доступа к файлу</string>
+    <string name="problem_denied_desc">Предоставьте разрешение на доступ к хранилищу для чтения и правки этой песни.</string>
+    <string name="problem_unsupported_title">Формат не поддерживается</string>
+    <string name="problem_unsupported_desc">Metadator не может читать и записывать теги этого формата.</string>
+    <string name="problem_failed_title">Не удалось открыть песню</string>
+    <string name="problem_failed_desc">Произошла непредвиденная ошибка при чтении файла.</string>
+</resources>

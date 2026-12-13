@@ -33,6 +33,194 @@ object Ttml {
     }
         .getOrNull()
 
+    /** Parses [text] into a lossless [LyricsDocument], or null when [text] is not valid TTML. */
+    fun parseToDocument(
+        text: String,
+        fallbackMetadata: LyricsMetadata = LyricsMetadata(),
+    ): LyricsDocument? = runCatching {
+        val root = builder().parse(InputSource(StringReader(text))).documentElement
+        val lang = root.attribute("lang") ?: fallbackMetadata.language
+        val lrcLines = buildList { collectLines(root, this) }.sortedBy { it.timeMs }
+        var nextId = 1L
+        val entries = lrcLines.map { line ->
+            val segments =
+                if (line.words.isEmpty()) emptyList()
+                else {
+                    val sorted = line.words.sortedBy { it.timeMs }
+                    buildList {
+                        val firstStart = sorted.first().start.coerceIn(0, line.text.length)
+                        if (firstStart > 0) {
+                            add(
+                                LyricSegment(
+                                    id = nextId++,
+                                    text = line.text.substring(0, firstStart),
+                                    startMs = line.timeMs,
+                                    endMs = sorted.first().timeMs.coerceAtLeast(line.timeMs),
+                                )
+                            )
+                        }
+                        sorted.forEachIndexed { idx, word ->
+                            val s = word.start.coerceIn(0, line.text.length)
+                            val nextS =
+                                sorted.getOrNull(idx + 1)?.start?.coerceIn(s, line.text.length)
+                                    ?: line.text.length
+                            val piece = line.text.substring(s, nextS)
+                            if (piece.isNotEmpty()) {
+                                add(
+                                    LyricSegment(
+                                        id = nextId++,
+                                        text = piece,
+                                        startMs = word.timeMs,
+                                        endMs = word.endMs,
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }
+            LyricLineEntry(
+                id = nextId++,
+                text = line.text,
+                startMs = line.timeMs,
+                endMs = line.endMs,
+                segments = segments,
+            )
+        }
+        val type =
+            when {
+                entries.any { it.hasWordTimings } -> LyricsType.WordSynced
+                entries.isNotEmpty() -> LyricsType.LineSynced
+                else -> LyricsType.Plain
+            }
+        LyricsDocument(
+            metadata = fallbackMetadata.copy(language = lang),
+            lines = entries,
+            plainText = entries.joinToString("\n") { it.text }.takeIf { it.isNotBlank() },
+            type = type,
+        )
+    }
+        .getOrNull()
+
+    /** Serializes [document] as W3C / Apple Music TTML. */
+    fun write(document: LyricsDocument): String = buildString {
+        val timedLines =
+            if (document.type == LyricsType.Plain || document.metadata.instrumental) emptyList()
+            else document.lines.filter { it.startMs != null }.sortedBy { it.startMs }
+        val isWord = document.type == LyricsType.WordSynced && timedLines.any { it.hasWordTimings }
+        val timingAttr = if (isWord) "Word" else "Line"
+
+        append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
+        append("<tt xmlns=\"http://www.w3.org/ns/ttml\"")
+        append(" xmlns:ttm=\"http://www.w3.org/ns/ttml#metadata\"")
+        append(" xmlns:itunes=\"http://music.apple.com/lyric-ttml-internal\"")
+        append(" itunes:timing=\"").append(timingAttr).append('"')
+        document.metadata.language
+            ?.takeIf { it.isNotBlank() }
+            ?.let { lang ->
+                append(" xml:lang=\"").append(escapeXml(lang)).append('"')
+            }
+        append(">\n")
+
+        val hasTitle = document.metadata.title.isNotBlank()
+        val hasArtist = document.metadata.artist.isNotBlank()
+        if (hasTitle || hasArtist) {
+            append("  <head>\n    <metadata>\n")
+            if (hasTitle) {
+                append("      <ttm:title>")
+                    .append(escapeXml(document.metadata.title))
+                    .append("</ttm:title>\n")
+            }
+            if (hasArtist) {
+                append("      <ttm:desc>")
+                    .append(escapeXml(document.metadata.artist))
+                    .append("</ttm:desc>\n")
+            }
+            append("    </metadata>\n  </head>\n")
+        }
+
+        append("  <body")
+        document.metadata.durationMs
+            ?.takeIf { it > 0 }
+            ?.let { dur ->
+                append(" dur=\"").append(formatTime(dur)).append('"')
+            }
+        append(">\n    <div>\n")
+
+        if (timedLines.isNotEmpty()) {
+            timedLines.forEach { line ->
+                val start = line.startMs ?: 0L
+                append("      <p begin=\"").append(formatTime(start)).append('"')
+                line.endMs
+                    ?.takeIf { it >= start }
+                    ?.let { end ->
+                        append(" end=\"").append(formatTime(end)).append('"')
+                    }
+                append('>')
+                val timedWords =
+                    if (isWord) line.segments.filter { it.startMs != null }.sortedBy { it.startMs }
+                    else emptyList()
+                if (timedWords.isNotEmpty()) {
+                    line.segments.forEach { seg ->
+                        val trimmed = seg.text.trimEnd()
+                        val trailing = seg.text.substring(trimmed.length)
+                        if (seg.startMs != null && trimmed.isNotEmpty()) {
+                            append("<span begin=\"").append(formatTime(seg.startMs)).append('"')
+                            seg.endMs
+                                ?.takeIf { it >= seg.startMs }
+                                ?.let { wEnd ->
+                                    append(" end=\"").append(formatTime(wEnd)).append('"')
+                                }
+                            append('>').append(escapeXml(trimmed)).append("</span>")
+                            if (trailing.isNotEmpty()) append(escapeXml(trailing))
+                        } else {
+                            append(escapeXml(seg.text))
+                        }
+                    }
+                } else {
+                    append(escapeXml(line.effectiveText()))
+                }
+                append("</p>\n")
+            }
+        } else if (!document.metadata.instrumental) {
+            document
+                .toPlainString()
+                .lines()
+                .filter { it.isNotBlank() }
+                .forEach { line ->
+                    append("      <p>").append(escapeXml(line)).append("</p>\n")
+                }
+        }
+
+        append("    </div>\n  </body>\n</tt>")
+    }
+
+    internal fun formatTime(millis: Long): String {
+        val clamped = millis.coerceAtLeast(0L)
+        val hours = clamped / 3_600_000L
+        val minutes = (clamped % 3_600_000L) / 60_000L
+        val seconds = (clamped % 60_000L) / 1_000L
+        val ms = clamped % 1_000L
+        return if (hours > 0L) {
+            "%02d:%02d:%02d.%03d".format(java.util.Locale.ROOT, hours, minutes, seconds, ms)
+        } else {
+            "%02d:%02d.%03d".format(java.util.Locale.ROOT, minutes, seconds, ms)
+        }
+    }
+
+    private fun escapeXml(value: String): String =
+        buildString(value.length) {
+            for (ch in value) {
+                when (ch) {
+                    '&' -> append("&amp;")
+                    '<' -> append("&lt;")
+                    '>' -> append("&gt;")
+                    '"' -> append("&quot;")
+                    '\'' -> append("&apos;")
+                    else -> append(ch)
+                }
+            }
+        }
+
     /**
      * Parses a TTML clock time (`hh:mm:ss.fff`, `mm:ss.fff`) or offset (`12.5s`, `300ms`, `2m`,
      * `1h`, or bare seconds). Frames and ticks require document rates and are unsupported.

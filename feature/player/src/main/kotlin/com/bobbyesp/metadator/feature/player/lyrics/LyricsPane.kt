@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -70,6 +70,7 @@ internal fun LyricsPane(
     positionMs: () -> Long,
     onSeek: (Long) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     displayMode: LyricsDisplayMode,
     bottomClearance: Dp,
     modifier: Modifier = Modifier,
@@ -97,9 +98,11 @@ internal fun LyricsPane(
                             title = stringResource(R.string.no_lyrics),
                             description = stringResource(R.string.no_lyrics_description),
                             icon = Icons.Rounded.Lyrics,
-                            actionText = stringResource(CoreUiR.string.edit_tags),
-                            actionIcon = Icons.Rounded.Edit,
-                            onAction = onEdit,
+                            actionText = stringResource(CoreUiR.string.edit_lyrics),
+                            actionIcon = Icons.Rounded.EditNote,
+                            onAction = onEditLyrics,
+                            secondaryActionText = stringResource(CoreUiR.string.edit_tags),
+                            onSecondaryAction = onEdit,
                         )
                     }
 

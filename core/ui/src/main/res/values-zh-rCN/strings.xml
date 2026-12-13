@@ -59,6 +59,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">查找歌词</string>
+    <string name="lyrics_editor">歌词编辑器</string>
+    <string name="edit_lyrics">编辑歌词</string>
+    <string name="lyrics_format_plain">纯文本</string>
+    <string name="lyrics_format_standard_lrc">标准 LRC</string>
+    <string name="lyrics_format_enhanced_lrc">增强 LRC</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">纯文本</string>
+    <string name="lyrics_type_line_synced">逐行同步</string>
+    <string name="lyrics_type_word_synced">逐字同步</string>
     <string name="immersive_lyrics_info">全屏歌词</string>
     <string name="immersive_info_side">侧边</string>
     <string name="immersive_info_top">顶部</string>

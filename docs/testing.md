@@ -15,11 +15,11 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
 |---|---|
 | `:tags:api`, `:tags:taglib` | Tag diff/merge, picture hashing, multi-value handling, `EditableFormats`, ID3v2 descriptionless `LYRICS:` workaround |
 | `:core:domain` | Save/verify/restore/rollback use cases, edit history diffs, track positions, drafts, library wrapper order (`deviceLibrary`), search/sort/grouping/presentation, folder exclusions, unsupported formats, batch transforms & numbering, batch lyrics orchestration, lookup merging, analytics reporting |
-| `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML parsing |
+| `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML/Lyricsfile 1.0 YAML parsing & serialization, safe `YamlReader`, tokenizer/editor ops, validator diagnostics, LRCLIB SHA-256 PoW solver & publisher |
 | `:analytics:api` | Contract enforcement: GA4 name/parameter limits and zero free-form `String` fields (`AnalyticsContractTest`) |
 | `:core:common`, `:core:model`, `:core:data` | Text normalization, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
-| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
-| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, lyrics motion/following math, `WideGeometry` |
+| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
+| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `RawCodeHighlight` |
 
 ## Conventions
 

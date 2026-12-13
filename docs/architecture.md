@@ -206,8 +206,12 @@ frame-synchronously (zero coroutines per touch event). All `SharedTransitionLayo
 - Reads only the file's `LYRICS` tag (`LoadLyricsUseCase`), reloaded on track change and when
   opening the player (tags may have been edited meanwhile). No online lookup occurs from the player.
 - `SongLyrics.parse` (`:lyrics:api`) parses TTML (DTDs and external entities disabled), LRC /
-  word-timed enhanced LRC, and plain text. Empty timed lines end the previous line (instrumental
-  breaks).
+  word-timed enhanced LRC, Lyricsfile 1.0 YAML (`YamlReader` bounded safe subset), and plain text.
+  Empty timed lines end the previous line (instrumental breaks).
+- `AudioPreviewPlayer` (`:player:api`, implemented by `Media3AudioPreviewPlayer` in
+  `:player:media3`) gives the lyrics editor an isolated ExoPlayer sharing `PlaybackService`'s audio
+  builder, pausing the main queue without clearing it and providing speed control, synchronous
+  position reads, and single-line A-B looping.
 - `PlaybackClock` interpolates frames between 2 Hz player position updates and is read only in the
   draw phase; active line selection uses `derivedStateOf` (recomposes at most once per line).
 - `ImmersiveLyricsInfo` (`Side`, `Top`, `Hidden`; persisted in `UserSettings.immersiveLyricsInfo`)
@@ -215,6 +219,25 @@ frame-synchronously (zero coroutines per touch event). All `SharedTransitionLayo
   (JVM-tested) rather than shared elements so the cover keeps its single sheet tie.
 - Word-timed lines render per-word clips from `TextLayoutResult` with per-word glow layouts (assumes
   LTR).
+
+## Lyrics editor (`:feature:lyrics`)
+
+Standalone and tag-editor-linked editor for plain, line-synced, and word/syllable-synced lyrics:
+
+- **Canonical model (`LyricsDocument` in `:lyrics:api`):** Converts losslessly between Plain text,
+  Standard LRC, Enhanced LRC (`<mm:ss.xx>`), TTML (`<p>`/`<span>`), and Lyricsfile 1.0 YAML
+  (`YamlReader`, rejecting anchors/tags/duplicate keys). `UserSettings.preferredLyricsFormat` and
+  LRC formatting toggles decide how fetched or edited lyrics serialize to files via
+  `formatLyricsForSettings` (`:core:domain`).
+- **Workspace modes:** **Edit** (line list, timing dialog, syllable splitter, bulk text import,
+  undo/redo stack, instrumental mode), **Sync** (tap-and-hold line/word capture with tap reaction
+  compensation, step-back, A-B line loop, playback speed), and **Review** (interactive synced live
+  preview, timing diagnostics/validator, raw syntax-highlighted output, sidecar `.lrc`/`.ttml`/
+  `.lyricsfile.yaml`/`.txt` import & export via `LyricsTextFiles`, and publishing Lyricsfile YAML to
+  LRCLIB with SHA-256 proof-of-work via `LrcLibPublisher`).
+- **Feature handoff:** `LyricsEditorBridge` (`:core:domain`) stages unsaved Tag Editor drafts when
+  opening from `:feature:editor` (`returnToEditor = true`), returns formatted results back without
+  forced disk writes, and notifies `:feature:player` (`savedFiles`) after standalone saves.
 
 ## Batch operations
 
@@ -248,7 +271,7 @@ Five stages—Setup, Search, Review, Save, Done—where only Save modifies files
    triggers a back confirmation dialog. Saving requests write access once and runs through
    `BatchRunner` (reading each song's lyrics from drafts via `prepare`; see
    [saving-tags.md](saving-tags.md)). Both editor and batch convert found lyrics through
-   `lyricsTagFields`.
+   `formatLyricsForSettings` and `lyricsTagFields`.
 4. **Drafts & process death:** `LyricsDrafts` (`:core:domain`, implemented by `FileLyricsDrafts` in
    `:core:data`) persists an append-only journal plus payload file off the main thread.
    `LyricsSearchProgress.replay` restores review ticks and resumes unfinished searches; an

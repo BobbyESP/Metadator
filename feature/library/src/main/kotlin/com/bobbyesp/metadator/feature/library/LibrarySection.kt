@@ -43,6 +43,7 @@ import com.bobbyesp.metadator.core.navigation.Collection
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.Library
 import com.bobbyesp.metadator.core.navigation.LibrarySettings
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
@@ -76,6 +77,9 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             },
             onFindLyrics = { tracks ->
                 navigator.goTo(BatchLyrics(tracks.map { it.ref.uri }, Source.Selection))
+            },
+            onEditLyrics = { track ->
+                navigator.goTo(LyricsEditor(track.ref.uri, Source.Selection))
             },
             onOpenSettings = { navigator.goTo(Settings) },
             onOpenLibrarySettings = { navigator.goTo(LibrarySettings) },

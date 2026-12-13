@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
@@ -53,6 +54,7 @@ internal fun SidePanelTopBar(
     showEdit: Boolean,
     onLayoutChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     modifier: Modifier = Modifier,
 ) {
     val lyricsLabel = stringResource(R.string.lyrics)
@@ -67,6 +69,11 @@ internal fun SidePanelTopBar(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         ConnectedChoices(choices = panes, selected = state.pane, onSelect = state::selectPane)
         Spacer(Modifier.weight(1f))
+        if (state.pane == SidePane.Lyrics) {
+            IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
+                Icon(Icons.Rounded.EditNote, stringResource(CoreUiR.string.edit_lyrics))
+            }
+        }
         if (canEnterFullscreen) {
             IconButton(onClick = state.immersive::enter, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.Fullscreen, stringResource(R.string.enter_fullscreen))

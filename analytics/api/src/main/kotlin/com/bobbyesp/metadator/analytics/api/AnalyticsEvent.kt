@@ -190,6 +190,39 @@ sealed class AnalyticsEvent(val name: String, val params: List<Param>) {
     data class LyricsView(val kind: LyricsKind, val layout: LyricsLayout) :
         AnalyticsEvent("lyrics_view", listOf(text(KIND, kind), text("layout", layout)))
 
+    data class LyricsEditorSave(
+        val result: SaveResult,
+        val source: Source,
+        val kind: LyricsKind,
+        val lyricsFormat: LyricsFormatWire,
+        val duration: Duration,
+    ) :
+        AnalyticsEvent(
+            "lyrics_editor_save",
+            listOf(
+                text(OUTCOME, result),
+                text(SOURCE, source),
+                text(KIND, kind),
+                text("lyrics_format", lyricsFormat),
+            ) + time(duration),
+        ) {
+        override val feature
+            get() = Feature.Lyrics
+    }
+
+    data class LyricsPublish(
+        val result: LyricsPublishResult,
+        val kind: LyricsKind,
+        val duration: Duration,
+    ) :
+        AnalyticsEvent(
+            "lyrics_publish",
+            listOf(text(OUTCOME, result), text(KIND, kind)) + time(duration),
+        ) {
+        override val feature
+            get() = Feature.Lyrics
+    }
+
     data class BatchStart(
         val kind: SaveKind,
         val source: Source,

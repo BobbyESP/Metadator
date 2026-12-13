@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">Bewerken</string>
+    <string name="mode_sync">Synchroniseren</string>
+    <string name="mode_review">Controleren</string>
+    <string name="action_save">Opslaan</string>
+    <string name="action_apply">Toepassen</string>
+    <string name="action_apply_timing">Timing toepassen</string>
+    <string name="action_cancel">Annuleren</string>
+    <string name="action_clear">Wissen</string>
+    <string name="action_discard">Verwerpen</string>
+    <string name="action_keep_editing">Blijven bewerken</string>
+    <string name="action_retry">Opnieuw proberen</string>
+    <string name="action_undo">Ongedaan maken</string>
+    <string name="action_redo">Opnieuw</string>
+    <string name="action_paste">Plakken</string>
+    <string name="action_copy">Kopiëren</string>
+    <string name="action_import_file">Bestand importeren</string>
+    <string name="action_export_file">Bestand exporteren</string>
+    <string name="action_jump">Ga</string>
+    <string name="saving_label">Opslaan…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">Nog geen songtekst</string>
+    <string name="empty_lyrics_desc">Zoek online, plak een bestaande tekst, importeer een bestand of begin met het typen van regels om te synchroniseren.</string>
+    <string name="action_start_typing">Beginnen met typen</string>
+    <string name="action_bulk_edit">Volledige tekst</string>
+    <string name="action_add_line">Regel toevoegen</string>
+    <string name="action_add_gap">Pauze toevoegen</string>
+    <string name="instrumental_label">Instrumentaal</string>
+    <string name="instrumental_track_title">Instrumentaal nummer</string>
+    <string name="instrumental_track_desc">Gemarkeerd zonder gezongen tekst. Schakel instrumentaal uit om regels toe te voegen of te synchroniseren.</string>
+    <string name="instrumental_turn_off">Toch tekst toevoegen</string>
+    <string name="instrumental_break_label">Instrumentale pauze</string>
+    <string name="line_label">Regel %1$d</string>
+    <string name="bulk_text_label">Volledige songtekst</string>
+    <string name="bulk_text_placeholder">Eén zangregel per regel. Bestaande tijdstempels blijven op overeenkomende regels staan.</string>
+    <string name="bulk_synced_detected">Tijdstempels of tekstopmaak gedetecteerd</string>
+    <string name="bulk_parse_timings">Tijden inlezen</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">Lettergrepen splitsen</string>
+    <string name="action_edit_timing">Timing bewerken</string>
+    <string name="action_insert_above">Regel erboven invoegen</string>
+    <string name="action_insert_below">Regel eronder invoegen</string>
+    <string name="action_duplicate_line">Regel dupliceren</string>
+    <string name="action_merge_next">Samenvoegen met volgende</string>
+    <string name="action_move_up">Omhoog</string>
+    <string name="action_move_down">Omlaag</string>
+    <string name="action_delete_line">Regel verwijderen</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">Timing van regel %1$d</string>
+    <string name="timing_start_label">Start (mm:ss.xx)</string>
+    <string name="timing_end_label">Einde (optioneel)</string>
+    <string name="timing_use_now_start">Start op nu zetten</string>
+    <string name="timing_use_now_end">Einde op nu zetten</string>
+    <string name="timing_clear">Timing wissen</string>
+    <string name="clear_timings_title">Alle timings wissen</string>
+    <string name="clear_timings_desc">Alle regel- en woordtijdstempels verwijderen maar de songtekst behouden?</string>
+    <string name="syllable_editor_title">Woorden &amp; lettergrepen — Regel %1$d</string>
+    <string name="syllable_editor_description">Tik op een woord om de timing aan te passen of splits het in lettergrepen voor karaokesync.</string>
+    <string name="syllable_split_section">Splitsen in lettergrepen</string>
+    <string name="syllable_split_hint">Tik tussen letters om dit woord te splitsen</string>
+    <string name="syllable_auto_split">Automatisch splitsen</string>
+    <string name="syllable_merge_next">Samenvoegen met volgende</string>
+    <string name="syllable_timing_section">Segmenttiming</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">Nog niets om te synchroniseren</string>
+    <string name="sync_no_lines_desc">Voeg eerst regels toe in Bewerken en kom terug om mee te tikken met het nummer.</string>
+    <string name="sync_granularity_lines">Regels</string>
+    <string name="sync_granularity_words">Woorden</string>
+    <string name="sync_tap_line">TIK / HOUD REGEL</string>
+    <string name="sync_tap_word">TIK / HOUD WOORD</string>
+    <string name="sync_step_back">Stap terug</string>
+    <string name="sync_set_end">Einde &amp; volgende</string>
+    <string name="sync_prev_line">Vorige regel</string>
+    <string name="sync_next_line">Volgende regel</string>
+    <string name="sync_line_counter">Regel %1$d van %2$d</string>
+    <string name="sync_loop_line">Regel herhalen</string>
+    <string name="sync_latency_badge">Offset -%1$dms</string>
+    <string name="sync_latency_zero">Tik-offset</string>
+    <string name="sync_clear_line_words">Woorden van regel wissen</string>
+    <string name="seek_back_5s">5 seconden terug</string>
+    <string name="seek_forward_5s">5 seconden vooruit</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">Alle timings verschuiven</string>
+    <string name="offset_shift_description">Verplaats tijdstempels naar voren (negatief) of naar achteren (positief) in milliseconden.</string>
+    <string name="offset_shift_label">Verschuiving (ms)</string>
+    <string name="offset_scope_all">Alle regels</string>
+    <string name="offset_scope_from_line">Vanaf regel %1$d</string>
+    <string name="options_sheet_title">Sync- &amp; exportopties</string>
+    <string name="sync_tap_latency_title">Reactietijdcompensatie</string>
+    <string name="sync_tap_latency_subtitle">Trekt je reactietijd af bij het tikken op Sync</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="output_format_section">Uitvoerformaat</string>
+    <string name="lrc_formatting_section">LRC-opmaak</string>
+    <string name="lrc_opt_headers">[ti:]- / [ar:]-koppen opnemen</string>
+    <string name="lrc_opt_headers_desc">Zet trackmetadataregels bovenaan de LRC-uitvoer</string>
+    <string name="lrc_opt_millis">Millisecondenprecisie (.xxx)</string>
+    <string name="lrc_opt_millis_desc">Drie cijfers achter de komma in plaats van twee</string>
+    <string name="lrc_opt_gaps">Instrumentale pauzemarkeringen</string>
+    <string name="lrc_opt_gaps_desc">Voeg lege tijdstempels toe voor pauzes</string>
+    <string name="lrc_opt_word_end">Eindtijden van woorden</string>
+    <string name="lrc_opt_word_end_desc">Neem eindmarkeringen op na woorden voor pauzes</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">Live voorbeeld</string>
+    <string name="review_inspector_raw">Inspector &amp; broncode</string>
+    <string name="review_tap_line_to_seek">Tik op een regel om te springen &amp; controleren</string>
+    <string name="review_diagnostics_section">Timingcontroles</string>
+    <string name="review_output_section">Formaat &amp; export</string>
+    <string name="review_empty_output">Nog niets om te exporteren.</string>
+    <string name="preview_empty_title">Nog niets voor voorbeeld</string>
+    <string name="preview_empty_desc">Voeg tekst of tijdstempels toe om met audio te testen.</string>
+    <string name="diagnostics_all_clean">Geen timing- of formaatproblemen gevonden.</string>
+    <string name="diagnostics_sort_order">Chronologisch sorteren</string>
+    <string name="diag_unsynced_lines">%1$d regel(s) hebben nog geen starttijd.</string>
+    <string name="diag_partial_words">Regel %1$d heeft %2$d woord(en) zonder timing.</string>
+    <string name="diag_out_of_order_line">Regel %1$d begint eerder dan de vorige regel.</string>
+    <string name="diag_out_of_order_word">Woord %1$d op regel %2$d staat niet in volgorde.</string>
+    <string name="diag_invalid_range">Regel %1$d eindigt vóór de starttijd.</string>
+    <string name="diag_exceeds_duration">Regel %1$d overschrijdt de audioduur.</string>
+    <string name="diag_overlapping_lines">Regel %1$d overlapt met de vorige regel.</string>
+    <string name="diag_format_downgrade">Opslaan als %1$s laat fijnere timinggegevens weg.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">Publiceren op LRCLIB</string>
+    <string name="publish_sheet_title">Publiceren op LRCLIB</string>
+    <string name="publish_sheet_privacy">Dit uploadt titel, artiest, album, duur en songtekst van dit nummer openbaar naar LRCLIB als Lyricsfile YAML.</string>
+    <string name="publish_meta_title">Titel</string>
+    <string name="publish_meta_artist">Artiest</string>
+    <string name="publish_meta_album">Album</string>
+    <string name="publish_meta_duration">Duur</string>
+    <string name="publish_missing_value">Ontbreekt</string>
+    <string name="publish_missing_requirements">Vul dit eerst aan voor publicatie:</string>
+    <string name="publish_err_title">Nummertitel is vereist</string>
+    <string name="publish_err_artist">Artiestnaam is vereist</string>
+    <string name="publish_err_album">Albumnaam is vereist door LRCLIB</string>
+    <string name="publish_err_duration">Audioduur is niet beschikbaar</string>
+    <string name="publish_err_lyrics">Voeg songtekst toe of markeer als instrumentaal</string>
+    <string name="publish_stage_challenge">LRCLIB-uitdaging opvragen…</string>
+    <string name="publish_stage_solving">Proof-of-work oplossen…</string>
+    <string name="publish_stage_uploading">Songtekst uploaden…</string>
+    <string name="publish_confirm_button">Openbaar publiceren</string>
+    <string name="publish_missing_details_err">Vereiste nummergegevens voor LRCLIB ontbreken.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">Voeg een titel en artiest toe voordat je online zoekt</string>
+    <string name="lyrics_editor_found_online">Songtekst geladen van LRCLIB</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB markeert dit nummer als instrumentaal</string>
+    <string name="lyrics_editor_not_found">Geen songtekst online gevonden voor dit nummer</string>
+    <string name="lyrics_editor_offline">Je bent offline</string>
+    <string name="lyrics_editor_find_failed">Kon songtekst niet online ophalen</string>
+    <string name="lyrics_editor_imported">Songtekst geïmporteerd</string>
+    <string name="lyrics_editor_import_failed">Kon dat songtekstbestand niet lezen</string>
+    <string name="lyrics_editor_exported">Songtekst geëxporteerd</string>
+    <string name="lyrics_editor_export_failed">Kon songtekstbestand niet exporteren</string>
+    <string name="lyrics_publish_success">Gepubliceerd op LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB weigerde inzending: %1$s</string>
+    <string name="lyrics_publish_rate_limited">LRCLIB-limiet bereikt. Probeer zo nog eens.</string>
+    <string name="lyrics_publish_failed">Kon niet publiceren op LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">Publiceren mislukt: %1$s</string>
+    <string name="lyrics_editor_saved">Songtekst opgeslagen</string>
+    <string name="lyrics_editor_undo_save">Ongedaan maken</string>
+    <string name="lyrics_editor_undone">Songtekst hersteld</string>
+    <string name="lyrics_editor_undo_failed">Kon vorige songtekst niet herstellen</string>
+    <string name="lyrics_editor_nothing_changed">Geen wijzigingen om op te slaan</string>
+    <string name="lyrics_editor_write_denied">Schrijftoestemming geweigerd</string>
+    <string name="lyrics_editor_write_refused">Android weigerde schrijftoegang tot dit bestand</string>
+    <string name="lyrics_editor_read_only">Dit bestand is alleen-lezen geopend</string>
+    <string name="lyrics_editor_file_gone">Het bestand is niet meer gevonden</string>
+    <string name="lyrics_editor_unsupported">Dit formaat ondersteunt geen songteksttags</string>
+    <string name="lyrics_editor_save_failed">Kon songtekst niet opslaan: %1$s</string>
+    <string name="copied_to_clipboard">Gekopieerd naar klembord</string>
+    <string name="clipboard_empty">Klembord is leeg</string>
+    <string name="discard_lyrics_title">Songtekstwijzigingen verwerpen?</string>
+    <string name="discard_lyrics_desc">Je niet-opgeslagen songtekstbewerkingen gaan verloren.</string>
+    <string name="problem_not_found_title">Nummer niet gevonden</string>
+    <string name="problem_not_found_desc">Dit bestand is mogelijk verplaatst of verwijderd.</string>
+    <string name="problem_denied_title">Geen toegang tot dit bestand</string>
+    <string name="problem_denied_desc">Geef opslagtoestemming om dit nummer te lezen en bewerken.</string>
+    <string name="problem_unsupported_title">Formaat niet ondersteund</string>
+    <string name="problem_unsupported_desc">Metadator kan tags voor dit bestandsformaat niet lezen of schrijven.</string>
+    <string name="problem_failed_title">Kon nummer niet openen</string>
+    <string name="problem_failed_desc">Er trad een onverwachte fout op bij het lezen van het bestand.</string>
+</resources>

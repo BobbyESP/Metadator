@@ -18,6 +18,7 @@ enum class Screen(override val wire: String) : WireValue {
     Folder("folder"),
     Editor("editor"),
     ExternalEditor("external_editor"),
+    LyricsEditor("lyrics_editor"),
     BatchEditor("batch_editor"),
     BatchLyrics("batch_lyrics"),
     Player("player"),
@@ -52,6 +53,7 @@ enum class Feature(override val wire: String) : WireValue {
 
 enum class SaveKind(override val wire: String) : WireValue {
     Editor("editor"),
+    LyricsEditor("lyrics_editor"),
     BatchTags("batch_tags"),
     BatchLyrics("batch_lyrics"),
 }
@@ -61,6 +63,7 @@ enum class ValueOrigin(override val wire: String) : WireValue {
     Manual("manual"),
     Lookup("lookup"),
     LyricsSearch("lyrics_search"),
+    LyricsEditor("lyrics_editor"),
     Numbering("numbering"),
     FileName("file_name"),
     /** Computed from the song's own values by a batch tool (find and replace, case, copy). */
@@ -147,6 +150,15 @@ enum class Setting(override val wire: String) : WireValue {
     UnsupportedFormats("unsupported_formats"),
     FileNames("file_names"),
     ImmersiveLyrics("immersive_lyrics"),
+    PreferredLyricsFormat("preferred_lyrics_format"),
+}
+
+enum class LyricsFormatWire(override val wire: String) : WireValue {
+    Plain("plain"),
+    StandardLrc("standard_lrc"),
+    EnhancedLrc("enhanced_lrc"),
+    Ttml("ttml"),
+    Lyricsfile("lyricsfile"),
 }
 
 enum class SettingValue(override val wire: String) : WireValue {
@@ -172,4 +184,8 @@ enum class SettingValue(override val wire: String) : WireValue {
     Monochrome("monochrome"),
     Fidelity("fidelity"),
     Content("content"),
+    EnhancedLrc("enhanced_lrc"),
+    StandardLrc("standard_lrc"),
+    Ttml("ttml"),
+    Lyricsfile("lyricsfile"),
 }

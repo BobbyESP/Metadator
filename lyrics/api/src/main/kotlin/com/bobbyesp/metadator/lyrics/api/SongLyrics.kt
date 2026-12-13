@@ -18,12 +18,23 @@ sealed interface SongLyrics {
 
     companion object {
         /**
-         * Parses a lyrics tag as TTML, plain or enhanced LRC, or plain text. Returns null when
-         * [text] is blank.
+         * Parses a lyrics tag as TTML, Lyricsfile YAML, plain or enhanced LRC, or plain text.
+         * Returns null when [text] is blank.
          */
         fun parse(text: String): SongLyrics? {
             val trimmed = text.trim()
             if (trimmed.isEmpty()) return null
+            if (Lyricsfile.looksLikeLyricsfile(trimmed)) {
+                val parsed = Lyricsfile.parse(trimmed, strictVersion = true)
+                if (parsed is LyricsfileParseResult.Success) {
+                    val doc = parsed.document
+                    if (doc.metadata.instrumental) return null
+                    val timed = doc.toLrcLines().toTimedLines()
+                    if (timed.isNotEmpty()) return Synced(timed)
+                    val plain = doc.toPlainString().trim()
+                    return if (plain.isEmpty()) null else Plain(plain)
+                }
+            }
             val lines =
                 when {
                     Ttml.looksLikeTtml(trimmed) -> Ttml.parse(trimmed).orEmpty()
@@ -32,6 +43,52 @@ sealed interface SongLyrics {
                 }.toTimedLines()
             // Fall back to plain text if synced parsing yields no timed lines.
             return if (lines.isEmpty()) Plain(trimmed) else Synced(lines)
+        }
+
+        /**
+         * Parses any supported lyrics text (TTML, Lyricsfile YAML, Enhanced/Standard LRC, or plain
+         * text) into a lossless [LyricsDocument] for editing and conversion.
+         */
+        fun parseToDocument(
+            text: String,
+            fallbackMetadata: LyricsMetadata = LyricsMetadata(),
+        ): LyricsDocument {
+            val trimmed = text.trim()
+            if (trimmed.isEmpty()) {
+                return LyricsDocument(metadata = fallbackMetadata, type = LyricsType.Plain)
+            }
+            if (Ttml.looksLikeTtml(trimmed)) {
+                Ttml.parseToDocument(trimmed, fallbackMetadata)?.let {
+                    return it
+                }
+            }
+            if (Lyricsfile.looksLikeLyricsfile(trimmed)) {
+                val parsed = Lyricsfile.parse(trimmed)
+                if (parsed is LyricsfileParseResult.Success) {
+                    val doc = parsed.document
+                    val mergedMeta =
+                        doc.metadata.copy(
+                            title = doc.metadata.title.ifBlank { fallbackMetadata.title },
+                            artist = doc.metadata.artist.ifBlank { fallbackMetadata.artist },
+                            album = doc.metadata.album ?: fallbackMetadata.album,
+                            durationMs = doc.metadata.durationMs ?: fallbackMetadata.durationMs,
+                            language = doc.metadata.language ?: fallbackMetadata.language,
+                        )
+                    return doc.copy(metadata = mergedMeta)
+                }
+            }
+            if (Lrc.isSynced(trimmed)) {
+                return Lrc.parseToDocument(trimmed, fallbackMetadata)
+            }
+            var nextId = 1L
+            val normalized = trimmed.replace("\r\n", "\n").replace('\r', '\n')
+            val lines = normalized.lines().map { LyricLineEntry(id = nextId++, text = it) }
+            return LyricsDocument(
+                metadata = fallbackMetadata,
+                lines = lines,
+                plainText = normalized,
+                type = LyricsType.Plain,
+            )
         }
     }
 }

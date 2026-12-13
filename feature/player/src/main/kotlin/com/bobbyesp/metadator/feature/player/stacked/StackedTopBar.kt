@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -53,7 +54,8 @@ internal fun StackedTopBar(
     track: Track?,
     onClose: () -> Unit,
     onShowLyricsChange: (Boolean) -> Unit,
-    modifier: Modifier,
+    onEditLyrics: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     TopAppBar(
         modifier = modifier,
@@ -95,6 +97,14 @@ internal fun StackedTopBar(
         actions = {
             if (track != null) {
                 val showing = lyricsShown.targetState
+                if (showing && onEditLyrics != null) {
+                    IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            Icons.Rounded.EditNote,
+                            contentDescription = stringResource(CoreUiR.string.edit_lyrics),
+                        )
+                    }
+                }
                 FilledTonalIconToggleButton(
                     checked = showing,
                     onCheckedChange = onShowLyricsChange,

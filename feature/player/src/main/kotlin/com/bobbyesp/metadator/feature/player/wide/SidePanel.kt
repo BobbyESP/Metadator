@@ -67,6 +67,7 @@ internal fun SidePanel(
     canEnterFullscreen: Boolean,
     onLayoutChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     modifier: Modifier,
     topBarModifier: Modifier,
     playButtonModifier: Modifier,
@@ -90,6 +91,7 @@ internal fun SidePanel(
                             positionMs = positionMs,
                             onSeek = player::seekTo,
                             onEdit = onEdit,
+                            onEditLyrics = onEditLyrics,
                             displayMode =
                                 if (compact) LyricsDisplayMode.Compact
                                 else LyricsDisplayMode.Immersive,
@@ -125,6 +127,7 @@ internal fun SidePanel(
                     state.immersive.bumpActivity()
                 },
                 onEdit = onEdit,
+                onEditLyrics = onEditLyrics,
                 modifier =
                     Modifier.fillMaxWidth()
                         .align(Alignment.TopCenter)

@@ -86,4 +86,35 @@ class TtmlTest {
     fun `text that is not XML is not read`() {
         assertNull(Ttml.parse("<tt><body><p>broken"))
     }
+
+    @Test
+    fun `writes valid TTML with XML escaping and round-trips word and syllable timings`() {
+        val doc =
+            LyricsDocument(
+                metadata = LyricsMetadata(title = "Rock & Roll", artist = "A < B", language = "en"),
+                lines =
+                    listOf(
+                        LyricLineEntry(
+                            id = 1,
+                            text = "Hello world",
+                            startMs = 1_000,
+                            endMs = 2_500,
+                            segments =
+                                listOf(
+                                    LyricSegment(2, "Hel", 1_000, 1_300),
+                                    LyricSegment(3, "lo ", 1_300, 1_700),
+                                    LyricSegment(4, "world", 1_800, 2_500),
+                                ),
+                        )
+                    ),
+                type = LyricsType.WordSynced,
+            )
+
+        val xml = Ttml.write(doc)
+        val parsed = Ttml.parseToDocument(xml)!!
+        assertEquals(LyricsType.WordSynced, parsed.type)
+        assertEquals("en", parsed.metadata.language)
+        assertEquals("Hello world", parsed.lines.single().text)
+        assertEquals(3, parsed.lines.single().segments.size)
+    }
 }

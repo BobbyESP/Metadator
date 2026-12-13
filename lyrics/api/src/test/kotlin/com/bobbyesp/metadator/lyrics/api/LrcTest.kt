@@ -98,4 +98,31 @@ class LrcTest {
         assertEquals("[00:01.00]a", Lyrics(plain = "a", synced = "[00:01.00]a").preferred)
         assertEquals("a", Lyrics(plain = "a", synced = " ").preferred)
     }
+
+    @Test
+    fun `rounds centiseconds cleanly across minute boundaries and supports milliseconds`() {
+        assertEquals("01:00.00", Lrc.formatTimestamp(59_999L, TimestampPrecision.Centiseconds))
+        assertEquals("00:59.999", Lrc.formatTimestamp(59_999L, TimestampPrecision.Milliseconds))
+    }
+
+    @Test
+    fun `document write and parse round-trips enhanced LRC with gap markers and metadata`() {
+        val input =
+            """
+            [ti:Track]
+            [ar:Artist]
+            [00:01.00]<00:01.00>Hello <00:01.50>world<00:02.00>
+            [00:02.00]
+            [00:05.00]Second line
+            """
+                .trimIndent()
+        val doc = Lrc.parseToDocument(input)
+        assertEquals("Track", doc.metadata.title)
+        assertEquals("Artist", doc.metadata.artist)
+        assertEquals(LyricsType.WordSynced, doc.type)
+        assertEquals(2_000L, doc.lines[0].endMs)
+
+        val standard = Lrc.write(doc, LrcExportOptions(enhanced = false, includeGapMarkers = false))
+        assertEquals("[00:01.00]Hello world\n[00:05.00]Second line", standard)
+    }
 }

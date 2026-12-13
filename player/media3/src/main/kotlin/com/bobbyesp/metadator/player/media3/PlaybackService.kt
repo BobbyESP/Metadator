@@ -225,7 +225,7 @@ class PlaybackService : MediaSessionService() {
  * subtitle and image playback. Naming the audio ones lets it drop the rest.
  */
 @OptIn(UnstableApi::class)
-private fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
+internal fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
     val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
         arrayOf(
             MediaCodecAudioRenderer(context, MediaCodecSelector.DEFAULT, handler, audioListener)

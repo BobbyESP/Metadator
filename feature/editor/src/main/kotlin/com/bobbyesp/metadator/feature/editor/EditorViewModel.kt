@@ -23,6 +23,8 @@ import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
+import com.bobbyesp.metadator.core.domain.lyrics.lyricsTagFields
 import com.bobbyesp.metadator.core.domain.lyrics.tagFields
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
@@ -40,6 +42,7 @@ import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
+import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.player.api.PlayerController
@@ -134,6 +137,8 @@ sealed interface EditorIntent {
 
     data object FindLyrics : EditorIntent
 
+    data object OpenLyricsEditor : EditorIntent
+
     data class ApplyLookup(val fields: Map<String, List<String>>, val coverUrl: String?) :
         EditorIntent
 
@@ -151,6 +156,8 @@ sealed interface EditorEffect {
 
     /** Dismisses the history sheet after a version is restored or when the file disappears. */
     data object CloseHistory : EditorEffect
+
+    data object OpenLyricsEditor : EditorEffect
 }
 
 class EditorViewModel(
@@ -163,6 +170,7 @@ class EditorViewModel(
     private val writeAccess: WriteAccess,
     private val fileInfo: AudioFileInfo,
     private val findLyricsUseCase: FindLyricsUseCase,
+    private val lyricsBridge: LyricsEditorBridge,
     private val artworkDownloader: ArtworkDownloader,
     private val images: ImageSource,
     private val settingsRepository: SettingsRepository,
@@ -183,6 +191,14 @@ class EditorViewModel(
             .onEach { playback ->
                 setState {
                     copy(isPlayingThis = playback.isPlaying && playback.current?.ref == ref)
+                }
+            }
+            .launchIn(viewModelScope)
+        lyricsBridge.editorResults
+            .onEach { result ->
+                if (result.ref == ref) {
+                    lyricsBridge.consumeEditorResult(ref)
+                    applyEditedLyrics(result.formattedLyrics)
                 }
             }
             .launchIn(viewModelScope)
@@ -227,6 +243,7 @@ class EditorViewModel(
             EditorIntent.RevertCover -> editDraft { revertCover() }
             EditorIntent.Save -> save()
             EditorIntent.FindLyrics -> findLyrics()
+            EditorIntent.OpenLyricsEditor -> openLyricsEditor()
             is EditorIntent.ApplyLookup -> applyLookup(intent)
             EditorIntent.Play -> play()
             EditorIntent.OpenHistory -> loadHistory()
@@ -255,6 +272,9 @@ class EditorViewModel(
                     visit.opened(loaded)
                     var draft = TagDraft(loaded.snapshot)
                     if (restorePending) restorePendingFields()?.let { draft = draft.setAll(it) }
+                    lyricsBridge.consumeEditorResult(ref)?.let { edited ->
+                        draft = applyLyricsResultToDraft(draft, edited)
+                    }
                     // Inspect cover artwork before entering Ready state so the editor composes once
                     // with its accent color instead of recomposing and remeasuring every field
                     // afterward.
@@ -442,7 +462,8 @@ class EditorViewModel(
     /** Reloads the file after saving so the editor reflects what was actually written to disk. */
     private suspend fun reloadAfterWrite() {
         when (val result = loadTrack(ref)) {
-            is LoadTrackResult.Loaded ->
+            is LoadTrackResult.Loaded -> {
+                lyricsBridge.notifyFileSaved(ref)
                 setState {
                     copy(
                         saving = false,
@@ -450,6 +471,7 @@ class EditorViewModel(
                         draft = TagDraft(result.track.snapshot),
                     )
                 }
+            }
 
             else -> setState { copy(saving = false) }
         }
@@ -588,7 +610,11 @@ class EditorViewModel(
             report(result.reported())
             when (result) {
                 is LyricsResult.Found -> {
-                    val fields = result.lyrics.tagFields()
+                    val fields =
+                        result.lyrics.tagFields(
+                            settings = currentState.settings,
+                            metadata = currentLyricsMetadata(state),
+                        )
                     if (fields.isEmpty()) {
                         showMessage(UiMessage(strings.get(R.string.lyrics_instrumental)))
                     } else {
@@ -618,6 +644,42 @@ class EditorViewModel(
                     showMessage(UiMessage(strings.get(R.string.lyrics_failed)))
             }
         }
+    }
+
+    private fun openLyricsEditor() {
+        val state = currentState
+        val draft = state.draft ?: return
+        val lyricsText = draft.tags.first(TagField.Lyrics.key).orEmpty()
+        lyricsBridge.openFromEditor(ref, lyricsText, currentLyricsMetadata(state))
+        sendEffect(EditorEffect.OpenLyricsEditor)
+    }
+
+    private fun applyEditedLyrics(formattedLyrics: String) {
+        if (currentState.draft == null) return
+        editDraft { applyLyricsResultToDraft(this, formattedLyrics) }
+    }
+
+    private fun applyLyricsResultToDraft(draft: TagDraft, formattedLyrics: String): TagDraft {
+        val fields = lyricsTagFields(formattedLyrics)
+        return if (fields.isEmpty()) {
+            draft.set(TagField.Lyrics.key, emptyList())
+        } else {
+            visit.suggested(fields, ValueOrigin.LyricsEditor)
+            draft.setAll(fields)
+        }
+    }
+
+    private fun currentLyricsMetadata(state: EditorState): LyricsMetadata {
+        val draft = state.draft
+        return LyricsMetadata(
+            title = draft?.tags?.first(TagField.Title.key) ?: state.loaded?.track?.title.orEmpty(),
+            artist =
+                draft?.tags?.get(TagField.Artist.key)?.joinToString(", ").orEmpty().ifBlank {
+                    state.loaded?.track?.artist.orEmpty()
+                },
+            album = draft?.tags?.first(TagField.Album.key) ?: state.loaded?.track?.album,
+            durationMs = state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
+        )
     }
 
     private fun applyLookup(intent: EditorIntent.ApplyLookup) {

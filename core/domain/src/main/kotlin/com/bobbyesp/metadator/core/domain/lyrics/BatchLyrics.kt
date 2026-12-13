@@ -6,7 +6,10 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
+import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.tags.api.TagChanges
@@ -14,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -304,6 +308,7 @@ data class LyricsSearchProgress(val entries: List<LyricsEntry>) {
 class FindBatchLyricsUseCase(
     private val find: FindLyricsUseCase,
     private val concurrency: Int = DEFAULT_CONCURRENCY,
+    private val settingsRepository: SettingsRepository? = null,
 ) {
     /** Who is asked, for telling the user where the songs' names are sent. */
     val providerName: String
@@ -318,6 +323,7 @@ class FindBatchLyricsUseCase(
         plan: LyricsSearchProgress,
         replaceSynced: Boolean = false,
     ): Flow<LyricsSearchEvent> = channelFlow {
+        val settings = settingsRepository?.settings?.first() ?: UserSettings()
         val gate = Semaphore(concurrency)
         // Once the provider cannot be reached, asking about the rest only waits for more timeouts.
         val offline = AtomicBoolean(false)
@@ -331,7 +337,8 @@ class FindBatchLyricsUseCase(
                         return@withPermit
                     }
                     send(LyricsSearchEvent.Started(index))
-                    val answer = lookUp(query).judged(entry.target, replaceSynced)
+                    val answer =
+                        lookUp(query, entry.target, settings).judged(entry.target, replaceSynced)
                     if (answer.outcome == LyricsOutcome.Offline) offline.set(true)
                     send(LyricsSearchEvent.Finished(index, answer.outcome, answer.lyrics))
                 }
@@ -360,16 +367,32 @@ class FindBatchLyricsUseCase(
         return this
     }
 
-    private suspend fun lookUp(query: LyricsQuery): Answer =
+    private suspend fun lookUp(
+        query: LyricsQuery,
+        target: LyricsTarget,
+        settings: UserSettings,
+    ): Answer =
         try {
             when (val result = find(query)) {
                 is LyricsResult.Found -> {
                     val lyrics = result.lyrics
-                    val text = lyrics.preferred
+                    val metadata =
+                        LyricsMetadata(
+                            title = target.title,
+                            artist = target.artist.orEmpty(),
+                            album = target.album,
+                            durationMs = query.durationMs,
+                        )
+                    val formatted = formatLyricsForSettings(lyrics, settings, metadata)
+                    val hasSynced =
+                        !lyrics.synced.isNullOrBlank() ||
+                            (lyrics.hasWordSync && !lyrics.lyricsfile.isNullOrBlank())
                     when {
-                        text == null -> Answer(LyricsOutcome.Instrumental)
-                        !lyrics.synced.isNullOrBlank() -> Answer(LyricsOutcome.FoundSynced, text)
-                        else -> Answer(LyricsOutcome.FoundPlain, text)
+                        lyrics.instrumental && formatted == null ->
+                            Answer(LyricsOutcome.Instrumental)
+                        formatted == null -> Answer(LyricsOutcome.Instrumental)
+                        hasSynced -> Answer(LyricsOutcome.FoundSynced, formatted)
+                        else -> Answer(LyricsOutcome.FoundPlain, formatted)
                     }
                 }
 

@@ -59,6 +59,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">가사 찾기</string>
+    <string name="lyrics_editor">가사 편집기</string>
+    <string name="edit_lyrics">가사 편집</string>
+    <string name="lyrics_format_plain">일반 텍스트</string>
+    <string name="lyrics_format_standard_lrc">표준 LRC</string>
+    <string name="lyrics_format_enhanced_lrc">확장 LRC</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">일반</string>
+    <string name="lyrics_type_line_synced">줄 동기화</string>
+    <string name="lyrics_type_word_synced">단어 동기화</string>
     <string name="immersive_lyrics_info">전체 화면 가사</string>
     <string name="immersive_info_side">측면</string>
     <string name="immersive_info_top">상단</string>

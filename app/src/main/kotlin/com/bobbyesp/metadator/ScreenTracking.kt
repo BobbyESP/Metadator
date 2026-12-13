@@ -28,6 +28,7 @@ import com.bobbyesp.metadator.core.navigation.EditorSettings
 import com.bobbyesp.metadator.core.navigation.Library
 import com.bobbyesp.metadator.core.navigation.LibrarySettings
 import com.bobbyesp.metadator.core.navigation.LookupSettings
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.Settings
 import kotlinx.coroutines.flow.filterNotNull
 import org.koin.androidx.compose.koinViewModel
@@ -83,6 +84,7 @@ internal val NavKey.screen: Screen?
                 }
 
             is Editor -> Screen.Editor
+            is LyricsEditor -> Screen.LyricsEditor
             is BatchEditor -> Screen.BatchEditor
             is BatchLyrics -> Screen.BatchLyrics
             Settings -> Screen.Settings

@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">編集</string>
+    <string name="mode_sync">同期</string>
+    <string name="mode_review">確認</string>
+    <string name="action_save">保存</string>
+    <string name="action_apply">適用</string>
+    <string name="action_apply_timing">タイミングを適用</string>
+    <string name="action_cancel">キャンセル</string>
+    <string name="action_clear">クリア</string>
+    <string name="action_discard">破棄</string>
+    <string name="action_keep_editing">編集を続ける</string>
+    <string name="action_retry">再試行</string>
+    <string name="action_undo">元に戻す</string>
+    <string name="action_redo">やり直す</string>
+    <string name="action_paste">貼り付け</string>
+    <string name="action_copy">コピー</string>
+    <string name="action_import_file">ファイルをインポート</string>
+    <string name="action_export_file">ファイルをエクスポート</string>
+    <string name="action_jump">移動</string>
+    <string name="saving_label">保存中…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">まだ歌詞がありません</string>
+    <string name="empty_lyrics_desc">オンライン検索、既存の歌詞の貼り付け、ファイルのインポート、または行の入力を開始してください。</string>
+    <string name="action_start_typing">入力を開始</string>
+    <string name="action_bulk_edit">一括テキスト</string>
+    <string name="action_add_line">行を追加</string>
+    <string name="action_add_gap">間奏を追加</string>
+    <string name="instrumental_label">インストゥルメンタル</string>
+    <string name="instrumental_track_title">インストゥルメンタルトラック</string>
+    <string name="instrumental_track_desc">歌詞なしトラックとしてマークされています。行を追加または同期するにはオフにしてください。</string>
+    <string name="instrumental_turn_off">代わりに歌詞を追加</string>
+    <string name="instrumental_break_label">間奏</string>
+    <string name="line_label">%1$d 行目</string>
+    <string name="bulk_text_label">歌詞テキスト全体</string>
+    <string name="bulk_text_placeholder">1行に1フレーズ。一致する行の既存タイムスタンプはそのまま保持されます。</string>
+    <string name="bulk_synced_detected">タイムスタンプまたは歌詞マークアップを検出しました</string>
+    <string name="bulk_parse_timings">タイミングを解析</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">音節に分割</string>
+    <string name="action_edit_timing">タイミングを編集</string>
+    <string name="action_insert_above">上に行を挿入</string>
+    <string name="action_insert_below">下に行を挿入</string>
+    <string name="action_duplicate_line">行を複製</string>
+    <string name="action_merge_next">次の行と結合</string>
+    <string name="action_move_up">上へ移動</string>
+    <string name="action_move_down">下へ移動</string>
+    <string name="action_delete_line">行を削除</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">%1$d 行目のタイミング</string>
+    <string name="timing_start_label">開始 (mm:ss.xx)</string>
+    <string name="timing_end_label">終了 (任意)</string>
+    <string name="timing_use_now_start">現在位置を開始に設定</string>
+    <string name="timing_use_now_end">現在位置を終了に設定</string>
+    <string name="timing_clear">タイミングを消去</string>
+    <string name="clear_timings_title">すべてのタイミングを消去</string>
+    <string name="clear_timings_desc">歌詞テキストを残したまま、すべての行と単語のタイムスタンプを削除しますか？</string>
+    <string name="syllable_editor_title">%1$d 行目の単語と音節</string>
+    <string name="syllable_editor_description">単語をタップしてタイミングを調整するか、カラオケ同期用に音節へ分割します。</string>
+    <string name="syllable_split_section">音節に分割</string>
+    <string name="syllable_split_hint">文字の間をタップして分割</string>
+    <string name="syllable_auto_split">音節を自動分割</string>
+    <string name="syllable_merge_next">次と結合</string>
+    <string name="syllable_timing_section">セグメントタイミング</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">同期する行がありません</string>
+    <string name="sync_no_lines_desc">まず編集モードで歌詞行を追加または貼り付けてから、曲に合わせてタップしてください。</string>
+    <string name="sync_granularity_lines">行ごと</string>
+    <string name="sync_granularity_words">単語ごと</string>
+    <string name="sync_tap_line">タップ / 長押しで行</string>
+    <string name="sync_tap_word">タップ / 長押しで単語</string>
+    <string name="sync_step_back">1つ戻る</string>
+    <string name="sync_set_end">終了設定して次へ</string>
+    <string name="sync_prev_line">前の行</string>
+    <string name="sync_next_line">次の行</string>
+    <string name="sync_line_counter">%1$d / %2$d 行目</string>
+    <string name="sync_loop_line">行をループ</string>
+    <string name="sync_latency_badge">オフセット -%1$dms</string>
+    <string name="sync_latency_zero">タップ遅延</string>
+    <string name="sync_clear_line_words">行の単語時刻を消去</string>
+    <string name="seek_back_5s">5秒戻す</string>
+    <string name="seek_forward_5s">5秒進める</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">全タイミングをシフト</string>
+    <string name="offset_shift_description">タイムスタンプをミリ秒単位で前（負）または後（正）にずらします。</string>
+    <string name="offset_shift_label">オフセット (ms)</string>
+    <string name="offset_scope_all">すべての行</string>
+    <string name="offset_scope_from_line">%1$d 行目以降</string>
+    <string name="options_sheet_title">同期とエクスポート設定</string>
+    <string name="sync_tap_latency_title">タップ反応補正</string>
+    <string name="sync_tap_latency_subtitle">同期タップ時の反応遅延を差し引きます</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="output_format_section">出力フォーマット</string>
+    <string name="lrc_formatting_section">LRC 書式設定</string>
+    <string name="lrc_opt_headers">[ti:] / [ar:] ヘッダーを含める</string>
+    <string name="lrc_opt_headers_desc">LRC 出力の先頭に曲メタデータ行を埋め込みます</string>
+    <string name="lrc_opt_millis">ミリ秒精度 (.xxx)</string>
+    <string name="lrc_opt_millis_desc">2桁ではなく3桁の小数を使用します</string>
+    <string name="lrc_opt_gaps">間奏ギャップマーカー</string>
+    <string name="lrc_opt_gaps_desc">長い休止の前に空のタイムスタンプ行を挿入します</string>
+    <string name="lrc_opt_word_end">単語終了タイムスタンプ</string>
+    <string name="lrc_opt_word_end_desc">ギャップ前や行末に単語の終了時刻を含めます</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">ライブプレビュー</string>
+    <string name="review_inspector_raw">インスペクターと生コード</string>
+    <string name="review_tap_line_to_seek">行をタップして再生位置を移動・確認</string>
+    <string name="review_diagnostics_section">タイミングチェック</string>
+    <string name="review_output_section">フォーマットとエクスポート</string>
+    <string name="review_empty_output">まだエクスポートする内容がありません。</string>
+    <string name="preview_empty_title">まだプレビューできません</string>
+    <string name="preview_empty_desc">歌詞やタイムスタンプを追加して音声と確認してください。</string>
+    <string name="diagnostics_all_clean">タイミングやフォーマットの問題は見つかりませんでした。</string>
+    <string name="diagnostics_sort_order">時系列で並び替え</string>
+    <string name="diag_unsynced_lines">%1$d 行に開始時刻がありません。</string>
+    <string name="diag_partial_words">%1$d 行目に時刻未設定の単語が %2$d 個あります。</string>
+    <string name="diag_out_of_order_line">%1$d 行目が前の行より前に開始しています。</string>
+    <string name="diag_out_of_order_word">%2$d 行目の単語 %1$d の順序が不正です。</string>
+    <string name="diag_invalid_range">%1$d 行目の終了時刻が開始より前です。</string>
+    <string name="diag_exceeds_duration">%1$d 行目が音声の長さを超えています。</string>
+    <string name="diag_overlapping_lines">%1$d 行目が前の行と重複しています。</string>
+    <string name="diag_format_downgrade">%1$s として保存すると詳細なタイミング情報が省略されます。</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">LRCLIB に公開</string>
+    <string name="publish_sheet_title">LRCLIB に公開</string>
+    <string name="publish_sheet_privacy">トラックのタイトル、アーティスト、アルバム、再生時間、歌詞を Lyricsfile YAML として LRCLIB に公開アップロードします。</string>
+    <string name="publish_meta_title">タイトル</string>
+    <string name="publish_meta_artist">アーティスト</string>
+    <string name="publish_meta_album">アルバム</string>
+    <string name="publish_meta_duration">再生時間</string>
+    <string name="publish_missing_value">未設定</string>
+    <string name="publish_missing_requirements">公開前にこれらを完了してください:</string>
+    <string name="publish_err_title">曲タイトルが必要です</string>
+    <string name="publish_err_artist">アーティスト名が必要です</string>
+    <string name="publish_err_album">LRCLIB ではアルバム名が必要です</string>
+    <string name="publish_err_duration">音声の再生時間が取得できません</string>
+    <string name="publish_err_lyrics">歌詞を追加するかインストゥルメンタルに設定してください</string>
+    <string name="publish_stage_challenge">LRCLIB チャレンジを要求中…</string>
+    <string name="publish_stage_solving">Proof-of-Work を計算中…</string>
+    <string name="publish_stage_uploading">歌詞をアップロード中…</string>
+    <string name="publish_confirm_button">公開する</string>
+    <string name="publish_missing_details_err">LRCLIB に必要なトラック情報が不足しています。</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">オンライン検索の前にタイトルとアーティストを入力してください</string>
+    <string name="lyrics_editor_found_online">LRCLIB から歌詞を読み込みました</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB はこの曲をインストゥルメンタルとしています</string>
+    <string name="lyrics_editor_not_found">オンラインで歌詞が見つかりませんでした</string>
+    <string name="lyrics_editor_offline">オフラインです</string>
+    <string name="lyrics_editor_find_failed">オンラインで歌詞を取得できませんでした</string>
+    <string name="lyrics_editor_imported">歌詞をインポートしました</string>
+    <string name="lyrics_editor_import_failed">その歌詞ファイルを読み込めませんでした</string>
+    <string name="lyrics_editor_exported">歌詞をエクスポートしました</string>
+    <string name="lyrics_editor_export_failed">歌詞ファイルをエクスポートできませんでした</string>
+    <string name="lyrics_publish_success">LRCLIB に公開しました</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB が拒否しました: %1$s</string>
+    <string name="lyrics_publish_rate_limited">LRCLIB のレート制限に達しました。しばらくしてから再試行してください。</string>
+    <string name="lyrics_publish_failed">LRCLIB に公開できませんでした</string>
+    <string name="lyrics_publish_failed_reason">公開失敗: %1$s</string>
+    <string name="lyrics_editor_saved">歌詞を保存しました</string>
+    <string name="lyrics_editor_undo_save">元に戻す</string>
+    <string name="lyrics_editor_undone">歌詞を復元しました</string>
+    <string name="lyrics_editor_undo_failed">以前の歌詞を復元できませんでした</string>
+    <string name="lyrics_editor_nothing_changed">保存する変更はありません</string>
+    <string name="lyrics_editor_write_denied">書き込み権限が拒否されました</string>
+    <string name="lyrics_editor_write_refused">Android がこのファイルへの書き込みアクセスを拒否しました</string>
+    <string name="lyrics_editor_read_only">このファイルは読み取り専用で開かれています</string>
+    <string name="lyrics_editor_file_gone">ファイルが見つかりませんでした</string>
+    <string name="lyrics_editor_unsupported">この形式は歌詞タグを保存できません</string>
+    <string name="lyrics_editor_save_failed">歌詞を保存できませんでした: %1$s</string>
+    <string name="copied_to_clipboard">クリップボードにコピーしました</string>
+    <string name="clipboard_empty">クリップボードは空です</string>
+    <string name="discard_lyrics_title">歌詞の変更を破棄しますか？</string>
+    <string name="discard_lyrics_desc">保存されていない歌詞の編集内容は失われます。</string>
+    <string name="problem_not_found_title">曲が見つかりません</string>
+    <string name="problem_not_found_desc">このファイルは移動または削除された可能性があります。</string>
+    <string name="problem_denied_title">このファイルにアクセスできません</string>
+    <string name="problem_denied_desc">この曲を読み書きするにはストレージ権限を許可してください。</string>
+    <string name="problem_unsupported_title">サポートされていない形式</string>
+    <string name="problem_unsupported_desc">Metadator はこのファイル形式のタグを読み書きできません。</string>
+    <string name="problem_failed_title">曲を開けませんでした</string>
+    <string name="problem_failed_desc">ファイルの読み込み中に予期しないエラーが発生しました。</string>
+</resources>

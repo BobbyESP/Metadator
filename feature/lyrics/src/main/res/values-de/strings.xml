@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">Bearbeiten</string>
+    <string name="mode_sync">Synchronisieren</string>
+    <string name="mode_review">Prüfen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_apply">Übernehmen</string>
+    <string name="action_apply_timing">Timing anwenden</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_clear">Leeren</string>
+    <string name="action_discard">Verwerfen</string>
+    <string name="action_keep_editing">Weiter bearbeiten</string>
+    <string name="action_retry">Erneut versuchen</string>
+    <string name="action_undo">Rückgängig</string>
+    <string name="action_redo">Wiederholen</string>
+    <string name="action_paste">Einfügen</string>
+    <string name="action_copy">Kopieren</string>
+    <string name="action_import_file">Datei importieren</string>
+    <string name="action_export_file">Datei exportieren</string>
+    <string name="action_jump">Los</string>
+    <string name="saving_label">Speichert…</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">Noch kein Songtext</string>
+    <string name="empty_lyrics_desc">Online suchen, vorhandenen Text einfügen, Datei importieren oder Zeilen zum Synchronisieren tippen.</string>
+    <string name="action_start_typing">Tippen beginnen</string>
+    <string name="action_bulk_edit">Gesamttext</string>
+    <string name="action_add_line">Zeile hinzufügen</string>
+    <string name="action_add_gap">Pause hinzufügen</string>
+    <string name="instrumental_label">Instrumental</string>
+    <string name="instrumental_track_title">Instrumentaltitel</string>
+    <string name="instrumental_track_desc">Als Titel ohne Gesangstext markiert. Deaktiviere den Instrumental-Modus, um Zeilen hinzuzufügen.</string>
+    <string name="instrumental_turn_off">Stattdessen Songtext hinzufügen</string>
+    <string name="instrumental_break_label">Instrumentalpause</string>
+    <string name="line_label">Zeile %1$d</string>
+    <string name="bulk_text_label">Vollständiger Songtext</string>
+    <string name="bulk_text_placeholder">Eine Liedzeile pro Zeile. Vorhandene Zeitstempel bleiben auf passenden Zeilen erhalten.</string>
+    <string name="bulk_synced_detected">Zeitstempel oder Songtext-Markup erkannt</string>
+    <string name="bulk_parse_timings">Timings einlesen</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">Silben teilen</string>
+    <string name="action_edit_timing">Timing bearbeiten</string>
+    <string name="action_insert_above">Zeile darüber einfügen</string>
+    <string name="action_insert_below">Zeile darunter einfügen</string>
+    <string name="action_duplicate_line">Zeile duplizieren</string>
+    <string name="action_merge_next">Mit nächster Zeile verbinden</string>
+    <string name="action_move_up">Nach oben</string>
+    <string name="action_move_down">Nach unten</string>
+    <string name="action_delete_line">Zeile löschen</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">Timing für Zeile %1$d</string>
+    <string name="timing_start_label">Start (mm:ss.xx)</string>
+    <string name="timing_end_label">Ende (optional)</string>
+    <string name="timing_use_now_start">Start auf Jetzt setzen</string>
+    <string name="timing_use_now_end">Ende auf Jetzt setzen</string>
+    <string name="timing_clear">Timing löschen</string>
+    <string name="clear_timings_title">Alle Timings löschen</string>
+    <string name="clear_timings_desc">Alle Zeilen- und Wort-Zeitstempel entfernen, aber den Songtext behalten?</string>
+    <string name="syllable_editor_title">Wörter &amp; Silben in Zeile %1$d</string>
+    <string name="syllable_editor_description">Tippe auf ein Wort, um das Timing anzupassen oder es für Karaoke-Sync in Silben aufzuteilen.</string>
+    <string name="syllable_split_section">In Silben teilen</string>
+    <string name="syllable_split_hint">Zwischen Buchstaben tippen, um das Wort zu teilen</string>
+    <string name="syllable_auto_split">Silben automatisch teilen</string>
+    <string name="syllable_merge_next">Mit nächstem verbinden</string>
+    <string name="syllable_timing_section">Segment-Timing</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">Noch nichts zu synchronisieren</string>
+    <string name="sync_no_lines_desc">Füge zuerst Textzeilen im Modus Bearbeiten hinzu und kehre hierher zurück, um zum Lied zu tippen.</string>
+    <string name="sync_granularity_lines">Zeilen</string>
+    <string name="sync_granularity_words">Wörter</string>
+    <string name="sync_tap_line">TIPPEN / HALTEN: ZEILE</string>
+    <string name="sync_tap_word">TIPPEN / HALTEN: WORT</string>
+    <string name="sync_step_back">Schritt zurück</string>
+    <string name="sync_set_end">Ende setzen &amp; weiter</string>
+    <string name="sync_prev_line">Vorherige Zeile</string>
+    <string name="sync_next_line">Nächste Zeile</string>
+    <string name="sync_line_counter">Zeile %1$d von %2$d</string>
+    <string name="sync_loop_line">Zeile loopen</string>
+    <string name="sync_latency_badge">Versatz -%1$dms</string>
+    <string name="sync_latency_zero">Tipp-Versatz</string>
+    <string name="sync_clear_line_words">Wörter der Zeile leeren</string>
+    <string name="seek_back_5s">5 Sekunden zurück</string>
+    <string name="seek_forward_5s">5 Sekunden vor</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">Alle Timings verschieben</string>
+    <string name="offset_shift_description">Verschiebt Zeitstempel nach vorn (negativ) oder hinten (positiv) in Millisekunden.</string>
+    <string name="offset_shift_label">Versatz (ms)</string>
+    <string name="offset_scope_all">Alle Zeilen</string>
+    <string name="offset_scope_from_line">Ab Zeile %1$d</string>
+    <string name="options_sheet_title">Sync- &amp; Export-Optionen</string>
+    <string name="sync_tap_latency_title">Reaktionszeit-Ausgleich</string>
+    <string name="sync_tap_latency_subtitle">Zieht deine Reaktionsverzögerung beim Tippen ab</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="output_format_section">Ausgabeformat</string>
+    <string name="lrc_formatting_section">LRC-Formatierung</string>
+    <string name="lrc_opt_headers">[ti:]- / [ar:]-Header einschließen</string>
+    <string name="lrc_opt_headers_desc">Bettet Titel-Metadaten am Anfang der LRC-Ausgabe ein</string>
+    <string name="lrc_opt_millis">Millisekundengenauigkeit (.xxx)</string>
+    <string name="lrc_opt_millis_desc">Drei Nachkommastellen statt zwei</string>
+    <string name="lrc_opt_gaps">Instrumentalpausen-Markierungen</string>
+    <string name="lrc_opt_gaps_desc">Leere Zeitstempel vor Pausen einfügen</string>
+    <string name="lrc_opt_word_end">Wort-Endzeitstempel</string>
+    <string name="lrc_opt_word_end_desc">Endmarken nach Wörtern vor Pausen einbeziehen</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">Live-Vorschau</string>
+    <string name="review_inspector_raw">Inspektor &amp; Rohcode</string>
+    <string name="review_tap_line_to_seek">Zeile antippen zum Springen &amp; Prüfen</string>
+    <string name="review_diagnostics_section">Timing-Prüfung</string>
+    <string name="review_output_section">Format &amp; Export</string>
+    <string name="review_empty_output">Noch nichts zum Exportieren.</string>
+    <string name="preview_empty_title">Noch keine Vorschau</string>
+    <string name="preview_empty_desc">Füge Text oder Zeitstempel hinzu, um sie mit Audio zu testen.</string>
+    <string name="diagnostics_all_clean">Keine Timing- oder Formatprobleme gefunden.</string>
+    <string name="diagnostics_sort_order">Chronologisch sortieren</string>
+    <string name="diag_unsynced_lines">%1$d Zeile(n) haben noch keine Startzeit.</string>
+    <string name="diag_partial_words">Zeile %1$d enthält %2$d Wort/Wörter ohne Timing.</string>
+    <string name="diag_out_of_order_line">Zeile %1$d startet früher als die vorherige Zeile.</string>
+    <string name="diag_out_of_order_word">Wort %1$d in Zeile %2$d ist nicht in der richtigen Reihenfolge.</string>
+    <string name="diag_invalid_range">Zeile %1$d endet vor ihrer Startzeit.</string>
+    <string name="diag_exceeds_duration">Zeile %1$d überschreitet die Audiolänge.</string>
+    <string name="diag_overlapping_lines">Zeile %1$d überschneidet sich mit der vorherigen.</string>
+    <string name="diag_format_downgrade">Speichern als %1$s lässt feinere Timing-Daten weg.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">Auf LRCLIB veröffentlichen</string>
+    <string name="publish_sheet_title">Auf LRCLIB veröffentlichen</string>
+    <string name="publish_sheet_privacy">Lädt Titel, Interpret, Album, Dauer und Songtext dieses Titels öffentlich als Lyricsfile YAML auf LRCLIB hoch.</string>
+    <string name="publish_meta_title">Titel</string>
+    <string name="publish_meta_artist">Interpret</string>
+    <string name="publish_meta_album">Album</string>
+    <string name="publish_meta_duration">Dauer</string>
+    <string name="publish_missing_value">Fehlt</string>
+    <string name="publish_missing_requirements">Vervollständige dies vor dem Veröffentlichen:</string>
+    <string name="publish_err_title">Titelname ist erforderlich</string>
+    <string name="publish_err_artist">Interpretenname ist erforderlich</string>
+    <string name="publish_err_album">Albumname wird von LRCLIB benötigt</string>
+    <string name="publish_err_duration">Audiolänge ist nicht verfügbar</string>
+    <string name="publish_err_lyrics">Songtext hinzufügen oder als Instrumental markieren</string>
+    <string name="publish_stage_challenge">LRCLIB-Challenge anfordern…</string>
+    <string name="publish_stage_solving">Proof-of-Work lösen…</string>
+    <string name="publish_stage_uploading">Songtext hochladen…</string>
+    <string name="publish_confirm_button">Öffentlich publizieren</string>
+    <string name="publish_missing_details_err">Erforderliche Titeldetails für LRCLIB fehlen.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">Titel und Interpret vor der Online-Suche hinzufügen</string>
+    <string name="lyrics_editor_found_online">Songtext von LRCLIB geladen</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB markiert diesen Titel als instrumental</string>
+    <string name="lyrics_editor_not_found">Kein Songtext online für diesen Titel gefunden</string>
+    <string name="lyrics_editor_offline">Du bist offline</string>
+    <string name="lyrics_editor_find_failed">Songtext konnte nicht online abgerufen werden</string>
+    <string name="lyrics_editor_imported">Songtext importiert</string>
+    <string name="lyrics_editor_import_failed">Diese Songtext-Datei konnte nicht gelesen werden</string>
+    <string name="lyrics_editor_exported">Songtext exportiert</string>
+    <string name="lyrics_editor_export_failed">Songtext-Datei konnte nicht exportiert werden</string>
+    <string name="lyrics_publish_success">Auf LRCLIB veröffentlicht</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB hat die Einreichung abgelehnt: %1$s</string>
+    <string name="lyrics_publish_rate_limited">LRCLIB-Ratenlimit erreicht. Gleich erneut versuchen.</string>
+    <string name="lyrics_publish_failed">Veröffentlichung auf LRCLIB fehlgeschlagen</string>
+    <string name="lyrics_publish_failed_reason">Veröffentlichung fehlgeschlagen: %1$s</string>
+    <string name="lyrics_editor_saved">Songtext gespeichert</string>
+    <string name="lyrics_editor_undo_save">Rückgängig</string>
+    <string name="lyrics_editor_undone">Songtext wiederhergestellt</string>
+    <string name="lyrics_editor_undo_failed">Vorheriger Songtext konnte nicht wiederhergestellt werden</string>
+    <string name="lyrics_editor_nothing_changed">Keine Änderungen zum Speichern</string>
+    <string name="lyrics_editor_write_denied">Schreibberechtigung verweigert</string>
+    <string name="lyrics_editor_write_refused">Android hat den Schreibzugriff auf diese Datei verweigert</string>
+    <string name="lyrics_editor_read_only">Diese Datei wurde schreibgeschützt geöffnet</string>
+    <string name="lyrics_editor_file_gone">Die Datei wurde nicht mehr gefunden</string>
+    <string name="lyrics_editor_unsupported">Dieses Format unterstützt keine Songtext-Tags</string>
+    <string name="lyrics_editor_save_failed">Songtext konnte nicht gespeichert werden: %1$s</string>
+    <string name="copied_to_clipboard">In die Zwischenablage kopiert</string>
+    <string name="clipboard_empty">Zwischenablage ist leer</string>
+    <string name="discard_lyrics_title">Änderungen am Songtext verwerfen?</string>
+    <string name="discard_lyrics_desc">Deine ungespeicherten Songtext-Änderungen gehen verloren.</string>
+    <string name="problem_not_found_title">Titel nicht gefunden</string>
+    <string name="problem_not_found_desc">Diese Datei wurde möglicherweise verschoben oder gelöscht.</string>
+    <string name="problem_denied_title">Kein Zugriff auf diese Datei</string>
+    <string name="problem_denied_desc">Erteile die Speicherberechtigung, um diesen Titel zu lesen und zu bearbeiten.</string>
+    <string name="problem_unsupported_title">Format nicht unterstützt</string>
+    <string name="problem_unsupported_desc">Metadator kann Tags für dieses Dateiformat nicht lesen oder schreiben.</string>
+    <string name="problem_failed_title">Titel konnte nicht geöffnet werden</string>
+    <string name="problem_failed_desc">Beim Lesen der Datei ist ein unerwarteter Fehler aufgetreten.</string>
+</resources>
