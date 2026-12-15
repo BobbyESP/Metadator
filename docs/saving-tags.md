@@ -40,6 +40,14 @@ keys (an empty list removes a key) plus `ArtworkChange` (`Unchanged`, `Replace`,
    (`SaveOutcome.Saved.notStored`, `SaveOutcome.Saved.coverNotStored`).
 7. Requests a MediaStore rescan so the library and other players see the updated tags.
 
+### While the editor writes
+
+- A save, an *Undo* and a history restore share one `WriteGate`, so only one of them runs at a time.
+  Closing the history sheet does not free it.
+- What a write has to say is shown after the gate is free, so the *Undo* it offers works at once.
+- The screen stays editable during a write. When the file is read back, `TagDraft.rebasedOnto`
+  moves the edits made since the write started onto it, and they remain unsaved changes.
+
 ## Write modes & safety cache
 
 - **Safe mode (`WriteMode.Safe`)** vs. **Fast mode (`WriteMode.Fast`)** can be configured in

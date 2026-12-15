@@ -112,9 +112,9 @@ by user exclusions so the empty state links to `LibrarySettings`.
   (see [performance.md](performance.md)).
 - **Big ViewModels delegate:** A ViewModel routes intents and keeps the state. What it would
   otherwise grow is a small class it builds itself and hands lambdas (`launch`, `current`,
-  `update`, `show`), because `BaseViewModel`'s helpers are protected: `EditorHistorySession`,
-  `PendingFields` and `EditorMessages` for the editor, `BatchPendingState` and `BatchFileReader`
-  for batch. State changes that need no coroutine are pure functions on the state, so a test can
+  `update`, `show`), because `BaseViewModel`'s helpers are protected: `EditorWriteSession`,
+  `EditorCoverSession`, `EditorLyricsSearch`, `EditorHistorySession`, `PendingFields` and
+  `EditorMessages` for the editor, `BatchPendingState` and `BatchFileReader` for batch. State changes that need no coroutine are pure functions on the state, so a test can
   call them (`withExcluded`, `orderedTargets`, `lyricsQuery`).
 - **System prompts:** ViewModels never hold a `Context`. Permissions and MediaStore write requests
   go through `ActivityResultHost`: each activity registers its launchers in `onCreate`, the
