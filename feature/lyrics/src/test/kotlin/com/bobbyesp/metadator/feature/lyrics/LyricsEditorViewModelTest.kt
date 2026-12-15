@@ -361,6 +361,76 @@ class LyricsEditorViewModelTest {
             assertFalse(vm.state.value.colorFromArtwork)
         }
 
+    @Test
+    fun `reload clears the saved draft and resets preview loop`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val savedState = SavedStateHandle()
+            val vm = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+
+            vm.onIntent(Transfer.ImportText("[00:01.00]Edited line"))
+            vm.onIntent(Sync.ToggleLoopActiveLine)
+            advanceUntilIdle()
+            assertTrue(vm.state.value.isDirty)
+            assertTrue(vm.state.value.sync.loopActiveLine)
+
+            vm.onIntent(LyricsEditorIntent.Reload)
+            advanceUntilIdle()
+            assertFalse(vm.state.value.isDirty)
+            assertFalse(vm.state.value.sync.loopActiveLine)
+            assertNull(h.previewPlayer.state.value.loopRange)
+
+            val recreated = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+            assertFalse(recreated.state.value.isDirty)
+            assertTrue(recreated.state.value.document.current.lines.isEmpty())
+        }
+
+    @Test
+    fun `word sync touchdown splits and stamps in one undo step`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val vm = h.createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+
+            vm.onIntent(Transfer.ImportText("[00:01.00]<00:01.00>First\n[00:02.00]Hello world"))
+            assertTrue(vm.state.value.document.current.lines[1].segments.isEmpty())
+
+            vm.onIntent(Sync.Select(lineIndex = 1))
+            h.previewPlayer.currentMs = 2_500L
+            vm.onIntent(Sync.TouchDown)
+            advanceUntilIdle()
+            assertEquals(
+                2_500L,
+                vm.state.value.document.current.lines[1].segments.first().startMs,
+            )
+
+            vm.onIntent(LyricsEditorIntent.Undo)
+            advanceUntilIdle()
+            assertTrue(vm.state.value.document.current.lines[1].segments.isEmpty())
+        }
+
+    @Test
+    fun `saving when nothing changed clears any saved draft`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val savedState = SavedStateHandle()
+            val vm = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+
+            vm.onIntent(Document.InsertLine(0, "Temporary"))
+            vm.onIntent(Document.DeleteLine(0))
+            advanceUntilIdle()
+            assertNotNull(savedState.get<String>("lyrics_draft"))
+
+            vm.onIntent(LyricsEditorIntent.SaveOrApply)
+            advanceUntilIdle()
+
+            assertNull(savedState.get<String>("lyrics_draft"))
+            assertEquals(0, h.tagFiles.writes)
+        }
+
     private inner class TestHarness(scope: kotlinx.coroutines.CoroutineScope) {
         val bridge = LyricsEditorBridge()
         val settings =
