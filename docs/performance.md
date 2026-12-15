@@ -12,7 +12,10 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   (`KtorArtworkDownloader` checks `Content-Length` and reads at most `MAX_BYTES + 1L`). Never call
   unbounded `readBytes()` on user-picked files or network responses.
 - **Downsample before processing or caching:**
-  - `ArtworkAccentSource` downsamples before palette extraction.
+  - `App` caps Coil's in-memory bitmap cache at 12% of the heap so large libraries and high-res
+    cover edits coexist cleanly within the standard 256 MB ART heap.
+  - `ArtworkAccentSource` decodes bounds and streams directly into a downsampled bitmap without
+    buffering the full file in memory, and `TrackArtworkFetcher` downsamples on Android 8–9 too.
   - `rememberArtworkWash` caches at most 4 washes (`<= 128 px`, ~64 KB each).
   - `RoomTagBackupStore` / `LoadEditHistoryUseCase` read `BackupSummary` only (SHA-256 digests +
     cached JPEG/PNG thumbnails via `PicturePreviews`); full backup images are never loaded into RAM

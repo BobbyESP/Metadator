@@ -54,9 +54,9 @@ class TrackArtworkFetcher(
 
     override suspend fun fetch(): FetchResult? {
         val resolver = options.context.contentResolver
+        val width = options.size.width.pxOrElse { DEFAULT_THUMBNAIL_PX }.coerceIn(64, MAX_PX)
+        val height = options.size.height.pxOrElse { DEFAULT_THUMBNAIL_PX }.coerceIn(64, MAX_PX)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val width = options.size.width.pxOrElse { DEFAULT_THUMBNAIL_PX }.coerceIn(64, MAX_PX)
-            val height = options.size.height.pxOrElse { DEFAULT_THUMBNAIL_PX }.coerceIn(64, MAX_PX)
             val bitmap =
                 runCatching {
                     resolver.loadThumbnail(data.audioUri.toUri(), Size(width, height), null)
@@ -68,17 +68,41 @@ class TrackArtworkFetcher(
                 dataSource = DataSource.DISK,
             )
         }
-        val fallback = data.fallbackUri ?: return null
+        val fallback = data.fallbackUri?.toUri() ?: return null
+        val targetEdge = maxOf(width, height)
+        val sampleSize =
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                resolver.openInputStream(fallback)?.use {
+                    BitmapFactory.decodeStream(it, null, bounds)
+                }
+                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+                computeSampleSize(bounds.outWidth, bounds.outHeight, targetEdge)
+            }
+                .getOrNull() ?: return null
         val bitmap =
             runCatching {
-                resolver.openInputStream(fallback.toUri())?.use(BitmapFactory::decodeStream)
+                resolver.openInputStream(fallback)?.use {
+                    BitmapFactory.decodeStream(
+                        it,
+                        null,
+                        BitmapFactory.Options().apply { inSampleSize = sampleSize },
+                    )
+                }
             }
                 .getOrNull() ?: return null
         return ImageFetchResult(
             image = bitmap.asImage(),
-            isSampled = false,
+            isSampled = sampleSize > 1,
             dataSource = DataSource.DISK,
         )
+    }
+
+    private fun computeSampleSize(width: Int, height: Int, targetEdge: Int): Int {
+        var sample = 1
+        val longest = maxOf(width, height)
+        while (longest / (sample * 2) >= targetEdge) sample *= 2
+        return sample
     }
 
     class Factory : Fetcher.Factory<TrackArtworkModel> {

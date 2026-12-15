@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.core.ui.artwork
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.core.net.toUri
 import androidx.palette.graphics.Palette
@@ -30,35 +31,61 @@ class AndroidArtworkAccentSource(
     override suspend fun fromBytes(bytes: ByteArray): Int? =
         withContext(dispatchers.default) { runCatching { accentOf(bytes) }.getOrNull() }
 
-    override suspend fun fromUri(uri: String): Int? {
-        val bytes =
-            withContext(dispatchers.io) {
+    override suspend fun fromUri(uri: String): Int? =
+        withContext(dispatchers.io) {
+            // Decode bounds first and stream directly into a downsampled bitmap so oversized cover
+            // images are never buffered whole in memory.
+            val sample =
                 runCatching {
-                    context.contentResolver.openInputStream(uri.toUri())?.use { it.readBytes() }
+                    val parsed = uri.toUri()
+                    val resolver = context.contentResolver
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    resolver.openInputStream(parsed)?.use {
+                        BitmapFactory.decodeStream(it, null, bounds)
+                    }
+                    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@runCatching null
+                    val options =
+                        BitmapFactory.Options().apply {
+                            inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
+                        }
+                    resolver.openInputStream(parsed)?.use {
+                        BitmapFactory.decodeStream(it, null, options)
+                    }
                 }
-                    .getOrNull()
-            }
-        return bytes?.let { fromBytes(it) }
-    }
+                    .getOrNull() ?: return@withContext null
+            withContext(dispatchers.default) { extractAccent(sample) }
+        }
 
     private fun accentOf(bytes: ByteArray): Int? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-        if (bounds.outWidth <= 0) return null
-        // Downsample to a small bitmap since palette extraction does not need full resolution.
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         val sample =
             BitmapFactory.decodeByteArray(
                 bytes,
                 0,
                 bytes.size,
                 BitmapFactory.Options().apply {
-                    inSampleSize =
-                        (maxOf(bounds.outWidth, bounds.outHeight) / SAMPLE_EDGE_PX).coerceAtLeast(1)
+                    inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight)
                 },
             ) ?: return null
-        val palette = Palette.from(sample).generate()
-        sample.recycle()
-        return (palette.vibrantSwatch ?: palette.dominantSwatch)?.rgb
+        return extractAccent(sample)
+    }
+
+    private fun extractAccent(sample: Bitmap): Int? {
+        return try {
+            val palette = Palette.from(sample).generate()
+            (palette.vibrantSwatch ?: palette.dominantSwatch)?.rgb
+        } finally {
+            sample.recycle()
+        }
+    }
+
+    private fun sampleSizeFor(width: Int, height: Int): Int {
+        var sample = 1
+        val longest = maxOf(width, height)
+        while (longest / (sample * 2) >= SAMPLE_EDGE_PX) sample *= 2
+        return sample
     }
 
     private companion object {
