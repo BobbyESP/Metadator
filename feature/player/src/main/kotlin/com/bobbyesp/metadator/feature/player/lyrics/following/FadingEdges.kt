@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.player.lyrics
+package com.bobbyesp.metadator.feature.player.lyrics.following
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.ui.Modifier

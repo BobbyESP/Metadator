@@ -37,6 +37,8 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
+import com.bobbyesp.metadator.feature.player.lyrics.following.fadingEdges
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.player.api.PlaybackState

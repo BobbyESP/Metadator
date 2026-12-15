@@ -30,10 +30,10 @@ import com.bobbyesp.metadator.core.designsystem.blur.dissolved
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.feature.player.R
-import com.bobbyesp.metadator.feature.player.components.CompactTrackName
-import com.bobbyesp.metadator.feature.player.components.PlayPauseButton
-import com.bobbyesp.metadator.feature.player.components.PlayPauseButtonDefaults
-import com.bobbyesp.metadator.feature.player.components.TrackArtwork
+import com.bobbyesp.metadator.feature.player.controls.PlayPauseButton
+import com.bobbyesp.metadator.feature.player.controls.PlayPauseButtonDefaults
+import com.bobbyesp.metadator.feature.player.track.CompactTrackName
+import com.bobbyesp.metadator.feature.player.track.TrackArtwork
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 

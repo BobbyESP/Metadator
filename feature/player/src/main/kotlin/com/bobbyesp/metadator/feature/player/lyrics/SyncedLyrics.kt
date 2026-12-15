@@ -35,6 +35,12 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.feature.player.lyrics.following.BackToCurrentLinePill
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
+import com.bobbyesp.metadator.feature.player.lyrics.following.edgeFactorOf
+import com.bobbyesp.metadator.feature.player.lyrics.following.fadingEdges
+import com.bobbyesp.metadator.feature.player.lyrics.following.rememberLyricsFollowState
+import com.bobbyesp.metadator.feature.player.lyrics.following.rememberPlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline

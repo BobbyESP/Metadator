@@ -37,8 +37,8 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R
-import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
-import com.bobbyesp.metadator.feature.player.components.morphSettledSpec
+import com.bobbyesp.metadator.feature.player.track.morphLeavingSpec
+import com.bobbyesp.metadator.feature.player.track.morphSettledSpec
 
 /**
  * Closes the player, and opens and closes the lyrics. Over the lyrics, the song the cover and the

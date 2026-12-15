@@ -21,9 +21,9 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.dissolved
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
-import com.bobbyesp.metadator.feature.player.components.CompactTrackName
-import com.bobbyesp.metadator.feature.player.components.ExitFullscreenButton
-import com.bobbyesp.metadator.feature.player.components.slidingPresence
+import com.bobbyesp.metadator.feature.player.controls.ExitFullscreenButton
+import com.bobbyesp.metadator.feature.player.controls.slidingPresence
+import com.bobbyesp.metadator.feature.player.track.CompactTrackName
 
 /**
  * Header shown above centered full-screen lyrics in

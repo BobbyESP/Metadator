@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.feature.player.lyrics
 
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.text.TextMeasurer
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricWaveCoordinator
 import com.bobbyesp.metadator.feature.player.lyrics.render.LyricsPalette
 

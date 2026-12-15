@@ -48,7 +48,6 @@ import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.feature.player.bar.MiniPlayerBar
 import com.bobbyesp.metadator.feature.player.bar.RequestNotificationsOnFirstPlay
-import com.bobbyesp.metadator.feature.player.components.LocalCoverGlow
 import com.bobbyesp.metadator.feature.player.sheet.BAR_GONE_BY
 import com.bobbyesp.metadator.feature.player.sheet.BarHalo
 import com.bobbyesp.metadator.feature.player.sheet.BarShadow
@@ -66,6 +65,7 @@ import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerPlayback
 import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerSheetState
 import com.bobbyesp.metadator.feature.player.sheet.rememberSheetPieces
 import com.bobbyesp.metadator.feature.player.stacked.NowPlayingContent
+import com.bobbyesp.metadator.feature.player.track.LocalCoverGlow
 import com.bobbyesp.metadator.feature.player.wide.NowPlayingWideContent
 import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
