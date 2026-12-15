@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.library
+package com.bobbyesp.metadator.feature.library.list
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
@@ -78,6 +78,9 @@ import com.bobbyesp.metadator.core.model.TrackSort
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
+import com.bobbyesp.metadator.feature.library.LibraryIntent
+import com.bobbyesp.metadator.feature.library.LibraryTab
+import com.bobbyesp.metadator.feature.library.R
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

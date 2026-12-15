@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.library
+package com.bobbyesp.metadator.feature.library.list
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -66,6 +66,11 @@ import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCar
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
+import com.bobbyesp.metadator.feature.library.LibraryIntent
+import com.bobbyesp.metadator.feature.library.LibraryState
+import com.bobbyesp.metadator.feature.library.LibraryTab
+import com.bobbyesp.metadator.feature.library.R
+import com.bobbyesp.metadator.feature.library.chrome.rememberQuickReturnHeader
 import kotlin.math.min
 import kotlin.math.roundToInt
 

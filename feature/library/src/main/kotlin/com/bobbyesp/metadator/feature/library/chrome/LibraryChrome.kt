@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.library
+package com.bobbyesp.metadator.feature.library.chrome
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -70,6 +70,9 @@ import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCar
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import com.bobbyesp.metadator.feature.library.R
+import com.bobbyesp.metadator.feature.library.list.icon
+import com.bobbyesp.metadator.feature.library.list.selectionToolbarLift
 
 /**
  * Search bar with the overflow menu embedded inside the pill so the input gets the full pane width

@@ -55,6 +55,8 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
+import com.bobbyesp.metadator.feature.library.list.icon
+import com.bobbyesp.metadator.feature.library.list.label
 
 /** Shows the songs of an album, artist, or folder along with collection-wide actions. */
 @Composable
