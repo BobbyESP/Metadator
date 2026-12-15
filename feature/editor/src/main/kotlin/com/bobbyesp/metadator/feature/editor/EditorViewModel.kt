@@ -30,6 +30,14 @@ import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
+import com.bobbyesp.metadator.feature.editor.fields.fields
+import com.bobbyesp.metadator.feature.editor.history.EditorHistorySession
+import com.bobbyesp.metadator.feature.editor.session.EditorMessages
+import com.bobbyesp.metadator.feature.editor.session.PendingFields
+import com.bobbyesp.metadator.feature.editor.session.lyricsMetadata
+import com.bobbyesp.metadator.feature.editor.session.lyricsQuery
+import com.bobbyesp.metadator.feature.editor.session.reported
+import com.bobbyesp.metadator.feature.editor.session.withEditedLyrics
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.WriteAccess

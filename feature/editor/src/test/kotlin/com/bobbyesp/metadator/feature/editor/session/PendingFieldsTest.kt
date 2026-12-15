@@ -1,10 +1,11 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.editor
+package com.bobbyesp.metadator.feature.editor.session
 
 import androidx.lifecycle.SavedStateHandle
 import com.bobbyesp.metadator.core.domain.editor.TagDraft
+import com.bobbyesp.metadator.feature.editor.snapshotOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

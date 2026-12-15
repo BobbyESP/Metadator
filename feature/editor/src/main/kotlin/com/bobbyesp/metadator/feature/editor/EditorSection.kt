@@ -25,6 +25,7 @@ import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
+import com.bobbyesp.metadator.feature.editor.fields.fields
 import com.bobbyesp.metadator.feature.editor.history.HistorySheet
 import com.bobbyesp.metadator.feature.editor.history.rememberHistorySheetState
 import com.bobbyesp.metadator.feature.editor.lookup.LookupSheet

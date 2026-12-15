@@ -1,11 +1,20 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.editor
+package com.bobbyesp.metadator.feature.editor.history
 
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
+import com.bobbyesp.metadator.feature.editor.EditorEffect
+import com.bobbyesp.metadator.feature.editor.EditorState
+import com.bobbyesp.metadator.feature.editor.EditorStatus
+import com.bobbyesp.metadator.feature.editor.FakeStrings
+import com.bobbyesp.metadator.feature.editor.HistoryState
+import com.bobbyesp.metadator.feature.editor.R
+import com.bobbyesp.metadator.feature.editor.TestRef
+import com.bobbyesp.metadator.feature.editor.session.EditorMessages
+import com.bobbyesp.metadator.feature.editor.stateOf
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.CancellationException

@@ -1,13 +1,14 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.editor
+package com.bobbyesp.metadator.feature.editor.session
 
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
+import com.bobbyesp.metadator.feature.editor.R
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.tags.api.backup.BackupId
