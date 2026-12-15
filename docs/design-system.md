@@ -59,16 +59,31 @@ Use the exact Metadator component for each UI pattern. Do not substitute stock M
 | Text input | `TonalTextField` (`:core:designsystem`), `TagTextField` / `TagChipsField` (`:core:ui`) | `OutlinedTextField`, underlined filled `TextField` |
 | On / off setting | `SwitchItem` (dependent options unfold beneath it with theme motion) | Chips, bare `Switch` rows |
 | Few short exclusive choices (1 word each) | `ConnectedChoices` (e.g. library tabs, theme mode) | `TabRow`, filter chips |
+| Few exclusive choices in a header row with little room | `ConnectedIconChoices`: the selected option shows icon and label, the others only their icon, labelled for TalkBack (e.g. the lyrics editor's type) | Icon-only choices without labels, a second row of tabs |
 | Few exclusive choices needing description | `RadioItem`s with supporting text | Filter chips |
 | One or several of many options | `SelectorItem` opening a sub-page of `RadioItem`s / `CheckItem`s in the same sheet/screen | Wall of chips, huge dropdowns |
 | Presets for a text field | `ActionMenu` on the field's trailing icon | Inline chip rows |
 | List filter / action pill / read-only fact | `ToggleChip` / `ActionChip` / `LabelChip` | Chips for persistent settings |
+| A chip of its own (two lines, custom content) | A `Surface` with `shape = rememberChipShape(interactionSource, selected)` and the same `interactionSource` | A fixed chip shape that does not react to presses |
 | Popup menus | `ActionMenu` (`MenuAction` list, auto-closes), `PopupMenu`, `PopupMenuGroup` | Raw Material `DropdownMenu` |
 | Header actions for a whole view (Play, Edit all, Shuffle) | `ActionButtonGroup` (`prominent = false` when main action is elsewhere, e.g. editor cover) | Hand-laid-out `Row` of buttons that clip labels |
 | Floating bottom actions (Save, selection actions) | `FloatingActionToolbar` + `Modifier.bottomControl()` | Top-bar icon overflow for primary actions |
 | Dialogs | Material dialog with **`properties = blurBehindDialogProperties()`** | Default `DialogProperties()` without blur |
-| Navigation row / section header / empty state / loading | `NavigationItem`, `SectionHeader`, `PlaceholderCard` (max `480.dp`), `ShapedIcon`, `LoadingScreen` | Ad-hoc headers or raw spinners |
+| Bottom sheet whose content changes height | `MetadatorBottomSheet(animateSize = true)`, with conditional sections in `AnimatedVisibility` on theme motion | Sections popping in and out, or `animateSize` around an `AnimatedContent` that already resizes |
+| Third dialog action (e.g. Clear beside Cancel / Apply) | `BasicAlertDialog` with the neutral action alone on the leading side | Action chips in the dialog body |
+| Navigation row / section header / empty state / loading | `NavigationItem`, `SectionHeader` (a heading for TalkBack), `PlaceholderCard` (max `480.dp`), `ShapedIcon`, `LoadingScreen` | Ad-hoc headers or raw spinners |
 | Music / artwork primitives (`:core:ui`) | `TrackListItem`, `ArtworkImage`, `CoverStack`, `PlayingBars` | Custom image loaders or duplicated track rows |
+
+### Chips
+
+Every chip morphs its shape on press with the Material Expressive chip shapes
+(`FilterChipDefaults.shapes()`: medium at rest, full when selected, small while pressed), on the
+theme's fast spatial motion. `ToggleChip` gets it from `FilterChip`'s `shapes`; `ActionChip` wraps
+`AssistChip`, which has no `shapes` parameter in Material3 1.5, so it passes
+`rememberChipShape(interactionSource)` with its own interaction source. The morph is read while
+drawing. Outside `:core:designsystem`, use these components rather than a raw `AssistChip`,
+`SuggestionChip`, `FilterChip` or `ElevatedAssistChip`; `TagChipsField` (`:core:ui`) keeps its
+`InputChip` with `InputChipDefaults.shapes()`.
 
 ### Surface-context colors (Screen vs. Sheet vs. Dialog)
 
@@ -134,6 +149,22 @@ screen, and desktop/resizable windows. Follow these four rules:
   lifts above it automatically (including across both panes in list-detail).
 - **Keyboard handling:** Form screens (editor, batch, lookup) apply `Modifier.imePadding()` so
   focused inputs scroll clear of the IME.
+  A screen with docked bottom controls gives the keyboard room on its scrolling content only, so
+  the controls stay behind the keyboard: the lyrics editor pads the tab by
+  `WindowInsets.ime.exclude(WindowInsets(bottom = dockClearance))`, since its lists already keep
+  their end clear of the dock.
+- **Text focus:** Focus is never left on a text input when the user moves on, everywhere.
+  `Modifier.clearFocusOnTapOutside()` (`:core:designsystem`, `FocusDismiss.kt`) clears focus and
+  hides the keyboard on a tap that lands outside a text input. It only observes pointer events, so
+  buttons, rows and menus keep working, and a scroll or drag is not a tap. It also clears focus
+  when a predictive back gesture starts, so no field is focused while the screen animates away,
+  and when the keyboard is closed with back. Text inputs carry `Modifier.keepFocusOnTap()` so a
+  tap on them moves the cursor instead; `TonalTextField` and `TagChipsField` already do, and a new
+  kind of input must add it. The modifier is applied once to `MetadatorNavDisplay`, which covers
+  every destination, and around the content of `MetadatorBottomSheet`, never on the sheet's own
+  surface. Dialogs and sheets are separate windows, so a dialog that holds a text input passes it as
+  its own `modifier`. The pointer nodes never share input with their siblings: a modal sheet draws
+  its scrim beside the sheet, and sharing would hand every tap on the sheet to the scrim, closing it.
 - **State continuity:** Survive rotation, fold/unfold, resize, and process death by hoisting scroll
   states above tab transitions and storing unsaved user inputs (editor diffs, search/tab, batch
   setup) in `SavedStateHandle`.

@@ -175,7 +175,7 @@ fun TonalTextField(
     TextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.keepFocusOnTap(),
         interactionSource = interactions,
         label = { Text(label, fontWeight = FontWeight.SemiBold) },
         placeholder = placeholder?.let { { Text(it) } },

@@ -6,14 +6,18 @@ package com.bobbyesp.metadator.core.designsystem.component
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.SheetState
@@ -26,13 +30,18 @@ import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
  * Material 3 modal bottom sheet that clears [LocalBackdropSource] for its content. Because a modal
  * sheet runs in a separate window, any [PopupMenu] opened inside it must fall back to Material's
  * standard container instead of sampling `MainActivity`'s backdrop behind the sheet.
+ *
+ * @param animateSize Grows and shrinks the sheet with the theme's motion when its content changes
+ *   height. Leave it off when the content already animates its own size, such as an
+ *   `AnimatedContent` with [sheetStepTransition], or the two animations fight.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MetadatorBottomSheet(
     onDismissRequest: () -> Unit,
     sheetState: SheetState,
     modifier: Modifier = Modifier,
+    animateSize: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     ModalBottomSheet(
@@ -40,7 +49,15 @@ fun MetadatorBottomSheet(
         sheetState = sheetState,
         modifier = modifier,
     ) {
-        CompositionLocalProvider(LocalBackdropSource provides null) { content() }
+        CompositionLocalProvider(LocalBackdropSource provides null) {
+            val size =
+                if (animateSize) {
+                    Modifier.animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                } else {
+                    Modifier
+                }
+            Column(Modifier.fillMaxWidth().clearFocusOnTapOutside().then(size)) { content() }
+        }
     }
 }
 
