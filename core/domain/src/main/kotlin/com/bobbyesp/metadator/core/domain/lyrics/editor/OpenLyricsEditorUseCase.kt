@@ -14,7 +14,7 @@ import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 import kotlinx.coroutines.flow.first
 
 sealed interface OpenLyricsResult {

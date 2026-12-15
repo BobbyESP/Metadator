@@ -26,7 +26,7 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.AudioQuery
-import com.bobbyesp.metadator.tags.api.EditableFormats
+import com.bobbyesp.metadator.tags.api.model.EditableFormats
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview

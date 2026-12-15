@@ -4,12 +4,12 @@
 package com.bobbyesp.metadator.core.domain.editor
 
 import com.bobbyesp.metadator.core.model.MultiValueMode
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.TagChanges
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

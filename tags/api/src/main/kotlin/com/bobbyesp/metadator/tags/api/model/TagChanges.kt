@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.model
 
 /**
  * What the user changed, and nothing else.

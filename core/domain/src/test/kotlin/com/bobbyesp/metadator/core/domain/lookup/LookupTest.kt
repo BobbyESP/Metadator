@@ -9,7 +9,7 @@ import com.bobbyesp.metadator.lookup.api.LookupCandidate
 import com.bobbyesp.metadator.lookup.api.LookupQuery
 import com.bobbyesp.metadator.lookup.api.LookupResult
 import com.bobbyesp.metadator.lookup.api.MetadataProvider
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -36,10 +36,10 @@ import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.player.api.PlayerController
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.PictureType
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.PictureType
+import com.bobbyesp.metadator.tags.api.model.TagField
 import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn

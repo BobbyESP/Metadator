@@ -11,8 +11,8 @@ import com.bobbyesp.metadator.core.domain.FakeTrackTagCache
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

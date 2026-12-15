@@ -3,12 +3,12 @@
  */
 package com.bobbyesp.metadator.core.domain.editor
 
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.TagChanges
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
-import com.bobbyesp.metadator.tags.api.diff
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.diff
 
 /**
  * Working copy of a file's tags in the editor, pairing the original snapshot with the user's edits

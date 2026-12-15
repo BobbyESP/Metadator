@@ -6,7 +6,7 @@ package com.bobbyesp.metadator.feature.batch
 import com.bobbyesp.metadator.core.domain.batch.BatchSummary
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.numberingOrder
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 import kotlinx.coroutines.flow.first
 
 private const val TOP_VALUES = 8

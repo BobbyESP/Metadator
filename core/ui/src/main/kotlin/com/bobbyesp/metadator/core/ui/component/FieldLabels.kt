@@ -8,7 +8,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.bobbyesp.metadator.core.model.TrackField
 import com.bobbyesp.metadator.core.ui.R
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** The user-facing name of a tag; unknown keys show as they are in the file. */
 @Composable

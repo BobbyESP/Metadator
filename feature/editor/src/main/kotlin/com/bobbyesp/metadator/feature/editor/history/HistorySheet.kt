@@ -58,7 +58,7 @@ import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.feature.editor.HistoryState
 import com.bobbyesp.metadator.feature.editor.R
 import com.bobbyesp.metadator.feature.editor.components.StateMessage
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 import java.time.ZoneId
 
 /**

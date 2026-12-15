@@ -7,8 +7,8 @@ import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.editor.PositionStyle
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.lookup.api.LookupCandidate
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 
 /** One field of a lookup result next to what the file has. */
 data class FieldProposal(

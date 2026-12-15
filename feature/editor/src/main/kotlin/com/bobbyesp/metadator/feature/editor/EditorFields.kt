@@ -60,7 +60,7 @@ import com.bobbyesp.metadator.core.ui.component.TagTextField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.feature.editor.components.PositionField
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Emits all editable tag sections as grouped items in the editor list. */
 internal fun LazyListScope.fields(

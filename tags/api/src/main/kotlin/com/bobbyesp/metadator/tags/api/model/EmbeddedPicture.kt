@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.model
 
 /** A picture stored in the file. Compared by content, not by array identity. */
 class EmbeddedPicture(

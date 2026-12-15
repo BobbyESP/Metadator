@@ -12,11 +12,11 @@ import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessResult
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.advanceTimeBy
@@ -344,14 +344,14 @@ class BatchTest {
             BatchItemResult(
                 item("ok.mp3"),
                 com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
-                    com.bobbyesp.metadator.tags.api.BackupId(1)
+                    com.bobbyesp.metadator.tags.api.backup.BackupId(1)
                 ),
             )
         val missingKey =
             BatchItemResult(
                 item("podcast.wav"),
                 com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
-                    com.bobbyesp.metadator.tags.api.BackupId(2),
+                    com.bobbyesp.metadator.tags.api.backup.BackupId(2),
                     notStored = setOf("ARTIST"),
                 ),
             )
@@ -359,7 +359,7 @@ class BatchTest {
             BatchItemResult(
                 item("nocover.ogg"),
                 com.bobbyesp.metadator.core.domain.save.SaveOutcome.Saved(
-                    com.bobbyesp.metadator.tags.api.BackupId(3),
+                    com.bobbyesp.metadator.tags.api.backup.BackupId(3),
                     coverNotStored = true,
                 ),
             )

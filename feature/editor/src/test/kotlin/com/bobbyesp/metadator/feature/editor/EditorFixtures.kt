@@ -7,9 +7,9 @@ import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.editor.LoadedTrack
 import com.bobbyesp.metadator.core.domain.editor.TagDraft
 import com.bobbyesp.metadator.core.model.ContentRef
-import com.bobbyesp.metadator.tags.api.AudioProperties
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.AudioProperties
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 
 internal val TestRef = ContentRef("content://song")
 

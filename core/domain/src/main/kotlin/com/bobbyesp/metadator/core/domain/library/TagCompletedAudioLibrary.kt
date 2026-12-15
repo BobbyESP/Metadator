@@ -12,11 +12,11 @@ import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.CachedTrackTags
 import com.bobbyesp.metadator.library.api.FileTrackTags
 import com.bobbyesp.metadator.library.api.TrackTagCache
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
-import com.bobbyesp.metadator.tags.api.isEditable
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.isEditable
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

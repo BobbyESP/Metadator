@@ -21,7 +21,7 @@ import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.PublishLyricsResult
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.ExperimentalCoroutinesApi

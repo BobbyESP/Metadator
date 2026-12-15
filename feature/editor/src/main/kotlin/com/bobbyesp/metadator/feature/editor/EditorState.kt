@@ -13,8 +13,8 @@ import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.UserSettings
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.model.TagField
 import kotlinx.coroutines.flow.first
 
 sealed interface EditorStatus {

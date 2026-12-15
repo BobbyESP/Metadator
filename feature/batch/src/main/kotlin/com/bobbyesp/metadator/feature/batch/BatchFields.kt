@@ -47,8 +47,8 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.TagTextField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
-import com.bobbyesp.metadator.tags.api.FieldKind
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.FieldKind
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Emits the grouped tag fields matching the single-track editor, followed by custom keys. */
 internal fun LazyListScope.fieldGroups(

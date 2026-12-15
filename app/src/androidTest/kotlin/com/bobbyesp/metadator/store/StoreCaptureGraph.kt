@@ -21,7 +21,7 @@ import com.bobbyesp.metadator.lyrics.api.LyricsProvider
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.lyrics.api.format.Lrc
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.koin.android.ext.koin.androidContext

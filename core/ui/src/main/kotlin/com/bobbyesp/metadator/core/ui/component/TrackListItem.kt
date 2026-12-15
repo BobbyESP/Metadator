@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.PlayingBars
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R
-import com.bobbyesp.metadator.tags.api.isEditable
+import com.bobbyesp.metadator.tags.api.model.isEditable
 
 /**
  * List row for a single track. Tapping opens the editor, the trailing button starts playback, and

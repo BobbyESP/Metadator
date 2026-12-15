@@ -9,9 +9,9 @@ import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
+import com.bobbyesp.metadator.tags.api.model.TagField
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

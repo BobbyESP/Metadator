@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.model
 
 /**
  * Immutable map of all tags in a file using TagLib's uppercase property keys, each mapped to a

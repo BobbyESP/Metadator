@@ -10,7 +10,7 @@ import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackSort
-import com.bobbyesp.metadator.tags.api.isEditable
+import com.bobbyesp.metadator.tags.api.model.isEditable
 import java.text.Collator
 import java.util.Locale
 

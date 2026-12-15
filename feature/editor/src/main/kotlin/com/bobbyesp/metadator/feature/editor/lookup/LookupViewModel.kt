@@ -18,7 +18,7 @@ import com.bobbyesp.metadator.core.domain.lookup.proposalsFor
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.lookup.api.LookupCandidate
 import com.bobbyesp.metadator.lookup.api.LookupQuery
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Job

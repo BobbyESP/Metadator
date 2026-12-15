@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.model
 
 /** A file's editable tags and embedded pictures at a single point in time. */
 data class TagSnapshot(val tags: TagMap, val pictures: List<EmbeddedPicture>) {

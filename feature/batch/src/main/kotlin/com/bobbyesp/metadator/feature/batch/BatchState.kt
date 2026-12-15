@@ -14,8 +14,8 @@ import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
 import com.bobbyesp.metadator.core.model.WriteMode
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlinx.coroutines.flow.first
 
 /** Distinct tag value paired with how many selected songs share it. */

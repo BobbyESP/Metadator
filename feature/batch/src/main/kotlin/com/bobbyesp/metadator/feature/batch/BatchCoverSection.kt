@@ -38,7 +38,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CoverStack
-import com.bobbyesp.metadator.tags.api.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 
 /** Shows the pending cover action and controls to replace, remove, or keep existing artwork. */
 @Composable

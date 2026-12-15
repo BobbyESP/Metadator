@@ -3,8 +3,8 @@
  */
 package com.bobbyesp.metadator.tags.taglib
 
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import java.util.Locale
 
 /*

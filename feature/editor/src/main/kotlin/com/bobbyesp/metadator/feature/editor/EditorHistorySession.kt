@@ -6,8 +6,8 @@ package com.bobbyesp.metadator.feature.editor
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 

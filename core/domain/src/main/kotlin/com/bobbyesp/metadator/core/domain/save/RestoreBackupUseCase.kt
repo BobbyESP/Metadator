@@ -5,12 +5,12 @@ package com.bobbyesp.metadator.core.domain.save
 
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.WriteAccess
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 
 /**
  * Restores a file's tags and pictures to a backed-up snapshot for undo and edit history. Because

@@ -12,7 +12,7 @@ import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.lyrics.api.PublishLyricsResult
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 
 /** What the lyrics editor tells the user about what it did. */
 internal class LyricsEditorMessages(private val strings: StringProvider) {

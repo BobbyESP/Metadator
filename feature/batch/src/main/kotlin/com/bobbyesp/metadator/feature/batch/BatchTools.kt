@@ -57,7 +57,7 @@ import com.bobbyesp.metadator.core.domain.batch.FieldTransform
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.TextCase
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 internal enum class BatchTool(
     @StringRes val title: Int,

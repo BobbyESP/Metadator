@@ -1,9 +1,12 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.backup
 
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.PictureType
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import java.io.InputStream
 import java.security.MessageDigest
 

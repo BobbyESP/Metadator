@@ -10,7 +10,7 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 
 /** The snackbars the editor shows, so its ViewModel decides what happened and not how to say it. */
 internal class EditorMessages(private val strings: StringProvider) {

@@ -1,8 +1,10 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.model
 
+import com.bobbyesp.metadator.tags.api.backup.PictureDigest
+import com.bobbyesp.metadator.tags.api.backup.PictureSummary
 import java.io.ByteArrayInputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

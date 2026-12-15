@@ -9,7 +9,7 @@ import com.bobbyesp.metadator.core.domain.lyrics.lyricsTagFields
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 private val EditorState.durationMs: Long?
     get() = loaded?.audio?.durationMs ?: loaded?.track?.durationMs

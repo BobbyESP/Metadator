@@ -29,7 +29,7 @@ import com.bobbyesp.metadator.feature.editor.history.HistorySheet
 import com.bobbyesp.metadator.feature.editor.history.rememberHistorySheetState
 import com.bobbyesp.metadator.feature.editor.lookup.LookupSheet
 import com.bobbyesp.metadator.feature.editor.lookup.LookupViewModel
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 

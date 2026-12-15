@@ -8,7 +8,7 @@ import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.lyrics.api.Lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

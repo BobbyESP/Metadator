@@ -8,7 +8,7 @@ import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
-import com.bobbyesp.metadator.tags.api.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagChanges
 import kotlinx.coroutines.flow.first
 
 /** What a file already holds in its lyrics tag. */

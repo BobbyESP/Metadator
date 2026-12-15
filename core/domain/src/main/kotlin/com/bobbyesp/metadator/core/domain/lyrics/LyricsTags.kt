@@ -18,7 +18,7 @@ import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
 import com.bobbyesp.metadator.lyrics.api.format.LyricsfileParseResult
 import com.bobbyesp.metadator.lyrics.api.format.TimestampPrecision
 import com.bobbyesp.metadator.lyrics.api.format.Ttml
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Maps [PreferredLyricsFormat] from user preferences into the serializer's [LyricsFormat]. */
 fun PreferredLyricsFormat.toLyricsFormat(): LyricsFormat =

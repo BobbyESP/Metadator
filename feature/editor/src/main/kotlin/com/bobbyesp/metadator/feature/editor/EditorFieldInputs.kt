@@ -42,8 +42,8 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.TagTextField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
-import com.bobbyesp.metadator.tags.api.FieldKind
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.FieldKind
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 internal val GroupGap = Modifier.padding(bottom = ListItemDefaults.SegmentedGap)
 

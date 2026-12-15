@@ -1,9 +1,10 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.tags.api
+package com.bobbyesp.metadator.tags.api.backup
 
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 
 /**
  * Stores snapshots of a file's tags and pictures taken before each write so saves can be undone.

@@ -12,9 +12,9 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackField
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.FileTrackTags
-import com.bobbyesp.metadator.tags.api.TagMap
 import com.bobbyesp.metadator.tags.api.TagReader
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import kotlinx.coroutines.test.runTest

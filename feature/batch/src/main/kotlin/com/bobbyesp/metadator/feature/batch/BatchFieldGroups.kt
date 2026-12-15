@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.feature.batch
 
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 internal data class FieldGroup(val title: Int, val fields: List<TagField>)
 

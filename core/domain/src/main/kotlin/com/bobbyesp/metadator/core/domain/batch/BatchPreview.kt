@@ -3,9 +3,9 @@
  */
 package com.bobbyesp.metadator.core.domain.batch
 
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 
 /** A field as it is and as an edit would leave it. An empty [after] removes it. */
 data class FieldChange(val key: String, val before: List<String>, val after: List<String>)

@@ -6,15 +6,15 @@ package com.bobbyesp.metadator.core.domain.save
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.WriteAccess
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.TagBackupStore
-import com.bobbyesp.metadator.tags.api.TagChanges
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
-import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
-import com.bobbyesp.metadator.tags.api.applying
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.applying
 
 /**
  * Saves changes to a file without losing anything else in it:
