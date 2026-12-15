@@ -31,6 +31,9 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   identity on unchanged tracks while updating references so superseded MediaStore lists can be
   GC'd, and `LibraryProfiler` summarizes immediately instead of retaining the track list across its
   settle delay.
+- **Release snapshots before post-write work:** `SaveTagChangesUseCase` drops the read and target
+  `TagSnapshot`s (and their embedded picture bytes) as soon as writing finishes, before verification
+  reads or MediaStore rescanning run.
 - **Strip heavy fields in bulk flows:**
   - `BatchFile` drops `LYRICS` and long tag values (actual writes re-read the full file from disk).
   - `BatchLyrics` stores only `lyricsDigest` in RAM and writes fetched lyrics directly to disk

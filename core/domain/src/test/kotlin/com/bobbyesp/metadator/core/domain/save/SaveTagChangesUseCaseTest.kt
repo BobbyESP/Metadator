@@ -238,4 +238,35 @@ class SaveTagChangesUseCaseTest {
 
         assertTrue(outcome is SaveOutcome.Saved && outcome.coverNotStored)
     }
+
+    @Test
+    fun `a failed tag-only write rolls back tags without rewriting pictures`() = runTest {
+        val writtenPictures = mutableListOf<List<EmbeddedPicture>?>()
+        var attempts = 0
+        val recordingWriter =
+            object : com.bobbyesp.metadator.tags.api.TagWriter {
+                override suspend fun write(
+                    ref: ContentRef,
+                    tags: TagMap,
+                    pictures: List<EmbeddedPicture>?,
+                ): TagWriteResult {
+                    writtenPictures += pictures
+                    return if (attempts++ == 0) TagWriteResult.Failed("io")
+                    else TagWriteResult.Written
+                }
+            }
+        val save =
+            SaveTagChangesUseCase(
+                files,
+                recordingWriter,
+                FakeBackupStore(),
+                FakeIndexer(),
+                FakeWriteAccess(),
+            )
+
+        val outcome = save(ref, TagChanges(fields = mapOf("TITLE" to listOf("New"))))
+
+        assertEquals(SaveOutcome.Failed("io", restored = true), outcome)
+        assertEquals(listOf(null, null), writtenPictures)
+    }
 }
