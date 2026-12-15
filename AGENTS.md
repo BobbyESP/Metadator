@@ -161,6 +161,9 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - A string lives in the module that shows it, under the section comment it belongs to, in the same
   place in every language. One that several features show lives in `:core:ui`: a name is defined
   in one module only, since the app merges them all.
+- A package matches its folder. When a directory grows past nine Kotlin files, group them by what
+  they do in subpackages (`format`, `edit`, `state`…) and keep in the root only what the rest of the
+  app imports. A file stays under about 400 lines; tests may run longer when they cover one thing.
 - Commits follow `type(scope): summary`; the body explains why.
 - Comments and KDoc explain why, not what. Write fluent plain English without choppy mid-sentence
   colons, and skip obvious comments (see [docs/comments.md](docs/comments.md)).
