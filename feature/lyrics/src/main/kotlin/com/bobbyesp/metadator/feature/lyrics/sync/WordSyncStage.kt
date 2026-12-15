@@ -32,7 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
-import com.bobbyesp.metadator.core.designsystem.component.ActionChip
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionChip
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip

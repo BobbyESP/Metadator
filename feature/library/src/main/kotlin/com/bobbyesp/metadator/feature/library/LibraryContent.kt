@@ -60,9 +60,9 @@ import com.bobbyesp.metadator.core.designsystem.blur.ClearEdge
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.fadingFrost
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.Choice
-import com.bobbyesp.metadator.core.designsystem.component.ConnectedChoices
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.component.input.Choice
+import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedChoices
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection

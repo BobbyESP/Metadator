@@ -51,9 +51,9 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbarDefaults
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl

@@ -31,10 +31,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
-import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
-import com.bobbyesp.metadator.core.designsystem.component.clearFocusOnTapOutside
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.input.clearFocusOnTapOutside
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.editor.TagDraft

@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.core.designsystem.component
+package com.bobbyesp.metadator.core.designsystem.component.surface
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
+import com.bobbyesp.metadator.core.designsystem.component.input.clearFocusOnTapOutside
 
 /**
  * Material 3 modal bottom sheet that clears [LocalBackdropSource] for its content. Because a modal

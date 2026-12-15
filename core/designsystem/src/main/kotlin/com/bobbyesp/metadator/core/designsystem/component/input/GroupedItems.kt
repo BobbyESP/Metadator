@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.core.designsystem.component
+package com.bobbyesp.metadator.core.designsystem.component.input
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size

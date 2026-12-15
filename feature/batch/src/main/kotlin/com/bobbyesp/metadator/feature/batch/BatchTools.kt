@@ -46,11 +46,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
-import com.bobbyesp.metadator.core.designsystem.component.RadioItem
-import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
-import com.bobbyesp.metadator.core.designsystem.component.sheetStepTransition
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
+import com.bobbyesp.metadator.core.designsystem.component.input.SwitchItem
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
+import com.bobbyesp.metadator.core.designsystem.component.surface.sheetStepTransition
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.batch.FieldTransform

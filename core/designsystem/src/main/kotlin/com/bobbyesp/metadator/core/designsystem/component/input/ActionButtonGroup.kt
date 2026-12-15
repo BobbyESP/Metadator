@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.core.designsystem.component
+package com.bobbyesp.metadator.core.designsystem.component.input
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -34,6 +34,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 
 /**
  * Action displayed inside an [ActionButtonGroup].

@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.BottomDock

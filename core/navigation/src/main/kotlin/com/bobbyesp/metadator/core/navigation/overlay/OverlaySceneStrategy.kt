@@ -24,7 +24,7 @@ import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
 import androidx.window.core.layout.WindowSizeClass
 import com.bobbyesp.metadator.core.designsystem.blur.LocalBackdropSource
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
 
 /** How an overlay destination is being presented. */
 enum class OverlayPresentation {

@@ -31,7 +31,7 @@ import androidx.navigation3.runtime.NavKey
 import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.Source
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.CollectionType

@@ -31,11 +31,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionButtonGroup
-import com.bobbyesp.metadator.core.designsystem.component.GroupAction
-import com.bobbyesp.metadator.core.designsystem.component.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.ShapedIcon
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionButtonGroup
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupAction
+import com.bobbyesp.metadator.core.designsystem.component.input.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing

@@ -37,11 +37,11 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import com.bobbyesp.metadator.core.designsystem.component.CheckItem
-import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
-import com.bobbyesp.metadator.core.designsystem.component.RadioItem
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.SelectorItem
+import com.bobbyesp.metadator.core.designsystem.component.input.CheckItem
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
+import com.bobbyesp.metadator.core.designsystem.component.input.SelectorItem
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder

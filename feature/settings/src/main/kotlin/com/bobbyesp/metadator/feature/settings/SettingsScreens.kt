@@ -50,10 +50,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.bobbyesp.metadator.core.designsystem.component.NavigationItem
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.ShapedIcon
-import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
+import com.bobbyesp.metadator.core.designsystem.component.input.NavigationItem
+import com.bobbyesp.metadator.core.designsystem.component.input.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes

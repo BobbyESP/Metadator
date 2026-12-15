@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.rememberChipShape
+import com.bobbyesp.metadator.core.designsystem.component.input.rememberChipShape
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 
 /** Uses tabular figures so a running or newly set time never changes the width of its text. */

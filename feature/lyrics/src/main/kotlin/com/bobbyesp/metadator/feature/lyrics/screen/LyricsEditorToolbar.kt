@@ -20,7 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbar
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
 

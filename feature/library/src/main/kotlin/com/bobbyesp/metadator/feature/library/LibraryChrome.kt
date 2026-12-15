@@ -61,12 +61,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
-import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbar
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbarDefaults
-import com.bobbyesp.metadator.core.designsystem.component.MenuAction
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
-import com.bobbyesp.metadator.core.designsystem.component.keepFocusOnTap
+import com.bobbyesp.metadator.core.designsystem.component.input.keepFocusOnTap
+import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
