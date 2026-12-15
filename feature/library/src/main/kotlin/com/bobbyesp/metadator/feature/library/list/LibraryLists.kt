@@ -116,8 +116,8 @@ internal fun rememberLibraryLists(): LibraryLists {
 internal val TopFade = 32.dp
 
 /**
- * Maximum share of the viewport height reserved for the bottom edge blur. Portrait rarely hits this
- * cap, whereas landscape needs it so the player clearance does not blur nearly the whole list.
+ * Maximum share of the viewport height reserved for the bottom edge fade. Portrait rarely hits this
+ * cap, whereas landscape needs it so the player clearance does not fade nearly the whole list.
  */
 internal const val BottomFadeMaxFraction = 0.2f
 

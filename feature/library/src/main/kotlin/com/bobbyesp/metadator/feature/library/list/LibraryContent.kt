@@ -56,10 +56,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
-import com.bobbyesp.metadator.core.designsystem.blur.ClearEdge
-import com.bobbyesp.metadator.core.designsystem.blur.blurSource
-import com.bobbyesp.metadator.core.designsystem.blur.fadingFrost
-import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.input.Choice
 import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedChoices
 import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
@@ -114,7 +110,6 @@ internal fun LibraryContent(
             }
         }
     val pullState = rememberPullToRefreshState()
-    val listSource = rememberBlurSource()
     val surface = MaterialTheme.colorScheme.surface
     val topFadePx = with(density) { TopFade.toPx() }
     val bottomFadePx = with(density) { bottomClearance.toPx() }
@@ -124,7 +119,7 @@ internal fun LibraryContent(
             PullToRefreshBox(
                 isRefreshing = state.refreshing,
                 onRefresh = { onIntent(LibraryIntent.Refresh) },
-                modifier = Modifier.fillMaxSize().blurSource(listSource),
+                modifier = Modifier.fillMaxSize(),
                 state = pullState,
                 indicator = {
                     PullToRefreshDefaults.Indicator(
@@ -235,8 +230,8 @@ internal fun LibraryContent(
                 }
             }
 
-            // Blur the bottom edge above the navigation bar while more items remain below the
-            // viewport.
+            // Fade list items smoothly above the navigation bar while more items remain below the
+            // viewport, avoiding a full-screen blur pass on every scroll frame.
             Box(
                 Modifier.fillMaxWidth()
                     .layout { measurable, constraints ->
@@ -249,13 +244,13 @@ internal fun LibraryContent(
                             )
                         layout(placeable.width, placeable.height) { placeable.place(0, 0) }
                     }
-                    .fadingFrost(
-                        source = listSource,
-                        containerColor = surface,
-                        clearEdge = ClearEdge.Top,
-                        fade = bottomClearance,
-                        amount = { lists.fromEnd(currentTab, bottomFadePx) },
-                    )
+                    .drawWithCache {
+                        val brush =
+                            Brush.verticalGradient(listOf(surface.copy(alpha = 0f), surface))
+                        onDrawBehind {
+                            drawRect(brush, alpha = lists.fromEnd(currentTab, bottomFadePx))
+                        }
+                    }
             )
             // Fade list items under the header once scrolled, leaving the first row crisp when at
             // the top.
