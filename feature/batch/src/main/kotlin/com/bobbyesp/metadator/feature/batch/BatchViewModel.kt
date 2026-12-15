@@ -11,25 +11,16 @@ import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
 import com.bobbyesp.metadator.core.domain.analytics.ReportedBatch
-import com.bobbyesp.metadator.core.domain.batch.BatchEdit
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
-import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
-import com.bobbyesp.metadator.core.domain.batch.BatchSummary
-import com.bobbyesp.metadator.core.domain.batch.FieldTransform
-import com.bobbyesp.metadator.core.domain.batch.FileNamePattern
-import com.bobbyesp.metadator.core.domain.batch.TrackNumbering
 import com.bobbyesp.metadator.core.domain.batch.numberingOrder
 import com.bobbyesp.metadator.core.domain.batch.summarize
-import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
-import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
-import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
@@ -62,181 +53,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
-
-/** Distinct tag value paired with how many selected songs share it. */
-data class ValueCount(val values: List<String>, val songs: Int)
-
-/** Aggregate state of a tag field across the selection, whether shared, mixed, or empty. */
-sealed interface CommonValue {
-    data class Same(val values: List<String>) : CommonValue
-
-    /** [top] holds the most frequent values while [distinct] counts all unique non-empty values. */
-    data class Mixed(val distinct: Int, val top: List<ValueCount>, val empty: Int) : CommonValue
-
-    data object Empty : CommonValue
-}
-
-/**
- * Loaded file entry for the batch editor. [tags] omits lyrics and oversized values so large batches
- * do not hold unused blobs in memory; saving rereads the full file so nothing is lost.
- */
-data class BatchFile(
-    val item: BatchItem,
-    val title: String,
-    val artist: String?,
-    val artwork: String?,
-    val tags: TagMap,
-) {
-    val key: String
-        get() = item.ref.uri
-}
-
-/** Header summary computed for the loaded batch selection. */
-data class BatchOverview(
-    val albums: Int = 0,
-    val artists: Int = 0,
-    /** File extensions paired with song counts, ordered most common first. */
-    val formats: List<Pair<String, Int>> = emptyList(),
-    /** Up to three distinct album covers representing the selection. */
-    val covers: List<String> = emptyList(),
-    /** Cover URI used for dynamic accent theming, populated only when all songs share one album. */
-    val accentCover: String? = null,
-)
-
-enum class BatchStage {
-    Edit,
-    Review,
-}
-
-enum class ReviewFilter {
-    Changing,
-    Unchanged,
-    All,
-}
-
-/** Review list entry where [index] is the song's write order, or -1 when excluded. */
-data class ReviewRow(val file: BatchFile, val index: Int, val changes: Boolean?)
-
-/** Active batch tool configurations, where a null field disables that tool. */
-data class BatchTools(
-    val numbering: TrackNumbering? = null,
-    val disc: Position? = null,
-    val usePattern: Boolean = false,
-    val pattern: String = FileNamePattern.Suggestions.first(),
-    val cleanUp: FieldTransform.CleanUp? = null,
-    val findReplace: FieldTransform.FindReplace? = null,
-    val copyField: FieldTransform.CopyField? = null,
-    val changeCase: FieldTransform.ChangeCase? = null,
-) {
-    val fileNamePattern: FileNamePattern?
-        get() = FileNamePattern(pattern).takeIf { usePattern && it.isValid }
-
-    /**
-     * Active transforms in execution order (clean up, find/replace, copy, then case) so copied
-     * values are also cased.
-     */
-    val transforms: List<FieldTransform>
-        get() = listOfNotNull(cleanUp, findReplace, copyField, changeCase)
-}
-
-data class BatchState(
-    val loading: Boolean = true,
-    val read: Int = 0,
-    val total: Int = 0,
-    /** Display names of unreadable files omitted from the batch. */
-    val unreadable: List<String> = emptyList(),
-    val files: List<BatchFile> = emptyList(),
-    val overview: BatchOverview = BatchOverview(),
-    val common: Map<String, CommonValue> = emptyMap(),
-    /** Pending field overrides; omitted keys preserve each file's existing value. */
-    val edits: Map<String, List<String>> = emptyMap(),
-    /** User-added custom tag keys beyond the standard offered fields. */
-    val customKeys: List<String> = emptyList(),
-    val cover: ArtworkChange = ArtworkChange.Unchanged,
-    val tools: BatchTools = BatchTools(),
-    /** URIs of songs excluded from the batch write. */
-    val excluded: Set<String> = emptySet(),
-    /** Included songs sorted in the order used for track numbering and writing. */
-    val targets: List<BatchFile> = emptyList(),
-    val summary: BatchSummary? = null,
-    val reviewFilter: ReviewFilter = ReviewFilter.All,
-    /**
-     * Pre-filtered review rows built off the main thread so composition never scans thousands of
-     * files.
-     */
-    val reviewRows: List<ReviewRow> = emptyList(),
-    val stage: BatchStage = BatchStage.Edit,
-    val progress: BatchProgress? = null,
-    val separator: String = "; ",
-    val colorFromCover: Boolean = true,
-    val writeMode: WriteMode = WriteMode.Safe,
-    val writeCacheLimitMb: Int = UserSettings.DEFAULT_WRITE_CACHE_MB,
-    val cacheRecommendation: WriteCacheRecommendation =
-        WriteCacheRecommendation.forLibrary(emptyList()),
-    val showWriteModeGuide: Boolean = false,
-) {
-    val edit: BatchEdit =
-        BatchEdit(
-            fields = edits,
-            artwork = cover,
-            numbering = tools.numbering,
-            fileNamePattern = tools.fileNamePattern,
-            transforms = tools.transforms,
-            disc = tools.disc,
-        )
-
-    val hasChanges: Boolean
-        get() = !edit.isEmpty
-
-    val canApply: Boolean
-        get() = hasChanges && targets.isNotEmpty() && progress?.isRunning != true
-
-    /** All displayed field keys, standard fields first followed by custom keys. */
-    val fieldKeys: List<String>
-        get() = BatchViewModel.FieldGroups.flatMap { it.fields }.map { it.key } + customKeys
-}
-
-sealed interface BatchIntent {
-    data class SetField(val key: String, val values: List<String>) : BatchIntent
-
-    data class ResetField(val key: String) : BatchIntent
-
-    data class AddCustomKey(val key: String) : BatchIntent
-
-    data class SetCoverFromUri(val uri: String) : BatchIntent
-
-    data object RemoveCovers : BatchIntent
-
-    data object KeepCovers : BatchIntent
-
-    data class SetTools(val tools: BatchTools) : BatchIntent
-
-    data class SetExcluded(val key: String, val excluded: Boolean) : BatchIntent
-
-    data class IncludeAll(val included: Boolean) : BatchIntent
-
-    data object ResetAll : BatchIntent
-
-    data class ShowStage(val stage: BatchStage) : BatchIntent
-
-    data class SetReviewFilter(val filter: ReviewFilter) : BatchIntent
-
-    data object Apply : BatchIntent
-
-    data object Cancel : BatchIntent
-
-    data object UndoAll : BatchIntent
-
-    data object Dismiss : BatchIntent
-
-    data class ConfirmWriteModeGuide(val mode: WriteMode, val cacheLimitMb: Int) : BatchIntent
-
-    data object DismissWriteModeGuide : BatchIntent
-}
-
-sealed interface BatchEffect {
-    data object Close : BatchEffect
-}
 
 class BatchViewModel(
     refs: List<String>,
@@ -731,7 +547,6 @@ class BatchViewModel(
         private const val PARALLEL_READS = 4
         private const val PROGRESS_STEP = 8
         private const val SUMMARY_DEBOUNCE_MS = 250L
-        private const val TOP_VALUES = 8
         private const val MAX_KEPT_LENGTH = 2_048
 
         private const val KEY_EDITS = "batch_edits"
@@ -753,90 +568,5 @@ class BatchViewModel(
                     key != TagField.Lyrics.key && values.sumOf { it.length } <= MAX_KEPT_LENGTH
                 }
             )
-
-        internal fun commonValue(files: List<BatchFile>, key: String): CommonValue {
-            val counts = HashMap<List<String>, Int>()
-            files.forEach { file ->
-                val values = file.tags[key]
-                counts[values] = (counts[values] ?: 0) + 1
-            }
-            val empty = counts[emptyList()] ?: 0
-            return when {
-                counts.isEmpty() || (counts.size == 1 && empty > 0) -> CommonValue.Empty
-                counts.size == 1 -> CommonValue.Same(counts.keys.single())
-                else ->
-                    CommonValue.Mixed(
-                        distinct = counts.size - (if (empty > 0) 1 else 0),
-                        top =
-                            counts.entries
-                                .filter { it.key.isNotEmpty() }
-                                .sortedByDescending { it.value }
-                                .take(TOP_VALUES)
-                                .map { ValueCount(it.key, it.value) },
-                        empty = empty,
-                    )
-            }
-        }
-
-        internal fun overviewOf(files: List<BatchFile>): BatchOverview {
-            val albums = files.groupBy { it.tags.first(TagField.Album.key) }
-            val artists =
-                files
-                    .map {
-                        it.tags.first(TagField.AlbumArtist.key)
-                            ?: it.tags.first(TagField.Artist.key)
-                    }
-                    .filterNotNull()
-                    .toSet()
-            val formats =
-                files
-                    .groupingBy { it.item.extension?.uppercase() ?: "?" }
-                    .eachCount()
-                    .entries
-                    .sortedByDescending { it.value }
-                    .map { it.key to it.value }
-            val covers =
-                albums.values
-                    .sortedByDescending { it.size }
-                    .mapNotNull { songs -> songs.firstNotNullOfOrNull { it.artwork } }
-                    .distinct()
-                    .take(3)
-            return BatchOverview(
-                albums = albums.keys.count { it != null },
-                artists = artists.size,
-                formats = formats,
-                covers = covers,
-                accentCover =
-                    if (albums.size == 1 && albums.keys.single() != null) covers.firstOrNull()
-                    else null,
-            )
-        }
-
-        internal fun buildReviewRows(
-            targets: List<BatchFile>,
-            files: List<BatchFile>,
-            excluded: Set<String>,
-            summary: BatchSummary?,
-            filter: ReviewFilter,
-        ): List<ReviewRow> {
-            val targetRows =
-                targets
-                    .filter { it.key !in excluded }
-                    .mapIndexed { index, file ->
-                        ReviewRow(file, index, summary?.changed?.getOrNull(index))
-                    }
-            val targetKeys = targetRows.mapTo(HashSet(targetRows.size)) { it.file.key }
-            val excludedRows =
-                if (excluded.isEmpty()) emptyList()
-                else
-                    files
-                        .filter { it.key in excluded && it.key !in targetKeys }
-                        .map { ReviewRow(it, -1, null) }
-            return when (filter) {
-                ReviewFilter.Changing -> targetRows.filter { it.changes != false }
-                ReviewFilter.Unchanged -> targetRows.filter { it.changes == false } + excludedRows
-                ReviewFilter.All -> targetRows + excludedRows
-            }
-        }
     }
 }
