@@ -32,6 +32,8 @@ import com.bobbyesp.metadator.library.api.WriteAccess
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,7 +53,7 @@ class LyricsBatchViewModel(
     private val writeAccess: WriteAccess,
     private val strings: StringProvider,
     private val reporter: BatchReporter,
-    private val settings: SettingsRepository,
+    settings: SettingsRepository,
     private val dispatchers: AppDispatchers,
     private val drafts: LyricsDrafts,
     private val savedState: SavedStateHandle,
@@ -82,7 +84,17 @@ class LyricsBatchViewModel(
     private val discarded = AtomicBoolean(false)
 
     init {
-        viewModelScope.launch { for (record in journal) runCatching { record() } }
+        viewModelScope.launch {
+            for (record in journal) {
+                try {
+                    record()
+                } catch (cancellation: CancellationException) {
+                    throw cancellation
+                } catch (_: Exception) {
+                    // Best-effort draft journaling; keep the consumer loop alive for later writes.
+                }
+            }
+        }
         setState {
             copy(
                 scope =
@@ -128,6 +140,8 @@ class LyricsBatchViewModel(
             LyricsBatchIntent.Stop -> stop()
             is LyricsBatchIntent.ToggleChosen -> {
                 val state = currentState
+                val uri =
+                    state.search.entries.getOrNull(intent.index)?.target?.item?.ref?.uri ?: return
                 val chosen = intent.index !in state.chosen
                 setState {
                     copy(
@@ -135,8 +149,7 @@ class LyricsBatchViewModel(
                             if (chosen) this.chosen + intent.index else this.chosen - intent.index
                     )
                 }
-                val uri = state.search.entries.getOrNull(intent.index)?.target?.item?.ref?.uri
-                if (uri != null) record { drafts.choose(session, uri, chosen) }
+                record { drafts.choose(session, uri, chosen) }
             }
 
             is LyricsBatchIntent.SetAllChosen -> {
@@ -158,12 +171,22 @@ class LyricsBatchViewModel(
 
     /** Reads the stored lyrics draft for the song at [index] from disk. */
     suspend fun lyricsOf(index: Int): String? {
-        val uri = currentState.search.entries.getOrNull(index)?.target?.item?.ref?.uri
-        return uri?.let { drafts.lyrics(session, it) }
+        val uri =
+            currentState.search.entries.getOrNull(index)?.target?.item?.ref?.uri ?: return null
+        flushJournal()
+        return drafts.lyrics(session, uri)
     }
 
     private fun record(write: suspend () -> Unit) {
         journal.trySend(write)
+    }
+
+    /** Waits until every previously queued [journal] write has finished on disk. */
+    private suspend fun flushJournal() {
+        val flushed = CompletableDeferred<Unit>()
+        if (journal.trySend { flushed.complete(Unit) }.isSuccess) {
+            flushed.await()
+        }
     }
 
     private fun setStage(stage: LyricsStage) {
@@ -215,6 +238,7 @@ class LyricsBatchViewModel(
     }
 
     private fun search(plan: LyricsSearchProgress) {
+        searching?.cancel()
         searchStartedAt = TimeSource.Monotonic.markNow()
         val replaceSynced = currentState.replaceSynced
         searching =
@@ -249,36 +273,60 @@ class LyricsBatchViewModel(
 
     private fun save() {
         val state = currentState
-        if (!state.canSave || saveRequest?.isActive == true) return
-        val entries = state.chosen.sorted().map { state.search.entries[it] }
+        if (!state.canSave || saveRequest?.isActive == true || runner.isRunning) return
+        val entries = state.chosen.sorted().mapNotNull { state.search.entries.getOrNull(it) }
+        if (entries.isEmpty()) return
         val files = entries.map { it.target.item.ref }
-        saveRequest = launch {
-            val run = reporter.start(ReportedBatch.lyrics(source, songs = files.size))
-            if (
-                !writeAccess.canWrite(files) && writeAccess.request(files) != AccessResult.Granted
+        var activeRun: BatchReporter.Run? = null
+        saveRequest =
+            launch(
+                onError = {
+                    activeRun?.notAllowed()
+                    showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
+                }
             ) {
-                run.notAllowed()
-                showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
-                return@launch
+                val run = reporter.start(ReportedBatch.lyrics(source, songs = files.size))
+                activeRun = run
+                if (
+                    !writeAccess.canWrite(files) &&
+                        writeAccess.request(files) != AccessResult.Granted
+                ) {
+                    activeRun = null
+                    run.notAllowed()
+                    showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
+                    return@launch
+                }
+                flushJournal()
+                if (runner.isRunning) return@launch
+                activeRun = null
+                setStage(LyricsStage.Saving)
+                val finished = run.writing()
+                writing.set(true)
+                runner.startWritingLyrics(
+                    entries,
+                    lyricsOf = { drafts.lyrics(session, it.target.item.ref.uri) },
+                ) { progress ->
+                    finished(progress)
+                    writing.set(false)
+                    discardIfDone()
+                }
             }
-            setStage(LyricsStage.Saving)
-            val finished = run.writing()
-            writing.set(true)
-            runner.startWritingLyrics(
-                entries,
-                lyricsOf = { drafts.lyrics(session, it.target.item.ref.uri) },
-            ) { progress ->
-                finished(progress)
-                writing.set(false)
-                discardIfDone()
-            }
-        }
     }
 
     private fun undoAll() {
         val backups = currentState.saving?.backups.orEmpty()
-        launch {
-            val restored = backups.count { restore(it) is RestoreOutcome.Restored }
+        var restored = 0
+        launch(
+            onError = {
+                reporter.undone(SaveKind.BatchLyrics, songs = backups.size, restored = restored)
+                showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
+                runner.clear()
+                sendEffect(LyricsBatchEffect.Close)
+            }
+        ) {
+            for (backup in backups) {
+                if (restore(backup) is RestoreOutcome.Restored) restored++
+            }
             reporter.undone(SaveKind.BatchLyrics, songs = backups.size, restored = restored)
             showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
             runner.clear()
@@ -294,7 +342,6 @@ class LyricsBatchViewModel(
         gone.set(true)
         discardIfDone()
         journal.close()
-        super.onCleared()
     }
 
     private fun discardIfDone() {
