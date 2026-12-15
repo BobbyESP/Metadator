@@ -73,7 +73,7 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
 
 - **Keep collection work out of composition:** Never filter, sort, group, or join large lists
   (`tracks`, `files`, `targets`) inside `remember(...)` on the main thread. Compute derived lists in
-  the ViewModel on `dispatchers.default` (as `LibraryViewModel` and `BatchViewModel.buildReviewRows`
+  the ViewModel on `dispatchers.default` (as `LibraryViewModel` and the batch review rows
   do) and pass ready-to-render state into the composable.
 - **Remember allocations, not O(1) primitives:** Wrapping cheap scalar arithmetic (`coerceIn`,
   `a - b`, `a != b`, `dp * count`) in `remember(...)` adds slot-table, key-comparison, and boxing

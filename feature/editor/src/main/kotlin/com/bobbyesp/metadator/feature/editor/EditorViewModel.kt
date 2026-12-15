@@ -21,7 +21,6 @@ import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
-import com.bobbyesp.metadator.core.domain.lyrics.lyricsTagFields
 import com.bobbyesp.metadator.core.domain.lyrics.tagFields
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
@@ -30,15 +29,11 @@ import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
-import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
-import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.WriteAccess
 import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
-import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
-import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.player.api.PlayerController
 import com.bobbyesp.metadator.tags.api.BackupId
@@ -46,14 +41,9 @@ import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.PictureType
 import com.bobbyesp.metadator.tags.api.TagField
 import kotlin.time.TimeSource
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 
 class EditorViewModel(
     private val ref: ContentRef,
@@ -61,7 +51,7 @@ class EditorViewModel(
     private val loadTrack: LoadTrackUseCase,
     private val saveChanges: SaveTagChangesUseCase,
     private val restoreBackup: RestoreBackupUseCase,
-    private val loadEditHistory: LoadEditHistoryUseCase,
+    loadEditHistory: LoadEditHistoryUseCase,
     private val writeAccess: WriteAccess,
     private val fileInfo: AudioFileInfo,
     private val findLyricsUseCase: FindLyricsUseCase,
@@ -70,13 +60,32 @@ class EditorViewModel(
     private val images: ImageSource,
     private val settingsRepository: SettingsRepository,
     private val player: PlayerController,
-    private val strings: StringProvider,
+    strings: StringProvider,
     private val analytics: Analytics,
     reporter: EditReporter,
-    private val savedState: SavedStateHandle,
+    savedState: SavedStateHandle,
 ) : BaseViewModel<EditorIntent, EditorState, EditorEffect>(EditorState(ref)) {
 
     private val visit = reporter.visit(ref, source)
+    private val texts = EditorMessages(strings)
+    private val pendingFields = PendingFields(savedState)
+
+    private val historySession =
+        EditorHistorySession(
+            loadHistory = { loadEditHistory(ref, it) },
+            restore = { restoreWithAccess(it, RestoreKind.History) },
+            afterRestore = {
+                pendingFields.clear()
+                reloadAfterWrite()
+            },
+            undo = { undo(it) },
+            messages = texts,
+            launch = { onError, block -> launch(onError, block) },
+            current = { currentState },
+            update = { reducer -> setState(reducer) },
+            show = { showMessage(it) },
+            send = { sendEffect(it) },
+        )
 
     init {
         settingsRepository.settings
@@ -104,17 +113,10 @@ class EditorViewModel(
         when (intent) {
             EditorIntent.Reload -> load(restorePending = false)
             is EditorIntent.SetField -> editDraft { set(intent.key, intent.values) }
-            is EditorIntent.SetPosition -> {
-                val draft = currentState.draft ?: return
-                val values =
-                    TrackPositions.write(
-                        draft.tags,
-                        intent.field,
-                        intent.position,
-                        currentState.positionStyle,
-                    )
-                editDraft { setAll(values) }
-            }
+            is EditorIntent.SetPosition ->
+                currentState.positionValues(intent.field, intent.position)?.let { values ->
+                    editDraft { setAll(values) }
+                }
 
             is EditorIntent.Revert ->
                 editDraft { intent.keys.fold(this) { draft, key -> draft.revert(key) } }
@@ -141,17 +143,11 @@ class EditorViewModel(
             EditorIntent.OpenLyricsEditor -> openLyricsEditor()
             is EditorIntent.ApplyLookup -> applyLookup(intent)
             EditorIntent.Play -> play()
-            EditorIntent.OpenHistory -> loadHistory()
-            EditorIntent.CloseHistory -> {
-                historyJob?.cancel()
-                setState { copy(history = null) }
-            }
-
-            is EditorIntent.RestoreVersion -> restoreVersion(intent.id)
+            EditorIntent.OpenHistory -> historySession.open()
+            EditorIntent.CloseHistory -> historySession.close()
+            is EditorIntent.RestoreVersion -> historySession.restoreVersion(intent.id)
         }
     }
-
-    private var historyJob: Job? = null
 
     private fun load(restorePending: Boolean) =
         launch(
@@ -166,9 +162,9 @@ class EditorViewModel(
                     val loaded = result.track
                     visit.opened(loaded)
                     var draft = TagDraft(loaded.snapshot)
-                    if (restorePending) restorePendingFields()?.let { draft = draft.setAll(it) }
+                    if (restorePending) pendingFields.restore()?.let { draft = draft.setAll(it) }
                     lyricsBridge.consumeEditorResult(ref)?.let { edited ->
-                        draft = applyLyricsResultToDraft(draft, edited)
+                        draft = draft.withEditedLyrics(edited, ::suggestedByLyricsEditor)
                     }
                     // Inspect cover artwork before entering Ready state so the editor composes once
                     // with its accent color instead of recomposing and remeasuring every field
@@ -189,24 +185,10 @@ class EditorViewModel(
                     }
                 }
 
-                LoadTrackResult.NotFound -> {
-                    setState { copy(status = EditorStatus.NotFound) }
-                    reportLoadFailure(LoadFailure.FileGone)
-                }
-
-                LoadTrackResult.AccessDenied -> {
-                    setState { copy(status = EditorStatus.AccessDenied) }
-                    reportLoadFailure(LoadFailure.AccessDenied)
-                }
-
-                LoadTrackResult.Unsupported -> {
-                    setState { copy(status = EditorStatus.Unsupported) }
-                    reportLoadFailure(LoadFailure.Unsupported)
-                }
-
-                is LoadTrackResult.Failed -> {
-                    setState { copy(status = EditorStatus.Failed(result.message)) }
-                    reportLoadFailure(LoadFailure.Failed)
+                else -> {
+                    val (status, failure) = result.unloaded()
+                    setState { copy(status = status) }
+                    reportLoadFailure(failure)
                 }
             }
         }
@@ -227,7 +209,7 @@ class EditorViewModel(
         val coverBefore = draft.cover
         val edited = draft.transform()
         setState { copy(draft = edited) }
-        persistPendingFields(edited)
+        pendingFields.save(edited)
         if (edited.cover !== coverBefore) inspectCover()
     }
 
@@ -237,7 +219,7 @@ class EditorViewModel(
             val picked = source()
             setState { copy(loadingCover = false) }
             if (picked == null) {
-                showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
+                showMessage(texts.coverUnreadable())
                 return@launch
             }
             val (bytes, mime) = picked
@@ -247,7 +229,6 @@ class EditorViewModel(
 
     private fun inspectCover() = launch {
         val cover = currentState.draft?.cover
-
         val info = cover?.let { images.inspect(it.data) }
         if (currentState.draft?.cover === cover) setState { copy(coverInfo = info) }
     }
@@ -258,9 +239,7 @@ class EditorViewModel(
         launch(
             onError = {
                 setState { copy(saving = false) }
-                showMessage(
-                    UiMessage(strings.get(R.string.save_failed, it.message.orEmpty()), long = true)
-                )
+                showMessage(texts.saveFailed(it))
             }
         ) {
             setState { copy(saving = true) }
@@ -275,10 +254,7 @@ class EditorViewModel(
             if (access != AccessResult.Granted) {
                 visit.notAllowed(draft, access)
                 setState { copy(saving = false) }
-                val message =
-                    if (access == AccessResult.ReadOnly) R.string.write_access_read_only
-                    else R.string.write_access_denied
-                showMessage(UiMessage(strings.get(message), long = true))
+                showMessage(texts.notAllowed(access))
                 return@launch
             }
             val outcome = saveChanges(ref, changes)
@@ -288,70 +264,16 @@ class EditorViewModel(
     }
 
     private suspend fun handleSaveOutcome(outcome: SaveOutcome) {
-        when (outcome) {
-            is SaveOutcome.Saved -> {
-                clearPendingFields()
-                reloadAfterWrite()
-                settingsRepository.update { it.copy(successfulSaves = it.successfulSaves + 1) }
-                val unstored = buildList {
-                    addAll(outcome.notStored)
-                    if (outcome.coverNotStored) add(strings.get(CoreUiR.string.cover))
-                }
-                val text =
-                    if (unstored.isEmpty()) strings.get(R.string.saved)
-                    else strings.get(R.string.saved_some_unsupported, unstored.joinToString(", "))
-                showMessage(
-                    UiMessage(
-                        text = text,
-                        actionLabel = strings.get(R.string.undo),
-                        onAction = { undo(outcome.backupId) },
-                    )
-                )
-            }
-
-            SaveOutcome.NothingToSave -> setState { copy(saving = false) }
-            SaveOutcome.NeedsAccess -> {
-                setState { copy(saving = false) }
-                showMessage(UiMessage(strings.get(R.string.write_access_denied), long = true))
-            }
-
-            SaveOutcome.Refused -> {
-                setState { copy(saving = false) }
-                showMessage(UiMessage(strings.get(R.string.write_refused), long = true))
-            }
-
-            SaveOutcome.FileGone -> {
-                // Keep the editor open so the user does not lose their draft on a transient error.
-                setState { copy(saving = false) }
-                showMessage(
-                    UiMessage(
-                        text = strings.get(R.string.file_gone_title),
-                        actionLabel = strings.get(R.string.retry),
-                        onAction = { save() },
-                        long = true,
-                    )
-                )
-            }
-
-            SaveOutcome.Unsupported -> {
-                setState { copy(saving = false) }
-                showMessage(UiMessage(strings.get(R.string.format_unsupported), long = true))
-            }
-
-            is SaveOutcome.Failed -> {
-                setState { copy(saving = false) }
-                showMessage(
-                    UiMessage(
-                        strings.get(
-                            if (outcome.restored) R.string.save_failed_restored
-                            else R.string.save_failed,
-                            outcome.message,
-                        ),
-                        long = true,
-                    )
-                )
-            }
+        if (outcome is SaveOutcome.Saved) {
+            pendingFields.clear()
+            reloadAfterWrite()
+            settingsRepository.update { it.copy(successfulSaves = it.successfulSaves + 1) }
+            showMessage(texts.saved(outcome) { undo(outcome.backupId) })
+            return
         }
+        // The editor stays open on any failure so the user does not lose the draft.
+        setState { copy(saving = false) }
+        texts.notSaved(outcome) { save() }?.let(::showMessage)
     }
 
     /** Reloads the file after saving so the editor reflects what was actually written to disk. */
@@ -386,158 +308,51 @@ class EditorViewModel(
     }
 
     private fun undo(backupId: BackupId) = launch {
-        val message =
-            when (restoreWithAccess(backupId, RestoreKind.Undo)) {
-                is RestoreOutcome.Restored -> {
-                    clearPendingFields()
-                    reloadAfterWrite()
-                    R.string.undone
-                }
-
-                RestoreOutcome.BackupGone -> R.string.undo_unavailable
-                RestoreOutcome.NeedsAccess -> R.string.write_access_denied
-                RestoreOutcome.Refused -> R.string.write_refused
-                RestoreOutcome.FileGone -> R.string.file_gone_title
-                is RestoreOutcome.Failed -> R.string.undo_failed
-            }
-        showMessage(UiMessage(strings.get(message)))
-    }
-
-    private fun loadHistory() {
-        val current = currentState.loaded?.snapshot ?: return
-        historyJob?.cancel()
-        // Preserve already-loaded history entries during a refresh (for example after a window
-        // resize).
-        setState { copy(history = history?.copy(failed = false) ?: HistoryState()) }
-        historyJob =
-            launch(onError = { setState { copy(history = history?.copy(failed = true)) } }) {
-                val entries = loadEditHistory(ref, current)
-                setState { copy(history = history?.copy(entries = entries)) }
-            }
-    }
-
-    private fun restoreVersion(id: BackupId) {
-        if (currentState.history?.restoring != null) return
-        fun setRestoring(value: BackupId?) = setState {
-            copy(history = history?.copy(restoring = value))
+        val outcome = restoreWithAccess(backupId, RestoreKind.Undo)
+        if (outcome is RestoreOutcome.Restored) {
+            pendingFields.clear()
+            reloadAfterWrite()
         }
-        launch(
-            onError = {
-                setRestoring(null)
-                showMessage(UiMessage(strings.get(R.string.history_restore_failed), long = true))
-            }
-        ) {
-            setRestoring(id)
-            when (val outcome = restoreWithAccess(id, RestoreKind.History)) {
-                is RestoreOutcome.Restored -> {
-                    clearPendingFields()
-                    reloadAfterWrite()
-                    setRestoring(null)
-                    sendEffect(EditorEffect.CloseHistory)
-                    val previous = outcome.previous
-                    showMessage(
-                        UiMessage(
-                            text = strings.get(R.string.history_restored),
-                            actionLabel = previous?.let { strings.get(R.string.undo) },
-                            onAction = previous?.let { { undo(it) } },
-                        )
-                    )
-                }
-
-                RestoreOutcome.BackupGone -> {
-                    setRestoring(null)
-                    showMessage(UiMessage(strings.get(R.string.undo_unavailable)))
-                    loadHistory()
-                }
-
-                RestoreOutcome.NeedsAccess -> {
-                    setRestoring(null)
-                    showMessage(UiMessage(strings.get(R.string.write_access_denied), long = true))
-                }
-
-                RestoreOutcome.Refused -> {
-                    setRestoring(null)
-                    showMessage(UiMessage(strings.get(R.string.write_refused), long = true))
-                }
-
-                RestoreOutcome.FileGone -> {
-                    setRestoring(null)
-                    setState { copy(status = EditorStatus.NotFound) }
-                    sendEffect(EditorEffect.CloseHistory)
-                }
-
-                is RestoreOutcome.Failed -> {
-                    setRestoring(null)
-                    showMessage(
-                        UiMessage(strings.get(R.string.history_restore_failed), long = true)
-                    )
-                }
-            }
-        }
+        showMessage(texts.undone(outcome))
     }
 
     private fun findLyrics() {
         val state = currentState
-        val draft = state.draft ?: return
-        val title = draft.tags.first(TagField.Title.key).orEmpty()
-        val artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty()
+        if (state.draft == null) return
         val startedAt = TimeSource.Monotonic.markNow()
         fun report(result: LyricsSearchResult) =
             analytics.log(AnalyticsEvent.LyricsSearch(result, startedAt.elapsedNow()))
-        if (title.isBlank() || artist.isBlank()) {
+        val query = state.lyricsQuery()
+        if (query == null) {
             report(LyricsSearchResult.MissingInfo)
-            showMessage(UiMessage(strings.get(R.string.lyrics_need_title_artist)))
+            showMessage(texts.lyricsNeedTitleArtist())
             return
         }
         launch(onError = { setState { copy(findingLyrics = false) } }) {
             setState { copy(findingLyrics = true) }
-            val result =
-                findLyricsUseCase(
-                    LyricsQuery(
-                        title = title,
-                        artist = artist,
-                        album = draft.tags.first(TagField.Album.key),
-                        durationMs =
-                            state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
-                    )
-                )
+            val result = findLyricsUseCase(query)
             setState { copy(findingLyrics = false) }
             report(result.reported())
-            when (result) {
-                is LyricsResult.Found -> {
-                    val fields =
-                        result.lyrics.tagFields(
-                            settings = currentState.settings,
-                            metadata = currentLyricsMetadata(state),
-                        )
-                    if (fields.isEmpty()) {
-                        showMessage(UiMessage(strings.get(R.string.lyrics_instrumental)))
-                    } else {
-                        visit.suggested(fields, ValueOrigin.LyricsSearch)
-                        editDraft { setAll(fields) }
-                        showMessage(
-                            UiMessage(
-                                strings.get(
-                                    if (result.lyrics.synced.isNullOrBlank())
-                                        R.string.lyrics_found_plain
-                                    else R.string.lyrics_found_synced
-                                ),
-                                actionLabel = strings.get(R.string.undo),
-                                onAction = {
-                                    handleIntent(EditorIntent.Revert(listOf(TagField.Lyrics.key)))
-                                },
-                            )
-                        )
-                    }
-                }
-
-                LyricsResult.NotFound ->
-                    showMessage(UiMessage(strings.get(R.string.lyrics_not_found)))
-
-                LyricsResult.Offline -> showMessage(UiMessage(strings.get(R.string.offline)))
-                is LyricsResult.Failed ->
-                    showMessage(UiMessage(strings.get(R.string.lyrics_failed)))
+            if (result !is LyricsResult.Found) {
+                texts.lyricsMissing(result)?.let(::showMessage)
+                return@launch
             }
+            val fields =
+                result.lyrics.tagFields(
+                    settings = currentState.settings,
+                    metadata = state.lyricsMetadata(),
+                )
+            if (fields.isEmpty()) {
+                showMessage(texts.lyricsInstrumental())
+                return@launch
+            }
+            visit.suggested(fields, ValueOrigin.LyricsSearch)
+            editDraft { setAll(fields) }
+            showMessage(
+                texts.lyricsFound(result) {
+                    handleIntent(EditorIntent.Revert(listOf(TagField.Lyrics.key)))
+                }
+            )
         }
     }
 
@@ -545,37 +360,17 @@ class EditorViewModel(
         val state = currentState
         val draft = state.draft ?: return
         val lyricsText = draft.tags.first(TagField.Lyrics.key).orEmpty()
-        lyricsBridge.openFromEditor(ref, lyricsText, currentLyricsMetadata(state))
+        lyricsBridge.openFromEditor(ref, lyricsText, state.lyricsMetadata())
         sendEffect(EditorEffect.OpenLyricsEditor)
     }
 
     private fun applyEditedLyrics(formattedLyrics: String) {
         if (currentState.draft == null) return
-        editDraft { applyLyricsResultToDraft(this, formattedLyrics) }
+        editDraft { withEditedLyrics(formattedLyrics, ::suggestedByLyricsEditor) }
     }
 
-    private fun applyLyricsResultToDraft(draft: TagDraft, formattedLyrics: String): TagDraft {
-        val fields = lyricsTagFields(formattedLyrics)
-        return if (fields.isEmpty()) {
-            draft.set(TagField.Lyrics.key, emptyList())
-        } else {
-            visit.suggested(fields, ValueOrigin.LyricsEditor)
-            draft.setAll(fields)
-        }
-    }
-
-    private fun currentLyricsMetadata(state: EditorState): LyricsMetadata {
-        val draft = state.draft
-        return LyricsMetadata(
-            title = draft?.tags?.first(TagField.Title.key) ?: state.loaded?.track?.title.orEmpty(),
-            artist =
-                draft?.tags?.get(TagField.Artist.key)?.joinToString(", ").orEmpty().ifBlank {
-                    state.loaded?.track?.artist.orEmpty()
-                },
-            album = draft?.tags?.first(TagField.Album.key) ?: state.loaded?.track?.album,
-            durationMs = state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
-        )
-    }
+    private fun suggestedByLyricsEditor(fields: Map<String, List<String>>) =
+        visit.suggested(fields, ValueOrigin.LyricsEditor)
 
     private fun applyLookup(intent: EditorIntent.ApplyLookup) {
         visit.suggested(intent.fields, ValueOrigin.Lookup)
@@ -586,13 +381,13 @@ class EditorViewModel(
                 artworkDownloader.download(url)?.let { it.bytes to it.mimeType }
             }
         }
-        showMessage(UiMessage(strings.get(R.string.lookup_applied)))
+        showMessage(texts.lookupApplied())
     }
 
     private fun play() {
         val track = currentState.loaded?.track
         if (track == null) {
-            showMessage(UiMessage(strings.get(R.string.play_unavailable)))
+            showMessage(texts.playUnavailable())
             return
         }
         if (currentState.isPlayingThis) {
@@ -601,43 +396,5 @@ class EditorViewModel(
             player.play(listOf(track))
             analytics.log(AnalyticsEvent.PlaybackStart(Source.Editor, songs = 1, shuffle = false))
         }
-    }
-
-    // Persist unsaved text edits across process death in SavedStateHandle; pending cover images
-    // are omitted because raw image bytes exceed Bundle limits.
-
-    private fun persistPendingFields(draft: TagDraft) {
-        savedState[KEY_PENDING] =
-            if (draft.changes.fields.isEmpty()) null
-            else Json.encodeToString(pendingSerializer, draft.changes.fields)
-    }
-
-    private fun restorePendingFields(): Map<String, List<String>>? =
-        savedState.get<String>(KEY_PENDING)?.let {
-            runCatching { Json.decodeFromString(pendingSerializer, it) }.getOrNull()
-        }
-
-    private fun clearPendingFields() {
-        savedState[KEY_PENDING] = null
-    }
-
-    private fun LyricsResult.reported(): LyricsSearchResult =
-        when (this) {
-            is LyricsResult.Found ->
-                when {
-                    !lyrics.synced.isNullOrBlank() -> LyricsSearchResult.Synced
-                    lyrics.preferred != null -> LyricsSearchResult.Plain
-                    else -> LyricsSearchResult.Instrumental
-                }
-
-            LyricsResult.NotFound -> LyricsSearchResult.NotFound
-            LyricsResult.Offline -> LyricsSearchResult.Offline
-            is LyricsResult.Failed -> LyricsSearchResult.Failed
-        }
-
-    private companion object {
-        const val KEY_PENDING = "pending_fields"
-        val pendingSerializer =
-            MapSerializer(String.serializer(), ListSerializer(String.serializer()))
     }
 }
