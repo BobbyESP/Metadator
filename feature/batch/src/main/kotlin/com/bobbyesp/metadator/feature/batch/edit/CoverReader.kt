@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.edit
 
 import android.content.Context
 import androidx.core.net.toUri

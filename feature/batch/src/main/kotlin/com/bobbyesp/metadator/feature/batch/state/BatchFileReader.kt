@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.state
 
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.model.ContentRef

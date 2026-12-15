@@ -57,6 +57,13 @@ import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCar
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import com.bobbyesp.metadator.feature.batch.edit.BatchEditContent
+import com.bobbyesp.metadator.feature.batch.edit.BatchWriteModeGuideSheet
+import com.bobbyesp.metadator.feature.batch.review.BatchReviewContent
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchStage
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.tools.label
 
 /**
  * Two-stage batch tag editor covering field editing, lazy per-song diff review, and the final write

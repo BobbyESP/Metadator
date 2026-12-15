@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.lyrics
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -61,6 +61,10 @@ import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsOutcome
 import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsScope
 import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsSearchProgress
 import com.bobbyesp.metadator.core.ui.component.CoverStack
+import com.bobbyesp.metadator.feature.batch.BatchColumns
+import com.bobbyesp.metadator.feature.batch.BatchLayout
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.tools.label
 
 /** Shows stacked album covers and counts of existing synced, plain, and missing lyrics. */
 @Composable

@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.lyrics
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -26,6 +26,7 @@ import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
+import com.bobbyesp.metadator.feature.batch.R
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.WriteAccess
 import java.util.UUID

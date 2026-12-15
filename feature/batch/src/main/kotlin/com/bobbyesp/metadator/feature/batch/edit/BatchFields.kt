@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.edit
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +47,12 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
 import com.bobbyesp.metadator.core.ui.component.TagTextField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.lyrics.songs
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.state.CommonValue
+import com.bobbyesp.metadator.feature.batch.tools.label
 import com.bobbyesp.metadator.tags.api.model.FieldKind
 import com.bobbyesp.metadator.tags.api.model.TagField
 

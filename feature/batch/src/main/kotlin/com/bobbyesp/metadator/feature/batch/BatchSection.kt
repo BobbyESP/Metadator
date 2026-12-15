@@ -17,6 +17,10 @@ import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
+import com.bobbyesp.metadator.feature.batch.lyrics.LyricsBatchEffect
+import com.bobbyesp.metadator.feature.batch.lyrics.LyricsBatchScreen
+import com.bobbyesp.metadator.feature.batch.lyrics.LyricsBatchViewModel
+import com.bobbyesp.metadator.feature.batch.state.BatchEffect
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf

@@ -1,8 +1,9 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.edit
 
+import com.bobbyesp.metadator.feature.batch.R
 import com.bobbyesp.metadator.tags.api.model.TagField
 
 internal data class FieldGroup(val title: Int, val fields: List<TagField>)

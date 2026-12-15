@@ -1,13 +1,14 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.tools
 
 import com.bobbyesp.metadator.core.domain.batch.FieldTransform
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.TextCase
 import com.bobbyesp.metadator.core.domain.batch.TrackNumbering
 import com.bobbyesp.metadator.core.domain.editor.Position
+import com.bobbyesp.metadator.feature.batch.state.BatchTools
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

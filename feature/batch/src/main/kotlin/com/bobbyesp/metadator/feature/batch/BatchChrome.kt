@@ -45,6 +45,9 @@ import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchStage
+import com.bobbyesp.metadator.feature.batch.state.BatchState
 
 @Composable
 internal fun BatchTopBar(

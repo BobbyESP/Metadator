@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.tools
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,6 +50,8 @@ import com.bobbyesp.metadator.core.domain.batch.FileNamePattern
 import com.bobbyesp.metadator.core.domain.batch.TrackNumbering
 import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.state.BatchTools
 
 /**
  * Toggle and collapsible settings for a field transform, preserving the last configuration while

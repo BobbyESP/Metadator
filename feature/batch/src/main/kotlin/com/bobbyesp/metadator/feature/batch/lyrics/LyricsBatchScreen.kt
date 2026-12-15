@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.lyrics
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -67,6 +67,14 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsEntry
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import com.bobbyesp.metadator.feature.batch.BatchAppBar
+import com.bobbyesp.metadator.feature.batch.BatchLayout
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.ReadingProgress
+import com.bobbyesp.metadator.feature.batch.ShortHeight
+import com.bobbyesp.metadator.feature.batch.WritingDialog
+import com.bobbyesp.metadator.feature.batch.review.ResultContent
+import com.bobbyesp.metadator.feature.batch.tools.label
 
 /**
  * Multi-stage batch lyrics lookup screen covering scope setup, online search, result review, and

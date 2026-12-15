@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.state
 
 import com.bobbyesp.metadator.core.domain.batch.BatchEdit
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
@@ -14,6 +14,7 @@ import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
 import com.bobbyesp.metadator.core.model.WriteMode
+import com.bobbyesp.metadator.feature.batch.edit.FieldGroups
 import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlinx.coroutines.flow.first

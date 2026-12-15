@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.tools
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +48,10 @@ import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.preview
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.review.ChangeLines
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.state.BatchTools
 
 /** Selector row summarizing the target fields for a transform and opening the field picker. */
 @Composable

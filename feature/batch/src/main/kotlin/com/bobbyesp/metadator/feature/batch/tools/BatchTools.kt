@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.tools
 
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
@@ -57,6 +57,11 @@ import com.bobbyesp.metadator.core.domain.batch.FieldTransform
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.TextCase
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.edit.ToolFields
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.state.BatchTools
 import com.bobbyesp.metadator.tags.api.model.TagField
 
 internal enum class BatchTool(

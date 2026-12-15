@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.lyrics
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
@@ -56,6 +56,8 @@ import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsStatus
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
+import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.edit.SongArtSize
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

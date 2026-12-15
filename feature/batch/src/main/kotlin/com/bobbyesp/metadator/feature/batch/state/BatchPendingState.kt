@@ -1,9 +1,11 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.state
 
 import androidx.lifecycle.SavedStateHandle
+import com.bobbyesp.metadator.feature.batch.edit.CoverReader
+import com.bobbyesp.metadator.feature.batch.tools.BatchToolsCodec
 import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.model.PictureType
 import java.util.UUID

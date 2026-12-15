@@ -1,12 +1,13 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.batch
+package com.bobbyesp.metadator.feature.batch.state
 
 import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
 import com.bobbyesp.metadator.core.domain.batch.TrackNumbering
 import com.bobbyesp.metadator.core.model.ContentRef
+import com.bobbyesp.metadator.feature.batch.review.orderedTargets
 import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import com.bobbyesp.metadator.tags.api.model.TagMap
 import org.junit.Assert.assertEquals
