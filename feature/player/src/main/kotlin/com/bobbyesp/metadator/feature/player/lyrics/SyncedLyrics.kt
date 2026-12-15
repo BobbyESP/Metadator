@@ -37,7 +37,6 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.player.lyrics.following.BackToCurrentLinePill
 import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
-import com.bobbyesp.metadator.feature.player.lyrics.following.edgeFactorOf
 import com.bobbyesp.metadator.feature.player.lyrics.following.fadingEdges
 import com.bobbyesp.metadator.feature.player.lyrics.following.rememberLyricsFollowState
 import com.bobbyesp.metadator.feature.player.lyrics.following.rememberPlaybackClock
@@ -91,7 +90,6 @@ internal fun SyncedLyrics(
                 measurer = measurer,
                 wave = wave,
                 textScale = textScale,
-                edgeFactor = listState::edgeFactorOf,
             )
         }
     val motion = MaterialTheme.motionScheme

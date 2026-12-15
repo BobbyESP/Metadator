@@ -10,9 +10,8 @@ import org.junit.Test
 class LyricDepthTest {
 
     @Test
-    fun `signed optical blur recedes faster above active, deepens with edgeFactor, and clears when browsing`() {
+    fun `signed blur recedes faster above active and clears while browsing`() {
         assertEquals(0f, lyricBlurDp(signedDistance = 0, following = true), 0.001f)
-        assertEquals(0f, lyricBlurDp(signedDistance = 0, following = true, edgeFactor = 1f), 0.001f)
 
         val past1 = lyricBlurDp(signedDistance = -1, following = true)
         val past2 = lyricBlurDp(signedDistance = -2, following = true)
@@ -34,26 +33,8 @@ class LyricDepthTest {
         assertTrue(past2 > next2)
         assertTrue(past3 > next3)
 
-        val next1MidEdge = lyricBlurDp(signedDistance = 1, following = true, edgeFactor = 0.5f)
-        val next1FullEdge = lyricBlurDp(signedDistance = 1, following = true, edgeFactor = 1f)
-        assertTrue(next1MidEdge > next1)
-        assertTrue(next1FullEdge > next1MidEdge)
-        assertEquals(
-            MAX_LYRIC_BLUR_DP,
-            lyricBlurDp(signedDistance = -3, following = true, edgeFactor = 1f),
-            0.001f,
-        )
-
-        assertEquals(
-            0f,
-            lyricBlurDp(signedDistance = -2, following = false, edgeFactor = 1f),
-            0.001f,
-        )
-        assertEquals(
-            0f,
-            lyricBlurDp(signedDistance = 4, following = false, edgeFactor = 1f),
-            0.001f,
-        )
+        assertEquals(0f, lyricBlurDp(signedDistance = -2, following = false), 0.001f)
+        assertEquals(0f, lyricBlurDp(signedDistance = 4, following = false), 0.001f)
     }
 
     @Test
@@ -78,15 +59,5 @@ class LyricDepthTest {
 
         val browsing = lyricRestAlpha(signedDistance = -3, following = false)
         assertTrue(browsing > next1)
-    }
-
-    @Test
-    fun `smoothBlurDp clears sub-pixel noise without stair-stepping`() {
-        assertEquals(0f, smoothBlurDp(-0.5f), 0.001f)
-        assertEquals(0f, smoothBlurDp(0f), 0.001f)
-        assertEquals(0f, smoothBlurDp(0.07f), 0.001f)
-        assertEquals(0.08f, smoothBlurDp(0.08f), 0.001f)
-        assertEquals(1.48f, smoothBlurDp(1.48f), 0.001f)
-        assertEquals(3.27f, smoothBlurDp(3.27f), 0.001f)
     }
 }
