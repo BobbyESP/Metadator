@@ -15,13 +15,13 @@ import com.bobbyesp.metadator.core.domain.lyrics.toLrcExportOptions
 import com.bobbyesp.metadator.core.domain.lyrics.toLyricsFormat
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.UserSettings
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
-import com.bobbyesp.metadator.lyrics.api.LyricsDiagnostic
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
-import com.bobbyesp.metadator.lyrics.api.LyricsEditHistory
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsType
 import com.bobbyesp.metadator.lyrics.api.PublishProgress
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDiagnostic
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsEditHistory
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
 
 enum class LyricsEditorTab {
     Edit,

@@ -51,8 +51,8 @@ import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Publish
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Sync
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorTab
 import com.bobbyesp.metadator.feature.lyrics.state.OutputUiState
-import com.bobbyesp.metadator.lyrics.api.DiagnosticSeverity
-import com.bobbyesp.metadator.lyrics.api.LyricsDiagnostic
+import com.bobbyesp.metadator.lyrics.api.edit.DiagnosticSeverity
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDiagnostic
 
 @Composable
 internal fun InspectorAndRawPane(

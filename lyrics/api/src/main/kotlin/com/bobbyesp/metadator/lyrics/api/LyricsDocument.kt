@@ -3,6 +3,12 @@
  */
 package com.bobbyesp.metadator.lyrics.api
 
+import com.bobbyesp.metadator.lyrics.api.format.Lrc
+import com.bobbyesp.metadator.lyrics.api.format.LrcLine
+import com.bobbyesp.metadator.lyrics.api.format.LrcWord
+import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
+import com.bobbyesp.metadator.lyrics.api.format.Ttml
+
 /** Granularity of timing held by a [LyricsDocument]. */
 enum class LyricsType {
     Plain,
@@ -37,10 +43,10 @@ enum class LyricsFormat {
             val trimmed = text.trim()
             if (trimmed.isEmpty()) return Plain
             return when {
-                com.bobbyesp.metadator.lyrics.api.Ttml.looksLikeTtml(trimmed) -> Ttml
-                com.bobbyesp.metadator.lyrics.api.Lyricsfile.looksLikeLyricsfile(trimmed) ->
+                com.bobbyesp.metadator.lyrics.api.format.Ttml.looksLikeTtml(trimmed) -> Ttml
+                com.bobbyesp.metadator.lyrics.api.format.Lyricsfile.looksLikeLyricsfile(trimmed) ->
                     Lyricsfile
-                com.bobbyesp.metadator.lyrics.api.Lrc.isSynced(trimmed) ->
+                com.bobbyesp.metadator.lyrics.api.format.Lrc.isSynced(trimmed) ->
                     if (INLINE_WORD_MARK.containsMatchIn(trimmed)) EnhancedLrc else StandardLrc
                 else -> Plain
             }

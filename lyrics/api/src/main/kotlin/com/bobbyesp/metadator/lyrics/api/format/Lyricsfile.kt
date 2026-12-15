@@ -1,7 +1,14 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format
+
+import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
+import com.bobbyesp.metadator.lyrics.api.LyricSegment
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
+import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
+import com.bobbyesp.metadator.lyrics.api.LyricsType
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader
 
 /** Reads and writes the Lyricsfile 1.0 YAML lyrics format (`https://lrclib.net/lyricsfile`). */
 object Lyricsfile {

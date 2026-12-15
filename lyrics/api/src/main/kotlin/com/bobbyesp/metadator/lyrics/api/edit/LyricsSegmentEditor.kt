@@ -1,7 +1,10 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.edit
+
+import com.bobbyesp.metadator.lyrics.api.LyricSegment
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 
 /** Pure operations on the words and syllables of a line in a [LyricsDocument]. */
 object LyricsSegmentEditor {

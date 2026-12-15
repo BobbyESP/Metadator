@@ -1,7 +1,12 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.edit
+
+import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
+import com.bobbyesp.metadator.lyrics.api.LyricSegment
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
+import com.bobbyesp.metadator.lyrics.api.LyricsType
 
 internal fun keepsSegments(doc: LyricsDocument, line: LyricLineEntry): Boolean =
     doc.type == LyricsType.WordSynced || line.segments.isNotEmpty()

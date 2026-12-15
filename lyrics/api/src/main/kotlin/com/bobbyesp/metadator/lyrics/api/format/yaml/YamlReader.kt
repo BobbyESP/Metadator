@@ -1,7 +1,7 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format.yaml
 
 /**
  * Safe pure-Kotlin YAML 1.2 subset parser tailored to the Lyricsfile 1.0 Draft Specification.

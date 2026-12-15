@@ -1,7 +1,9 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format
+
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 
 sealed interface LyricsfileParseResult {
     data class Success(

@@ -62,7 +62,7 @@ import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.feature.lyrics.components.parseTimestampInput
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
-import com.bobbyesp.metadator.lyrics.api.LyricsTokenizer
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsTokenizer
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable

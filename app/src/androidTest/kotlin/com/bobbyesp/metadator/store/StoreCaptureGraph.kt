@@ -16,11 +16,11 @@ import com.bobbyesp.metadator.lookup.api.LookupCandidate
 import com.bobbyesp.metadator.lookup.api.LookupQuery
 import com.bobbyesp.metadator.lookup.api.LookupResult
 import com.bobbyesp.metadator.lookup.api.MetadataProvider
-import com.bobbyesp.metadator.lyrics.api.Lrc
 import com.bobbyesp.metadator.lyrics.api.Lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsProvider
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
+import com.bobbyesp.metadator.lyrics.api.format.Lrc
 import com.bobbyesp.metadator.tags.api.TagField
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow

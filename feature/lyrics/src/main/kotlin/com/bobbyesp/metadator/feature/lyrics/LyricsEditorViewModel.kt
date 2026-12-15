@@ -47,11 +47,11 @@ import com.bobbyesp.metadator.feature.lyrics.state.applyTo
 import com.bobbyesp.metadator.feature.lyrics.state.cursorAfter
 import com.bobbyesp.metadator.feature.lyrics.state.toStatus
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
-import com.bobbyesp.metadator.lyrics.api.LyricsDocumentEditor
-import com.bobbyesp.metadator.lyrics.api.LyricsEditHistory
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDocumentEditor
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsEditHistory
 import com.bobbyesp.metadator.player.api.AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.tags.api.BackupId
 import kotlinx.coroutines.Job

@@ -1,8 +1,10 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format
 
+import com.bobbyesp.metadator.lyrics.api.Lyrics
+import com.bobbyesp.metadator.lyrics.api.LyricsType
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

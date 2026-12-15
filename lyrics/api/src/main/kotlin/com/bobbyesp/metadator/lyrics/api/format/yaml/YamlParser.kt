@@ -1,20 +1,20 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format.yaml
 
-import com.bobbyesp.metadator.lyrics.api.YamlReader.Line
-import com.bobbyesp.metadator.lyrics.api.YamlReader.MAX_DEPTH
-import com.bobbyesp.metadator.lyrics.api.YamlReader.ParseException
-import com.bobbyesp.metadator.lyrics.api.YamlReader.ScalarStyle
-import com.bobbyesp.metadator.lyrics.api.YamlReader.YamlNode
-import com.bobbyesp.metadator.lyrics.api.YamlReader.checkForbiddenPrefix
-import com.bobbyesp.metadator.lyrics.api.YamlReader.isDocEnd
-import com.bobbyesp.metadator.lyrics.api.YamlReader.isDocStart
-import com.bobbyesp.metadator.lyrics.api.YamlReader.looksLikeMappingEntry
-import com.bobbyesp.metadator.lyrics.api.YamlReader.parseScalarText
-import com.bobbyesp.metadator.lyrics.api.YamlReader.splitMappingKey
-import com.bobbyesp.metadator.lyrics.api.YamlReader.stripInlineComment
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.Line
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.MAX_DEPTH
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.ParseException
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.ScalarStyle
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.YamlNode
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.checkForbiddenPrefix
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.isDocEnd
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.isDocStart
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.looksLikeMappingEntry
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.parseScalarText
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.splitMappingKey
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.stripInlineComment
 
 internal class YamlParser(private val lines: List<Line>) {
     private var index = 0

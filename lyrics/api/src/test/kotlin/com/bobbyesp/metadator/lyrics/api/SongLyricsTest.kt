@@ -3,6 +3,8 @@
  */
 package com.bobbyesp.metadator.lyrics.api
 
+import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
+import com.bobbyesp.metadator.lyrics.api.format.Ttml
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

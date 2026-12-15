@@ -1,12 +1,12 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.format.yaml
 
-import com.bobbyesp.metadator.lyrics.api.YamlReader.MAX_DEPTH
-import com.bobbyesp.metadator.lyrics.api.YamlReader.ParseException
-import com.bobbyesp.metadator.lyrics.api.YamlReader.ScalarStyle
-import com.bobbyesp.metadator.lyrics.api.YamlReader.YamlNode
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.MAX_DEPTH
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.ParseException
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.ScalarStyle
+import com.bobbyesp.metadator.lyrics.api.format.yaml.YamlReader.YamlNode
 
 internal class YamlFlowReader(
     private val src: String,

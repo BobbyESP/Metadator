@@ -5,11 +5,11 @@ package com.bobbyesp.metadator.core.domain.lyrics.editor
 
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.domain.lyrics.serialize
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
-import com.bobbyesp.metadator.lyrics.api.LyricsDiagnostic
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
-import com.bobbyesp.metadator.lyrics.api.LyricsValidator
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDiagnostic
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsValidator
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
 import kotlinx.coroutines.withContext
 
 data class RenderedLyrics(val diagnostics: List<LyricsDiagnostic>, val text: String)

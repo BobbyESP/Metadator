@@ -41,9 +41,9 @@ import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
-import com.bobbyesp.metadator.lyrics.api.TimestampPrecision
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
+import com.bobbyesp.metadator.lyrics.api.format.TimestampPrecision
 
 private class FormatOption(
     val format: LyricsFormat,

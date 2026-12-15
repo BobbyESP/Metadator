@@ -19,7 +19,7 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.WriteAccess
-import com.bobbyesp.metadator.lyrics.api.Lrc
+import com.bobbyesp.metadator.lyrics.api.format.Lrc
 import com.bobbyesp.metadator.tags.api.EditableFormats
 import com.bobbyesp.metadator.tags.api.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.TagBackupStore

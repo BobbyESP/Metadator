@@ -1,7 +1,9 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.lyrics.api
+package com.bobbyesp.metadator.lyrics.api.edit
+
+import com.bobbyesp.metadator.lyrics.api.LyricSegment
 
 /**
  * Splits lyric lines into word or syllable [LyricSegment]s while preserving the exact whitespace
