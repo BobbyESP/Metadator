@@ -19,6 +19,7 @@ The `playstore` build reports **how** Metadator is used to Google Analytics for 
 | Screens | `TrackScreens` (`:app`) from back-stack top (fixed screen names only; SDK auto screen tracking is off; player counts once fully open; returning to app counts again, rotation does not) |
 | Editor | `EditReporter` (tracks last saved album in memory for `same_album`) |
 | Batches | `BatchReporter` (driven by `BatchRunner`, survives leaving the screen) |
+| Lyrics editor | `LyricsEditorReporter` (one session per opened editor: saves, which also go to `SaveRecorder`, and LRCLIB publishing) |
 | All saves | `SaveRecorder` in application scope (tracks total saves in `UsageStore`) |
 | Library | `LibraryProfiler` after 15 s of library stability (at most once per week) |
 | Settings & playback | `UsageTracker` started in `App` |

@@ -20,6 +20,8 @@
     <string name="action_export_file">ファイルをエクスポート</string>
     <string name="action_jump">移動</string>
     <string name="saving_label">保存中…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">同期済みの行：%2$d 行中 %1$d 行</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">まだ歌詞がありません</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">一括テキスト</string>
     <string name="action_add_line">行を追加</string>
     <string name="action_add_gap">間奏を追加</string>
-    <string name="instrumental_label">インストゥルメンタル</string>
+    <string name="instrumental_mark">インストゥルメンタルにする</string>
+    <string name="instrumental_unmark">インストゥルメンタルではない</string>
+    <string name="types_timings_kept">タイミングは保持されています。元の種類に戻すと再び表示されます。</string>
     <string name="instrumental_track_title">インストゥルメンタルトラック</string>
     <string name="instrumental_track_desc">歌詞なしトラックとしてマークされています。行を追加または同期するにはオフにしてください。</string>
     <string name="instrumental_turn_off">代わりに歌詞を追加</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">同期する行がありません</string>
     <string name="sync_no_lines_desc">まず編集モードで歌詞行を追加または貼り付けてから、曲に合わせてタップしてください。</string>
-    <string name="sync_granularity_lines">行ごと</string>
-    <string name="sync_granularity_words">単語ごと</string>
     <string name="sync_tap_line">タップ / 長押しで行</string>
     <string name="sync_tap_word">タップ / 長押しで単語</string>
     <string name="sync_step_back">1つ戻る</string>
     <string name="sync_set_end">終了設定して次へ</string>
+    <string name="sync_finished">同期が完了しました</string>
     <string name="sync_prev_line">前の行</string>
     <string name="sync_next_line">次の行</string>
     <string name="sync_line_counter">%1$d / %2$d 行目</string>
     <string name="sync_loop_line">行をループ</string>
-    <string name="sync_latency_badge">オフセット -%1$dms</string>
-    <string name="sync_latency_zero">タップ遅延</string>
     <string name="sync_clear_line_words">行の単語時刻を消去</string>
     <string name="seek_back_5s">5秒戻す</string>
     <string name="seek_forward_5s">5秒進める</string>
+    <string name="seek_back_2s">2秒戻す</string>
+    <string name="seek_forward_2s">2秒進める</string>
+    <string name="player_show_controls">プレーヤーの操作を表示</string>
+    <string name="player_hide_controls">プレーヤーの操作を隠す</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">全タイミングをシフト</string>
     <string name="offset_shift_description">タイムスタンプをミリ秒単位で前（負）または後（正）にずらします。</string>
     <string name="offset_shift_label">オフセット (ms)</string>
+    <string name="offset_presets">プリセット</string>
     <string name="offset_scope_all">すべての行</string>
     <string name="offset_scope_from_line">%1$d 行目以降</string>
-    <string name="options_sheet_title">同期とエクスポート設定</string>
     <string name="sync_tap_latency_title">タップ反応補正</string>
     <string name="sync_tap_latency_subtitle">同期タップ時の反応遅延を差し引きます</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">出力フォーマット</string>
+    <string name="format_desc_enhanced_lrc">行と単語のタイミングを保持します。多くのカラオケプレーヤーや音楽アプリが読み込めます。</string>
+    <string name="format_desc_standard_lrc">行のタイミングのみ保持します。ほぼすべてのプレーヤーが読み込めます。</string>
+    <string name="format_desc_ttml">行と単語のタイミングを保持します。ストリーミングサービスや字幕ツールで使われます。</string>
+    <string name="format_desc_lyricsfile">すべてのタイミングと曲の情報を保持します。完全な保存や LRCLIB への公開に最適です。</string>
+    <string name="format_desc_plain">タイミングなしでテキストのみ保持します。どのアプリでも使えます。</string>
     <string name="lrc_formatting_section">LRC 書式設定</string>
     <string name="lrc_opt_headers">[ti:] / [ar:] ヘッダーを含める</string>
     <string name="lrc_opt_headers_desc">LRC 出力の先頭に曲メタデータ行を埋め込みます</string>

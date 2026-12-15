@@ -20,6 +20,8 @@
     <string name="action_export_file">导出文件</string>
     <string name="action_jump">跳转</string>
     <string name="saving_label">正在保存…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">已同步行数：%1$d/%2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">暂无歌词</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">整段文本</string>
     <string name="action_add_line">添加行</string>
     <string name="action_add_gap">添加间奏</string>
-    <string name="instrumental_label">纯音乐</string>
+    <string name="instrumental_mark">标记为纯音乐</string>
+    <string name="instrumental_unmark">不是纯音乐</string>
+    <string name="types_timings_kept">时间已保留。切换回原类型即可再次看到。</string>
     <string name="instrumental_track_title">纯音乐曲目</string>
     <string name="instrumental_track_desc">已标记为无人声歌词。关闭纯音乐模式以添加或同步歌词行。</string>
     <string name="instrumental_turn_off">改为添加歌词</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">暂无可同步的内容</string>
     <string name="sync_no_lines_desc">请先在编辑模式中添加或粘贴歌词行，然后返回此处跟随歌曲节拍点击。</string>
-    <string name="sync_granularity_lines">逐行</string>
-    <string name="sync_granularity_words">逐词</string>
     <string name="sync_tap_line">点击 / 按住本行</string>
     <string name="sync_tap_word">点击 / 按住本词</string>
     <string name="sync_step_back">退回一步</string>
     <string name="sync_set_end">设结束并下一项</string>
+    <string name="sync_finished">同步完成</string>
     <string name="sync_prev_line">上一行</string>
     <string name="sync_next_line">下一行</string>
     <string name="sync_line_counter">第 %1$d / %2$d 行</string>
     <string name="sync_loop_line">循环本行</string>
-    <string name="sync_latency_badge">偏移 -%1$dms</string>
-    <string name="sync_latency_zero">点击偏移</string>
     <string name="sync_clear_line_words">清除本行逐词时间</string>
     <string name="seek_back_5s">后退 5 秒</string>
     <string name="seek_forward_5s">前进 5 秒</string>
+    <string name="seek_back_2s">后退 2 秒</string>
+    <string name="seek_forward_2s">前进 2 秒</string>
+    <string name="player_show_controls">显示播放器控件</string>
+    <string name="player_hide_controls">隐藏播放器控件</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">整体平移时间轴</string>
     <string name="offset_shift_description">以毫秒为单位将时间戳提前（负数）或延后（正数）。</string>
     <string name="offset_shift_label">偏移量 (ms)</string>
+    <string name="offset_presets">预设</string>
     <string name="offset_scope_all">全部行</string>
     <string name="offset_scope_from_line">从第 %1$d 行起</string>
-    <string name="options_sheet_title">同步与导出选项</string>
     <string name="sync_tap_latency_title">点击反应补偿</string>
     <string name="sync_tap_latency_subtitle">在同步点击时自动减去您的反应延迟</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d 毫秒</string>
     <string name="output_format_section">输出格式</string>
+    <string name="format_desc_enhanced_lrc">保留逐行和逐词时间。大多数卡拉 OK 播放器和音乐应用都能读取。</string>
+    <string name="format_desc_standard_lrc">仅保留逐行时间。几乎所有播放器都能读取。</string>
+    <string name="format_desc_ttml">保留逐行和逐词时间。流媒体服务和字幕工具使用此格式。</string>
+    <string name="format_desc_lyricsfile">保留全部时间和歌曲信息。最适合完整备份和发布到 LRCLIB。</string>
+    <string name="format_desc_plain">仅保留文本，不含时间。适用于任何应用。</string>
     <string name="lrc_formatting_section">LRC 格式设置</string>
     <string name="lrc_opt_headers">包含 [ti:] / [ar:] 头标签</string>
     <string name="lrc_opt_headers_desc">在 LRC 输出顶部嵌入曲目元数据行</string>

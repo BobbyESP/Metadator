@@ -41,6 +41,11 @@ class PublishLyricsUseCase(private val publisher: LyricsPublisher) {
     suspend operator fun invoke(
         document: LyricsDocument,
         onProgress: (PublishProgress) -> Unit = {},
+    ): PublishLyricsResult = publish(document.projected(), onProgress)
+
+    private suspend fun publish(
+        document: LyricsDocument,
+        onProgress: (PublishProgress) -> Unit,
     ): PublishLyricsResult {
         val errors = validate(document)
         if (errors.isNotEmpty()) {

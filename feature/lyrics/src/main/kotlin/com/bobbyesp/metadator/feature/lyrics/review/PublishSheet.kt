@@ -3,6 +3,13 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.review
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -36,9 +43,9 @@ import androidx.compose.ui.res.stringResource
 import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.PublishValidationError
-import com.bobbyesp.metadator.feature.lyrics.PublishUiState
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.formatMinutesSeconds
+import com.bobbyesp.metadator.feature.lyrics.state.PublishUiState
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.PublishProgress
 
@@ -56,11 +63,13 @@ internal fun PublishSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
+    val motion = MaterialTheme.motionScheme
     MetadatorBottomSheet(
         onDismissRequest = {
             if (publishState.progress == null) onDismiss()
         },
         sheetState = sheetState,
+        animateSize = true,
     ) {
         Column(
             modifier =
@@ -108,7 +117,15 @@ internal fun PublishSheet(
                 }
             }
 
-            if (publishState.errors.isNotEmpty()) {
+            AnimatedVisibility(
+                visible = publishState.errors.isNotEmpty(),
+                enter =
+                    expandVertically(motion.defaultSpatialSpec()) +
+                        fadeIn(motion.defaultEffectsSpec()),
+                exit =
+                    shrinkVertically(motion.defaultSpatialSpec()) +
+                        fadeOut(motion.fastEffectsSpec()),
+            ) {
                 Surface(
                     shape = MaterialTheme.shapes.largeIncreased,
                     color = MaterialTheme.colorScheme.errorContainer,
@@ -147,48 +164,64 @@ internal fun PublishSheet(
                 }
             }
 
-            val progress = publishState.progress
-            if (progress != null) {
-                Surface(
-                    shape = MaterialTheme.shapes.largeIncreased,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(Spacing.large),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+            AnimatedContent(
+                targetState = publishState.progress,
+                contentKey = { it != null },
+                transitionSpec = {
+                    // The sheet already animates its height, so the content must not.
+                    fadeIn(motion.defaultEffectsSpec()) togetherWith
+                        fadeOut(motion.fastEffectsSpec()) using
+                        null
+                },
+                label = "PublishAction",
+            ) { progress ->
+                if (progress != null) {
+                    Surface(
+                        shape = MaterialTheme.shapes.largeIncreased,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        LoadingIndicator()
-                        Text(
-                            stringResource(
-                                when (progress) {
-                                    PublishProgress.RequestingChallenge ->
-                                        R.string.publish_stage_challenge
-                                    PublishProgress.SolvingChallenge ->
-                                        R.string.publish_stage_solving
-                                    PublishProgress.Uploading -> R.string.publish_stage_uploading
-                                }
-                            ),
-                            style = MaterialTheme.typography.titleSmallEmphasized,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = onCancel) {
-                            Text(stringResource(R.string.action_cancel))
+                        Row(
+                            modifier = Modifier.padding(Spacing.large),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(Spacing.medium),
+                        ) {
+                            LoadingIndicator()
+                            Text(
+                                stringResource(
+                                    when (progress) {
+                                        PublishProgress.RequestingChallenge ->
+                                            R.string.publish_stage_challenge
+                                        PublishProgress.SolvingChallenge ->
+                                            R.string.publish_stage_solving
+                                        PublishProgress.Uploading ->
+                                            R.string.publish_stage_uploading
+                                    }
+                                ),
+                                style = MaterialTheme.typography.titleSmallEmphasized,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = onCancel) {
+                                Text(stringResource(R.string.action_cancel))
+                            }
                         }
                     }
-                }
-            } else {
-                Button(
-                    onClick = onPublish,
-                    enabled = publishState.errors.isEmpty(),
-                    shapes = ButtonDefaults.shapes(),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Rounded.CloudUpload, null, Modifier.size(ButtonDefaults.IconSize))
-                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-                    Text(stringResource(R.string.publish_confirm_button))
+                } else {
+                    Button(
+                        onClick = onPublish,
+                        enabled = publishState.errors.isEmpty(),
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(
+                            Icons.Rounded.CloudUpload,
+                            null,
+                            Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                        Text(stringResource(R.string.publish_confirm_button))
+                    }
                 }
             }
         }

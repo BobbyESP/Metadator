@@ -4,7 +4,7 @@
 package com.bobbyesp.metadator.lyrics.lrclib
 
 import java.security.MessageDigest
-import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 /**
@@ -26,7 +26,7 @@ object LrcLibChallengeSolver {
         var nonce = 0L
         while (true) {
             if ((nonce and (CANCEL_CHECK_INTERVAL - 1).toLong()) == 0L) {
-                coroutineContext.ensureActive()
+                currentCoroutineContext().ensureActive()
             }
             digest.reset()
             digest.update(prefixBytes)

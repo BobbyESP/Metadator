@@ -20,6 +20,8 @@
     <string name="action_export_file">Datei exportieren</string>
     <string name="action_jump">Los</string>
     <string name="saving_label">Speichert…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Synchronisierte Zeilen: %1$d von %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">Noch kein Songtext</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">Gesamttext</string>
     <string name="action_add_line">Zeile hinzufügen</string>
     <string name="action_add_gap">Pause hinzufügen</string>
-    <string name="instrumental_label">Instrumental</string>
+    <string name="instrumental_mark">Als instrumental markieren</string>
+    <string name="instrumental_unmark">Nicht instrumental</string>
+    <string name="types_timings_kept">Die Zeiten bleiben erhalten. Wechsle zurück, um sie wieder zu sehen.</string>
     <string name="instrumental_track_title">Instrumentaltitel</string>
     <string name="instrumental_track_desc">Als Titel ohne Gesangstext markiert. Deaktiviere den Instrumental-Modus, um Zeilen hinzuzufügen.</string>
     <string name="instrumental_turn_off">Stattdessen Songtext hinzufügen</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Noch nichts zu synchronisieren</string>
     <string name="sync_no_lines_desc">Füge zuerst Textzeilen im Modus Bearbeiten hinzu und kehre hierher zurück, um zum Lied zu tippen.</string>
-    <string name="sync_granularity_lines">Zeilen</string>
-    <string name="sync_granularity_words">Wörter</string>
     <string name="sync_tap_line">TIPPEN / HALTEN: ZEILE</string>
     <string name="sync_tap_word">TIPPEN / HALTEN: WORT</string>
     <string name="sync_step_back">Schritt zurück</string>
     <string name="sync_set_end">Ende setzen &amp; weiter</string>
+    <string name="sync_finished">Synchronisierung abgeschlossen</string>
     <string name="sync_prev_line">Vorherige Zeile</string>
     <string name="sync_next_line">Nächste Zeile</string>
     <string name="sync_line_counter">Zeile %1$d von %2$d</string>
     <string name="sync_loop_line">Zeile loopen</string>
-    <string name="sync_latency_badge">Versatz -%1$dms</string>
-    <string name="sync_latency_zero">Tipp-Versatz</string>
     <string name="sync_clear_line_words">Wörter der Zeile leeren</string>
     <string name="seek_back_5s">5 Sekunden zurück</string>
     <string name="seek_forward_5s">5 Sekunden vor</string>
+    <string name="seek_back_2s">2 Sekunden zurück</string>
+    <string name="seek_forward_2s">2 Sekunden vor</string>
+    <string name="player_show_controls">Player-Steuerung einblenden</string>
+    <string name="player_hide_controls">Player-Steuerung ausblenden</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">Alle Timings verschieben</string>
     <string name="offset_shift_description">Verschiebt Zeitstempel nach vorn (negativ) oder hinten (positiv) in Millisekunden.</string>
     <string name="offset_shift_label">Versatz (ms)</string>
+    <string name="offset_presets">Vorgaben</string>
     <string name="offset_scope_all">Alle Zeilen</string>
     <string name="offset_scope_from_line">Ab Zeile %1$d</string>
-    <string name="options_sheet_title">Sync- &amp; Export-Optionen</string>
     <string name="sync_tap_latency_title">Reaktionszeit-Ausgleich</string>
     <string name="sync_tap_latency_subtitle">Zieht deine Reaktionsverzögerung beim Tippen ab</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">Ausgabeformat</string>
+    <string name="format_desc_enhanced_lrc">Behält Zeilen- und Worttiming. Die meisten Karaoke-Player und Musik-Apps lesen es.</string>
+    <string name="format_desc_standard_lrc">Behält nur das Zeilentiming. Fast jeder Player liest es.</string>
+    <string name="format_desc_ttml">Behält Zeilen- und Worttiming. Wird von Streamingdiensten und Untertitel-Tools genutzt.</string>
+    <string name="format_desc_lyricsfile">Behält jedes Timing und die Songdetails. Am besten für eine vollständige Kopie und für LRCLIB.</string>
+    <string name="format_desc_plain">Behält nur den Text, ohne Timing. Passt zu jeder App.</string>
     <string name="lrc_formatting_section">LRC-Formatierung</string>
     <string name="lrc_opt_headers">[ti:]- / [ar:]-Header einschließen</string>
     <string name="lrc_opt_headers_desc">Bettet Titel-Metadaten am Anfang der LRC-Ausgabe ein</string>

@@ -11,6 +11,7 @@ import com.bobbyesp.metadator.lyrics.api.Lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
+import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsType
 import com.bobbyesp.metadator.lyrics.api.Lyricsfile
 import com.bobbyesp.metadator.lyrics.api.LyricsfileParseResult
@@ -42,6 +43,7 @@ fun UserSettings.toLrcExportOptions(enhanced: Boolean = true): LrcExportOptions 
 
 /**
  * Formats a canonical [LyricsDocument] into the chosen [format] for embedding or sidecar export.
+ * Only the timing its type holds is written ([LyricsDocument.projected]).
  */
 fun LyricsDocument.serialize(
     format: LyricsFormat,
@@ -50,12 +52,13 @@ fun LyricsDocument.serialize(
     if (metadata.instrumental && format != LyricsFormat.Lyricsfile && format != LyricsFormat.Ttml) {
         return ""
     }
+    val document = projected()
     return when (format) {
-        LyricsFormat.Plain -> toPlainString()
-        LyricsFormat.StandardLrc -> Lrc.write(this, lrcOptions.copy(enhanced = false))
-        LyricsFormat.EnhancedLrc -> Lrc.write(this, lrcOptions.copy(enhanced = true))
-        LyricsFormat.Ttml -> Ttml.write(this)
-        LyricsFormat.Lyricsfile -> Lyricsfile.write(this)
+        LyricsFormat.Plain -> document.toPlainString()
+        LyricsFormat.StandardLrc -> Lrc.write(document, lrcOptions.copy(enhanced = false))
+        LyricsFormat.EnhancedLrc -> Lrc.write(document, lrcOptions.copy(enhanced = true))
+        LyricsFormat.Ttml -> Ttml.write(document)
+        LyricsFormat.Lyricsfile -> Lyricsfile.write(document)
     }
 }
 
@@ -101,7 +104,7 @@ fun formatLyricsForSettings(
                         )
                 )
             if (settings.preferredLyricsFormat == PreferredLyricsFormat.Lyricsfile) {
-                return Lyricsfile.write(merged)
+                return Lyricsfile.write(merged.projected())
             }
             if (merged.type != LyricsType.Plain) {
                 return merged.serialize(
@@ -134,7 +137,7 @@ fun formatLyricsForSettings(
 
     val plain = lyrics.plain?.takeIf { it.isNotBlank() } ?: return null
     return if (settings.preferredLyricsFormat == PreferredLyricsFormat.Lyricsfile) {
-        Lyricsfile.write(SongLyrics.parseToDocument(plain, metadata))
+        Lyricsfile.write(SongLyrics.parseToDocument(plain, metadata).projected())
     } else {
         plain
     }
@@ -153,3 +156,13 @@ fun Lyrics.tagFields(
 /** The same, for lyrics already chosen as the text to store ([Lyrics.preferred]). */
 fun lyricsTagFields(text: String?): Map<String, List<String>> =
     text?.takeIf { it.isNotBlank() }?.let { mapOf(TagField.Lyrics.key to listOf(it)) }.orEmpty()
+
+/**
+ * The text the lyrics editor opens found [Lyrics] as. A Lyricsfile is taken as it is, since it
+ * holds every timing the editor can show.
+ */
+fun Lyrics.textForEditor(settings: UserSettings, metadata: LyricsMetadata): String? =
+    lyricsfile ?: formatLyricsForSettings(this, settings, metadata)
+
+fun LyricsMetadata.toQuery(): LyricsQuery =
+    LyricsQuery(title = title, artist = artist, album = album, durationMs = durationMs)

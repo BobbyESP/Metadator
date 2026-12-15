@@ -3,68 +3,15 @@
  */
 package com.bobbyesp.metadator.lyrics.api
 
-/** Bounded immutable undo/redo stack for [LyricsDocument] editing sessions. */
-data class LyricsEditHistory(
-    val past: List<LyricsDocument> = emptyList(),
-    val current: LyricsDocument = LyricsDocument(),
-    val future: List<LyricsDocument> = emptyList(),
-    val maxEntries: Int = DEFAULT_MAX_ENTRIES,
-) {
-    val canUndo: Boolean
-        get() = past.isNotEmpty()
-
-    val canRedo: Boolean
-        get() = future.isNotEmpty()
-
-    /** Applies [transform], pushing the previous state onto [past] if the document changed. */
-    fun apply(transform: (LyricsDocument) -> LyricsDocument): LyricsEditHistory {
-        val next = transform(current)
-        if (next == current) return this
-        val nextPast =
-            (past + current).let { if (it.size > maxEntries) it.drop(it.size - maxEntries) else it }
-        return copy(past = nextPast, current = next, future = emptyList())
-    }
-
-    /** Replaces [current] without clearing undo history (e.g. initial load or metadata sync). */
-    fun reset(document: LyricsDocument): LyricsEditHistory =
-        copy(past = emptyList(), current = document, future = emptyList())
-
-    fun undo(): LyricsEditHistory {
-        val prev = past.lastOrNull() ?: return this
-        return copy(
-            past = past.dropLast(1),
-            current = prev,
-            future = listOf(current) + future,
-        )
-    }
-
-    fun redo(): LyricsEditHistory {
-        val next = future.firstOrNull() ?: return this
-        return copy(
-            past =
-                (past + current).let {
-                    if (it.size > maxEntries) it.drop(it.size - maxEntries) else it
-                },
-            current = next,
-            future = future.drop(1),
-        )
-    }
-
-    companion object {
-        const val DEFAULT_MAX_ENTRIES = 100
-    }
-}
-
-/** Pure editing, bulk-diff, type-conversion, and timing operations on [LyricsDocument]. */
+/** Pure line, bulk-text and type-conversion operations on [LyricsDocument]. */
 object LyricsDocumentEditor {
-
     fun updateLineText(doc: LyricsDocument, index: Int, newText: String): LyricsDocument {
         val line = doc.lines.getOrNull(index) ?: return doc
         if (line.text == newText) return doc
         val clean = newText.replace("\r\n", " ").replace('\n', ' ').replace('\r', ' ')
         var nextId = doc.nextId()
         val updatedSegments =
-            if (doc.type == LyricsType.WordSynced) {
+            if (keepsSegments(doc, line)) {
                 reconcileSegments(line.segments, clean) { nextId++ }
             } else {
                 emptyList()
@@ -104,7 +51,7 @@ object LyricsDocumentEditor {
                 startMs = null,
                 endMs = null,
                 segments =
-                    if (doc.type == LyricsType.WordSynced) {
+                    if (keepsSegments(doc, source)) {
                         source.segments.map {
                             LyricSegment(
                                 id = nextId++,
@@ -127,14 +74,16 @@ object LyricsDocumentEditor {
         val leftText = source.text.substring(0, pos).trimEnd()
         val rightText = source.text.substring(pos).trimStart()
         var nextId = doc.nextId()
-        val leftSegs =
-            if (doc.type == LyricsType.WordSynced)
-                LyricsTokenizer.tokenizeLine(leftText) { nextId++ }
-            else emptyList()
-        val rightSegs =
-            if (doc.type == LyricsType.WordSynced)
-                LyricsTokenizer.tokenizeLine(rightText) { nextId++ }
-            else emptyList()
+        val leftSegs: List<LyricSegment>
+        val rightSegs: List<LyricSegment>
+        if (keepsSegments(doc, source)) {
+            val (leftOld, rightOld) = segmentsAround(source.segments, pos)
+            leftSegs = reconcileSegments(leftOld, leftText) { nextId++ }
+            rightSegs = reconcileSegments(rightOld, rightText) { nextId++ }
+        } else {
+            leftSegs = emptyList()
+            rightSegs = emptyList()
+        }
         val updated = doc.lines.toMutableList()
         updated[index] =
             source.copy(
@@ -144,7 +93,12 @@ object LyricsDocumentEditor {
             )
         updated.add(
             index + 1,
-            LyricLineEntry(id = nextId++, text = rightText, segments = rightSegs),
+            LyricLineEntry(
+                id = nextId++,
+                text = rightText,
+                startMs = rightSegs.firstOrNull { it.startMs != null }?.startMs,
+                segments = rightSegs,
+            ),
         )
         return syncPlainFallback(doc.copy(lines = updated))
     }
@@ -160,7 +114,7 @@ object LyricsDocumentEditor {
             }
         var nextId = doc.nextId()
         val mergedSegments =
-            if (doc.type == LyricsType.WordSynced) {
+            if (keepsSegments(doc, first) || second.segments.isNotEmpty()) {
                 val left =
                     if (first.segments.isNotEmpty()) {
                         first.segments.mapIndexed { idx, seg ->
@@ -210,8 +164,10 @@ object LyricsDocumentEditor {
     }
 
     /**
-     * Replaces lines from a bulk text editor while preserving existing timestamps on matching lines
-     * via Longest Common Subsequence alignment.
+     * Replaces lines from a bulk text editor while keeping each line's identity and timing. Lines
+     * whose text is unchanged are aligned with the Longest Common Subsequence; between two such
+     * anchors, the remaining old and new lines are paired in order, so a line edited in place keeps
+     * its timing. Extra new lines arrive untimed and ancient lines are dropped.
      */
     fun replaceFromBulkText(doc: LyricsDocument, rawText: String): LyricsDocument {
         val normalized = rawText.replace("\r\n", "\n").replace('\r', '\n').trimEnd('\n')
@@ -220,55 +176,70 @@ object LyricsDocumentEditor {
         }
         val newTexts = normalized.split('\n')
         val oldLines = doc.lines
-        val matchMap = lcsMatchIndices(oldLines.map { it.text.trim() }, newTexts.map { it.trim() })
+        val pairs =
+            HashMap(lcsMatchIndices(oldLines.map { it.text.trim() }, newTexts.map { it.trim() }))
+        var prevOld = -1
+        var prevNew = -1
+        val anchors = pairs.entries.sortedBy { it.key }.map { it.key to it.value }
+        for ((anchorNew, anchorOld) in anchors + (newTexts.size to oldLines.size)) {
+            val gapNew = (prevNew + 1) until anchorNew
+            val gapOld = (prevOld + 1) until anchorOld
+            gapNew.zip(gapOld).forEach { (newIdx, oldIdx) -> pairs[newIdx] = oldIdx }
+            prevNew = anchorNew
+            prevOld = anchorOld
+        }
         var nextId = doc.nextId()
         val rebuilt = newTexts.mapIndexed { newIdx, lineText ->
-            val matchedOldIdx = matchMap[newIdx]
-            val old = matchedOldIdx?.let { oldLines[it] }
-            if (old != null && old.text == lineText) {
-                old
-            } else if (old != null) {
-                val segs =
-                    if (doc.type == LyricsType.WordSynced) {
-                        reconcileSegments(old.segments, lineText) { nextId++ }
-                    } else emptyList()
-                old.copy(text = lineText, segments = segs)
-            } else {
-                val segs =
-                    if (doc.type == LyricsType.WordSynced) {
-                        LyricsTokenizer.tokenizeLine(lineText) { nextId++ }
-                    } else emptyList()
-                LyricLineEntry(id = nextId++, text = lineText, segments = segs)
+            val old = pairs[newIdx]?.let { oldLines[it] }
+            when {
+                old == null -> {
+                    val segs =
+                        if (doc.type == LyricsType.WordSynced) {
+                            LyricsTokenizer.tokenizeLine(lineText) { nextId++ }
+                        } else emptyList()
+                    LyricLineEntry(id = nextId++, text = lineText, segments = segs)
+                }
+                old.text == lineText -> old
+                else -> {
+                    val segs =
+                        if (keepsSegments(doc, old)) {
+                            reconcileSegments(old.segments, lineText) { nextId++ }
+                        } else emptyList()
+                    old.copy(text = lineText, segments = segs)
+                }
             }
         }
         return doc.copy(lines = rebuilt, plainText = normalized)
     }
 
     /**
-     * Converts [doc] to [targetType], tokenizing words on upgrade or clearing finer timings on
-     * downgrade.
+     * Converts [doc] to [targetType]. A downgrade only changes the type and keeps every timing, so
+     * converting back restores them; [LyricsDocument.projected] drops them on export. An upgrade
+     * fills in what the finer type needs, taking a line's start from its first timed word or its
+     * words from the line's text.
      */
     fun convertType(doc: LyricsDocument, targetType: LyricsType): LyricsDocument {
         if (doc.type == targetType) return doc
+        if (targetType.ordinal < doc.type.ordinal) {
+            return syncPlainFallback(doc.copy(type = targetType))
+        }
         var nextId = doc.nextId()
         val updatedLines =
             when (targetType) {
-                LyricsType.Plain ->
-                    doc.lines.map { it.copy(startMs = null, endMs = null, segments = emptyList()) }
+                LyricsType.Plain -> doc.lines
 
                 LyricsType.LineSynced ->
                     doc.lines.map { line ->
                         val start =
                             line.startMs
                                 ?: line.segments.firstOrNull { it.startMs != null }?.startMs
-                        line.copy(startMs = start, segments = emptyList())
+                        line.copy(startMs = start)
                     }
 
                 LyricsType.WordSynced ->
                     doc.lines.map { line ->
                         val segs =
-                            if (line.segments.isNotEmpty()) line.segments
-                            else
+                            line.segments.ifEmpty {
                                 LyricsTokenizer.tokenizeLine(
                                     text = line.text,
                                     lineStartMs = line.startMs,
@@ -276,308 +247,34 @@ object LyricsDocumentEditor {
                                 ) {
                                     nextId++
                                 }
+                            }
                         line.copy(segments = segs)
                     }
             }
         return syncPlainFallback(doc.copy(lines = updatedLines, type = targetType))
     }
 
-    fun updateLineSegments(
-        doc: LyricsDocument,
-        lineIndex: Int,
+    /** Whether converting [doc] to [targetType] hides timings it holds, which it still keeps. */
+    fun hidesTimings(doc: LyricsDocument, targetType: LyricsType): Boolean =
+        when (targetType) {
+            LyricsType.Plain ->
+                doc.type != LyricsType.Plain && doc.lines.any { it.isTimed || it.hasWordTimings }
+            LyricsType.LineSynced ->
+                doc.type == LyricsType.WordSynced && doc.lines.any { it.hasWordTimings }
+            LyricsType.WordSynced -> false
+        }
+
+    private fun segmentsAround(
         segments: List<LyricSegment>,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val rebuiltText = segments.joinToString(separator = "") { it.text }
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] = line.copy(text = rebuiltText, segments = segments)
-        return syncPlainFallback(doc.copy(lines = updated))
-    }
-
-    fun stampLineStart(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        rawTimeMs: Long,
-        tapOffsetMs: Int = 0,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val adjusted = (rawTimeMs - tapOffsetMs).coerceAtLeast(0L)
-        val updated = doc.lines.toMutableList()
-        val keptEnd = line.endMs?.takeIf { it >= adjusted }
-        updated[lineIndex] = line.copy(startMs = adjusted, endMs = keptEnd)
-        val nextType = if (doc.type == LyricsType.Plain) LyricsType.LineSynced else doc.type
-        return doc.copy(lines = updated, type = nextType)
-    }
-
-    fun stampLineEnd(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        rawTimeMs: Long,
-        tapOffsetMs: Int = 0,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val adjusted = (rawTimeMs - tapOffsetMs).coerceAtLeast(0L)
-        val start = line.startMs ?: adjusted
-        val end = adjusted.coerceAtLeast(start)
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] = line.copy(startMs = start, endMs = end)
-        val nextType = if (doc.type == LyricsType.Plain) LyricsType.LineSynced else doc.type
-        return doc.copy(lines = updated, type = nextType)
-    }
-
-    fun stampSegmentStart(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        segmentIndex: Int,
-        rawTimeMs: Long,
-        tapOffsetMs: Int = 0,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val segment = line.segments.getOrNull(segmentIndex) ?: return doc
-        val adjusted = (rawTimeMs - tapOffsetMs).coerceAtLeast(0L)
-        val updatedSegs = line.segments.toMutableList()
-        updatedSegs[segmentIndex] =
-            segment.copy(
-                startMs = adjusted,
-                endMs = segment.endMs?.takeIf { it >= adjusted },
-            )
-        // Automatically anchor line start when stamping the first timed segment or an earlier time.
-        val newLineStart =
-            if (segmentIndex == 0 || line.startMs == null || adjusted < line.startMs) adjusted
-            else line.startMs
-        val newLineEnd = line.endMs?.takeIf { it >= newLineStart }
-        val updatedLines = doc.lines.toMutableList()
-        updatedLines[lineIndex] =
-            line.copy(startMs = newLineStart, endMs = newLineEnd, segments = updatedSegs)
-        return doc.copy(lines = updatedLines, type = LyricsType.WordSynced)
-    }
-
-    fun stampSegmentEnd(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        segmentIndex: Int,
-        rawTimeMs: Long,
-        tapOffsetMs: Int = 0,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val segment = line.segments.getOrNull(segmentIndex) ?: return doc
-        val adjusted = (rawTimeMs - tapOffsetMs).coerceAtLeast(0L)
-        val segStart = segment.startMs ?: adjusted
-        val segEnd = adjusted.coerceAtLeast(segStart)
-        val updatedSegs = line.segments.toMutableList()
-        updatedSegs[segmentIndex] = segment.copy(startMs = segStart, endMs = segEnd)
-        val newLineStart = line.startMs ?: segStart
-        val newLineEnd =
-            if (segmentIndex == line.segments.lastIndex) segEnd.coerceAtLeast(newLineStart)
-            else line.endMs?.coerceAtLeast(newLineStart)
-        val updatedLines = doc.lines.toMutableList()
-        updatedLines[lineIndex] =
-            line.copy(startMs = newLineStart, endMs = newLineEnd, segments = updatedSegs)
-        return doc.copy(lines = updatedLines, type = LyricsType.WordSynced)
-    }
-
-    fun setLineTiming(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        startMs: Long?,
-        endMs: Long?,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val safeStart = startMs?.coerceAtLeast(0L)
-        val safeEnd = if (safeStart == null) null else endMs?.coerceAtLeast(safeStart)
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] = line.copy(startMs = safeStart, endMs = safeEnd)
-        return doc.copy(lines = updated)
-    }
-
-    fun setSegmentTiming(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        segmentIndex: Int,
-        startMs: Long?,
-        endMs: Long?,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val seg = line.segments.getOrNull(segmentIndex) ?: return doc
-        val safeStart = startMs?.coerceAtLeast(0L)
-        val safeEnd = if (safeStart == null) null else endMs?.coerceAtLeast(safeStart)
-        val updatedSegs = line.segments.toMutableList()
-        updatedSegs[segmentIndex] = seg.copy(startMs = safeStart, endMs = safeEnd)
-        val updatedLines = doc.lines.toMutableList()
-        updatedLines[lineIndex] = line.copy(segments = updatedSegs)
-        return doc.copy(lines = updatedLines)
-    }
-
-    fun nudgeLine(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        deltaMs: Long,
-        shiftWords: Boolean = true,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val start = line.startMs ?: return doc
-        val newStart = (start + deltaMs).coerceAtLeast(0L)
-        val actualDelta = newStart - start
-        val newEnd = line.endMs?.let { (it + actualDelta).coerceAtLeast(newStart) }
-        val newSegments =
-            if (!shiftWords) line.segments
-            else
-                line.segments.map { seg ->
-                    val s = seg.startMs?.let { (it + actualDelta).coerceAtLeast(0L) }
-                    val e =
-                        if (s == null) null
-                        else seg.endMs?.let { (it + actualDelta).coerceAtLeast(s) }
-                    seg.copy(startMs = s, endMs = e)
-                }
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] = line.copy(startMs = newStart, endMs = newEnd, segments = newSegments)
-        return doc.copy(lines = updated)
-    }
-
-    fun nudgeSegment(
-        doc: LyricsDocument,
-        lineIndex: Int,
-        segmentIndex: Int,
-        deltaMs: Long,
-    ): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val seg = line.segments.getOrNull(segmentIndex) ?: return doc
-        val start = seg.startMs ?: return doc
-        val newStart = (start + deltaMs).coerceAtLeast(0L)
-        val actualDelta = newStart - start
-        val newEnd = seg.endMs?.let { (it + actualDelta).coerceAtLeast(newStart) }
-        val updatedSegs = line.segments.toMutableList()
-        updatedSegs[segmentIndex] = seg.copy(startMs = newStart, endMs = newEnd)
-        val updatedLines = doc.lines.toMutableList()
-        updatedLines[lineIndex] = line.copy(segments = updatedSegs)
-        return doc.copy(lines = updatedLines)
-    }
-
-    fun shiftAllTimestamps(
-        doc: LyricsDocument,
-        deltaMs: Long,
-        fromLineIndex: Int = 0,
-    ): LyricsDocument {
-        if (deltaMs == 0L) return doc
-        val startIdx = fromLineIndex.coerceAtLeast(0)
-        val updated =
-            doc.lines.mapIndexed { idx, line ->
-                if (idx < startIdx) return@mapIndexed line
-                val newStart = line.startMs?.let { (it + deltaMs).coerceAtLeast(0L) }
-                val newEnd =
-                    if (newStart == null) null
-                    else line.endMs?.let { (it + deltaMs).coerceAtLeast(newStart) }
-                val newSegments =
-                    line.segments.map { seg ->
-                        val s = seg.startMs?.let { (it + deltaMs).coerceAtLeast(0L) }
-                        val e =
-                            if (s == null) null
-                            else seg.endMs?.let { (it + deltaMs).coerceAtLeast(s) }
-                        seg.copy(startMs = s, endMs = e)
-                    }
-                line.copy(startMs = newStart, endMs = newEnd, segments = newSegments)
-            }
-        return doc.copy(lines = updated)
-    }
-
-    fun clearLineTiming(doc: LyricsDocument, lineIndex: Int): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] =
-            line.copy(
-                startMs = null,
-                endMs = null,
-                segments = line.segments.map { it.copy(startMs = null, endMs = null) },
-            )
-        return doc.copy(lines = updated)
-    }
-
-    fun clearLineWordTimings(doc: LyricsDocument, lineIndex: Int): LyricsDocument {
-        val line = doc.lines.getOrNull(lineIndex) ?: return doc
-        val updated = doc.lines.toMutableList()
-        updated[lineIndex] =
-            line.copy(segments = line.segments.map { it.copy(startMs = null, endMs = null) })
-        return doc.copy(lines = updated)
-    }
-
-    fun clearAllTimings(doc: LyricsDocument): LyricsDocument =
-        doc.copy(
-            lines =
-                doc.lines.map { line ->
-                    line.copy(
-                        startMs = null,
-                        endMs = null,
-                        segments = line.segments.map { it.copy(startMs = null, endMs = null) },
-                    )
-                }
-        )
-
-    fun sortByTimestamp(doc: LyricsDocument): LyricsDocument {
-        val timed = doc.lines.filter { it.startMs != null }.sortedBy { it.startMs }
-        val untimed = doc.lines.filter { it.startMs == null }
-        val sorted =
-            (timed + untimed).map { line ->
-                val timedSegs = line.segments.filter { it.startMs != null }.sortedBy { it.startMs }
-                val untimedSegs = line.segments.filter { it.startMs == null }
-                line.copy(segments = timedSegs + untimedSegs)
-            }
-        return syncPlainFallback(doc.copy(lines = sorted))
-    }
-
-    private fun reconcileSegments(
-        existing: List<LyricSegment>,
-        newText: String,
-        nextId: () -> Long,
-    ): List<LyricSegment> {
-        if (newText.isEmpty()) return emptyList()
-        val tokenized = LyricsTokenizer.tokenizeLine(newText, nextId = nextId)
-        if (existing.isEmpty()) return tokenized
-        val matchMap =
-            lcsMatchIndices(
-                existing.map { it.text.trim() },
-                tokenized.map { it.text.trim() },
-            )
-        return tokenized.mapIndexed { idx, fresh ->
-            val matchedOld = matchMap[idx]?.let { existing[it] }
-            if (matchedOld != null) {
-                fresh.copy(startMs = matchedOld.startMs, endMs = matchedOld.endMs)
-            } else {
-                fresh
-            }
+        cursor: Int,
+    ): Pair<List<LyricSegment>, List<LyricSegment>> {
+        var offset = 0
+        val left = mutableListOf<LyricSegment>()
+        val right = mutableListOf<LyricSegment>()
+        segments.forEach { segment ->
+            if (offset < cursor) left += segment else right += segment
+            offset += segment.text.length
         }
-    }
-
-    private fun lcsMatchIndices(oldItems: List<String>, newItems: List<String>): Map<Int, Int> {
-        val m = oldItems.size
-        val n = newItems.size
-        if (m == 0 || n == 0) return emptyMap()
-        val dp = Array(m + 1) { IntArray(n + 1) }
-        for (i in m - 1 downTo 0) {
-            for (j in n - 1 downTo 0) {
-                dp[i][j] =
-                    if (oldItems[i] == newItems[j]) 1 + dp[i + 1][j + 1]
-                    else maxOf(dp[i + 1][j], dp[i][j + 1])
-            }
-        }
-        val matches = HashMap<Int, Int>()
-        var i = 0
-        var j = 0
-        while (i < m && j < n) {
-            if (oldItems[i] == newItems[j]) {
-                matches[j] = i
-                i++
-                j++
-            } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-                i++
-            } else {
-                j++
-            }
-        }
-        return matches
-    }
-
-    private fun syncPlainFallback(doc: LyricsDocument): LyricsDocument {
-        val plain = doc.lines.joinToString("\n") { it.text }.takeIf { it.isNotBlank() }
-        return doc.copy(plainText = plain)
+        return left to right
     }
 }

@@ -3,31 +3,35 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.components
 
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
 import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.RadioItem
@@ -40,17 +44,50 @@ import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.TimestampPrecision
-import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+private class FormatOption(
+    val format: LyricsFormat,
+    @StringRes val label: Int,
+    @StringRes val description: Int,
+)
+
+private val FormatOptions =
+    listOf(
+        FormatOption(
+            LyricsFormat.EnhancedLrc,
+            CoreUiR.string.lyrics_format_enhanced_lrc,
+            R.string.format_desc_enhanced_lrc,
+        ),
+        FormatOption(
+            LyricsFormat.StandardLrc,
+            CoreUiR.string.lyrics_format_standard_lrc,
+            R.string.format_desc_standard_lrc,
+        ),
+        FormatOption(
+            LyricsFormat.Ttml,
+            CoreUiR.string.lyrics_format_ttml,
+            R.string.format_desc_ttml,
+        ),
+        FormatOption(
+            LyricsFormat.Lyricsfile,
+            CoreUiR.string.lyrics_format_lyricsfile,
+            R.string.format_desc_lyricsfile,
+        ),
+        FormatOption(
+            LyricsFormat.Plain,
+            CoreUiR.string.lyrics_format_plain,
+            R.string.format_desc_plain,
+        ),
+    )
+
+/** How the lyrics are written out: the format, and for LRC how it is written. */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ExportOptionsSheet(
     format: LyricsFormat,
     lrcOptions: LrcExportOptions,
-    tapOffsetMs: Int,
     onFormatChange: (LyricsFormat) -> Unit,
     onLrcOptionsChange: (LrcExportOptions) -> Unit,
-    onTapOffsetChange: (Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState =
@@ -58,7 +95,13 @@ internal fun ExportOptionsSheet(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
-    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    val motion = MaterialTheme.motionScheme
+    val lrc = format == LyricsFormat.EnhancedLrc || format == LyricsFormat.StandardLrc
+    MetadatorBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        animateSize = true,
+    ) {
         Column(
             modifier =
                 Modifier.fillMaxWidth()
@@ -68,137 +111,108 @@ internal fun ExportOptionsSheet(
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(
-                stringResource(R.string.options_sheet_title),
+                stringResource(R.string.output_format_section),
                 style = MaterialTheme.typography.headlineSmallEmphasized,
-                modifier = Modifier.padding(horizontal = Spacing.small),
+                modifier = Modifier.padding(horizontal = Spacing.small).semantics { heading() },
             )
-
-            SectionHeader(stringResource(R.string.sync_tap_latency_title))
-            Surface(
-                shape = MaterialTheme.shapes.largeIncreased,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier.selectableGroup(),
+                verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
             ) {
-                Column(
-                    modifier = Modifier.padding(Spacing.large),
-                    verticalArrangement = Arrangement.spacedBy(Spacing.small),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            stringResource(R.string.sync_tap_latency_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Text(
-                            stringResource(R.string.ms_value, tapOffsetMs),
-                            style = MaterialTheme.typography.titleMediumEmphasized,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    val sliderState =
-                        rememberSliderState(
-                            value = (tapOffsetMs / 300f).coerceIn(0f, 1f),
-                            steps = 29,
-                        )
-                    LaunchedEffect(tapOffsetMs, sliderState.isDragging) {
-                        if (!sliderState.isDragging) {
-                            sliderState.value = (tapOffsetMs / 300f).coerceIn(0f, 1f)
-                        }
-                    }
-                    Slider(
-                        state = sliderState,
-                        onValueChange = { raw ->
-                            sliderState.value = raw
-                            onTapOffsetChange(((raw * 300f) / 10f).roundToInt() * 10)
-                        },
-                    )
-                }
-            }
-
-            SectionHeader(stringResource(R.string.output_format_section))
-            val formats =
-                listOf(
-                    LyricsFormat.EnhancedLrc to CoreUiR.string.lyrics_format_enhanced_lrc,
-                    LyricsFormat.StandardLrc to CoreUiR.string.lyrics_format_standard_lrc,
-                    LyricsFormat.Ttml to CoreUiR.string.lyrics_format_ttml,
-                    LyricsFormat.Lyricsfile to CoreUiR.string.lyrics_format_lyricsfile,
-                    LyricsFormat.Plain to CoreUiR.string.lyrics_format_plain,
-                )
-            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                formats.forEachIndexed { idx, (itemFormat, labelId) ->
+                FormatOptions.forEachIndexed { index, option ->
                     RadioItem(
-                        title = stringResource(labelId),
-                        supportingText = null,
-                        selected = format == itemFormat,
-                        onClick = { onFormatChange(itemFormat) },
-                        shapes = GroupShapes.listItemShapes(idx, formats.size),
+                        title = stringResource(option.label),
+                        supportingText = stringResource(option.description),
+                        selected = format == option.format,
+                        onClick = { onFormatChange(option.format) },
+                        shapes = GroupShapes.listItemShapes(index, FormatOptions.size),
                         colors = GroupedItemDefaults.sheetColors(),
                     )
                 }
             }
+            AnimatedVisibility(
+                visible = lrc,
+                enter =
+                    expandVertically(motion.defaultSpatialSpec()) +
+                        fadeIn(motion.defaultEffectsSpec()),
+                exit =
+                    shrinkVertically(motion.defaultSpatialSpec()) +
+                        fadeOut(motion.fastEffectsSpec()),
+            ) {
+                LrcOptions(
+                    enhanced = format == LyricsFormat.EnhancedLrc,
+                    options = lrcOptions,
+                    onChange = onLrcOptionsChange,
+                )
+            }
+        }
+    }
+}
 
-            if (format == LyricsFormat.EnhancedLrc || format == LyricsFormat.StandardLrc) {
-                SectionHeader(stringResource(R.string.lrc_formatting_section))
-                val count = if (format == LyricsFormat.EnhancedLrc) 4 else 3
-                Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
-                    SwitchItem(
-                        title = stringResource(R.string.lrc_opt_headers),
-                        supportingText = stringResource(R.string.lrc_opt_headers_desc),
-                        icon = Icons.Rounded.Description,
-                        checked = lrcOptions.includeMetadata,
-                        onCheckedChange = {
-                            onLrcOptionsChange(lrcOptions.copy(includeMetadata = it))
-                        },
-                        shapes = GroupShapes.listItemShapes(0, count),
-                        colors = GroupedItemDefaults.sheetColors(),
-                    )
-                    SwitchItem(
-                        title = stringResource(R.string.lrc_opt_millis),
-                        supportingText = stringResource(R.string.lrc_opt_millis_desc),
-                        icon = Icons.Rounded.Schedule,
-                        checked = lrcOptions.precision == TimestampPrecision.Milliseconds,
-                        onCheckedChange = { ms ->
-                            onLrcOptionsChange(
-                                lrcOptions.copy(
-                                    precision =
-                                        if (ms) TimestampPrecision.Milliseconds
-                                        else TimestampPrecision.Centiseconds
-                                )
-                            )
-                        },
-                        shapes = GroupShapes.listItemShapes(1, count),
-                        colors = GroupedItemDefaults.sheetColors(),
-                    )
-                    SwitchItem(
-                        title = stringResource(R.string.lrc_opt_gaps),
-                        supportingText = stringResource(R.string.lrc_opt_gaps_desc),
-                        icon = Icons.Rounded.Lyrics,
-                        checked = lrcOptions.includeGapMarkers,
-                        onCheckedChange = {
-                            onLrcOptionsChange(lrcOptions.copy(includeGapMarkers = it))
-                        },
-                        shapes = GroupShapes.listItemShapes(2, count),
-                        colors = GroupedItemDefaults.sheetColors(),
-                    )
-                    if (format == LyricsFormat.EnhancedLrc) {
-                        SwitchItem(
-                            title = stringResource(R.string.lrc_opt_word_end),
-                            supportingText = stringResource(R.string.lrc_opt_word_end_desc),
-                            icon = Icons.Rounded.Lyrics,
-                            checked = lrcOptions.includeWordEndTimes,
-                            onCheckedChange = {
-                                onLrcOptionsChange(lrcOptions.copy(includeWordEndTimes = it))
-                            },
-                            shapes = GroupShapes.listItemShapes(3, 4),
-                            colors = GroupedItemDefaults.sheetColors(),
+@Composable
+private fun LrcOptions(
+    enhanced: Boolean,
+    options: LrcExportOptions,
+    onChange: (LrcExportOptions) -> Unit,
+) {
+    val motion = MaterialTheme.motionScheme
+    val count = if (enhanced) 4 else 3
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.small)) {
+        SectionHeader(stringResource(R.string.lrc_formatting_section))
+        Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+            SwitchItem(
+                title = stringResource(R.string.lrc_opt_headers),
+                supportingText = stringResource(R.string.lrc_opt_headers_desc),
+                icon = Icons.Rounded.Description,
+                checked = options.includeMetadata,
+                onCheckedChange = { onChange(options.copy(includeMetadata = it)) },
+                shapes = GroupShapes.listItemShapes(0, count),
+                colors = GroupedItemDefaults.sheetColors(),
+            )
+            SwitchItem(
+                title = stringResource(R.string.lrc_opt_millis),
+                supportingText = stringResource(R.string.lrc_opt_millis_desc),
+                icon = Icons.Rounded.Schedule,
+                checked = options.precision == TimestampPrecision.Milliseconds,
+                onCheckedChange = { ms ->
+                    onChange(
+                        options.copy(
+                            precision =
+                                if (ms) TimestampPrecision.Milliseconds
+                                else TimestampPrecision.Centiseconds
                         )
-                    }
-                }
+                    )
+                },
+                shapes = GroupShapes.listItemShapes(1, count),
+                colors = GroupedItemDefaults.sheetColors(),
+            )
+            SwitchItem(
+                title = stringResource(R.string.lrc_opt_gaps),
+                supportingText = stringResource(R.string.lrc_opt_gaps_desc),
+                icon = Icons.Rounded.Lyrics,
+                checked = options.includeGapMarkers,
+                onCheckedChange = { onChange(options.copy(includeGapMarkers = it)) },
+                shapes = GroupShapes.listItemShapes(2, count),
+                colors = GroupedItemDefaults.sheetColors(),
+            )
+            AnimatedVisibility(
+                visible = enhanced,
+                enter =
+                    expandVertically(motion.defaultSpatialSpec()) +
+                        fadeIn(motion.defaultEffectsSpec()),
+                exit =
+                    shrinkVertically(motion.defaultSpatialSpec()) +
+                        fadeOut(motion.fastEffectsSpec()),
+            ) {
+                SwitchItem(
+                    title = stringResource(R.string.lrc_opt_word_end),
+                    supportingText = stringResource(R.string.lrc_opt_word_end_desc),
+                    icon = Icons.Rounded.Lyrics,
+                    checked = options.includeWordEndTimes,
+                    onCheckedChange = { onChange(options.copy(includeWordEndTimes = it)) },
+                    shapes = GroupShapes.listItemShapes(3, 4),
+                    colors = GroupedItemDefaults.sheetColors(),
+                )
             }
         }
     }

@@ -3,7 +3,6 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.sync
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,22 +24,19 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
+import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
-import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.ActionChip
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
-import com.bobbyesp.metadator.feature.lyrics.LyricsEditorIntent
 import com.bobbyesp.metadator.feature.lyrics.R
-import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
+import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip
+import com.bobbyesp.metadator.feature.lyrics.components.TabularNumbers
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
 
 @Composable
@@ -49,11 +44,15 @@ internal fun WordSyncStage(
     lines: List<LyricLineEntry>,
     activeLineIndex: Int,
     activeSegmentIndex: Int,
-    onIntent: (LyricsEditorIntent) -> Unit,
+    onSelect: (lineIndex: Int, segmentIndex: Int) -> Unit,
+    onSeekTo: (Long) -> Unit,
+    onNudge: (lineIndex: Int, segmentIndex: Int, deltaMs: Long) -> Unit,
+    onEditSyllables: (lineIndex: Int) -> Unit,
+    onClearWordTimings: (lineIndex: Int) -> Unit,
+    blurSource: BlurSource?,
+    bottomPadding: Dp,
     modifier: Modifier = Modifier,
-    showBottomPadInline: Boolean = true,
 ) {
-    val blurSource = rememberBlurSource()
     val safeLineIdx = if (lines.isEmpty()) 0 else activeLineIndex.coerceIn(lines.indices)
     val line = lines.getOrNull(safeLineIdx)
     val segments = line?.segments.orEmpty()
@@ -65,14 +64,10 @@ internal fun WordSyncStage(
         Column(
             modifier =
                 Modifier.fillMaxSize()
-                    .then(if (showBottomPadInline) Modifier.blurSource(blurSource) else Modifier)
+                    .then(if (blurSource != null) Modifier.blurSource(blurSource) else Modifier)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = Spacing.screen, vertical = Spacing.small)
-                    .padding(
-                        bottom =
-                            if (showBottomPadInline) Spacing.floatingClearance + 24.dp
-                            else Spacing.large
-                    ),
+                    .padding(horizontal = Spacing.screen)
+                    .padding(top = Spacing.small, bottom = bottomPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Row(
@@ -81,9 +76,7 @@ internal fun WordSyncStage(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
-                    onClick = {
-                        onIntent(LyricsEditorIntent.SelectLine((safeLineIdx - 1).coerceAtLeast(0)))
-                    },
+                    onClick = { onSelect((safeLineIdx - 1).coerceAtLeast(0), 0) },
                     enabled = safeLineIdx > 0,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
@@ -95,14 +88,13 @@ internal fun WordSyncStage(
                         if (lines.isEmpty()) 0 else safeLineIdx + 1,
                         lines.size,
                     ),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
+                    style = MaterialTheme.typography.titleSmallEmphasized.merge(TabularNumbers),
                 )
                 IconButton(
                     onClick = {
-                        onIntent(
-                            LyricsEditorIntent.SelectLine(
-                                (safeLineIdx + 1).coerceAtMost(lines.lastIndex.coerceAtLeast(0))
-                            )
+                        onSelect(
+                            (safeLineIdx + 1).coerceAtMost(lines.lastIndex.coerceAtLeast(0)),
+                            0,
                         )
                     },
                     enabled = safeLineIdx < lines.lastIndex,
@@ -112,16 +104,7 @@ internal fun WordSyncStage(
                 }
             }
 
-            lines.getOrNull(safeLineIdx - 1)?.let { prev ->
-                Text(
-                    prev.text.ifBlank { "…" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = Spacing.small),
-                )
-            }
+            NeighbourLine(lines.getOrNull(safeLineIdx - 1))
 
             Surface(
                 shape = MaterialTheme.shapes.largeIncreased,
@@ -145,74 +128,23 @@ internal fun WordSyncStage(
                             verticalArrangement = Arrangement.spacedBy(Spacing.small),
                         ) {
                             segments.forEachIndexed { idx, seg ->
-                                val isSelected = idx == safeSegIdx
-                                Surface(
+                                SegmentChip(
+                                    text = seg.text.trimEnd().ifEmpty { "␣" },
+                                    startMs = seg.startMs,
+                                    selected = idx == safeSegIdx,
                                     onClick = {
-                                        onIntent(LyricsEditorIntent.SelectSegment(safeLineIdx, idx))
-                                        seg.startMs?.let {
-                                            onIntent(LyricsEditorIntent.PreviewSeekTo(it))
-                                        }
+                                        onSelect(safeLineIdx, idx)
+                                        seg.startMs?.let(onSeekTo)
                                     },
-                                    shape = MaterialTheme.shapes.medium,
-                                    color =
-                                        if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                                        else if (seg.isTimed)
-                                            MaterialTheme.colorScheme.secondaryContainer
-                                        else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    border =
-                                        if (isSelected) {
-                                            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                                        } else null,
-                                ) {
-                                    Column(
-                                        modifier =
-                                            Modifier.padding(
-                                                horizontal = Spacing.medium,
-                                                vertical = Spacing.small,
-                                            ),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Text(
-                                            seg.text.trimEnd().ifEmpty { "␣" },
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight =
-                                                if (isSelected) FontWeight.Bold
-                                                else FontWeight.Medium,
-                                        )
-                                        Text(
-                                            seg.startMs?.let(::formatCentiseconds) ?: "--:--.--",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
+                                )
                             }
                         }
                     }
 
-                    if (activeSegment != null && activeSegment.isTimed) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
-                        ) {
-                            listOf(-100L, -50L, 50L, 100L).forEach { delta ->
-                                val label = if (delta > 0) "+${delta}ms" else "${delta}ms"
-                                TextButton(
-                                    onClick = {
-                                        onIntent(
-                                            LyricsEditorIntent.SyncNudgeSegment(
-                                                safeLineIdx,
-                                                safeSegIdx,
-                                                delta,
-                                            )
-                                        )
-                                    }
-                                ) {
-                                    Text(label, style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                    }
+                    NudgeRow(
+                        enabled = activeSegment?.isTimed == true,
+                        onNudge = { delta -> onNudge(safeLineIdx, safeSegIdx, delta) },
+                    )
 
                     if (line != null) {
                         FlowRow(
@@ -220,16 +152,12 @@ internal fun WordSyncStage(
                             verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
                         ) {
                             ActionChip(
-                                onClick = {
-                                    onIntent(LyricsEditorIntent.OpenSyllableEditor(safeLineIdx))
-                                },
+                                onClick = { onEditSyllables(safeLineIdx) },
                                 label = stringResource(R.string.action_edit_syllables),
                                 icon = Icons.Rounded.AutoFixHigh,
                             )
                             ActionChip(
-                                onClick = {
-                                    onIntent(LyricsEditorIntent.ClearLineWordTimings(safeLineIdx))
-                                },
+                                onClick = { onClearWordTimings(safeLineIdx) },
                                 label = stringResource(R.string.sync_clear_line_words),
                                 icon = Icons.Rounded.DeleteOutline,
                             )
@@ -238,35 +166,21 @@ internal fun WordSyncStage(
                 }
             }
 
-            lines.getOrNull(safeLineIdx + 1)?.let { next ->
-                Text(
-                    next.text.ifBlank { "…" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = Spacing.small),
-                )
-            }
-        }
-
-        if (showBottomPadInline) {
-            val targetWord = activeSegment?.text?.trim().orEmpty()
-            SyncPadBar(
-                primaryLabel = stringResource(R.string.sync_tap_word),
-                targetPreview = targetWord,
-                enabled = line != null,
-                blurSource = blurSource,
-                onTouchDown = { onIntent(LyricsEditorIntent.SyncTouchDown) },
-                onTouchUp = { held -> onIntent(LyricsEditorIntent.SyncTouchUp(held)) },
-                onStepBack = { onIntent(LyricsEditorIntent.SyncStepBack) },
-                onSetEnd = { onIntent(LyricsEditorIntent.SyncSetEndAndAdvance) },
-                modifier =
-                    Modifier.align(Alignment.BottomCenter)
-                        .navigationBarsPadding()
-                        .padding(horizontal = Spacing.screen, vertical = Spacing.medium)
-                        .bottomControl(),
-            )
+            NeighbourLine(lines.getOrNull(safeLineIdx + 1))
         }
     }
+}
+
+/** The line before or after the active one, always one line tall so the card never shifts. */
+@Composable
+private fun NeighbourLine(line: LyricLineEntry?) {
+    Text(
+        line?.text?.ifBlank { "…" }.orEmpty(),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+        minLines = 1,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.small),
+    )
 }

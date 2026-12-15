@@ -20,6 +20,8 @@
     <string name="action_export_file">Экспорт файла</string>
     <string name="action_jump">Перейти</string>
     <string name="saving_label">Сохранение…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Синхронизировано строк: %1$d из %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">Текста пока нет</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">Весь текст</string>
     <string name="action_add_line">Добавить строку</string>
     <string name="action_add_gap">Добавить паузу</string>
-    <string name="instrumental_label">Инструментал</string>
+    <string name="instrumental_mark">Отметить как инструментал</string>
+    <string name="instrumental_unmark">Не инструментал</string>
+    <string name="types_timings_kept">Тайминги сохранены. Вернитесь к прежнему типу, чтобы снова их увидеть.</string>
     <string name="instrumental_track_title">Инструментальный трек</string>
     <string name="instrumental_track_desc">Отмечен как трек без вокала. Отключите инструментальный режим, чтобы добавить строки.</string>
     <string name="instrumental_turn_off">Добавить текст</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Пока нечего синхронизировать</string>
     <string name="sync_no_lines_desc">Сначала добавьте или вставьте строки в режиме правки, затем вернитесь и отбивайте ритм.</string>
-    <string name="sync_granularity_lines">Строки</string>
-    <string name="sync_granularity_words">Слова</string>
     <string name="sync_tap_line">НАЖАТЬ / ДЕРЖАТЬ СТРОКУ</string>
     <string name="sync_tap_word">НАЖАТЬ / ДЕРЖАТЬ СЛОВО</string>
     <string name="sync_step_back">Шаг назад</string>
     <string name="sync_set_end">Конец и далее</string>
+    <string name="sync_finished">Синхронизация завершена</string>
     <string name="sync_prev_line">Пред. строка</string>
     <string name="sync_next_line">След. строка</string>
     <string name="sync_line_counter">Строка %1$d из %2$d</string>
     <string name="sync_loop_line">Повтор строки</string>
-    <string name="sync_latency_badge">Сдвиг -%1$dms</string>
-    <string name="sync_latency_zero">Сдвиг нажатия</string>
     <string name="sync_clear_line_words">Очистить слова строки</string>
     <string name="seek_back_5s">Назад на 5 секунд</string>
     <string name="seek_forward_5s">Вперёд на 5 секунд</string>
+    <string name="seek_back_2s">Назад на 2 секунды</string>
+    <string name="seek_forward_2s">Вперёд на 2 секунды</string>
+    <string name="player_show_controls">Показать управление плеером</string>
+    <string name="player_hide_controls">Скрыть управление плеером</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">Сдвинуть все метки</string>
     <string name="offset_shift_description">Смещает метки времени раньше (отрицат.) или позже (положит.) в миллисекундах.</string>
     <string name="offset_shift_label">Сдвиг (мс)</string>
+    <string name="offset_presets">Пресеты</string>
     <string name="offset_scope_all">Все строки</string>
     <string name="offset_scope_from_line">Начиная со строки %1$d</string>
-    <string name="options_sheet_title">Параметры синхронизации и экспорта</string>
     <string name="sync_tap_latency_title">Компенсация реакции</string>
     <string name="sync_tap_latency_subtitle">Вычитает вашу задержку реакции при нажатии</string>
     <string name="ms_value">%1$d мс</string>
+    <string name="ms_signed">%1$+d мс</string>
     <string name="output_format_section">Формат вывода</string>
+    <string name="format_desc_enhanced_lrc">Сохраняет тайминг строк и слов. Читается большинством караоке-плееров и музыкальных приложений.</string>
+    <string name="format_desc_standard_lrc">Сохраняет только тайминг строк. Читается почти любым плеером.</string>
+    <string name="format_desc_ttml">Сохраняет тайминг строк и слов. Используется стриминговыми сервисами и редакторами субтитров.</string>
+    <string name="format_desc_lyricsfile">Сохраняет весь тайминг и сведения о треке. Лучше всего для полной копии и для LRCLIB.</string>
+    <string name="format_desc_plain">Сохраняет только текст, без тайминга. Подходит для любого приложения.</string>
     <string name="lrc_formatting_section">Форматирование LRC</string>
     <string name="lrc_opt_headers">Включать заголовки [ti:] / [ar:]</string>
     <string name="lrc_opt_headers_desc">Записывает строки метаданных трека в начале LRC</string>

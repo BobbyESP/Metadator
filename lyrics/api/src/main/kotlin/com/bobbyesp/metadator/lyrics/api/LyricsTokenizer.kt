@@ -85,13 +85,15 @@ object LyricsTokenizer {
 
     /**
      * Splits [segment] at character index [splitAt] (relative to `segment.text`) into two
-     * syllable/sub-word segments. If [segment] already has both `startMs` and `endMs`, the timing
-     * is split proportionally by character length; otherwise timings stay on the first half and
-     * null on the second.
+     * syllable/sub-word segments. A timed segment's range, ending at its own `endMs` or else at
+     * [fallbackEndMs], is shared between the halves by how many visible characters each holds; the
+     * second half keeps the segment's own end, which may be unknown. Without a usable range the
+     * timing stays on the first half.
      */
     fun splitSegment(
         segment: LyricSegment,
         splitAt: Int,
+        fallbackEndMs: Long? = null,
         nextId: () -> Long,
     ): Pair<LyricSegment, LyricSegment> {
         val trimmedLen = segment.text.trimEnd().length
@@ -99,29 +101,20 @@ object LyricsTokenizer {
         val firstText = segment.text.substring(0, safeSplit)
         val secondText = segment.text.substring(safeSplit)
 
-        val firstStart = segment.startMs
-        val segEnd = segment.endMs
+        val start = segment.startMs
+        val end = segment.endMs ?: fallbackEndMs
+        val firstWeight = firstText.count { !it.isWhitespace() }
+        val totalWeight = firstWeight + secondText.count { !it.isWhitespace() }
         val midMs =
-            if (firstStart != null && segEnd != null && segEnd > firstStart && trimmedLen > 1) {
-                firstStart + ((segEnd - firstStart) * safeSplit) / trimmedLen
+            if (start != null && end != null && end > start && totalWeight > 0) {
+                start + ((end - start) * firstWeight) / totalWeight
             } else {
                 null
             }
 
-        val first =
-            LyricSegment(
-                id = segment.id,
-                text = firstText,
-                startMs = firstStart,
-                endMs = midMs,
-            )
+        val first = LyricSegment(id = segment.id, text = firstText, startMs = start, endMs = midMs)
         val second =
-            LyricSegment(
-                id = nextId(),
-                text = secondText,
-                startMs = midMs,
-                endMs = segEnd,
-            )
+            LyricSegment(id = nextId(), text = secondText, startMs = midMs, endMs = segment.endMs)
         return first to second
     }
 

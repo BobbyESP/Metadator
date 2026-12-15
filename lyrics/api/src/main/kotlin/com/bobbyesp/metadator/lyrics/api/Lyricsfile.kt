@@ -39,16 +39,15 @@ object Lyricsfile {
 
         val warnings = mutableListOf<LyricsfileWarning>()
         val versionNode = doc.entries["version"]
-        val version = (versionNode as? YamlReader.YamlNode.Scalar)?.asStringOrNull()
-        if (version == null) {
-            return LyricsfileParseResult.Failure(
-                LyricsfileError(
-                    "Missing or invalid 'version' field",
-                    versionNode?.line ?: doc.line,
-                    versionNode?.column ?: doc.column,
+        val version =
+            (versionNode as? YamlReader.YamlNode.Scalar)?.asStringOrNull()
+                ?: return LyricsfileParseResult.Failure(
+                    LyricsfileError(
+                        "Missing or invalid 'version' field",
+                        versionNode?.line ?: doc.line,
+                        versionNode?.column ?: doc.column,
+                    )
                 )
-            )
-        }
         if (version != SPEC_VERSION) {
             if (strictVersion || !version.startsWith("1.")) {
                 return LyricsfileParseResult.Failure(
@@ -62,9 +61,8 @@ object Lyricsfile {
             warnings += LyricsfileWarning.UnexpectedVersion(version)
         }
 
-        val metadataNode = doc.entries["metadata"]
         val metadata =
-            when (metadataNode) {
+            when (val metadataNode = doc.entries["metadata"]) {
                 null -> {
                     warnings += LyricsfileWarning.MissingMetadata
                     LyricsMetadata()
@@ -80,9 +78,8 @@ object Lyricsfile {
                     )
             }
 
-        val plainNode = doc.entries["plain"]
         val plainText =
-            when (plainNode) {
+            when (val plainNode = doc.entries["plain"]) {
                 null -> null
                 is YamlReader.YamlNode.Scalar -> plainNode.asStringOrNull()
                 else ->
@@ -95,9 +92,8 @@ object Lyricsfile {
                     )
             }?.trimEnd('\n')
 
-        val linesNode = doc.entries["lines"]
         val rawLines =
-            when (linesNode) {
+            when (val linesNode = doc.entries["lines"]) {
                 null -> emptyList()
                 is YamlReader.YamlNode.Sequence -> linesNode.items
                 is YamlReader.YamlNode.Scalar ->

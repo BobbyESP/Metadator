@@ -148,4 +148,12 @@ class SongLyricsTest {
         assertEquals(LyricsFormat.StandardLrc, LyricsFormat.detect("[00:01.00]Hi"))
         assertEquals(LyricsFormat.Plain, LyricsFormat.detect("Just text"))
     }
+
+    @Test
+    fun `each format has its sidecar file extension`() {
+        assertEquals(
+            listOf("txt", "lrc", "lrc", "ttml", "lyricsfile.yaml"),
+            LyricsFormat.entries.map { it.fileExtension },
+        )
+    }
 }

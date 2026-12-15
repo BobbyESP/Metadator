@@ -4,6 +4,7 @@
 package com.bobbyesp.metadator.lyrics.api
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -48,5 +49,43 @@ class LyricsTokenizerTest {
         val breaks = LyricsTokenizer.suggestSyllableBreaks("tomorrow ")
         assertTrue(breaks.isNotEmpty())
         assertTrue(breaks.all { it in 1 until "tomorrow".length })
+    }
+
+    @Test
+    fun `splits a word with only a start using the fallback end`() {
+        var next = 10L
+        val seg = LyricSegment(id = 1L, text = "beautiful ", startMs = 1000L)
+        val (a, b) = LyricsTokenizer.splitSegment(seg, 4, fallbackEndMs = 1900L) { next++ }
+        assertEquals(1000L, a.startMs)
+        assertEquals(1400L, a.endMs)
+        assertEquals(1400L, b.startMs)
+        assertNull(b.endMs)
+        assertEquals(1L, a.id)
+        assertEquals(10L, b.id)
+    }
+
+    @Test
+    fun `its own end wins over the fallback`() {
+        val seg = LyricSegment(id = 1L, text = "ab", startMs = 0L, endMs = 100L)
+        val (a, b) = LyricsTokenizer.splitSegment(seg, 1, fallbackEndMs = 5_000L) { 2L }
+        assertEquals(50L, a.endMs)
+        assertEquals(50L, b.startMs)
+        assertEquals(100L, b.endMs)
+    }
+
+    @Test
+    fun `an untimed word splits into untimed halves`() {
+        val seg = LyricSegment(id = 1L, text = "hello")
+        val (a, b) = LyricsTokenizer.splitSegment(seg, 2, fallbackEndMs = 900L) { 2L }
+        assertNull(a.startMs)
+        assertNull(a.endMs)
+        assertNull(b.startMs)
+        assertNull(b.endMs)
+
+        val noEnd = LyricSegment(id = 1L, text = "hello", startMs = 300L)
+        val (c, d) = LyricsTokenizer.splitSegment(noEnd, 2) { 2L }
+        assertEquals(300L, c.startMs)
+        assertNull(c.endMs)
+        assertNull(d.startMs)
     }
 }

@@ -6,6 +6,7 @@ package com.bobbyesp.metadator.feature.lyrics.review
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,11 +39,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.PreviewPlaybackClock
+import com.bobbyesp.metadator.feature.lyrics.components.TabularNumbers
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.lyrics.api.TimedLine
@@ -57,6 +60,7 @@ internal fun LiveLyricsPreview(
     songLyrics: SongLyrics?,
     clock: PreviewPlaybackClock,
     onSeek: (Long) -> Unit,
+    bottomClearance: Dp,
     modifier: Modifier = Modifier,
 ) {
     when (songLyrics) {
@@ -83,7 +87,7 @@ internal fun LiveLyricsPreview(
                             start = Spacing.screen,
                             end = Spacing.screen,
                             top = Spacing.large,
-                            bottom = Spacing.floatingClearance,
+                            bottom = bottomClearance,
                         )
             ) {
                 Text(
@@ -119,7 +123,7 @@ internal fun LiveLyricsPreview(
                         start = Spacing.screen,
                         end = Spacing.screen,
                         top = Spacing.large,
-                        bottom = Spacing.floatingClearance,
+                        bottom = bottomClearance,
                     ),
                 verticalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
@@ -162,7 +166,17 @@ private fun PreviewLyricLineRow(
             else MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
-        Box(modifier = Modifier.fillMaxWidth().padding(Spacing.large)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(Spacing.large),
+            verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+        ) {
+            Text(
+                formatCentiseconds(line.startMs),
+                style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
+                color =
+                    if (active) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             val baseStyle =
                 MaterialTheme.typography.titleLargeEmphasized.copy(
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
@@ -197,13 +211,6 @@ private fun PreviewLyricLineRow(
                             },
                 )
             }
-
-            Text(
-                formatCentiseconds(line.startMs),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                modifier = Modifier.align(Alignment.TopEnd),
-            )
         }
     }
 }

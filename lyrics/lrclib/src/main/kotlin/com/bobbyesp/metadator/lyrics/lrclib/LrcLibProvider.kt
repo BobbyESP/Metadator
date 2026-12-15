@@ -19,6 +19,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlin.math.abs
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
@@ -66,7 +67,7 @@ class LrcLibProvider(private val client: HttpClient) : LyricsProvider {
         val target = query.durationMs
         val best =
             if (target == null) {
-                records.sortedByDescending { it.qualityScore() }.firstOrNull()
+                records.maxByOrNull { it.qualityScore() }
             } else {
                 val withinGap =
                     records
@@ -102,7 +103,7 @@ class LrcLibProvider(private val client: HttpClient) : LyricsProvider {
         if (retryAfterSec > MAX_RETRY_AFTER_SEC) return first
         val baseMs = retryAfterSec.coerceAtLeast(1L) * 1000L
         val jitterMs = (baseMs * Random.nextDouble(0.0, 0.3)).toLong()
-        delay(baseMs + jitterMs)
+        delay((baseMs + jitterMs).milliseconds)
         return client.get(url, block)
     }
 

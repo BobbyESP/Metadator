@@ -25,6 +25,8 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,12 +65,7 @@ fun <T> ConnectedChoices(
                     (if (fill) Modifier.weight(1f) else Modifier).semantics {
                         role = Role.RadioButton
                     },
-                shapes =
-                    when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        choices.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
+                shapes = connectedShapes(index, choices.lastIndex),
             ) {
                 AnimatedVisibility(
                     visible = checked,
@@ -89,3 +86,61 @@ fun <T> ConnectedChoices(
         }
     }
 }
+
+/**
+ * [ConnectedChoices] for a header row with little room. The selected option shows its icon and
+ * label and the others only their icon, labelled for TalkBack, so the selected one widens with the
+ * theme's spatial motion as the choice changes.
+ */
+@Composable
+fun <T> ConnectedIconChoices(
+    choices: List<Choice<T>>,
+    selected: T,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val motion = MaterialTheme.motionScheme
+    val spatial = motion.defaultSpatialSpec<IntSize>()
+    Row(
+        modifier = modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+    ) {
+        choices.forEachIndexed { index, choice ->
+            val checked = choice.value == selected
+            ToggleButton(
+                checked = checked,
+                onCheckedChange = { if (it) onSelect(choice.value) },
+                modifier =
+                    Modifier.semantics {
+                        role = Role.RadioButton
+                        contentDescription = choice.label
+                    },
+                shapes = connectedShapes(index, choices.lastIndex),
+            ) {
+                Icon(
+                    choice.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(ToggleButtonDefaults.IconSize),
+                )
+                AnimatedVisibility(
+                    visible = checked,
+                    enter = expandHorizontally(spatial) + fadeIn(motion.defaultEffectsSpec()),
+                    exit = shrinkHorizontally(spatial) + fadeOut(motion.fastEffectsSpec()),
+                ) {
+                    Row(Modifier.clearAndSetSemantics {}) {
+                        Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
+                        Text(choice.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun connectedShapes(index: Int, lastIndex: Int) =
+    when (index) {
+        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+        lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+    }

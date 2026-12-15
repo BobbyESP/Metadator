@@ -18,6 +18,17 @@ enum class LyricsFormat {
     Ttml,
     Lyricsfile;
 
+    /** The extension of a sidecar file in this format. */
+    val fileExtension: String
+        get() =
+            when (this) {
+                Plain -> "txt"
+                StandardLrc,
+                EnhancedLrc -> "lrc"
+                Ttml -> "ttml"
+                Lyricsfile -> "lyricsfile.yaml"
+            }
+
     companion object {
         private val INLINE_WORD_MARK = Regex("""<\d{1,3}:\d{2}(?:[.:]\d{1,3})?>""")
 
@@ -110,9 +121,38 @@ data class LyricsDocument(
         return plainText?.trimEnd('\n').orEmpty()
     }
 
+    /** The text of every line, one per row, even when the document is marked instrumental. */
+    fun linesText(): String =
+        if (lines.isEmpty()) plainText.orEmpty() else lines.joinToString("\n") { it.text }
+
+    /**
+     * This document as its [type] says it is. The editor keeps finer timing after a downgrade so
+     * the user can go back, and this drops it wherever the document is exported, played or judged.
+     */
+    fun projected(): LyricsDocument =
+        when (type) {
+            LyricsType.Plain ->
+                copy(
+                    lines =
+                        lines.map { it.copy(startMs = null, endMs = null, segments = emptyList()) }
+                )
+            LyricsType.LineSynced ->
+                copy(
+                    lines =
+                        lines.map { line ->
+                            val start =
+                                line.startMs
+                                    ?: line.segments.firstOrNull { it.startMs != null }?.startMs
+                            line.copy(startMs = start, segments = emptyList())
+                        }
+                )
+            LyricsType.WordSynced -> this
+        }
+
     /** Converts this document to [LrcLine]s for playback rendering, dropping untimed lines. */
     fun toLrcLines(): List<LrcLine> =
-        lines
+        projected()
+            .lines
             .mapNotNull { entry ->
                 val start = entry.startMs ?: return@mapNotNull null
                 val lineText = entry.effectiveText()
@@ -149,20 +189,21 @@ data class LyricsDocument(
     /** Builds a [SongLyrics] for live preview playback without re-serializing. */
     fun toSongLyrics(): SongLyrics? {
         if (metadata.instrumental) return null
-        if (type != LyricsType.Plain) {
-            val timed = toLrcLines().toTimedLines()
+        val doc = projected()
+        if (doc.type != LyricsType.Plain) {
+            val timed = doc.toLrcLines().toTimedLines()
             if (timed.isNotEmpty()) return SongLyrics.Synced(timed)
         }
-        val plain = toPlainString().trim()
+        val plain = doc.toPlainString().trim()
         return if (plain.isEmpty()) null else SongLyrics.Plain(plain)
     }
 
     /** Next monotonic ID suitable for appending new lines or segments. */
     fun nextId(): Long {
         var maxId = 0L
-        for (line in lines) {
+        lines.forEach { line ->
             if (line.id > maxId) maxId = line.id
-            for (segment in line.segments) {
+            line.segments.forEach { segment ->
                 if (segment.id > maxId) maxId = segment.id
             }
         }

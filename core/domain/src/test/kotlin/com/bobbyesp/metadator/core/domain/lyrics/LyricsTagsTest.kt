@@ -5,12 +5,20 @@ package com.bobbyesp.metadator.core.domain.lyrics
 
 import com.bobbyesp.metadator.core.model.PreferredLyricsFormat
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
+import com.bobbyesp.metadator.lyrics.api.LyricSegment
 import com.bobbyesp.metadator.lyrics.api.Lyrics
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
+import com.bobbyesp.metadator.lyrics.api.LyricsDocumentEditor
+import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
+import com.bobbyesp.metadator.lyrics.api.LyricsQuery
+import com.bobbyesp.metadator.lyrics.api.LyricsType
 import com.bobbyesp.metadator.lyrics.api.Lyricsfile
 import com.bobbyesp.metadator.lyrics.api.LyricsfileParseResult
 import com.bobbyesp.metadator.lyrics.api.Ttml
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -120,5 +128,72 @@ class LyricsTagsTest {
             )!!
         assertTrue(yaml.contains("instrumental: true"))
         assertEquals(emptyMap<String, List<String>>(), inst.tagFields())
+    }
+
+    private val wordDocument =
+        LyricsDocument(
+            lines =
+                listOf(
+                    LyricLineEntry(
+                        1,
+                        "Hello world",
+                        startMs = 1_000,
+                        endMs = 2_500,
+                        segments =
+                            listOf(
+                                LyricSegment(2, "Hello ", startMs = 1_000, endMs = 1_600),
+                                LyricSegment(3, "world", startMs = 1_600, endMs = 2_500),
+                            ),
+                    )
+                ),
+            type = LyricsType.WordSynced,
+        )
+
+    @Test
+    fun `a document downgraded to line sync is written without word timings`() {
+        val doc = LyricsDocumentEditor.convertType(wordDocument, LyricsType.LineSynced)
+        assertTrue(doc.lines[0].segments.isNotEmpty())
+
+        val lrc = doc.serialize(LyricsFormat.EnhancedLrc)
+        assertTrue(lrc.contains("[00:01.00]Hello world"))
+        assertFalse(lrc.contains("<00:01"))
+
+        val yaml = doc.serialize(LyricsFormat.Lyricsfile)
+        assertTrue(yaml.contains("start_ms: 1000"))
+        assertFalse(yaml.contains("words:"))
+    }
+
+    @Test
+    fun `a document downgraded to plain is written without timestamps`() {
+        val doc = LyricsDocumentEditor.convertType(wordDocument, LyricsType.Plain)
+
+        val lrc = doc.serialize(LyricsFormat.EnhancedLrc)
+        assertTrue(lrc.contains("Hello world"))
+        assertFalse(lrc.contains("[00:01"))
+        val yaml = doc.serialize(LyricsFormat.Lyricsfile)
+        assertFalse(yaml.contains("start_ms"))
+        assertTrue(yaml.contains("Hello world"))
+        assertFalse(doc.serialize(LyricsFormat.Ttml).contains("begin="))
+    }
+
+    @Test
+    fun `the editor opens a Lyricsfile as it is and other lyrics as the settings write them`() {
+        val settings = UserSettings(preferredLyricsFormat = PreferredLyricsFormat.StandardLrc)
+        val withFile = Lyrics(plain = null, synced = "[00:01.00]Hi", lyricsfile = yamlWithWords)
+        assertEquals(yamlWithWords, withFile.textForEditor(settings, LyricsMetadata()))
+        assertEquals(
+            "[00:01.00]Hi",
+            Lyrics(plain = null, synced = "[00:01.00]Hi").textForEditor(settings, LyricsMetadata()),
+        )
+        assertNull(
+            Lyrics(plain = null, synced = null, instrumental = true)
+                .textForEditor(settings, LyricsMetadata())
+        )
+    }
+
+    @Test
+    fun `a song's metadata searches for its lyrics`() {
+        val query = LyricsMetadata("Title", "Artist", "Album", 180_000L).toQuery()
+        assertEquals(LyricsQuery("Title", "Artist", "Album", 180_000L), query)
     }
 }

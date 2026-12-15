@@ -20,6 +20,8 @@
     <string name="action_export_file">फ़ाइल निर्यात करें</string>
     <string name="action_jump">जाएं</string>
     <string name="saving_label">सहेजा जा रहा है…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">सिंक की गई पंक्तियाँ: %2$d में से %1$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">अभी तक कोई बोल नहीं</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">संपूर्ण पाठ</string>
     <string name="action_add_line">पंक्ति जोड़ें</string>
     <string name="action_add_gap">विराम जोड़ें</string>
-    <string name="instrumental_label">वाद्य यंत्र</string>
+    <string name="instrumental_mark">इंस्ट्रुमेंटल के रूप में चिह्नित करें</string>
+    <string name="instrumental_unmark">इंस्ट्रुमेंटल नहीं</string>
+    <string name="types_timings_kept">टाइमिंग सुरक्षित हैं। उन्हें फिर देखने के लिए पिछले प्रकार पर लौटें।</string>
     <string name="instrumental_track_title">वाद्य ट्रैक</string>
     <string name="instrumental_track_desc">बिना गाये बोल के रूप में चिह्नित। पंक्तियाँ जोड़ने या सिंक करने के लिए वाद्य मोड बंद करें।</string>
     <string name="instrumental_turn_off">इसके बजाय बोल जोड़ें</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">अभी सिंक करने को कुछ नहीं</string>
     <string name="sync_no_lines_desc">पहले संपादन मोड में बोल की पंक्तियाँ जोड़ें या चिपकाएं, फिर गाने के साथ टैप करने के लिए वापस आएं।</string>
-    <string name="sync_granularity_lines">पंक्तियाँ</string>
-    <string name="sync_granularity_words">शब्द</string>
     <string name="sync_tap_line">टैप / होल्ड पंक्ति</string>
     <string name="sync_tap_word">टैप / होल्ड शब्द</string>
     <string name="sync_step_back">एक कदम पीछे</string>
     <string name="sync_set_end">समाप्ति सेट व अगला</string>
+    <string name="sync_finished">सिंक पूरा हुआ</string>
     <string name="sync_prev_line">पिछली पंक्ति</string>
     <string name="sync_next_line">अगली पंक्ति</string>
     <string name="sync_line_counter">पंक्ति %1$d / %2$d</string>
     <string name="sync_loop_line">पंक्ति दोहराएं</string>
-    <string name="sync_latency_badge">ऑफ़सेट -%1$dms</string>
-    <string name="sync_latency_zero">टैप ऑफ़सेट</string>
     <string name="sync_clear_line_words">पंक्ति के शब्द साफ़ करें</string>
     <string name="seek_back_5s">5 सेकंड पीछे</string>
     <string name="seek_forward_5s">5 सेकंड आगे</string>
+    <string name="seek_back_2s">2 सेकंड पीछे</string>
+    <string name="seek_forward_2s">2 सेकंड आगे</string>
+    <string name="player_show_controls">प्लेयर नियंत्रण दिखाएँ</string>
+    <string name="player_hide_controls">प्लेयर नियंत्रण छिपाएँ</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">सभी समय खिसकाएं</string>
     <string name="offset_shift_description">मिलीसेकंड में टाइमस्टैम्प पहले (ऋणात्मक) या बाद में (धनात्मक) ले जाएं।</string>
     <string name="offset_shift_label">ऑफ़सेट (ms)</string>
+    <string name="offset_presets">प्रीसेट</string>
     <string name="offset_scope_all">सभी पंक्तियाँ</string>
     <string name="offset_scope_from_line">पंक्ति %1$d से आगे</string>
-    <string name="options_sheet_title">सिंक और निर्यात विकल्प</string>
     <string name="sync_tap_latency_title">प्रतिक्रिया विलंब मुआवज़ा</string>
     <string name="sync_tap_latency_subtitle">सिंक टैप करते समय आपकी प्रतिक्रिया देरी घटाता है</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">आउटपुट प्रारूप</string>
+    <string name="format_desc_enhanced_lrc">पंक्ति और शब्द की टाइमिंग रखता है। ज़्यादातर कराओके प्लेयर और संगीत ऐप इसे पढ़ते हैं।</string>
+    <string name="format_desc_standard_lrc">केवल पंक्ति की टाइमिंग रखता है। लगभग हर प्लेयर इसे पढ़ता है।</string>
+    <string name="format_desc_ttml">पंक्ति और शब्द की टाइमिंग रखता है। स्ट्रीमिंग सेवाएँ और सबटाइटल टूल इसका उपयोग करते हैं।</string>
+    <string name="format_desc_lyricsfile">सारी टाइमिंग और गाने का विवरण रखता है। पूरी कॉपी और LRCLIB के लिए सबसे अच्छा।</string>
+    <string name="format_desc_plain">केवल टेक्स्ट रखता है, बिना टाइमिंग के। हर ऐप में चलता है।</string>
     <string name="lrc_formatting_section">LRC फ़ॉर्मेटिंग</string>
     <string name="lrc_opt_headers">[ti:] / [ar:] हेडर शामिल करें</string>
     <string name="lrc_opt_headers_desc">LRC आउटपुट के शीर्ष पर ट्रैक मेटाडेटा पंक्तियाँ जोड़ें</string>

@@ -9,6 +9,7 @@ import com.bobbyesp.metadator.analytics.api.NoAnalytics
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
+import com.bobbyesp.metadator.core.domain.analytics.LyricsEditorReporter
 import com.bobbyesp.metadator.core.domain.analytics.SaveRecorder
 import com.bobbyesp.metadator.core.domain.analytics.UsageStore
 import com.bobbyesp.metadator.core.domain.editor.LoadTrackUseCase
@@ -16,6 +17,9 @@ import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsTextFiles
 import com.bobbyesp.metadator.core.domain.lyrics.PublishLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.OpenLyricsEditorUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.RenderLyricsOutputUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.SaveEditedLyricsUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
@@ -25,6 +29,16 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
+import com.bobbyesp.metadator.feature.lyrics.state.EditInputMode
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorEffect
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Document
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Edit
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Output
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Publish
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Sync
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Transfer
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorStatus
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioFolder
@@ -77,6 +91,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -107,33 +122,33 @@ class LyricsEditorViewModelTest {
             assertEquals(LyricsEditorStatus.Ready, vm.state.value.status)
             assertEquals("Title", vm.state.value.title)
 
-            vm.onIntent(LyricsEditorIntent.SetEditInputMode(EditInputMode.Bulk))
-            vm.onIntent(LyricsEditorIntent.UpdateBulkText("Beautiful day"))
-            vm.onIntent(LyricsEditorIntent.SetEditInputMode(EditInputMode.Lines))
-            vm.onIntent(LyricsEditorIntent.ConvertType(LyricsType.WordSynced))
-            vm.onIntent(LyricsEditorIntent.SplitSegment(0, 0, 4))
-            assertEquals(3, vm.state.value.document.lines[0].segments.size)
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Bulk))
+            vm.onIntent(Edit.UpdateBulkText("Beautiful day"))
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Lines))
+            vm.onIntent(Document.ConvertType(LyricsType.WordSynced))
+            vm.onIntent(Document.SplitSegment(0, 0, 4))
+            assertEquals(3, vm.state.value.document.current.lines[0].segments.size)
 
-            vm.onIntent(LyricsEditorIntent.SetTapOffsetMs(50))
+            vm.onIntent(Sync.SetTapOffsetMs(50))
             h.previewPlayer.currentMs = 1_050L
-            vm.onIntent(LyricsEditorIntent.SyncTouchDown)
+            vm.onIntent(Sync.TouchDown)
             h.previewPlayer.currentMs = 1_450L
-            vm.onIntent(LyricsEditorIntent.SyncTouchUp(heldMs = 400L))
+            vm.onIntent(Sync.TouchUp(heldMs = 400L))
             advanceUntilIdle()
 
-            val firstSeg = vm.state.value.document.lines[0].segments[0]
+            val firstSeg = vm.state.value.document.current.lines[0].segments[0]
             assertEquals(1_000L, firstSeg.startMs)
             assertEquals(1_400L, firstSeg.endMs)
-            assertEquals(1, vm.state.value.activeSegmentIndex)
+            assertEquals(1, vm.state.value.sync.cursor.segment)
 
             vm.onIntent(LyricsEditorIntent.Undo)
-            assertNull(vm.state.value.document.lines[0].segments[0].endMs)
+            assertNull(vm.state.value.document.current.lines[0].segments[0].endMs)
             vm.onIntent(LyricsEditorIntent.Redo)
-            assertEquals(1_400L, vm.state.value.document.lines[0].segments[0].endMs)
+            assertEquals(1_400L, vm.state.value.document.current.lines[0].segments[0].endMs)
 
             val savedNotify = async { h.bridge.savedFiles.first() }
             testScheduler.runCurrent()
-            vm.onIntent(LyricsEditorIntent.SetOutputFormat(LyricsFormat.EnhancedLrc))
+            vm.onIntent(Output.SetFormat(LyricsFormat.EnhancedLrc))
             vm.onIntent(LyricsEditorIntent.SaveOrApply)
             advanceUntilIdle()
 
@@ -157,10 +172,10 @@ class LyricsEditorViewModelTest {
             advanceUntilIdle()
 
             assertEquals("Draft Title", vm.state.value.title)
-            assertEquals("Draft line", vm.state.value.document.lines.single().text)
+            assertEquals("Draft line", vm.state.value.document.current.lines.single().text)
 
-            vm.onIntent(LyricsEditorIntent.UpdateLineText(0, "Updated draft"))
-            vm.onIntent(LyricsEditorIntent.SetOutputFormat(LyricsFormat.StandardLrc))
+            vm.onIntent(Document.UpdateLineText(0, "Updated draft"))
+            vm.onIntent(Output.SetFormat(LyricsFormat.StandardLrc))
 
             val resultJob = async { h.bridge.editorResults.first() }
             testScheduler.runCurrent()
@@ -181,25 +196,169 @@ class LyricsEditorViewModelTest {
             val vm = h.createViewModel(returnToEditor = false, savedState = savedState)
             advanceUntilIdle()
 
-            vm.onIntent(LyricsEditorIntent.FindOnline)
+            vm.onIntent(Transfer.FindOnline)
             advanceUntilIdle()
-            assertEquals(LyricsType.WordSynced, vm.state.value.document.type)
+            assertEquals(LyricsType.WordSynced, vm.state.value.document.current.type)
             assertTrue(vm.state.value.isDirty)
 
             val recreated = h.createViewModel(returnToEditor = false, savedState = savedState)
             advanceUntilIdle()
-            assertEquals(LyricsType.WordSynced, recreated.state.value.document.type)
+            assertEquals(LyricsType.WordSynced, recreated.state.value.document.current.type)
             assertTrue(recreated.state.value.isDirty)
 
-            recreated.onIntent(LyricsEditorIntent.ExportToUri("content://export/out.lrc"))
-            recreated.onIntent(LyricsEditorIntent.OpenPublishSheet)
-            recreated.onIntent(LyricsEditorIntent.PublishToLrcLib)
+            recreated.onIntent(Transfer.ExportToUri("content://export/out.lrc"))
+            recreated.onIntent(Publish.OpenSheet)
+            recreated.onIntent(Publish.Start)
             advanceUntilIdle()
 
             assertNotNull(h.textFiles.written["content://export/out.lrc"])
             assertEquals(1, h.publishedRequests.size)
             assertTrue(h.publishedRequests.single().lyricsfileYaml!!.contains("words:"))
             assertFalse(recreated.state.value.publish.open)
+        }
+
+    @Test
+    fun `switching to a coarser type and back keeps every timing`() =
+        runTest(testDispatcher) {
+            val vm = TestHarness(backgroundScope).createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]<00:01.00>One <00:01.50>two"))
+
+            vm.onIntent(Document.ConvertType(LyricsType.LineSynced))
+            vm.onIntent(Document.ConvertType(LyricsType.Plain))
+            vm.onIntent(Document.ConvertType(LyricsType.WordSynced))
+
+            val line = vm.state.value.document.current.lines.single()
+            assertEquals(1_000L, line.startMs)
+            assertEquals(listOf(1_000L, 1_500L), line.segments.map { it.startMs })
+        }
+
+    @Test
+    fun `bulk text keeps the timing of edited lines and never empties an instrumental song`() =
+        runTest(testDispatcher) {
+            val vm = TestHarness(backgroundScope).createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]First\n[00:02.00]Second"))
+
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Bulk))
+            vm.onIntent(Edit.UpdateBulkText("First, edited\nSecond"))
+            assertTrue(vm.state.value.isDirty)
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Lines))
+            val edited = vm.state.value.document.current.lines
+            assertEquals("First, edited", edited[0].text)
+            assertEquals(1_000L, edited[0].startMs)
+
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Bulk))
+            vm.onIntent(Document.SetInstrumental(true))
+            assertEquals(EditInputMode.Lines, vm.state.value.edit.inputMode)
+            vm.onIntent(Edit.SetInputMode(EditInputMode.Bulk))
+            assertEquals(EditInputMode.Lines, vm.state.value.edit.inputMode)
+            vm.onIntent(Document.SetInstrumental(false))
+            assertEquals(
+                listOf(1_000L, 2_000L),
+                vm.state.value.document.current.lines.map { it.startMs },
+            )
+        }
+
+    @Test
+    fun `process death restores untimed lines and hidden timings`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val savedState = SavedStateHandle()
+            val vm = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]Timed"))
+            vm.onIntent(Document.InsertLine(1, "Untimed"))
+            vm.onIntent(Document.ConvertType(LyricsType.Plain))
+
+            val recreated = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+            assertEquals(LyricsType.Plain, recreated.state.value.document.current.type)
+            assertEquals(2, recreated.state.value.document.current.lines.size)
+            recreated.onIntent(Document.ConvertType(LyricsType.LineSynced))
+            assertEquals(1_000L, recreated.state.value.document.current.lines[0].startMs)
+        }
+
+    @Test
+    fun `splitting a timed word times both syllables`() =
+        runTest(testDispatcher) {
+            val vm = TestHarness(backgroundScope).createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]<00:01.00>Hello <00:02.00>world"))
+
+            vm.onIntent(Document.SplitSegment(0, 0, 2))
+
+            val segments = vm.state.value.document.current.lines.single().segments
+            assertEquals(listOf("He", "llo ", "world"), segments.map { it.text })
+            assertEquals(1_400L, segments[0].endMs)
+            assertEquals(1_400L, segments[1].startMs)
+        }
+
+    @Test
+    fun `setting the end of the last line finishes the sync`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val vm = h.createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]A\n[00:02.00]B"))
+            vm.onIntent(Sync.Select(1))
+            assertFalse(vm.state.value.syncFinished)
+
+            h.previewPlayer.currentMs = 3_000L
+            vm.onIntent(Sync.SetEndAndAdvance)
+            assertEquals(3_000L, vm.state.value.document.current.lines[1].endMs)
+            assertTrue(vm.state.value.syncFinished)
+
+            h.previewPlayer.currentMs = 4_000L
+            vm.onIntent(Sync.SetEndAndAdvance)
+            assertEquals(3_000L, vm.state.value.document.current.lines[1].endMs)
+        }
+
+    @Test
+    fun `sync follows the lyrics type and tapping plain lyrics makes them line synced`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val vm = h.createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("Hello world"))
+            assertEquals(LyricsType.Plain, vm.state.value.document.current.type)
+
+            h.previewPlayer.currentMs = 1_000L
+            vm.onIntent(Sync.TouchDown)
+            val timed = vm.state.value.document.current
+            assertEquals(LyricsType.LineSynced, timed.type)
+            assertEquals(1_000L, timed.lines.single().startMs)
+            assertTrue(timed.lines.single().segments.isEmpty())
+
+            vm.onIntent(Document.ConvertType(LyricsType.WordSynced))
+            vm.onIntent(Sync.Select(0, 1))
+            h.previewPlayer.currentMs = 1_600L
+            vm.onIntent(Sync.TouchDown)
+            val words = vm.state.value.document.current.lines.single().segments
+            assertEquals(1_600L, words[1].startMs)
+            assertEquals(1_000L, vm.state.value.document.current.lines.single().startMs)
+        }
+
+    @Test
+    fun `the tap offset is kept once and settings the editor does not use leave it alone`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val vm = h.createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            val before = vm.state.value
+
+            h.settings.update { it.copy(lyricsTapOffsetMs = 120) }
+            advanceUntilIdle()
+            assertSame(before, vm.state.value)
+
+            vm.onIntent(Sync.SetTapOffsetMs(80))
+            advanceUntilIdle()
+            assertEquals(80, vm.state.value.sync.tapOffsetMs)
+            assertEquals(80, h.settings.settings.first().lyricsTapOffsetMs)
+
+            h.settings.update { it.copy(colorEditorFromArtwork = false) }
+            advanceUntilIdle()
+            assertFalse(vm.state.value.colorFromArtwork)
         }
 
     private inner class TestHarness(scope: kotlinx.coroutines.CoroutineScope) {
@@ -344,23 +503,29 @@ class LyricsEditorViewModelTest {
                 ref = ref,
                 source = Source.Library,
                 returnToEditor = returnToEditor,
-                loadTrack = LoadTrackUseCase(library, fileInfo, tagFiles),
-                saveChanges =
-                    SaveTagChangesUseCase(tagFiles, tagFiles, backups, indexer, writeAccess),
-                restoreBackup =
-                    RestoreBackupUseCase(backups, tagFiles, tagFiles, indexer, writeAccess),
-                writeAccess = writeAccess,
-                findLyricsUseCase = FindLyricsUseCase(provider),
-                publishLyricsUseCase = PublishLyricsUseCase(publisher),
-                lyricsTextFiles = textFiles,
-                bridge = bridge,
+                openEditor =
+                    OpenLyricsEditorUseCase(
+                        LoadTrackUseCase(library, fileInfo, tagFiles),
+                        bridge,
+                        settings,
+                    ),
+                saveLyrics =
+                    SaveEditedLyricsUseCase(
+                        SaveTagChangesUseCase(tagFiles, tagFiles, backups, indexer, writeAccess),
+                        RestoreBackupUseCase(backups, tagFiles, tagFiles, indexer, writeAccess),
+                        writeAccess,
+                        bridge,
+                        settings,
+                    ),
+                renderOutput = RenderLyricsOutputUseCase(dispatchers),
+                findLyrics = FindLyricsUseCase(provider),
+                publishLyrics = PublishLyricsUseCase(publisher),
+                textFiles = textFiles,
                 settingsRepository = settings,
-                previewPlayerFactory = playerFactory,
+                previewPlayers = playerFactory,
                 accents = accents,
                 strings = strings,
-                analytics = NoAnalytics,
-                saveRecorder = saveRecorder,
-                dispatchers = dispatchers,
+                reporter = LyricsEditorReporter(NoAnalytics, saveRecorder),
                 savedState = savedState,
             )
     }

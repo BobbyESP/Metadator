@@ -59,7 +59,13 @@ sealed interface LyricsDiagnostic {
 
 object LyricsValidator {
 
-    fun validate(document: LyricsDocument, targetFormat: LyricsFormat): List<LyricsDiagnostic> {
+    fun validate(document: LyricsDocument, targetFormat: LyricsFormat): List<LyricsDiagnostic> =
+        check(document.projected(), targetFormat)
+
+    private fun check(
+        document: LyricsDocument,
+        targetFormat: LyricsFormat,
+    ): List<LyricsDiagnostic> {
         if (document.metadata.instrumental) return emptyList()
         val diagnostics = mutableListOf<LyricsDiagnostic>()
 

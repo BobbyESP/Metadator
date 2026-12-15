@@ -20,6 +20,8 @@
     <string name="action_export_file">Exportar arquivo</string>
     <string name="action_jump">Ir</string>
     <string name="saving_label">Salvando…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Linhas sincronizadas: %1$d de %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">Ainda sem letra</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">Texto completo</string>
     <string name="action_add_line">Adicionar linha</string>
     <string name="action_add_gap">Adicionar pausa</string>
-    <string name="instrumental_label">Instrumental</string>
+    <string name="instrumental_mark">Marcar como instrumental</string>
+    <string name="instrumental_unmark">Não é instrumental</string>
+    <string name="types_timings_kept">Os tempos são mantidos. Volte ao tipo anterior para vê-los de novo.</string>
     <string name="instrumental_track_title">Faixa instrumental</string>
     <string name="instrumental_track_desc">Marcada como sem letra cantada. Desative o modo instrumental para adicionar ou sincronizar linhas.</string>
     <string name="instrumental_turn_off">Adicionar letra</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nada para sincronizar ainda</string>
     <string name="sync_no_lines_desc">Adicione ou cole linhas no modo Editar primeiro e volte aqui para acompanhar a música.</string>
-    <string name="sync_granularity_lines">Linhas</string>
-    <string name="sync_granularity_words">Palavras</string>
     <string name="sync_tap_line">TOCAR / SEGURAR LINHA</string>
     <string name="sync_tap_word">TOCAR / SEGURAR PALAVRA</string>
     <string name="sync_step_back">Voltar um passo</string>
     <string name="sync_set_end">Marcar fim e próxima</string>
+    <string name="sync_finished">Sincronização concluída</string>
     <string name="sync_prev_line">Linha anterior</string>
     <string name="sync_next_line">Próxima linha</string>
     <string name="sync_line_counter">Linha %1$d de %2$d</string>
     <string name="sync_loop_line">Repetir linha</string>
-    <string name="sync_latency_badge">Desloc. -%1$dms</string>
-    <string name="sync_latency_zero">Compensação</string>
     <string name="sync_clear_line_words">Limpar palavras da linha</string>
     <string name="seek_back_5s">Voltar 5 segundos</string>
     <string name="seek_forward_5s">Avançar 5 segundos</string>
+    <string name="seek_back_2s">Voltar 2 segundos</string>
+    <string name="seek_forward_2s">Avançar 2 segundos</string>
+    <string name="player_show_controls">Mostrar controles do player</string>
+    <string name="player_hide_controls">Ocultar controles do player</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">Deslocar todos os tempos</string>
     <string name="offset_shift_description">Move as marcações para antes (negativo) ou depois (positivo) em milissegundos.</string>
     <string name="offset_shift_label">Deslocamento (ms)</string>
+    <string name="offset_presets">Predefinições</string>
     <string name="offset_scope_all">Todas as linhas</string>
     <string name="offset_scope_from_line">Da linha %1$d em diante</string>
-    <string name="options_sheet_title">Opções de sincronia e exportação</string>
     <string name="sync_tap_latency_title">Compensação de reação ao toque</string>
     <string name="sync_tap_latency_subtitle">Subtrai seu atraso de reação ao tocar em Sincronizar</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">Formato de saída</string>
+    <string name="format_desc_enhanced_lrc">Mantém o tempo das linhas e das palavras. A maioria dos players de karaokê e apps de música lê.</string>
+    <string name="format_desc_standard_lrc">Mantém só o tempo das linhas. Quase todo player lê.</string>
+    <string name="format_desc_ttml">Mantém o tempo das linhas e das palavras. Usado por serviços de streaming e ferramentas de legendas.</string>
+    <string name="format_desc_lyricsfile">Mantém todos os tempos e os detalhes da música. Ideal para uma cópia completa e para o LRCLIB.</string>
+    <string name="format_desc_plain">Mantém só o texto, sem tempo. Funciona em qualquer app.</string>
     <string name="lrc_formatting_section">Formatação LRC</string>
     <string name="lrc_opt_headers">Incluir cabeçalhos [ti:] / [ar:]</string>
     <string name="lrc_opt_headers_desc">Grava linhas de metadados da faixa no início do LRC</string>

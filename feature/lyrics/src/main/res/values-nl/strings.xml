@@ -20,6 +20,8 @@
     <string name="action_export_file">Bestand exporteren</string>
     <string name="action_jump">Ga</string>
     <string name="saving_label">Opslaan…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Gesynchroniseerde regels: %1$d van %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">Nog geen songtekst</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">Volledige tekst</string>
     <string name="action_add_line">Regel toevoegen</string>
     <string name="action_add_gap">Pauze toevoegen</string>
-    <string name="instrumental_label">Instrumentaal</string>
+    <string name="instrumental_mark">Markeren als instrumentaal</string>
+    <string name="instrumental_unmark">Niet instrumentaal</string>
+    <string name="types_timings_kept">De tijden blijven bewaard. Schakel terug om ze weer te zien.</string>
     <string name="instrumental_track_title">Instrumentaal nummer</string>
     <string name="instrumental_track_desc">Gemarkeerd zonder gezongen tekst. Schakel instrumentaal uit om regels toe te voegen of te synchroniseren.</string>
     <string name="instrumental_turn_off">Toch tekst toevoegen</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nog niets om te synchroniseren</string>
     <string name="sync_no_lines_desc">Voeg eerst regels toe in Bewerken en kom terug om mee te tikken met het nummer.</string>
-    <string name="sync_granularity_lines">Regels</string>
-    <string name="sync_granularity_words">Woorden</string>
     <string name="sync_tap_line">TIK / HOUD REGEL</string>
     <string name="sync_tap_word">TIK / HOUD WOORD</string>
     <string name="sync_step_back">Stap terug</string>
     <string name="sync_set_end">Einde &amp; volgende</string>
+    <string name="sync_finished">Synchronisatie voltooid</string>
     <string name="sync_prev_line">Vorige regel</string>
     <string name="sync_next_line">Volgende regel</string>
     <string name="sync_line_counter">Regel %1$d van %2$d</string>
     <string name="sync_loop_line">Regel herhalen</string>
-    <string name="sync_latency_badge">Offset -%1$dms</string>
-    <string name="sync_latency_zero">Tik-offset</string>
     <string name="sync_clear_line_words">Woorden van regel wissen</string>
     <string name="seek_back_5s">5 seconden terug</string>
     <string name="seek_forward_5s">5 seconden vooruit</string>
+    <string name="seek_back_2s">2 seconden terug</string>
+    <string name="seek_forward_2s">2 seconden vooruit</string>
+    <string name="player_show_controls">Spelerbediening tonen</string>
+    <string name="player_hide_controls">Spelerbediening verbergen</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">Alle timings verschuiven</string>
     <string name="offset_shift_description">Verplaats tijdstempels naar voren (negatief) of naar achteren (positief) in milliseconden.</string>
     <string name="offset_shift_label">Verschuiving (ms)</string>
+    <string name="offset_presets">Voorinstellingen</string>
     <string name="offset_scope_all">Alle regels</string>
     <string name="offset_scope_from_line">Vanaf regel %1$d</string>
-    <string name="options_sheet_title">Sync- &amp; exportopties</string>
     <string name="sync_tap_latency_title">Reactietijdcompensatie</string>
     <string name="sync_tap_latency_subtitle">Trekt je reactietijd af bij het tikken op Sync</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">Uitvoerformaat</string>
+    <string name="format_desc_enhanced_lrc">Bewaart regel- en woordtiming. De meeste karaokespelers en muziekapps lezen het.</string>
+    <string name="format_desc_standard_lrc">Bewaart alleen regeltiming. Vrijwel elke speler leest het.</string>
+    <string name="format_desc_ttml">Bewaart regel- en woordtiming. Gebruikt door streamingdiensten en ondertitelprogramma\'s.</string>
+    <string name="format_desc_lyricsfile">Bewaart alle timing en de nummergegevens. Het best voor een volledige kopie en voor LRCLIB.</string>
+    <string name="format_desc_plain">Bewaart alleen de tekst, zonder timing. Werkt in elke app.</string>
     <string name="lrc_formatting_section">LRC-opmaak</string>
     <string name="lrc_opt_headers">[ti:]- / [ar:]-koppen opnemen</string>
     <string name="lrc_opt_headers_desc">Zet trackmetadataregels bovenaan de LRC-uitvoer</string>

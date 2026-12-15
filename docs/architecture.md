@@ -211,7 +211,10 @@ frame-synchronously (zero coroutines per touch event). All `SharedTransitionLayo
 - `AudioPreviewPlayer` (`:player:api`, implemented by `Media3AudioPreviewPlayer` in
   `:player:media3`) gives the lyrics editor an isolated ExoPlayer sharing `PlaybackService`'s audio
   builder, pausing the main queue without clearing it and providing speed control, synchronous
-  position reads, and single-line A-B looping.
+  position reads, and single-line A-B looping. Its audio sink swaps Media3's speech-tuned Sonic for
+  `PreviewAudioProcessorChain`, whose `MusicTimeStretchProcessor` slows music down with WSOLA
+  (40 ms Hann windows, a ±12 ms similarity search) and never changes its pitch; the main player
+  keeps Media3's default processing.
 - `PlaybackClock` interpolates frames between 2 Hz player position updates and is read only in the
   draw phase; active line selection uses `derivedStateOf` (recomposes at most once per line).
 - `ImmersiveLyricsInfo` (`Side`, `Top`, `Hidden`; persisted in `UserSettings.immersiveLyricsInfo`)
@@ -230,11 +233,50 @@ Standalone and tag-editor-linked editor for plain, line-synced, and word/syllabl
   LRC formatting toggles decide how fetched or edited lyrics serialize to files via
   `formatLyricsForSettings` (`:core:domain`).
 - **Workspace modes:** **Edit** (line list, timing dialog, syllable splitter, bulk text import,
-  undo/redo stack, instrumental mode), **Sync** (tap-and-hold line/word capture with tap reaction
+  undo/redo stack, instrumental mode in the ⋮ menu), **Sync** (tap-and-hold line/word capture with tap reaction
   compensation, step-back, A-B line loop, playback speed), and **Review** (interactive synced live
   preview, timing diagnostics/validator, raw syntax-highlighted output, sidecar `.lrc`/`.ttml`/
   `.lyricsfile.yaml`/`.txt` import & export via `LyricsTextFiles`, and publishing Lyricsfile YAML to
   LRCLIB with SHA-256 proof-of-work via `LrcLibPublisher`).
+- **One type for the whole document:** the lyrics type (Plain, Line-synced, Word-synced) is picked
+  in a fixed header above the tabs (`LyricsEditorHeader`, a `ConnectedIconChoices` beside the
+  synced-lines count), the same on every tab, and `Document.ConvertType` is the only way to change
+  it. Sync follows it: `LyricsSync` times words in a word-synced document and lines in any other,
+  and tapping a plain document makes it line-synced. On a short window the header and the tabs
+  share one row.
+- **Player and bottom dock:** every tab has the same preview player (`PreviewPlayer`), docked at the
+  bottom in a `BottomDock` marked `bottomControl()`: above the floating toolbar in Edit and Review,
+  above the sync pad in Sync. Collapsed it shows play, the time and a thin progress line; tapping it
+  unfolds speed, ±2 s and ±5 s, the seek slider with line markers and, in Sync, the line loop and
+  the tap reaction compensation (persisted when the drag ends). Whether it is unfolded is kept in
+  `rememberSaveable`. On a pane at least 760 dp wide, Sync keeps it unfolded in its side column.
+  The dock reports its height so lists keep their end clear of it, and only the tab content makes
+  room for the keyboard, so the dock stays behind it.
+- **Options sheet:** the Tune button opens only the output format (`RadioItem`s saying what each
+  keeps and where it fits) and the LRC options.
+- **Nothing is lost while editing:** the lyrics type (Plain, Line-synced, Word-synced) only decides
+  which timings are shown and written. Switching to a coarser type hides finer timings without
+  deleting them, and `LyricsDocument.projected()` drops them only where the document leaves the
+  editor (serializing, validating, previewing, publishing). Bulk text pairs edited lines with the
+  lines they replace, so they keep their timing. The unsaved draft and bulk text survive process
+  death through `DraftCodec` (JSON of the whole document) in the `SavedStateHandle`, since export
+  formats drop untimed lines and hidden timings.
+- **Layers:** `:lyrics:api` edits the document (`LyricsDocumentEditor` for lines, type and bulk
+  text, `LyricsTimingEditor` for timestamps, `LyricsSegmentEditor` for syllables) and keeps
+  `LyricsEditHistory`. `:core:domain` (`lyrics.editor`) holds the sync tapping rules (`LyricsSync`),
+  the output format choice (`LyricsOutputFormat`) and the use cases that open, save or hand back
+  and render the lyrics; `LyricsEditorReporter` reports saves and publishing. The feature keeps
+  only the screen: `LyricsEditorViewModel` routes intents grouped by area (`Document`, `Edit`,
+  `Sync`, `Preview`, `Output`, `Transfer`, `Publish`) over state sliced the same way, and every
+  edit goes through one `commit` that keeps the draft (`EditorDraftStore`) and renders the output
+  again off the main thread, a newer render cancelling the older one. The ViewModel reads the
+  settings' output options and tap offset once, when it opens, and afterwards follows only
+  `colorEditorFromArtwork`. `PreviewSession` owns the preview player and `PublishSession` the LRCLIB upload. Sheets and
+  dialogs that only show state are one `EditorOverlay` kept by the screen in `rememberSaveable`.
+- **Playback position:** `LyricsEditorViewModel.positionMs` is a separate flow, kept out of the
+  screen state so playing does not recompose the editor. The workspace keeps one
+  `PreviewPlaybackClock` that interpolates it per frame for the player and the tabs, and
+  `PlaybackTimeText` and the player's progress line read it in the draw phase only.
 - **Feature handoff:** `LyricsEditorBridge` (`:core:domain`) stages unsaved Tag Editor drafts when
   opening from `:feature:editor` (`returnToEditor = true`), returns formatted results back without
   forced disk writes, and notifies `:feature:player` (`savedFiles`) after standalone saves.

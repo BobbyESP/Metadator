@@ -24,6 +24,7 @@ import com.bobbyesp.metadator.core.database.TagBackupFiles
 import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
 import com.bobbyesp.metadator.core.domain.analytics.EditReporter
 import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
+import com.bobbyesp.metadator.core.domain.analytics.LyricsEditorReporter
 import com.bobbyesp.metadator.core.domain.analytics.SaveRecorder
 import com.bobbyesp.metadator.core.domain.analytics.UsageStore
 import com.bobbyesp.metadator.core.domain.analytics.UsageTracker
@@ -41,6 +42,9 @@ import com.bobbyesp.metadator.core.domain.lyrics.LyricsDrafts
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsTextFiles
 import com.bobbyesp.metadator.core.domain.lyrics.PublishLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.OpenLyricsEditorUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.RenderLyricsOutputUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.SaveEditedLyricsUseCase
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
@@ -213,6 +217,9 @@ private val domainModule = module {
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
     factory { PublishLyricsUseCase(get()) }
+    factory { OpenLyricsEditorUseCase(get(), get(), get()) }
+    factory { SaveEditedLyricsUseCase(get(), get(), get(), get(), get()) }
+    factory { RenderLyricsOutputUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }
     factory { LoadLyricsTargetsUseCase(get(), get(), get()) }
     factory { FindBatchLyricsUseCase(get(), settingsRepository = get()) }
@@ -222,6 +229,7 @@ private val domainModule = module {
 
     single { SaveRecorder(get(), get(), get(), get(AppScope)) }
     single { EditReporter(get(), get()) }
+    single { LyricsEditorReporter(get(), get()) }
     single { BatchReporter(get(), get(), get()) }
     single { LibraryProfiler(get(), get(), get(), get(AppScope)) }
     single { UsageTracker(get(), get(), get(), get(AppScope)) }

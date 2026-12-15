@@ -13,9 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalInspectionMode
+import com.bobbyesp.metadator.feature.lyrics.state.PreviewTransport
 import com.bobbyesp.metadator.lyrics.api.Lrc
 import com.bobbyesp.metadator.lyrics.api.TimestampPrecision
-import com.bobbyesp.metadator.player.api.PreviewPlaybackState
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.min
@@ -63,7 +63,7 @@ internal class PreviewPlaybackClock(initialMs: Long) {
 
 @Composable
 internal fun rememberPreviewPlaybackClock(
-    playback: PreviewPlaybackState,
+    playback: PreviewTransport,
     positionMs: () -> Long,
 ): PreviewPlaybackClock {
     val clock = remember { PreviewPlaybackClock(positionMs()) }

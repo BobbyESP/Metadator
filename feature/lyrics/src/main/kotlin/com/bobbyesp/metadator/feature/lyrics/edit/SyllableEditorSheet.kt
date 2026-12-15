@@ -3,7 +3,11 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.edit
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,9 +15,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -22,7 +29,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.CallMerge
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
@@ -39,7 +50,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.ActionChip
 import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
@@ -48,12 +58,13 @@ import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
+import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.feature.lyrics.components.parseTimestampInput
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
 import com.bobbyesp.metadator.lyrics.api.LyricsTokenizer
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun SyllableEditorSheet(
     lineIndex: Int,
@@ -86,7 +97,12 @@ internal fun SyllableEditorSheet(
         if (safeIndex != selectedSegment) selectedSegment = safeIndex
     }
 
-    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    val motion = MaterialTheme.motionScheme
+    MetadatorBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        animateSize = true,
+    ) {
         Column(
             modifier =
                 Modifier.fillMaxWidth()
@@ -113,90 +129,73 @@ internal fun SyllableEditorSheet(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.small),
             ) {
                 line.segments.forEachIndexed { idx, seg ->
-                    val isSelected = idx == safeIndex
-                    val displayText = seg.text.replace(' ', '·')
-                    Surface(
+                    SegmentChip(
+                        text = seg.text.replace(' ', '·'),
+                        startMs = seg.startMs,
+                        selected = idx == safeIndex,
                         onClick = { selectedSegment = idx },
-                        shape = MaterialTheme.shapes.medium,
-                        color =
-                            if (isSelected) MaterialTheme.colorScheme.primaryContainer
-                            else if (seg.isTimed) MaterialTheme.colorScheme.secondaryContainer
-                            else MaterialTheme.colorScheme.surfaceContainerHigh,
-                        border =
-                            if (isSelected) {
-                                BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                            } else null,
-                    ) {
-                        Column(
-                            modifier =
-                                Modifier.padding(
-                                    horizontal = Spacing.medium,
-                                    vertical = Spacing.small,
-                                ),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Text(
-                                displayText,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                            )
-                            Text(
-                                seg.startMs?.let(::formatCentiseconds) ?: "--:--.--",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
+                    )
                 }
             }
 
             if (selected != null) {
                 val core = selected.text.trimEnd()
                 SectionHeader(stringResource(R.string.syllable_split_section))
-                if (core.length >= 2) {
-                    Text(
-                        stringResource(R.string.syllable_split_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Spacing.small),
-                    )
-                    Row(
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = Spacing.small),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        for (i in core.indices) {
-                            Surface(
-                                shape = MaterialTheme.shapes.small,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ) {
-                                Text(
-                                    core[i].toString(),
-                                    style = MaterialTheme.typography.titleLargeEmphasized,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                                )
-                            }
-                            if (i < core.lastIndex) {
+                AnimatedVisibility(
+                    visible = core.length >= 2,
+                    enter =
+                        expandVertically(motion.defaultSpatialSpec()) +
+                            fadeIn(motion.defaultEffectsSpec()),
+                    exit =
+                        shrinkVertically(motion.defaultSpatialSpec()) +
+                            fadeOut(motion.fastEffectsSpec()),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.medium)) {
+                        Text(
+                            stringResource(R.string.syllable_split_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Spacing.small),
+                        )
+                        Row(
+                            modifier =
+                                Modifier.fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                                    .padding(horizontal = Spacing.small),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            for (i in core.indices) {
                                 Surface(
-                                    modifier =
-                                        Modifier.heightIn(min = 48.dp)
-                                            .widthIn(min = 28.dp)
-                                            .clickable { onSplitSegment(safeIndex, i + 1) },
-                                    shape = CircleShape,
-                                    color =
-                                        MaterialTheme.colorScheme.primaryContainer.copy(
-                                            alpha = 0.5f
-                                        ),
+                                    shape = MaterialTheme.shapes.small,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            "|",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = MaterialTheme.colorScheme.primary,
-                                        )
+                                    Text(
+                                        core[i].toString(),
+                                        style = MaterialTheme.typography.titleLargeEmphasized,
+                                        modifier =
+                                            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                    )
+                                }
+                                if (i < core.lastIndex) {
+                                    Surface(
+                                        modifier =
+                                            Modifier.heightIn(min = 48.dp)
+                                                .widthIn(min = 28.dp)
+                                                .clickable { onSplitSegment(safeIndex, i + 1) },
+                                        shape = CircleShape,
+                                        color =
+                                            MaterialTheme.colorScheme.primaryContainer.copy(
+                                                alpha = 0.5f
+                                            ),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                "|",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -257,16 +256,16 @@ internal fun SyllableEditorSheet(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                ActionChip(
-                    onClick = {
-                        if (!startInvalid && !endInvalid) {
-                            onUpdateSegmentTiming(safeIndex, parsedStart, parsedEnd)
-                        }
-                    },
-                    label = stringResource(R.string.action_apply_timing),
-                    icon = Icons.Rounded.Schedule,
-                    modifier = Modifier.padding(horizontal = Spacing.small),
-                )
+                FilledTonalButton(
+                    onClick = { onUpdateSegmentTiming(safeIndex, parsedStart, parsedEnd) },
+                    enabled = !startInvalid && !endInvalid,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.small),
+                ) {
+                    Icon(Icons.Rounded.Schedule, null, Modifier.size(ButtonDefaults.IconSize))
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.action_apply_timing))
+                }
             }
         }
     }

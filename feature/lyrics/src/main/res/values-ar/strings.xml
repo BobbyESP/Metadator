@@ -20,6 +20,8 @@
     <string name="action_export_file">تصدير ملف</string>
     <string name="action_jump">انتقال</string>
     <string name="saving_label">جارٍ الحفظ…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">الأسطر المتزامنة: %1$d من %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">لا توجد كلمات بعد</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">النص الكامل</string>
     <string name="action_add_line">إضافة سطر</string>
     <string name="action_add_gap">إضافة فاصل</string>
-    <string name="instrumental_label">موسيقية</string>
+    <string name="instrumental_mark">وضع علامة كموسيقى فقط</string>
+    <string name="instrumental_unmark">ليست موسيقى فقط</string>
+    <string name="types_timings_kept">تم الاحتفاظ بالتوقيتات. ارجع إلى النوع السابق لرؤيتها مجددًا.</string>
     <string name="instrumental_track_title">مقطع موسيقي بدون غناء</string>
     <string name="instrumental_track_desc">تم تمييزه كمقطع دون كلمات مغناة. أوقف الوضع الموسيقي لإضافة أو مزامنة الأسطر.</string>
     <string name="instrumental_turn_off">إضافة كلمات بدلاً من ذلك</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">لا يوجد شيء للمزامنة بعد</string>
     <string name="sync_no_lines_desc">أضف أو الصق أسطر كلمات في وضع التعديل أولاً، ثم عد إلى هنا للنقر مع الأغنية.</string>
-    <string name="sync_granularity_lines">الأسطر</string>
-    <string name="sync_granularity_words">الكلمات</string>
     <string name="sync_tap_line">نقر / تثبيت للسطر</string>
     <string name="sync_tap_word">نقر / تثبيت للكلمة</string>
     <string name="sync_step_back">خطوة للخلف</string>
     <string name="sync_set_end">تحديد النهاية والتالي</string>
+    <string name="sync_finished">اكتملت المزامنة</string>
     <string name="sync_prev_line">السطر السابق</string>
     <string name="sync_next_line">السطر التالي</string>
     <string name="sync_line_counter">السطر %1$d من %2$d</string>
     <string name="sync_loop_line">تكرار السطر</string>
-    <string name="sync_latency_badge">إزاحة -%1$dms</string>
-    <string name="sync_latency_zero">إزاحة النقر</string>
     <string name="sync_clear_line_words">مسح كلمات السطر</string>
     <string name="seek_back_5s">رجوع 5 ثوانٍ</string>
     <string name="seek_forward_5s">تقديم 5 ثوانٍ</string>
+    <string name="seek_back_2s">رجوع ثانيتين</string>
+    <string name="seek_forward_2s">تقديم ثانيتين</string>
+    <string name="player_show_controls">إظهار عناصر التحكم في المشغل</string>
+    <string name="player_hide_controls">إخفاء عناصر التحكم في المشغل</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">إزاحة كل التوقيتات</string>
     <string name="offset_shift_description">تحريك الطوابع الزمنية مبكراً (سالب) أو متأخراً (موجب) بالميلي ثانية.</string>
     <string name="offset_shift_label">الإزاحة (مللي ثانية)</string>
+    <string name="offset_presets">قيم جاهزة</string>
     <string name="offset_scope_all">كل الأسطر</string>
     <string name="offset_scope_from_line">من السطر %1$d فصاعداً</string>
-    <string name="options_sheet_title">خيارات المزامنة والتصدير</string>
     <string name="sync_tap_latency_title">تعويض سرعة الاستجابة</string>
     <string name="sync_tap_latency_subtitle">يطرح تأخير رد فعلك عند النقر على مزامنة</string>
     <string name="ms_value">%1$d مللي ثانية</string>
+    <string name="ms_signed">%1$+d ملّي ث</string>
     <string name="output_format_section">تنسيق الإخراج</string>
+    <string name="format_desc_enhanced_lrc">يحتفظ بتوقيت الأسطر والكلمات. تقرؤه معظم مشغلات الكاريوكي وتطبيقات الموسيقى.</string>
+    <string name="format_desc_standard_lrc">يحتفظ بتوقيت الأسطر فقط. يقرؤه كل مشغل تقريبًا.</string>
+    <string name="format_desc_ttml">يحتفظ بتوقيت الأسطر والكلمات. تستخدمه خدمات البث وأدوات الترجمة.</string>
+    <string name="format_desc_lyricsfile">يحتفظ بكل التوقيتات وتفاصيل الأغنية. الأفضل لنسخة كاملة وللنشر على LRCLIB.</string>
+    <string name="format_desc_plain">يحتفظ بالنص فقط دون توقيت. يناسب أي تطبيق.</string>
     <string name="lrc_formatting_section">تنسيق LRC</string>
     <string name="lrc_opt_headers">تضمين ترويسات [ti:] / [ar:]</string>
     <string name="lrc_opt_headers_desc">تضمين بيانات المقطع في أعلى مخرجات LRC</string>

@@ -6,9 +6,9 @@ package com.bobbyesp.metadator.feature.lyrics
 import android.content.ClipData
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
@@ -26,13 +26,15 @@ import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
-import com.bobbyesp.metadator.lyrics.api.LyricsFormat
+import com.bobbyesp.metadator.feature.lyrics.screen.LyricsEditorScreen
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorEffect
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Transfer
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorStatus
 import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Registers the dedicated Lyrics Editor destination in the Navigation 3 graph. */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.lyricsSection(navigator: Navigator) {
     entry<LyricsEditor> { key ->
         LyricsEditorDestination(
@@ -57,6 +59,8 @@ fun LyricsEditorDestination(
             parametersOf(ContentRef(uri), source, returnToEditor)
         }
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val position = viewModel.positionMs.collectAsStateWithLifecycle()
+    val positionMs = remember(position) { { position.value } }
     val snackbar = LocalSnackbarHostState.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
@@ -67,14 +71,14 @@ fun LyricsEditorDestination(
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { picked ->
             if (picked != null) {
-                viewModel.onIntent(LyricsEditorIntent.ImportFromUri(picked.toString()))
+                viewModel.onIntent(Transfer.ImportFromUri(picked.toString()))
             }
         }
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) {
             target ->
             if (target != null) {
-                viewModel.onIntent(LyricsEditorIntent.ExportToUri(target.toString()))
+                viewModel.onIntent(Transfer.ExportToUri(target.toString()))
             }
         }
 
@@ -85,23 +89,19 @@ fun LyricsEditorDestination(
         }
     }
 
-    val accent =
-        state.accentColor?.takeIf { state.settings.colorEditorFromArtwork }?.let { Color(it) }
+    val accent = state.accentColor?.takeIf { state.colorFromArtwork }?.let { Color(it) }
 
     val showClose = !LocalPaneContext.current.isSolePane || returnToEditor
 
     MetadatorAccentTheme(
         accent = accent,
         pending =
-            if (state.status == LyricsEditorStatus.Ready) {
+            if (state.status is LyricsEditorStatus.Ready) {
                 {
                     LyricsEditorScreen(
                         state = state.copy(status = LyricsEditorStatus.Loading),
+                        positionMs = positionMs,
                         onIntent = {},
-                        onPasteFromClipboard = {},
-                        onCopyOutput = {},
-                        onPickImportFile = {},
-                        onPickExportFile = {},
                         onClose = onClose,
                         showClose = showClose,
                     )
@@ -110,7 +110,10 @@ fun LyricsEditorDestination(
     ) {
         LyricsEditorScreen(
             state = state,
+            positionMs = positionMs,
             onIntent = viewModel::onIntent,
+            onClose = onClose,
+            showClose = showClose,
             onPasteFromClipboard = {
                 scope.launch {
                     val clip = clipboard.getClipEntry()?.clipData
@@ -121,7 +124,7 @@ fun LyricsEditorDestination(
                     if (text.isNullOrBlank()) {
                         snackbar.showSnackbar(emptyClipMsg)
                     } else {
-                        viewModel.onIntent(LyricsEditorIntent.ImportText(text))
+                        viewModel.onIntent(Transfer.ImportText(text))
                     }
                 }
             },
@@ -139,18 +142,8 @@ fun LyricsEditorDestination(
             onPickExportFile = {
                 val baseName =
                     state.title.ifBlank { "lyrics" }.replace(Regex("""[\\/:*?"<>|]"""), "_")
-                val ext =
-                    when (state.outputFormat) {
-                        LyricsFormat.EnhancedLrc,
-                        LyricsFormat.StandardLrc -> "lrc"
-                        LyricsFormat.Ttml -> "ttml"
-                        LyricsFormat.Lyricsfile -> "lyricsfile.yaml"
-                        LyricsFormat.Plain -> "txt"
-                    }
-                exportLauncher.launch("$baseName.$ext")
+                exportLauncher.launch("$baseName.${state.output.format.fileExtension}")
             },
-            onClose = onClose,
-            showClose = showClose,
         )
     }
 }

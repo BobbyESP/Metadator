@@ -20,6 +20,8 @@
     <string name="action_export_file">Export file</string>
     <string name="action_jump">Go</string>
     <string name="saving_label">Saving…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Lines synced: %1$d of %2$d</string>
 
     <!-- Edit mode -->
     <string name="empty_lyrics_title">No lyrics yet</string>
@@ -28,7 +30,9 @@
     <string name="action_bulk_edit">Bulk text</string>
     <string name="action_add_line">Add line</string>
     <string name="action_add_gap">Add gap</string>
-    <string name="instrumental_label">Instrumental</string>
+    <string name="instrumental_mark">Mark as instrumental</string>
+    <string name="instrumental_unmark">Not instrumental</string>
+    <string name="types_timings_kept">Timings are kept. Switch back to see them again.</string>
     <string name="instrumental_track_title">Instrumental track</string>
     <string name="instrumental_track_desc">Marked as having no vocal lyrics. Turn off instrumental mode to add or sync lines.</string>
     <string name="instrumental_turn_off">Add lyrics instead</string>
@@ -70,33 +74,40 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nothing to sync yet</string>
     <string name="sync_no_lines_desc">Add or paste lyric lines in Edit mode first, then come back to tap along with the song.</string>
-    <string name="sync_granularity_lines">Lines</string>
-    <string name="sync_granularity_words">Words</string>
     <string name="sync_tap_line">TAP / HOLD LINE</string>
     <string name="sync_tap_word">TAP / HOLD WORD</string>
     <string name="sync_step_back">Step back</string>
     <string name="sync_set_end">Set end &amp; next</string>
+    <string name="sync_finished">Sync finished</string>
     <string name="sync_prev_line">Previous line</string>
     <string name="sync_next_line">Next line</string>
     <string name="sync_line_counter">Line %1$d of %2$d</string>
     <string name="sync_loop_line">Loop line</string>
-    <string name="sync_latency_badge">Offset -%1$dms</string>
-    <string name="sync_latency_zero">Tap offset</string>
     <string name="sync_clear_line_words">Clear line words</string>
     <string name="seek_back_5s">Back 5 seconds</string>
     <string name="seek_forward_5s">Forward 5 seconds</string>
+    <string name="seek_back_2s">Back 2 seconds</string>
+    <string name="seek_forward_2s">Forward 2 seconds</string>
+    <string name="player_show_controls">Show player controls</string>
+    <string name="player_hide_controls">Hide player controls</string>
 
     <!-- Offset shift & options -->
     <string name="offset_shift_title">Shift all timings</string>
     <string name="offset_shift_description">Move timestamps earlier (negative) or later (positive) in milliseconds.</string>
     <string name="offset_shift_label">Offset (ms)</string>
+    <string name="offset_presets">Presets</string>
     <string name="offset_scope_all">All lines</string>
     <string name="offset_scope_from_line">From line %1$d onward</string>
-    <string name="options_sheet_title">Sync &amp; export options</string>
     <string name="sync_tap_latency_title">Tap reaction compensation</string>
     <string name="sync_tap_latency_subtitle">Subtracts your reaction delay when tapping Sync</string>
     <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
     <string name="output_format_section">Output format</string>
+    <string name="format_desc_enhanced_lrc">Keeps line and word timing. Most karaoke players and music apps read it.</string>
+    <string name="format_desc_standard_lrc">Keeps line timing only. Almost every player reads it.</string>
+    <string name="format_desc_ttml">Keeps line and word timing. Used by streaming services and subtitle tools.</string>
+    <string name="format_desc_lyricsfile">Keeps every timing and the song details. Best for a full copy and for LRCLIB.</string>
+    <string name="format_desc_plain">Keeps the text only, without timing. Fits any app.</string>
     <string name="lrc_formatting_section">LRC formatting</string>
     <string name="lrc_opt_headers">Include [ti:] / [ar:] headers</string>
     <string name="lrc_opt_headers_desc">Embed track metadata lines at the top of LRC output</string>
