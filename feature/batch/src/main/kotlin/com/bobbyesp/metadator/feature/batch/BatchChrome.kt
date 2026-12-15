@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -143,7 +143,7 @@ internal fun BatchToolbar(
     ) {
         IconButton(onClick = onToggleReview, shapes = IconButtonDefaults.shapes()) {
             if (reviewing) Icon(Icons.Rounded.Edit, stringResource(R.string.batch_back_to_edit))
-            else Icon(Icons.Rounded.FactCheck, stringResource(R.string.batch_review))
+            else Icon(Icons.AutoMirrored.Rounded.FactCheck, stringResource(R.string.batch_review))
         }
         IconButton(
             onClick = onResetAll,
