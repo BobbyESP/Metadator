@@ -34,14 +34,14 @@ import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.library.audioQuery
 import com.bobbyesp.metadator.core.domain.library.deviceLibrary
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
-import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
-import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsDrafts
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsTextFiles
 import com.bobbyesp.metadator.core.domain.lyrics.PublishLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.FindBatchLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.OpenLyricsEditorUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.RenderLyricsOutputUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.SaveEditedLyricsUseCase

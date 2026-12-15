@@ -57,9 +57,9 @@ import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsOutcome
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsScope
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsSearchProgress
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsOutcome
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsScope
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsSearchProgress
 import com.bobbyesp.metadator.core.ui.component.CoverStack
 
 /** Shows stacked album covers and counts of existing synced, plain, and missing lyrics. */

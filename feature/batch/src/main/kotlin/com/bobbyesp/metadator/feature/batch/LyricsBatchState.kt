@@ -4,10 +4,10 @@
 package com.bobbyesp.metadator.feature.batch
 
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
-import com.bobbyesp.metadator.core.domain.lyrics.ExistingLyrics
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsScope
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsSearchProgress
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsTarget
+import com.bobbyesp.metadator.core.domain.lyrics.batch.ExistingLyrics
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsScope
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsSearchProgress
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsTarget
 
 /** Sequential stages of the batch lyrics workflow; only [Saving] modifies files on disk. */
 enum class LyricsStage {

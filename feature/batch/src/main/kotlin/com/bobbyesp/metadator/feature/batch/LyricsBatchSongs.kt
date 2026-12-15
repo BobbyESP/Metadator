@@ -49,10 +49,10 @@ import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.core.domain.lyrics.ExistingLyrics
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsEntry
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsOutcome
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsStatus
+import com.bobbyesp.metadator.core.domain.lyrics.batch.ExistingLyrics
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsEntry
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsOutcome
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsStatus
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
