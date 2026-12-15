@@ -45,6 +45,7 @@ import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.model.PictureType
 import com.bobbyesp.metadator.tags.api.model.TagMap
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -288,7 +289,7 @@ class BatchViewModel(
     private fun refreshSummary(debounce: Boolean) {
         summaryJob?.cancel()
         summaryJob = viewModelScope.launch {
-            if (debounce) delay(SUMMARY_DEBOUNCE_MS)
+            if (debounce) delay(SUMMARY_DEBOUNCE_MS.milliseconds)
             summarize()
         }
     }
@@ -365,7 +366,6 @@ class BatchViewModel(
 
     override fun onCleared() {
         pending.release()
-        super.onCleared()
     }
 
     private companion object {
