@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
+import com.bobbyesp.metadator.core.designsystem.component.clearFocusOnTapOutside
 import com.bobbyesp.metadator.core.navigation.motion.LocalNavSharedTransitionScope
 import com.bobbyesp.metadator.core.navigation.motion.NavigationMotion
 import com.bobbyesp.metadator.core.navigation.motion.rememberBehindTheGestureNavEntryDecorator
@@ -40,7 +41,7 @@ fun MetadatorNavDisplay(
         CompositionLocalProvider(LocalNavSharedTransitionScope provides this) {
             NavDisplay(
                 backStack = backStack,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().clearFocusOnTapOutside(),
                 onBack = navigator::goBack,
                 entryDecorators =
                     listOf(

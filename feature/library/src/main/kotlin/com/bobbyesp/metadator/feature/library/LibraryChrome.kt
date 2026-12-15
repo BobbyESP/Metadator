@@ -66,6 +66,7 @@ import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbar
 import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.component.MenuAction
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.component.keepFocusOnTap
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
@@ -96,7 +97,7 @@ internal fun SearchTopBar(
             value = query,
             onValueChange = onQueryChange,
             enabled = enabled,
-            modifier = Modifier.widthIn(max = SearchBarMaxWidth).fillMaxWidth(),
+            modifier = Modifier.widthIn(max = SearchBarMaxWidth).fillMaxWidth().keepFocusOnTap(),
             placeholder = {
                 Text(
                     stringResource(R.string.search_library),

@@ -34,6 +34,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
 import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.clearFocusOnTapOutside
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.editor.TagDraft
@@ -121,6 +122,7 @@ internal fun AddFieldDialog(onAdd: (key: String, value: String) -> Unit, onDismi
     val normalized = key.trim().uppercase().replace(' ', '_')
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.clearFocusOnTapOutside(),
         properties = blurBehindDialogProperties(),
         title = { Text(stringResource(R.string.add_field)) },
         text = {

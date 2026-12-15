@@ -109,6 +109,10 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   `LocalPaneContext` and `LocalOverlayContext` rather than measuring the window to guess navigation
   layout; measure only a pane's own bounds with `BoxWithConstraints` for internal layouts
   (`Modifier.readableWidth()`, `760.dp` two-column threshold, `480.dp` compact-height threshold).
+- Focus leaves a text input on a tap outside it and when a back gesture starts, through
+  `Modifier.clearFocusOnTapOutside()` and `keepFocusOnTap()`. The navigation host and
+  `MetadatorBottomSheet` apply it; a dialog with a text input applies it itself. Never hand-roll
+  `clearFocus` for this.
 - Scrolling lists run under the navigation bar: apply top padding + `Modifier.sidesOf(padding)` for
   side cutouts/bars, and carry bottom bar + floating chrome clearance in `contentPadding.bottom`
   (never wrap lists in `Modifier.padding(scaffoldPadding)`). Mark persistent bottom bars with
