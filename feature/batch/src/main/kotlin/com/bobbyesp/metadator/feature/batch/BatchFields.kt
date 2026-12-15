@@ -57,7 +57,7 @@ internal fun LazyListScope.fieldGroups(
     onAddTag: () -> Unit,
 ) {
     val rowModifier = Modifier.readableWidth().padding(bottom = ListItemDefaults.SegmentedGap)
-    BatchViewModel.FieldGroups.forEachIndexed { groupIndex, group ->
+    FieldGroups.forEachIndexed { groupIndex, group ->
         item(key = "group-${group.title}", contentType = "header-text") {
             SectionHeader(stringResource(group.title), Modifier.readableWidth())
         }

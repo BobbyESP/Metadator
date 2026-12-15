@@ -150,7 +150,7 @@ internal val NumberingOrder.label: Int
             NumberingOrder.Title -> R.string.batch_order_title
         }
 
-internal val ToolKeys: List<String> = BatchViewModel.ToolFields.map { it.key }
+internal val ToolKeys: List<String> = ToolFields.map { it.key }
 
 /**
  * Pages displayed inside the tool bottom sheet, switching between main settings and sub-pickers.

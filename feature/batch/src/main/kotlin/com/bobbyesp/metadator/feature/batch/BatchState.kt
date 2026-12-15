@@ -148,8 +148,40 @@ data class BatchState(
 
     /** All displayed field keys, standard fields first followed by custom keys. */
     val fieldKeys: List<String>
-        get() = BatchViewModel.FieldGroups.flatMap { it.fields }.map { it.key } + customKeys
+        get() = FieldGroups.flatMap { it.fields }.map { it.key } + customKeys
 }
+
+internal fun BatchState.withExcluded(key: String, isExcluded: Boolean): BatchState {
+    val updatedExcluded = if (isExcluded) excluded + key else excluded - key
+    val updatedTargets =
+        when {
+            isExcluded -> targets.filterNot { it.key == key }
+            tools.numbering?.order == null -> files.filter { it.key !in updatedExcluded }
+            else -> targets
+        }
+    return copy(excluded = updatedExcluded, targets = updatedTargets)
+}
+
+internal fun BatchState.withAllIncluded(included: Boolean): BatchState {
+    val updatedExcluded = if (included) emptySet() else files.map { it.key }.toSet()
+    val updatedTargets =
+        when {
+            !included -> emptyList()
+            tools.numbering?.order == null -> files
+            else -> targets
+        }
+    return copy(excluded = updatedExcluded, targets = updatedTargets)
+}
+
+/** Drops every pending edit, tool and exclusion, keeping the file name pattern the user typed. */
+internal fun BatchState.reset(): BatchState =
+    copy(
+        edits = emptyMap(),
+        cover = ArtworkChange.Unchanged,
+        tools = BatchTools(pattern = tools.pattern),
+        excluded = emptySet(),
+        targets = files,
+    )
 
 sealed interface BatchIntent {
     data class SetField(val key: String, val values: List<String>) : BatchIntent

@@ -4,10 +4,23 @@
 package com.bobbyesp.metadator.feature.batch
 
 import com.bobbyesp.metadator.core.domain.batch.BatchSummary
+import com.bobbyesp.metadator.core.domain.batch.NumberingOrder
+import com.bobbyesp.metadator.core.domain.batch.numberingOrder
 import com.bobbyesp.metadator.tags.api.TagField
 import kotlinx.coroutines.flow.first
 
 private const val TOP_VALUES = 8
+
+/** The songs that get written, in the order the track numbers follow. */
+internal fun orderedTargets(
+    files: List<BatchFile>,
+    excluded: Set<String>,
+    order: NumberingOrder?,
+): List<BatchFile> {
+    val included = files.filter { it.key !in excluded }
+    return if (order == null) included
+    else numberingOrder(included, order, { it.item.displayName }, { it.tags })
+}
 
 internal fun commonValue(files: List<BatchFile>, key: String): CommonValue {
     val counts = HashMap<List<String>, Int>()
