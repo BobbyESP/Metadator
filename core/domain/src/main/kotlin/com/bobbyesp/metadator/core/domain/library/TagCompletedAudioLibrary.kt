@@ -68,20 +68,27 @@ class TagCompletedAudioLibrary(
         source.observeTracks().transformLatest { tracks ->
             restore()
             // An empty library is more often a permission not granted yet than every song gone.
-            if (tracks.isNotEmpty()) forget(known.keys - tracks.mapTo(HashSet()) { it.id })
-            emit(tracks.map(::completed))
+            if (tracks.isNotEmpty() && known.isNotEmpty()) {
+                val present = HashSet<TrackId>(tracks.size * 2)
+                for (track in tracks) present.add(track.id)
+                val stale = known.keys.filterTo(ArrayList()) { it !in present }
+                if (stale.isNotEmpty()) forget(stale)
+            }
+            emit(mapCompleted(tracks))
+            val unread = tracks.filter(::isUnread)
+            if (unread.isEmpty()) return@transformLatest
             var lastEmit = timeSource.markNow()
             var behind = false
-            tracks.filter(::isUnread).chunked(READ_CHUNK).forEach { chunk ->
+            unread.chunked(READ_CHUNK).forEach { chunk ->
                 read(chunk)
                 behind = true
                 if (lastEmit.elapsedNow() >= emitInterval) {
-                    emit(tracks.map(::completed))
+                    emit(mapCompleted(tracks))
                     lastEmit = timeSource.markNow()
                     behind = false
                 }
             }
-            if (behind) emit(tracks.map(::completed))
+            if (behind) emit(mapCompleted(tracks))
         }
 
     override fun observeFolders(): Flow<List<AudioFolder>> = source.observeFolders()
@@ -105,6 +112,11 @@ class TagCompletedAudioLibrary(
             restored = true
         }
     }
+
+    private fun mapCompleted(tracks: List<Track>): List<Track> =
+        ArrayList<Track>(tracks.size).apply {
+            for (track in tracks) add(completed(track))
+        }
 
     /**
      * A format the app cannot edit is one TagLib cannot read either, so its file is never opened.
@@ -131,19 +143,44 @@ class TagCompletedAudioLibrary(
             reused.source = track
             return reused.completed
         }
-        return fill(track, entry.tags).also { completions[track.id] = Completion(track, entry, it) }
+        val filled = fill(track, entry.tags)
+        if (filled === track) {
+            completions.remove(track.id)
+            return track
+        }
+        completions[track.id] = Completion(track, entry, filled)
+        return filled
     }
 
-    private fun fill(track: Track, tags: FileTrackTags): Track =
-        track.copy(
-            artist = track.artist ?: tags.artist,
-            album = track.album ?: tags.album,
-            albumArtist = track.albumArtist ?: tags.albumArtist,
-            year = track.year ?: tags.year,
-            trackNumber = track.trackNumber ?: tags.trackNumber,
-            discNumber = track.discNumber ?: tags.discNumber,
-            genre = track.genre ?: tags.genre,
+    private fun fill(track: Track, tags: FileTrackTags): Track {
+        val artist = track.artist ?: tags.artist
+        val album = track.album ?: tags.album
+        val albumArtist = track.albumArtist ?: tags.albumArtist
+        val year = track.year ?: tags.year
+        val trackNumber = track.trackNumber ?: tags.trackNumber
+        val discNumber = track.discNumber ?: tags.discNumber
+        val genre = track.genre ?: tags.genre
+        if (
+            artist == track.artist &&
+                album == track.album &&
+                albumArtist == track.albumArtist &&
+                year == track.year &&
+                trackNumber == track.trackNumber &&
+                discNumber == track.discNumber &&
+                genre == track.genre
+        ) {
+            return track
+        }
+        return track.copy(
+            artist = artist,
+            album = album,
+            albumArtist = albumArtist,
+            year = year,
+            trackNumber = trackNumber,
+            discNumber = discNumber,
+            genre = genre,
         )
+    }
 
     private suspend fun read(tracks: List<Track>) {
         val settled = mutableListOf<CachedTrackTags>()
@@ -164,7 +201,7 @@ class TagCompletedAudioLibrary(
         if (settled.isNotEmpty()) cache.put(settled)
     }
 
-    private suspend fun forget(ids: Set<TrackId>) {
+    private suspend fun forget(ids: Collection<TrackId>) {
         if (ids.isEmpty()) return
         ids.forEach {
             known.remove(it)

@@ -352,7 +352,12 @@ class LibraryViewModel(
         val view = presenter.present(snapshot, query.filter, query.sort)
         crashContext.set(CrashKey.Library(LibrarySize.of(snapshot.tracks.size)))
         crashContext.set(CrashKey.HeapUsed.now())
-        val visibleIds = view.tracks.mapTo(mutableSetOf()) { it.id }
+        val visibleIds =
+            if (currentState.selection.isNotEmpty()) {
+                view.tracks.mapTo(HashSet(view.tracks.size * 2)) { it.id }
+            } else {
+                null
+            }
         return {
             copy(
                 loading = false,
@@ -361,7 +366,16 @@ class LibraryViewModel(
                 view = view,
                 formats = snapshot.formats,
                 needsAttentionCount = snapshot.needsAttentionCount,
-                selection = selection.filterTo(mutableSetOf()) { it in visibleIds },
+                selection =
+                    when {
+                        selection.isEmpty() -> selection
+                        visibleIds != null ->
+                            selection.filterTo(mutableSetOf()) { it in visibleIds }
+                        else -> {
+                            val ids = view.tracks.mapTo(HashSet(view.tracks.size * 2)) { it.id }
+                            selection.filterTo(mutableSetOf()) { it in ids }
+                        }
+                    },
             )
         }
     }

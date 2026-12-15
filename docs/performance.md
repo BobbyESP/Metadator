@@ -26,9 +26,11 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
 
 - **Single live library presentation:** `LibraryViewModel` runs `LibraryPresenter` inside
   `mapLatest` + `conflate()` so slow main-thread frames drop queued snapshots instead of stacking
-  full-library copies on the heap. `LibraryView` uses identity equality, and
-  `TagCompletedAudioLibrary` keeps object identity on unchanged tracks while updating references so
-  superseded MediaStore lists can be GC'd.
+  full-library copies on the heap, and `LibraryPresenter` releases any superseded cached view
+  before rebuilding. `LibraryView` uses identity equality, `TagCompletedAudioLibrary` keeps object
+  identity on unchanged tracks while updating references so superseded MediaStore lists can be
+  GC'd, and `LibraryProfiler` summarizes immediately instead of retaining the track list across its
+  settle delay.
 - **Strip heavy fields in bulk flows:**
   - `BatchFile` drops `LYRICS` and long tag values (actual writes re-read the full file from disk).
   - `BatchLyrics` stores only `lyricsDigest` in RAM and writes fetched lyrics directly to disk
