@@ -72,7 +72,7 @@ class Media3AudioPreviewPlayer(
             return it
         }
         val created =
-            audioPlayerBuilder(context)
+            audioPlayerBuilder(context, audioProcessorChain = ::PreviewAudioProcessorChain)
                 .setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(C.USAGE_MEDIA)

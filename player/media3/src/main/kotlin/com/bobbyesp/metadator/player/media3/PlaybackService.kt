@@ -11,10 +11,12 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -223,12 +225,29 @@ class PlaybackService : MediaSessionService() {
 /**
  * ExoPlayer's default factories reach every renderer and container it has, so R8 keeps its video,
  * subtitle and image playback. Naming the audio ones lets it drop the rest.
+ *
+ * [audioProcessorChain] replaces Media3's default speed and silence processing. It is a factory
+ * because a renderers factory may be asked for renderers more than once, and every audio sink needs
+ * processors of its own.
  */
 @OptIn(UnstableApi::class)
-internal fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
+internal fun audioPlayerBuilder(
+    context: Context,
+    audioProcessorChain: (() -> AudioProcessorChain)? = null,
+): ExoPlayer.Builder {
     val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
+        val sink =
+            DefaultAudioSink.Builder(context)
+                .apply { audioProcessorChain?.let { setAudioProcessorChain(it()) } }
+                .build()
         arrayOf(
-            MediaCodecAudioRenderer(context, MediaCodecSelector.DEFAULT, handler, audioListener)
+            MediaCodecAudioRenderer(
+                context,
+                MediaCodecSelector.DEFAULT,
+                handler,
+                audioListener,
+                sink,
+            )
         )
     }
     // Content URIs carry no extension, so sniff files in DefaultExtractorsFactory order, strictest
