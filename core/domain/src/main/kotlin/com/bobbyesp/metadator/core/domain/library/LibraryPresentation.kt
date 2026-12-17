@@ -75,9 +75,16 @@ class LibraryPresenter {
         filter: LibraryFilter,
         sort: SortOrder,
     ): LibraryView {
+        val cached = last?.takeIf { it.snapshot === snapshot && it.filter == filter }
         val visible =
-            last?.takeIf { it.snapshot === snapshot && it.filter == filter }
-                ?: build(snapshot, filter).also { last = it }
+            if (cached != null) {
+                cached
+            } else {
+                // Release the superseded snapshot and its search index before allocating the next
+                // view so two full-library presentations do not overlap on the heap.
+                last = null
+                build(snapshot, filter).also { last = it }
+            }
         coroutineContext.ensureActive()
         return LibraryView(
             tracks = visible.tracks.sorted(sort),

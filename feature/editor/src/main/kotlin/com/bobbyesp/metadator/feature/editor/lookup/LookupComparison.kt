@@ -33,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,12 +41,13 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.ItemIcon
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.ToggleChip
+import com.bobbyesp.metadator.core.designsystem.component.input.ItemIcon
+import com.bobbyesp.metadator.core.designsystem.component.input.ToggleChip
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lookup.FieldProposal
+import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
@@ -62,20 +62,22 @@ internal fun ComparisonStage(
     onCheckOnly: (Set<String>) -> Unit,
     onToggleCover: () -> Unit,
     onBack: () -> Unit,
-    onApply: (fields: Map<String, List<String>>, coverUrl: String?) -> Unit,
+    onApply: () -> Unit,
 ) {
-    var showUnchanged by rememberSaveable { mutableStateOf(false) }
+    val candidate = comparison.candidate
+    var showUnchanged by
+        rememberSaveable(candidate.providerId, candidate.id) { mutableStateOf(false) }
     val proposals = comparison.proposals
-    val unchangedCount = remember(proposals) { proposals.count { !it.differs } }
+    val differingKeys =
+        remember(proposals) { proposals.filter { it.differs }.mapTo(mutableSetOf()) { it.key } }
+    val unchangedCount = proposals.size - differingKeys.size
     val shown =
         remember(proposals, showUnchanged) {
             if (showUnchanged) proposals else proposals.filter { it.differs }
         }
     val shownKeys = remember(shown) { shown.mapTo(mutableSetOf()) { it.key } }
     val checkedShown = shownKeys.count { it in comparison.checked }
-    val candidate = comparison.candidate
-    val hasCover = candidate.artworkUrl != null
-    val latest by rememberUpdatedState(comparison)
+    val hasCover = comparison.hasCover
 
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
         LazyColumn(
@@ -150,7 +152,7 @@ internal fun ComparisonStage(
             }
             itemsIndexed(
                 shown,
-                key = { _, it -> "field:" + it.key },
+                key = { _, it -> ItemKey.of("field", it.key) },
                 contentType = { _, _ -> "field" },
             ) { index, proposal ->
                 ProposalItem(
@@ -167,7 +169,11 @@ internal fun ComparisonStage(
                 item(key = "unchanged", contentType = "unchanged") {
                     ToggleChip(
                         selected = showUnchanged,
-                        onClick = { showUnchanged = !showUnchanged },
+                        onClick = {
+                            val next = !showUnchanged
+                            showUnchanged = next
+                            if (!next) onCheckOnly(comparison.checked.intersect(differingKeys))
+                        },
                         label = stringResource(R.string.lookup_show_unchanged, unchangedCount),
                         modifier = Modifier.padding(top = Spacing.small).animateItem(),
                     )
@@ -177,13 +183,8 @@ internal fun ComparisonStage(
         SheetButton(
             text = stringResource(R.string.lookup_apply),
             icon = Icons.Rounded.Check,
-            onClick = {
-                onApply(
-                    latest.selectedFields,
-                    latest.candidate.artworkUrl.takeIf { latest.includeCover },
-                )
-            },
-            enabled = comparison.checked.isNotEmpty() || comparison.includeCover,
+            onClick = onApply,
+            enabled = comparison.canApply,
             modifier = Modifier.fillMaxWidth().padding(Spacing.screen),
         )
     }

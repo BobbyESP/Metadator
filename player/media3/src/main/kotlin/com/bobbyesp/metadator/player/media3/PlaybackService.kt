@@ -11,6 +11,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
@@ -60,6 +61,10 @@ class PlaybackService : MediaSessionService() {
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = showButtons()
 
             override fun onRepeatModeChanged(repeatMode: Int) = showButtons()
+
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                hasActiveQueue = !timeline.isEmpty
+            }
         }
 
     private val callback =
@@ -145,6 +150,7 @@ class PlaybackService : MediaSessionService() {
             )
         }
         session = builder.build()
+        hasActiveQueue = false
     }
 
     private fun showButtons() {
@@ -208,6 +214,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        hasActiveQueue = false
         session?.run {
             player.release()
             release()
@@ -216,9 +223,17 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val ACTION_TOGGLE_SHUFFLE = "com.bobbyesp.metadator.player.TOGGLE_SHUFFLE"
-        const val ACTION_CYCLE_REPEAT = "com.bobbyesp.metadator.player.CYCLE_REPEAT"
+    internal companion object {
+        /**
+         * Whether the service currently holds a non-empty queue, so [Media3PlayerController] can
+         * reconnect on foreground without starting an idle service when nothing is loaded.
+         */
+        @Volatile
+        var hasActiveQueue: Boolean = false
+            private set
+
+        private const val ACTION_TOGGLE_SHUFFLE = "com.bobbyesp.metadator.player.TOGGLE_SHUFFLE"
+        private const val ACTION_CYCLE_REPEAT = "com.bobbyesp.metadator.player.CYCLE_REPEAT"
     }
 }
 

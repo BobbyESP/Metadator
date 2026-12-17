@@ -9,13 +9,13 @@ import com.bobbyesp.metadator.core.domain.FakeTagFiles
 import com.bobbyesp.metadator.core.domain.FakeWriteAccess
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessResult
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.PictureType
-import com.bobbyesp.metadator.tags.api.TagChanges
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.PictureType
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -237,5 +237,36 @@ class SaveTagChangesUseCaseTest {
         val outcome = save(ref, TagChanges(artwork = ArtworkChange.Replace(cover)))
 
         assertTrue(outcome is SaveOutcome.Saved && outcome.coverNotStored)
+    }
+
+    @Test
+    fun `a failed tag-only write rolls back tags without rewriting pictures`() = runTest {
+        val writtenPictures = mutableListOf<List<EmbeddedPicture>?>()
+        var attempts = 0
+        val recordingWriter =
+            object : com.bobbyesp.metadator.tags.api.TagWriter {
+                override suspend fun write(
+                    ref: ContentRef,
+                    tags: TagMap,
+                    pictures: List<EmbeddedPicture>?,
+                ): TagWriteResult {
+                    writtenPictures += pictures
+                    return if (attempts++ == 0) TagWriteResult.Failed("io")
+                    else TagWriteResult.Written
+                }
+            }
+        val save =
+            SaveTagChangesUseCase(
+                files,
+                recordingWriter,
+                FakeBackupStore(),
+                FakeIndexer(),
+                FakeWriteAccess(),
+            )
+
+        val outcome = save(ref, TagChanges(fields = mapOf("TITLE" to listOf("New"))))
+
+        assertEquals(SaveOutcome.Failed("io", restored = true), outcome)
+        assertEquals(listOf(null, null), writtenPictures)
     }
 }

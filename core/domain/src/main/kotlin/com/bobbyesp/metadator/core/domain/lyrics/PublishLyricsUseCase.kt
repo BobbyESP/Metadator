@@ -6,10 +6,10 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsPublisher
 import com.bobbyesp.metadator.lyrics.api.LyricsType
-import com.bobbyesp.metadator.lyrics.api.Lyricsfile
 import com.bobbyesp.metadator.lyrics.api.PublishLyricsRequest
 import com.bobbyesp.metadator.lyrics.api.PublishLyricsResult
 import com.bobbyesp.metadator.lyrics.api.PublishProgress
+import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
 
 sealed interface PublishValidationError {
     data object MissingTitle : PublishValidationError

@@ -37,9 +37,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
-import com.bobbyesp.metadator.core.designsystem.component.MenuAction
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R

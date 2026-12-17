@@ -42,9 +42,12 @@ class LibraryProfiler(
     fun onLibrary(tracks: List<Track>) {
         if (isDone || !analytics.isAvailable) return
         pending?.cancel()
+        // Summarize immediately so the pending coroutine only retains the small profile object
+        // across the settle delay instead of pinning an entire library list in memory.
+        val profile = tracks.profile()
         pending = scope.launch {
             delay(SETTLE)
-            if (finish()) report(tracks.profile())
+            if (finish()) report(profile)
         }
     }
 

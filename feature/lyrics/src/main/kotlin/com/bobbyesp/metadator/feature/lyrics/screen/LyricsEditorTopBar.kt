@@ -37,8 +37,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
-import com.bobbyesp.metadator.core.designsystem.component.MenuAction
+import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent

@@ -3,9 +3,9 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.state
 
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsType
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
 
 sealed interface LyricsEditorIntent {
     data object Reload : LyricsEditorIntent

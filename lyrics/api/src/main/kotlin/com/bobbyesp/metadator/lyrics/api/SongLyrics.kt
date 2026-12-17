@@ -3,6 +3,12 @@
  */
 package com.bobbyesp.metadator.lyrics.api
 
+import com.bobbyesp.metadator.lyrics.api.format.Lrc
+import com.bobbyesp.metadator.lyrics.api.format.LrcLine
+import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
+import com.bobbyesp.metadator.lyrics.api.format.LyricsfileParseResult
+import com.bobbyesp.metadator.lyrics.api.format.Ttml
+
 /**
  * Parsed lyrics ready for playback display, with normalized start and end times for every line and
  * word regardless of source format.

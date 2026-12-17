@@ -59,6 +59,8 @@
     <string name="show_folders">फ़ोल्डर दिखाएं</string>
     <string name="no_results_title">कोई नतीजा नहीं मिला</string>
     <string name="no_results_description">कम शब्द आज़माएं या फ़िल्टर हटाएं।</string>
+    <string name="collection_missing_title">यह पेज अब मौजूद नहीं है</string>
+    <string name="collection_missing_description">इसके गाने बदले, हटाए या दूसरी जगह ले जाए जा चुके हैं। अपडेट की गई लाइब्रेरी देखने के लिए वापस जाएं।</string>
     <string name="library_load_failed">लाइब्रेरी पढ़ी नहीं जा सकी</string>
     <string name="no_song_open_title">कोई गाना चुनें</string>
     <string name="no_song_open_description">उसके टैग यहां, आपकी लाइब्रेरी के बगल में खुलते हैं।</string>

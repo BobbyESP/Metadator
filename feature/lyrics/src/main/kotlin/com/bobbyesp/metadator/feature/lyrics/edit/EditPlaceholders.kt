@@ -22,10 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionButtonGroup
-import com.bobbyesp.metadator.core.designsystem.component.GroupAction
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionButtonGroup
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupAction
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R

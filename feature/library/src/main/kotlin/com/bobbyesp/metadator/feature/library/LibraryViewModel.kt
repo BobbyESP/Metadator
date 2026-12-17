@@ -14,7 +14,6 @@ import com.bobbyesp.metadator.analytics.api.LibraryFilterKind
 import com.bobbyesp.metadator.analytics.api.LibrarySearchResult
 import com.bobbyesp.metadator.analytics.api.LibrarySize
 import com.bobbyesp.metadator.analytics.api.LibrarySortKind
-import com.bobbyesp.metadator.analytics.api.PermissionResult
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
@@ -27,7 +26,6 @@ import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
-import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.TrackSort
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
@@ -50,97 +48,10 @@ import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 
-enum class LibraryTab {
-    Songs,
-    Albums,
-    Artists,
-    Folders,
-}
-
-data class LibraryState(
-    val loading: Boolean = true,
-    val totalTracks: Int = 0,
-    /** True when the device has audio files, but every folder containing them is excluded. */
-    val allFoldersHidden: Boolean = false,
-    /**
-     * Visible songs and collections, compared by reference identity because deep-comparing a large
-     * library on every state emission stalls the main thread.
-     */
-    val view: LibraryView = EmptyView,
-    val tab: LibraryTab = LibraryTab.Songs,
-    val filter: LibraryFilter = LibraryFilter(),
-    val sort: SortOrder = SortOrder(),
-    val showFileNames: Boolean = false,
-    /** Whether album and artist pages derive their accent colors from cover artwork. */
-    val colorFromCover: Boolean = true,
-    val formats: List<String> = emptyList(),
-    val needsAttentionCount: Int = 0,
-    val selection: Set<TrackId> = emptySet(),
-    val refreshing: Boolean = false,
-    val playingId: TrackId? = null,
-    val playerActive: Boolean = false,
-    val playbackRunning: Boolean = false,
-) {
-    val tracks: List<Track>
-        get() = view.tracks
-
-    val albums: List<TrackCollection.Album>
-        get() = view.albums
-
-    val artists: List<TrackCollection.Artist>
-        get() = view.artists
-
-    val folders: List<TrackCollection.Folder>
-        get() = view.folders
-
-    val selecting: Boolean
-        get() = selection.isNotEmpty()
-
-    val selectedTracks: List<Track>
-        get() = tracks.filter { it.id in selection }
-}
-
-private val EmptyView = LibraryView(emptyList(), emptyList(), emptyList(), emptyList())
-
-sealed interface LibraryIntent {
-    data object Start : LibraryIntent
-
-    /** The user answered the permission prompt. */
-    data class PermissionAnswered(val result: PermissionResult) : LibraryIntent
-
-    data class Search(val query: String) : LibraryIntent
-
-    data class SelectTab(val tab: LibraryTab) : LibraryIntent
-
-    data object ToggleNeedsAttention : LibraryIntent
-
-    data class ToggleFormat(val format: String) : LibraryIntent
-
-    data class Sort(val sort: TrackSort) : LibraryIntent
-
-    data object ToggleSortDirection : LibraryIntent
-
-    data object ClearFilters : LibraryIntent
-
-    data class ToggleSelection(val id: TrackId) : LibraryIntent
-
-    data object SelectAll : LibraryIntent
-
-    data object ClearSelection : LibraryIntent
-
-    data object Refresh : LibraryIntent
-
-    data class Play(val track: Track) : LibraryIntent
-
-    data class PlayAll(val shuffle: Boolean) : LibraryIntent
-
-    data object PlaySelection : LibraryIntent
-}
-
 class LibraryViewModel(
     private val library: AudioLibrary,
     private val allFoldersHidden: ObserveAllFoldersHiddenUseCase,
-    private val settings: SettingsRepository,
+    settings: SettingsRepository,
     private val player: PlayerController,
     private val strings: StringProvider,
     private val analytics: Analytics,
@@ -168,19 +79,32 @@ class LibraryViewModel(
     ) {
     private val query = MutableStateFlow(Query(currentState.filter, currentState.sort))
     private val presenter = LibraryPresenter()
+    private var started = false
+    private var tracksLoaded = false
+    private var foldersLoaded = false
     private var observing: Job? = null
+    private var observingFolders: Job? = null
+    private var refreshJob: Job? = null
     private var searchReport: Job? = null
 
     private data class Query(val filter: LibraryFilter, val sort: SortOrder)
 
+    private data class PlaybackSummary(
+        val playingId: TrackId?,
+        val active: Boolean,
+        val running: Boolean,
+    )
+
     init {
         player.state
+            .map { PlaybackSummary(it.current?.id, it.isActive, it.isPlaying) }
+            .distinctUntilChanged()
             .onEach { playback ->
                 setState {
                     copy(
-                        playingId = playback.current?.id,
-                        playerActive = playback.isActive,
-                        playbackRunning = playback.isPlaying,
+                        playingId = playback.playingId,
+                        playerActive = playback.active,
+                        playbackRunning = playback.running,
                     )
                 }
             }
@@ -201,12 +125,14 @@ class LibraryViewModel(
                 analytics.log(AnalyticsEvent.PermissionAnswered(intent.result))
 
             is LibraryIntent.Search -> {
+                if (intent.query == currentState.filter.search) return
                 savedState[KEY_SEARCH] = intent.query
                 updateQuery { copy(filter = filter.copy(search = intent.query)) }
                 reportSearch()
             }
 
             is LibraryIntent.SelectTab -> {
+                if (intent.tab == currentState.tab) return
                 savedState[KEY_TAB] = intent.tab.name
                 setState { copy(tab = intent.tab, selection = emptySet()) }
             }
@@ -241,6 +167,7 @@ class LibraryViewModel(
             }
 
             is LibraryIntent.Sort -> {
+                if (intent.sort == currentState.sort.sort) return
                 updateQuery { copy(sort = sort.copy(sort = intent.sort)) }
                 analytics.log(AnalyticsEvent.LibrarySort(intent.sort.reported()))
             }
@@ -267,18 +194,27 @@ class LibraryViewModel(
             LibraryIntent.Refresh -> refresh()
             is LibraryIntent.Play -> {
                 val queue = currentState.tracks
-                player.play(queue, startIndex = queue.indexOf(intent.track).coerceAtLeast(0))
-                reportPlayback(Source.Library, queue)
+                val index = queue.indexOfFirst { it.id == intent.track.id }
+                if (index >= 0) {
+                    player.play(queue, startIndex = index)
+                    reportPlayback(Source.Library, queue)
+                } else {
+                    val single = listOf(intent.track)
+                    player.play(single, startIndex = 0)
+                    reportPlayback(Source.Library, single)
+                }
             }
 
             is LibraryIntent.PlayAll -> {
                 val queue = currentState.tracks
+                if (queue.isEmpty()) return
                 player.play(queue, 0, shuffle = intent.shuffle)
                 reportPlayback(Source.Library, queue, intent.shuffle)
             }
 
             LibraryIntent.PlaySelection -> {
                 val queue = currentState.selectedTracks
+                if (queue.isEmpty()) return
                 player.play(queue)
                 reportPlayback(Source.Selection, queue)
                 setState { copy(selection = emptySet()) }
@@ -306,14 +242,34 @@ class LibraryViewModel(
     }
 
     private fun updateQuery(transform: Query.() -> Query) {
+        val previous = query.value
         query.update(transform)
-        savedState[KEY_SORT] = query.value.sort.sort.name
-        savedState[KEY_ASCENDING] = query.value.sort.ascending
-        setState { copy(filter = query.value.filter, sort = query.value.sort) }
+        val updated = query.value
+        if (updated.sort != previous.sort) {
+            savedState[KEY_SORT] = updated.sort.sort.name
+            savedState[KEY_ASCENDING] = updated.sort.ascending
+        }
+        setState { copy(filter = updated.filter, sort = updated.sort) }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun startObserving() {
+        started = true
+        if (observingFolders?.isActive != true) {
+            observingFolders =
+                allFoldersHidden()
+                    .catch { emit(false) }
+                    .onEach { hidden ->
+                        foldersLoaded = true
+                        setState {
+                            copy(
+                                allFoldersHidden = hidden,
+                                loading = loading && !tracksLoaded,
+                            )
+                        }
+                    }
+                    .launchIn(viewModelScope)
+        }
         if (observing?.isActive == true) return
         observing =
             combine(
@@ -321,10 +277,9 @@ class LibraryViewModel(
                         profiler.onLibrary(tracks)
                         LibrarySnapshot(tracks)
                     },
-                    allFoldersHidden().catch { emit(false) },
                     query,
-                ) { snapshot, hidden, query ->
-                    Inputs(snapshot, hidden, query)
+                ) { snapshot, currentQuery ->
+                    Inputs(snapshot, currentQuery)
                 }
                 // Cancel any in-flight library presentation when a newer query or snapshot arrives.
                 .mapLatest { present(it) }
@@ -339,41 +294,114 @@ class LibraryViewModel(
                     setState { copy(loading = false) }
                     showMessage(UiMessage(strings.get(R.string.library_load_failed)))
                 }
-                .onEach { presented -> setState { presented(this) } }
+                .onEach { applyPresented(it) }
                 .launchIn(viewModelScope)
     }
 
-    private data class Inputs(val snapshot: LibrarySnapshot, val hidden: Boolean, val query: Query)
+    private data class Inputs(val snapshot: LibrarySnapshot, val query: Query)
+
+    private class Presented(
+        val snapshot: LibrarySnapshot,
+        val view: LibraryView,
+        val visibleIds: Set<TrackId>?,
+        val prunedFormats: Set<String>?,
+    )
 
     /** Computes the filtered and sorted library view off the main thread. */
-    private suspend fun present(inputs: Inputs): LibraryState.() -> LibraryState {
-        val (snapshot, hidden, query) = inputs
-        val view = presenter.present(snapshot, query.filter, query.sort)
+    private suspend fun present(inputs: Inputs): Presented {
+        val (snapshot, currentQuery) = inputs
+        val prunedFormats = pruneFormats(currentQuery.filter.formats, snapshot)
+        val effectiveFilter =
+            if (prunedFormats != null) currentQuery.filter.copy(formats = prunedFormats)
+            else currentQuery.filter
+        val view = presenter.present(snapshot, effectiveFilter, currentQuery.sort)
         crashContext.set(CrashKey.Library(LibrarySize.of(snapshot.tracks.size)))
         crashContext.set(CrashKey.HeapUsed.now())
-        val visibleIds = view.tracks.mapTo(mutableSetOf()) { it.id }
-        return {
+        val visibleIds =
+            if (currentState.selection.isNotEmpty()) {
+                view.tracks.mapTo(HashSet(view.tracks.size * 2)) { it.id }
+            } else {
+                null
+            }
+        return Presented(
+            snapshot = snapshot,
+            view = view,
+            visibleIds = visibleIds,
+            prunedFormats = prunedFormats,
+        )
+    }
+
+    /**
+     * Drops format filters that no longer have a visible chip (because the format vanished or the
+     * library dropped to a single format), preventing invisible filters from trapping the user.
+     */
+    private fun pruneFormats(selected: Set<String>, snapshot: LibrarySnapshot): Set<String>? {
+        if (selected.isEmpty() || snapshot.tracks.isEmpty()) return null
+        if (snapshot.formats.size <= 1) return emptySet()
+        val available = snapshot.formats.toHashSet()
+        val kept = selected.filterTo(LinkedHashSet()) { it in available }
+        return if (kept.size == selected.size) null else kept
+    }
+
+    private fun applyPresented(presented: Presented) {
+        tracksLoaded = true
+        val snapshot = presented.snapshot
+        if (presented.prunedFormats != null) {
+            val allowed =
+                if (snapshot.formats.size <= 1) emptySet() else snapshot.formats.toHashSet()
+            query.update { current ->
+                val kept =
+                    if (allowed.isEmpty()) emptySet()
+                    else current.filter.formats.filterTo(LinkedHashSet()) { it in allowed }
+                if (kept == current.filter.formats) current
+                else current.copy(filter = current.filter.copy(formats = kept))
+            }
+        }
+        val stillWaitingForFolders = snapshot.tracks.isEmpty() && !foldersLoaded
+        setState {
             copy(
-                loading = false,
+                loading = stillWaitingForFolders,
                 totalTracks = snapshot.tracks.size,
-                allFoldersHidden = hidden,
-                view = view,
+                view = presented.view,
+                filter = query.value.filter,
                 formats = snapshot.formats,
                 needsAttentionCount = snapshot.needsAttentionCount,
-                selection = selection.filterTo(mutableSetOf()) { it in visibleIds },
+                selection =
+                    when {
+                        selection.isEmpty() -> selection
+                        presented.visibleIds != null ->
+                            selection.filterTo(mutableSetOf()) { it in presented.visibleIds }
+                        else -> {
+                            val ids =
+                                presented.view.tracks.mapTo(
+                                    HashSet(presented.view.tracks.size * 2)
+                                ) {
+                                    it.id
+                                }
+                            selection.filterTo(mutableSetOf()) { it in ids }
+                        }
+                    },
             )
         }
     }
 
     private fun refresh() {
-        launch {
-            setState { copy(refreshing = true) }
-            try {
-                library.refresh()
-            } finally {
-                setState { copy(refreshing = false) }
+        if (started && observing?.isActive != true) startObserving()
+        if (currentState.refreshing || refreshJob?.isActive == true) return
+        setState { copy(refreshing = true) }
+        refreshJob =
+            launch(
+                onError = {
+                    setState { copy(refreshing = false) }
+                    showMessage(UiMessage(strings.get(R.string.library_load_failed)))
+                }
+            ) {
+                try {
+                    library.refresh()
+                } finally {
+                    setState { copy(refreshing = false) }
+                }
             }
-        }
     }
 
     private companion object {

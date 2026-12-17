@@ -16,12 +16,12 @@ import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.library.api.AccessResult
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first

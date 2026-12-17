@@ -4,9 +4,9 @@
 package com.bobbyesp.metadator.core.domain.lyrics.editor
 
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
-import com.bobbyesp.metadator.lyrics.api.LyricsSegmentEditor
-import com.bobbyesp.metadator.lyrics.api.LyricsTimingEditor
 import com.bobbyesp.metadator.lyrics.api.LyricsType
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsSegmentEditor
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsTimingEditor
 
 /** The line, and the word within it, that the next tap times. */
 data class SyncCursor(val line: Int = 0, val segment: Int = 0)

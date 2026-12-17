@@ -31,10 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import com.bobbyesp.metadator.core.designsystem.component.Choice
-import com.bobbyesp.metadator.core.designsystem.component.ConnectedChoices
-import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
-import com.bobbyesp.metadator.core.designsystem.component.PopupMenuGroup
+import com.bobbyesp.metadator.core.designsystem.component.input.Choice
+import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedChoices
+import com.bobbyesp.metadator.core.designsystem.component.surface.PopupMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.PopupMenuGroup
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R

@@ -51,12 +51,19 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbarDefaults
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
+import com.bobbyesp.metadator.feature.batch.edit.BatchEditContent
+import com.bobbyesp.metadator.feature.batch.edit.BatchWriteModeGuideSheet
+import com.bobbyesp.metadator.feature.batch.review.BatchReviewContent
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchStage
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.tools.label
 
 /**
  * Two-stage batch tag editor covering field editing, lazy per-song diff review, and the final write
@@ -70,8 +77,10 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
     val finished = progress != null && !progress.isRunning
     val reviewing = state.stage == BatchStage.Review && !finished
     val unsaved = state.hasChanges && progress == null
+    val busy = state.applying || state.undoing || progress?.isRunning == true
     val leave = {
         when {
+            busy -> Unit
             finished -> onIntent(BatchIntent.Dismiss)
             unsaved -> confirmDiscard = true
             else -> onClose()
@@ -80,8 +89,9 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
 
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-        isBackEnabled = reviewing || unsaved || finished,
+        isBackEnabled = reviewing || unsaved || finished || busy,
         onBackCompleted = {
+            if (busy) return@NavigationBackHandler
             if (reviewing) onIntent(BatchIntent.ShowStage(BatchStage.Edit)) else leave()
         },
     )

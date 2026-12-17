@@ -13,8 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
-import com.bobbyesp.metadator.core.designsystem.component.Choice
-import com.bobbyesp.metadator.core.designsystem.component.ConnectedChoices
+import com.bobbyesp.metadator.core.designsystem.component.input.Choice
+import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedChoices
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.PreviewPlaybackClock
 import com.bobbyesp.metadator.feature.lyrics.edit.EditTab

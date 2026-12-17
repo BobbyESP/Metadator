@@ -6,10 +6,10 @@ package com.bobbyesp.metadator.feature.lyrics.state
 import com.bobbyesp.metadator.core.domain.lyrics.editor.SyncCursor
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Document
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
-import com.bobbyesp.metadator.lyrics.api.LyricsDocumentEditor
-import com.bobbyesp.metadator.lyrics.api.LyricsSegmentEditor
-import com.bobbyesp.metadator.lyrics.api.LyricsTimingEditor
 import com.bobbyesp.metadator.lyrics.api.LyricsType
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDocumentEditor
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsSegmentEditor
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsTimingEditor
 
 internal fun Document.applyTo(doc: LyricsDocument): LyricsDocument =
     when (this) {

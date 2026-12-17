@@ -25,16 +25,15 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
+import com.bobbyesp.metadator.core.designsystem.blur.BlurLevel
+import com.bobbyesp.metadator.core.designsystem.blur.LocalBlurLevel
 import com.bobbyesp.metadator.core.designsystem.blur.outOfFocus
 import com.bobbyesp.metadator.core.designsystem.blur.withRoom
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.feature.player.lyrics.motion.EDGE_OPTICAL_BLUR_DP
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricFocusEnterSpring
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricFocusExitSpring
-import com.bobbyesp.metadator.feature.player.lyrics.motion.MAX_LYRIC_BLUR_DP
 import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricBlurDp
 import com.bobbyesp.metadator.feature.player.lyrics.motion.lyricRestAlpha
-import com.bobbyesp.metadator.feature.player.lyrics.motion.smoothBlurDp
 import com.bobbyesp.metadator.feature.player.lyrics.render.BloomPaints
 import com.bobbyesp.metadator.feature.player.lyrics.render.GlowReach
 import com.bobbyesp.metadator.feature.player.lyrics.render.LineBloomCache
@@ -46,8 +45,8 @@ import com.bobbyesp.metadator.lyrics.api.TimedLine
 /**
  * One synced line. Being sung, it comes forward with a small bump and lights up, word by word where
  * its words are timed. Leaving, it steps back without a bounce and fades from where the voice left
- * it. The others are smaller, fainter and out of focus by how far they are from it, and sharp while
- * the user scrolls.
+ * it. The others are smaller, fainter, and gently out of focus by how far they are from it, and
+ * sharp while the user scrolls.
  *
  * @param signedDistance how many rows it is below the line being sung, negative above it
  * @param following whether the list follows the song, rather than the user's finger
@@ -83,14 +82,19 @@ internal fun LyricLine(
             animationSpec = motion.defaultEffectsSpec(),
             label = "LyricAlpha",
         )
+    val blurEnabled = LocalBlurLevel.current == BlurLevel.Full
     val blurDp =
-        animateFloatAsState(
-            targetValue = lyricBlurDp(signedDistance, following),
-            animationSpec =
-                if (signedDistance == 0 || !following) motion.fastEffectsSpec()
-                else motion.defaultEffectsSpec(),
-            label = "LyricBlur",
-        )
+        if (blurEnabled) {
+            animateFloatAsState(
+                targetValue = lyricBlurDp(signedDistance, following),
+                animationSpec =
+                    if (signedDistance == 0 || !following) motion.fastEffectsSpec()
+                    else motion.defaultEffectsSpec(),
+                label = "LyricBlur",
+            )
+        } else {
+            null
+        }
     val interactions = remember { MutableInteractionSource() }
     val pressed by interactions.collectIsPressedAsState()
     val pressScale =
@@ -106,26 +110,8 @@ internal fun LyricLine(
     val sweep = remember(line) { SweepScratch() }
     val latch = remember(line) { PositionLatch() }
 
-    // Return exactly 0.dp when sharp so the blur render layer is removed.
-    val blurRadius =
-        remember(blurDp, frame, index, signedDistance, following) {
-            {
-                val base = blurDp.value
-                if ((signedDistance == 0 || !following) && smoothBlurDp(base) <= 0f) {
-                    0.dp
-                } else {
-                    val edgeBlur =
-                        if (following && signedDistance != 0) {
-                            frame.edgeFactor(index) * EDGE_OPTICAL_BLUR_DP
-                        } else {
-                            0f
-                        }
-                    smoothBlurDp((base + edgeBlur).coerceAtMost(MAX_LYRIC_BLUR_DP)).dp
-                }
-            }
-        }
-
-    // Expand the blur layer while glowing so blur and glow are not clipped to the text bounds.
+    val blurRadius = remember(blurDp) { { (blurDp?.value ?: 0f).dp } }
+    // Expand the blur layer only while glowing so a departing line's glow is not clipped.
     val glowing =
         remember(focus, active) { computedStateOf { active || focus.value > FOCUS_EPSILON } }
     val glowRoom = remember(glowing) { { if (glowing.value) GlowReach else 0.dp } }
@@ -168,7 +154,15 @@ internal fun LyricLine(
                     translationY = frame.waveOffset(index)
                     transformOrigin = TransformOrigin(0f, 0.5f)
                 }
-                .withRoom(glowRoom) { outOfFocus(bounded = false, radius = blurRadius) }
+                .then(
+                    if (blurEnabled) {
+                        Modifier.withRoom(glowRoom) {
+                            outOfFocus(bounded = false, radius = blurRadius)
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
                 .drawWithContent {
                     val measured = layout
                     val f = focus.value.coerceIn(0f, 1f)

@@ -32,18 +32,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
-import com.bobbyesp.metadator.core.designsystem.component.RadioItem
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
+import com.bobbyesp.metadator.core.designsystem.component.input.SwitchItem
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
-import com.bobbyesp.metadator.lyrics.api.TimestampPrecision
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
+import com.bobbyesp.metadator.lyrics.api.format.TimestampPrecision
 
 private class FormatOption(
     val format: LyricsFormat,

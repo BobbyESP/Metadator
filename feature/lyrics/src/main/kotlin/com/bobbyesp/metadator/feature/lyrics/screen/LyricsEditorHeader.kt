@@ -22,9 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import com.bobbyesp.metadator.core.designsystem.component.Choice
-import com.bobbyesp.metadator.core.designsystem.component.ConnectedIconChoices
-import com.bobbyesp.metadator.core.designsystem.component.LabelChip
+import com.bobbyesp.metadator.core.designsystem.component.input.Choice
+import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedIconChoices
+import com.bobbyesp.metadator.core.designsystem.component.input.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR

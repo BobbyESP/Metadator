@@ -8,10 +8,10 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.FileDescription
-import com.bobbyesp.metadator.tags.api.AudioProperties
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.AudioProperties
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 

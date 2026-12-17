@@ -31,15 +31,15 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
-import com.bobbyesp.metadator.feature.player.components.Cover
-import com.bobbyesp.metadator.feature.player.components.FullPresence
-import com.bobbyesp.metadator.feature.player.components.MorphingCornerShape
-import com.bobbyesp.metadator.feature.player.components.SecondaryControls
-import com.bobbyesp.metadator.feature.player.components.SeekBar
-import com.bobbyesp.metadator.feature.player.components.SmallCoverCorner
-import com.bobbyesp.metadator.feature.player.components.TrackName
-import com.bobbyesp.metadator.feature.player.components.TrackNameDefaults
-import com.bobbyesp.metadator.feature.player.components.TransportControls
+import com.bobbyesp.metadator.feature.player.controls.SecondaryControls
+import com.bobbyesp.metadator.feature.player.controls.SeekBar
+import com.bobbyesp.metadator.feature.player.controls.TransportControls
+import com.bobbyesp.metadator.feature.player.track.Cover
+import com.bobbyesp.metadator.feature.player.track.FullPresence
+import com.bobbyesp.metadator.feature.player.track.MorphingCornerShape
+import com.bobbyesp.metadator.feature.player.track.SmallCoverCorner
+import com.bobbyesp.metadator.feature.player.track.TrackName
+import com.bobbyesp.metadator.feature.player.track.TrackNameDefaults
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 

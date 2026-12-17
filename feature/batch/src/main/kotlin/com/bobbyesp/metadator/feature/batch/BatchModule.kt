@@ -3,6 +3,9 @@
  */
 package com.bobbyesp.metadator.feature.batch
 
+import com.bobbyesp.metadator.feature.batch.edit.AndroidCoverReader
+import com.bobbyesp.metadator.feature.batch.edit.CoverReader
+import com.bobbyesp.metadator.feature.batch.lyrics.LyricsBatchViewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
 import org.koin.dsl.module

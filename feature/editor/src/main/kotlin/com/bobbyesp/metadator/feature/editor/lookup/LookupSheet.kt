@@ -45,11 +45,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
-import com.bobbyesp.metadator.core.designsystem.component.sheetStepTransition
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
+import com.bobbyesp.metadator.core.designsystem.component.surface.sheetStepTransition
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
@@ -74,7 +74,7 @@ fun LookupSheet(
     onCheckOnly: (Set<String>) -> Unit,
     onToggleCover: () -> Unit,
     onBackToResults: () -> Unit,
-    onApply: (fields: Map<String, List<String>>, coverUrl: String?) -> Unit,
+    onApply: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState =
@@ -129,7 +129,7 @@ private fun SearchStage(
                 title = state.title,
                 artist = state.artist,
                 album = state.album,
-                searching = state.status == LookupStatus.Searching,
+                canSearch = state.status != LookupStatus.Searching && state.hasQuery,
                 onTitleChange = onTitleChange,
                 onArtistChange = onArtistChange,
                 onAlbumChange = onAlbumChange,
@@ -249,7 +249,7 @@ private fun QueryForm(
     title: String,
     artist: String,
     album: String,
-    searching: Boolean,
+    canSearch: Boolean,
     onTitleChange: (String) -> Unit,
     onArtistChange: (String) -> Unit,
     onAlbumChange: (String) -> Unit,
@@ -263,12 +263,17 @@ private fun QueryForm(
         )
         QueryField(CoreUiR.string.field_title, title, onChange = onTitleChange)
         QueryField(CoreUiR.string.field_artist, artist, onChange = onArtistChange)
-        QueryField(CoreUiR.string.field_album, album, onSearch, onAlbumChange)
+        QueryField(
+            CoreUiR.string.field_album,
+            album,
+            onDone = { if (canSearch) onSearch() },
+            onChange = onAlbumChange,
+        )
         SheetButton(
             text = stringResource(R.string.lookup_search),
             icon = Icons.Rounded.Search,
             onClick = onSearch,
-            enabled = !searching,
+            enabled = canSearch,
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.small),
         )
     }

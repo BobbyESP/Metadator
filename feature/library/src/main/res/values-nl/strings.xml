@@ -59,6 +59,8 @@
     <string name="show_folders">Mappen tonen</string>
     <string name="no_results_title">Geen resultaten</string>
     <string name="no_results_description">Probeer minder woorden of wis de filters.</string>
+    <string name="collection_missing_title">Deze pagina bestaat niet meer</string>
+    <string name="collection_missing_description">De nummers zijn bewerkt, verplaatst of verwijderd. Ga terug om de bijgewerkte bibliotheek te zien.</string>
     <string name="library_load_failed">De bibliotheek kon niet worden gelezen</string>
     <string name="no_song_open_title">Kies een nummer</string>
     <string name="no_song_open_description">De tags openen hier, naast je bibliotheek.</string>

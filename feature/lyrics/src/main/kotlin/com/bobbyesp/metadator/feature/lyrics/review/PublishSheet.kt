@@ -40,7 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.PublishValidationError
 import com.bobbyesp.metadator.feature.lyrics.R

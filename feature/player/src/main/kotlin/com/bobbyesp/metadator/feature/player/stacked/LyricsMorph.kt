@@ -17,10 +17,10 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
-import com.bobbyesp.metadator.feature.player.components.coverArcSpec
-import com.bobbyesp.metadator.feature.player.components.morphSpec
-import com.bobbyesp.metadator.feature.player.lyrics.PlaybackClock
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
+import com.bobbyesp.metadator.feature.player.track.coverArcSpec
+import com.bobbyesp.metadator.feature.player.track.morphSpec
 
 /*
  * Opening lyrics in the stacked player morphs shared pieces instead of crossfading whole views:

@@ -25,14 +25,14 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.feature.player.R
-import com.bobbyesp.metadator.feature.player.components.Cover
-import com.bobbyesp.metadator.feature.player.components.CoverGlowTop
-import com.bobbyesp.metadator.feature.player.components.SecondaryControls
-import com.bobbyesp.metadator.feature.player.components.SeekBar
-import com.bobbyesp.metadator.feature.player.components.TrackName
-import com.bobbyesp.metadator.feature.player.components.TransportControls
-import com.bobbyesp.metadator.feature.player.components.hasUpNext
-import com.bobbyesp.metadator.feature.player.components.upNextItems
+import com.bobbyesp.metadator.feature.player.controls.SecondaryControls
+import com.bobbyesp.metadator.feature.player.controls.SeekBar
+import com.bobbyesp.metadator.feature.player.controls.TransportControls
+import com.bobbyesp.metadator.feature.player.track.Cover
+import com.bobbyesp.metadator.feature.player.track.CoverGlowTop
+import com.bobbyesp.metadator.feature.player.track.TrackName
+import com.bobbyesp.metadator.feature.player.track.hasUpNext
+import com.bobbyesp.metadator.feature.player.track.upNextItems
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 

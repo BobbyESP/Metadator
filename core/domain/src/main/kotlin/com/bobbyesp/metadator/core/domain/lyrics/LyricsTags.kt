@@ -5,20 +5,20 @@ package com.bobbyesp.metadator.core.domain.lyrics
 
 import com.bobbyesp.metadator.core.model.PreferredLyricsFormat
 import com.bobbyesp.metadator.core.model.UserSettings
-import com.bobbyesp.metadator.lyrics.api.Lrc
-import com.bobbyesp.metadator.lyrics.api.LrcExportOptions
 import com.bobbyesp.metadator.lyrics.api.Lyrics
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsMetadata
 import com.bobbyesp.metadator.lyrics.api.LyricsQuery
 import com.bobbyesp.metadator.lyrics.api.LyricsType
-import com.bobbyesp.metadator.lyrics.api.Lyricsfile
-import com.bobbyesp.metadator.lyrics.api.LyricsfileParseResult
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.lyrics.api.TimestampPrecision
-import com.bobbyesp.metadator.lyrics.api.Ttml
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.lyrics.api.format.Lrc
+import com.bobbyesp.metadator.lyrics.api.format.LrcExportOptions
+import com.bobbyesp.metadator.lyrics.api.format.Lyricsfile
+import com.bobbyesp.metadator.lyrics.api.format.LyricsfileParseResult
+import com.bobbyesp.metadator.lyrics.api.format.TimestampPrecision
+import com.bobbyesp.metadator.lyrics.api.format.Ttml
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Maps [PreferredLyricsFormat] from user preferences into the serializer's [LyricsFormat]. */
 fun PreferredLyricsFormat.toLyricsFormat(): LyricsFormat =

@@ -19,9 +19,9 @@ import com.bobbyesp.metadator.analytics.api.ValueOrigin
 import com.bobbyesp.metadator.core.domain.batch.BatchEdit
 import com.bobbyesp.metadator.core.domain.batch.BatchProgress
 import com.bobbyesp.metadator.core.domain.batch.FieldTransform
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsOutcome
-import com.bobbyesp.metadator.core.domain.lyrics.LyricsSearchProgress
-import com.bobbyesp.metadator.tags.api.ArtworkChange
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsOutcome
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsSearchProgress
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 

@@ -34,14 +34,14 @@ import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.library.audioQuery
 import com.bobbyesp.metadator.core.domain.library.deviceLibrary
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
-import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
-import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsDrafts
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsTextFiles
 import com.bobbyesp.metadator.core.domain.lyrics.PublishLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.FindBatchLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.OpenLyricsEditorUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.RenderLyricsOutputUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.editor.SaveEditedLyricsUseCase
@@ -84,11 +84,11 @@ import com.bobbyesp.metadator.player.api.AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.player.api.PlayerController
 import com.bobbyesp.metadator.player.media3.Media3AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.player.media3.Media3PlayerController
-import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.WriteSafetyCache
 import com.bobbyesp.metadator.tags.api.WriteSafetySettings
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.taglib.FileWriteSafetyCache
 import com.bobbyesp.metadator.tags.taglib.TagLibTagFiles
 import java.io.File
@@ -163,6 +163,7 @@ private val engineModule = module {
             settings = get(),
             reader = get(),
             cache = get(),
+            scope = get(AppScope),
         )
     }
     single<AudioFileInfo> { ContentResolverFileInfo(androidContext(), get()) }
@@ -205,7 +206,16 @@ private val engineModule = module {
     single<LyricsPublisher> { LrcLibPublisher(get(), get<AppDispatchers>().default) }
     single<LyricsTextFiles> { ContentResolverLyricsTextFiles(androidContext(), get()) }
 
-    single<PlayerController> { Media3PlayerController(androidContext(), get(MainScope)) }
+    single<PlayerController> {
+        val library: AudioLibrary = get()
+        val dispatchers: AppDispatchers = get()
+        Media3PlayerController(
+            context = androidContext(),
+            scope = get(MainScope),
+            resolveTracks = { ids -> ids.mapNotNull { library.track(it) } },
+            ioDispatcher = dispatchers.io,
+        )
+    }
     single<AudioPreviewPlayerFactory> { Media3AudioPreviewPlayerFactory(androidContext(), get()) }
 }
 

@@ -45,21 +45,24 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
+import com.bobbyesp.metadator.feature.editor.fields.EditorProblem
+import com.bobbyesp.metadator.feature.editor.fields.fields
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Ordered fields shown in each editor section. */
 internal val MainFields =
@@ -211,7 +214,12 @@ internal fun EditorScreen(
                             (tagKeys + originalKeys).filter { it !in KnownKeys }.sorted()
                         }
 
-                    BoxWithConstraints(Modifier.fillMaxSize().imePadding().blurSource(source)) {
+                    val haloAvailable = BlurDefaults.isHaloAvailable
+                    BoxWithConstraints(
+                        Modifier.fillMaxSize()
+                            .imePadding()
+                            .then(if (haloAvailable) Modifier.blurSource(source) else Modifier)
+                    ) {
                         if (maxWidth >= TwoColumnWidth) {
                             Row(Modifier.fillMaxSize().padding(horizontal = Spacing.extraLarge)) {
                                 Column(

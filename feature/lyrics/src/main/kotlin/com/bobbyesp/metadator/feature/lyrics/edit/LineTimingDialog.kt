@@ -35,9 +35,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
-import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
-import com.bobbyesp.metadator.core.designsystem.component.clearFocusOnTapOutside
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.input.clearFocusOnTapOutside
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds

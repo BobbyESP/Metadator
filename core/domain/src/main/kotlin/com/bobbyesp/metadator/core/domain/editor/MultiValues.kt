@@ -4,8 +4,8 @@
 package com.bobbyesp.metadator.core.domain.editor
 
 import com.bobbyesp.metadator.core.model.MultiValueMode
-import com.bobbyesp.metadator.tags.api.TagChanges
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 /**
  * Formats modified multi-value fields according to the user's [mode] just before writing, either

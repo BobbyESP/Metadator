@@ -16,7 +16,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.ui.NavDisplay
-import com.bobbyesp.metadator.core.designsystem.component.clearFocusOnTapOutside
+import com.bobbyesp.metadator.core.designsystem.component.input.clearFocusOnTapOutside
 import com.bobbyesp.metadator.core.navigation.motion.LocalNavSharedTransitionScope
 import com.bobbyesp.metadator.core.navigation.motion.NavigationMotion
 import com.bobbyesp.metadator.core.navigation.motion.rememberBehindTheGestureNavEntryDecorator

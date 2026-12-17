@@ -12,11 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -38,13 +38,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
-import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
-import com.bobbyesp.metadator.core.designsystem.component.FloatingActionToolbar
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
-import com.bobbyesp.metadator.core.designsystem.component.MenuAction
+import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchStage
+import com.bobbyesp.metadator.feature.batch.state.BatchState
 
 @Composable
 internal fun BatchTopBar(
@@ -80,7 +83,7 @@ internal fun BatchTopBar(
     val navigationIcon: @Composable () -> Unit = {
         IconButton(
             onClick = onClose,
-            enabled = state.progress?.isRunning != true,
+            enabled = state.progress?.isRunning != true && !state.applying && !state.undoing,
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(Icons.Rounded.Close, stringResource(CoreUiR.string.close))
@@ -143,7 +146,7 @@ internal fun BatchToolbar(
     ) {
         IconButton(onClick = onToggleReview, shapes = IconButtonDefaults.shapes()) {
             if (reviewing) Icon(Icons.Rounded.Edit, stringResource(R.string.batch_back_to_edit))
-            else Icon(Icons.Rounded.FactCheck, stringResource(R.string.batch_review))
+            else Icon(Icons.AutoMirrored.Rounded.FactCheck, stringResource(R.string.batch_review))
         }
         IconButton(
             onClick = onResetAll,

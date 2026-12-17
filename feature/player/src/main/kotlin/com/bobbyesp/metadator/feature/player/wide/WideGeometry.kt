@@ -5,8 +5,8 @@ package com.bobbyesp.metadator.feature.player.wide
 
 import androidx.compose.ui.util.lerp
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
-import com.bobbyesp.metadator.feature.player.components.CoverArcLift
-import com.bobbyesp.metadator.feature.player.components.arcBow
+import com.bobbyesp.metadator.feature.player.track.CoverArcLift
+import com.bobbyesp.metadator.feature.player.track.arcBow
 import kotlin.math.roundToInt
 
 /*

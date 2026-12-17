@@ -35,6 +35,17 @@ import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
+import com.bobbyesp.metadator.feature.library.chrome.PermissionNeeded
+import com.bobbyesp.metadator.feature.library.chrome.PermissionStatus
+import com.bobbyesp.metadator.feature.library.chrome.SearchTopBar
+import com.bobbyesp.metadator.feature.library.chrome.SelectionToolbar
+import com.bobbyesp.metadator.feature.library.chrome.SelectionTopBar
+import com.bobbyesp.metadator.feature.library.chrome.rememberAudioPermissionState
+import com.bobbyesp.metadator.feature.library.chrome.reported
+import com.bobbyesp.metadator.feature.library.list.LibraryContent
+import com.bobbyesp.metadator.feature.library.list.label
+import com.bobbyesp.metadator.feature.library.list.listBottomClearance
+import com.bobbyesp.metadator.feature.library.list.rememberLibraryLists
 
 @Composable
 internal fun LibraryScreen(
@@ -150,13 +161,17 @@ internal fun LibraryScreen(
 
             SelectionToolbar(
                 selecting = state.selecting,
-                selectedCount = state.selectedTracks.size,
+                selectedCount = state.selection.size,
                 playerActive = state.playerActive,
                 source = source,
                 haloed = selectionHaloed,
                 haloStrength = { selectionHalo.value },
-                onEdit = { onEditTracks(latestState.selectedTracks) },
-                onFindLyrics = { onFindLyrics(latestState.selectedTracks) },
+                onEdit = {
+                    latestState.selectedTracks.takeIf { it.isNotEmpty() }?.let(onEditTracks)
+                },
+                onFindLyrics = {
+                    latestState.selectedTracks.takeIf { it.isNotEmpty() }?.let(onFindLyrics)
+                },
                 onEditLyrics = {
                     latestState.selectedTracks.singleOrNull()?.let(onEditLyrics)
                 },

@@ -51,18 +51,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionChip
-import com.bobbyesp.metadator.core.designsystem.component.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionChip
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.feature.lyrics.components.parseTimestampInput
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
-import com.bobbyesp.metadator.lyrics.api.LyricsTokenizer
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsTokenizer
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable

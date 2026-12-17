@@ -47,13 +47,13 @@ import com.bobbyesp.metadator.feature.lyrics.state.applyTo
 import com.bobbyesp.metadator.feature.lyrics.state.cursorAfter
 import com.bobbyesp.metadator.feature.lyrics.state.toStatus
 import com.bobbyesp.metadator.lyrics.api.LyricsDocument
-import com.bobbyesp.metadator.lyrics.api.LyricsDocumentEditor
-import com.bobbyesp.metadator.lyrics.api.LyricsEditHistory
 import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.lyrics.api.LyricsResult
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDocumentEditor
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsEditHistory
 import com.bobbyesp.metadator.player.api.AudioPreviewPlayerFactory
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -102,7 +102,9 @@ class LyricsEditorViewModel(
             show = ::showMessage,
         )
     private var lastStamped: SyncCursor? = null
+    private var loadJob: Job? = null
     private var rendering: Job? = null
+    private var findJob: Job? = null
 
     /** The preview position, kept out of [state] so playing does not recompose the whole screen. */
     val positionMs: StateFlow<Long> = preview.positionMs
@@ -116,10 +118,7 @@ class LyricsEditorViewModel(
     init {
         preview.transport.onEach { setState { copy(playback = it) } }.launchIn(viewModelScope)
         launch {
-            val settings = settingsRepository.settings
-            settings.first().let { first -> setState { withSettings(first) } }
-            refreshOutput()
-            settings
+            settingsRepository.settings
                 .map { it.colorEditorFromArtwork }
                 .distinctUntilChanged()
                 .collect { setState { copy(colorFromArtwork = it) } }
@@ -129,7 +128,6 @@ class LyricsEditorViewModel(
 
     override fun onCleared() {
         preview.release()
-        super.onCleared()
     }
 
     override fun handleIntent(intent: LyricsEditorIntent) {
@@ -152,35 +150,57 @@ class LyricsEditorViewModel(
         }
     }
 
-    private fun load(restoreDraft: Boolean) =
-        launch(onError = { setState { withLoadFailure(it) } }) {
-            setState { copy(status = LyricsEditorStatus.Loading) }
-            val result = openEditor(ref, fromEditor = returnToEditor)
-            if (result !is OpenLyricsResult.Opened)
-                return@launch setState { copy(status = result.toStatus()) }
-            val restored = if (restoreDraft) drafts.restoreDocument(result.metadata) else null
-            val bulk = if (restoreDraft) drafts.restoreBulkText() else null
-            val accent = result.track.snapshot.frontCover?.data?.let { accents.fromBytes(it) }
-            preview.load(ref)
-            setState { withOpened(result, restored ?: result.baseline, bulk, accent) }
-            refreshOutput()
-        }
+    private fun load(restoreDraft: Boolean) {
+        loadJob?.cancel()
+        rendering?.cancel()
+        findJob?.cancel()
+        loadJob =
+            launch(onError = { setState { withLoadFailure(it) } }) {
+                lastStamped = null
+                preview.setLoop(null)
+                setState {
+                    copy(
+                        status = LyricsEditorStatus.Loading,
+                        findingOnline = false,
+                        sync = sync.copy(loopActiveLine = false),
+                    )
+                }
+                val initialSettings = settingsRepository.settings.first()
+                val result = openEditor(ref, fromEditor = returnToEditor)
+                if (result !is OpenLyricsResult.Opened) {
+                    return@launch setState {
+                        withSettings(initialSettings).copy(status = result.toStatus())
+                    }
+                }
+                if (!restoreDraft) drafts.clear()
+                val restored = if (restoreDraft) drafts.restoreDocument(result.metadata) else null
+                val bulk = if (restoreDraft) drafts.restoreBulkText() else null
+                val accent = result.track.snapshot.frontCover?.data?.let { accents.fromBytes(it) }
+                preview.load(ref)
+                setState {
+                    withSettings(initialSettings)
+                        .withOpened(result, restored ?: result.baseline, bulk, accent)
+                }
+                refreshOutput()
+            }
+    }
 
-    private fun commit(history: LyricsEditHistory) {
+    private fun commit(history: LyricsEditHistory, refresh: Boolean = true) {
         if (history === currentState.document.history) return
         setState { withHistory(history) }
         drafts.saveDocument(history.current)
-        refreshOutput()
+        if (refresh) refreshOutput()
     }
 
-    private fun edit(transform: (LyricsDocument) -> LyricsDocument) =
-        commit(currentState.document.history.apply(transform))
+    private fun edit(refresh: Boolean = true, transform: (LyricsDocument) -> LyricsDocument) =
+        commit(currentState.document.history.apply(transform), refresh = refresh)
 
     private fun travel(step: (LyricsEditHistory) -> LyricsEditHistory) {
         val bulk = inBulk
         if (bulk) commitBulkText()
         val next = step(currentState.document.history)
         if (next === currentState.document.history) return
+        lastStamped = null
         commit(next)
         if (bulk) setBulkText(next.current.linesText())
     }
@@ -206,12 +226,15 @@ class LyricsEditorViewModel(
 
     private fun onDocument(intent: Document) {
         val before = document
+        if (intent is Document.ConvertType && intent.type == before.type) return
         if (intent is Document.SetInstrumental && intent.instrumental && inBulk) leaveBulkMode()
-        edit { intent.applyTo(it) }
+        val isTypeChange = intent is Document.ConvertType
+        edit(refresh = !isTypeChange) { intent.applyTo(it) }
         intent.cursorAfter(currentState.sync.cursor, document)?.let { setState { withCursor(it) } }
-        if (intent !is Document.ConvertType) return
-        if (LyricsDocumentEditor.hidesTimings(before, intent.type))
+        if (!isTypeChange) return
+        if (LyricsDocumentEditor.hidesTimings(before, intent.type)) {
             showMessage(feedback.typeHidesTimings())
+        }
         setState { withType(intent.type) }
         refreshOutput()
     }
@@ -257,8 +280,8 @@ class LyricsEditorViewModel(
                 moveTo(LyricsSync.select(document, intent.lineIndex, intent.segmentIndex))
             Sync.TouchDown -> {
                 val now = preview.nowMs()
-                edit { LyricsSync.prepareTouchDown(it, current.cursor) }
-                step { current.touchDown(document, now) }
+                val prepared = LyricsSync.prepareTouchDown(document, current.cursor)
+                step { current.touchDown(prepared, now) }
             }
             is Sync.TouchUp -> step { current.touchUp(document, intent.heldMs, preview.nowMs()) }
             Sync.SetEndAndAdvance -> step { current.setEndAndAdvance(document, preview.nowMs()) }
@@ -319,45 +342,49 @@ class LyricsEditorViewModel(
             setState { copy(findingOnline = false) }
             showMessage(feedback.findFailed())
         }
-        launch(onError = failed) {
-            setState { copy(findingOnline = true) }
-            val result = findLyrics(metadata.toQuery())
-            setState { copy(findingOnline = false) }
-            val lyrics = (result as? LyricsResult.Found)?.lyrics
-            val text = lyrics?.textForEditor(settingsRepository.settings.first(), metadata)
-            when {
-                lyrics == null -> showMessage(feedback.notFound(result))
-                text != null -> {
-                    importText(text)
-                    showMessage(feedback.foundOnline())
+        findJob =
+            launch(onError = failed) {
+                setState { copy(findingOnline = true) }
+                val result = findLyrics(metadata.toQuery())
+                setState { copy(findingOnline = false) }
+                val lyrics = (result as? LyricsResult.Found)?.lyrics
+                val text = lyrics?.textForEditor(settingsRepository.settings.first(), metadata)
+                when {
+                    lyrics == null -> showMessage(feedback.notFound(result))
+                    text != null -> {
+                        importText(text)
+                        showMessage(feedback.foundOnline())
+                    }
+                    lyrics.instrumental -> {
+                        edit { it.copy(metadata = it.metadata.copy(instrumental = true)) }
+                        showMessage(feedback.foundInstrumental())
+                    }
+                    else -> showMessage(feedback.notFound())
                 }
-                lyrics.instrumental -> {
-                    edit { it.copy(metadata = it.metadata.copy(instrumental = true)) }
-                    showMessage(feedback.foundInstrumental())
-                }
-                else -> showMessage(feedback.notFound())
             }
-        }
     }
 
     private fun importText(rawText: String) {
+        lastStamped = null
         val imported = SongLyrics.parseToDocument(rawText, document.metadata)
-        edit { imported }
+        edit(refresh = false) { imported }
         setState { withImported(LyricsFormat.detect(rawText)) }
         refreshOutput()
     }
 
-    private fun importFromUri(uri: String) = launch {
-        val text = textFiles.read(uri)
-        if (!text.isNullOrBlank()) importText(text)
-        showMessage(feedback.imported(!text.isNullOrBlank()))
-    }
+    private fun importFromUri(uri: String) =
+        launch(onError = { showMessage(feedback.imported(false)) }) {
+            val text = textFiles.read(uri)
+            if (!text.isNullOrBlank()) importText(text)
+            showMessage(feedback.imported(!text.isNullOrBlank()))
+        }
 
-    private fun exportToUri(uri: String) = launch {
-        val output = currentState.output
-        val content = renderOutput.text(document, output.format, output.lrcOptions)
-        showMessage(feedback.exported(textFiles.write(uri, content)))
-    }
+    private fun exportToUri(uri: String) =
+        launch(onError = { showMessage(feedback.exported(false)) }) {
+            val output = currentState.output
+            val content = renderOutput.text(document, output.format, output.lrcOptions)
+            showMessage(feedback.exported(textFiles.write(uri, content)))
+        }
 
     private fun saveOrApply() {
         if (currentState.saving) return
@@ -365,9 +392,14 @@ class LyricsEditorViewModel(
         val doc = document
         val output = currentState.output
         if (returnToEditor) {
-            drafts.clear()
-            saveLyrics.apply(ref, doc, output.format, output.lrcOptions)
-            return sendEffect(LyricsEditorEffect.Close)
+            try {
+                saveLyrics.apply(ref, doc, output.format, output.lrcOptions)
+                drafts.clear()
+                sendEffect(LyricsEditorEffect.Close)
+            } catch (error: Exception) {
+                showMessage(feedback.saveFailed(error.message.orEmpty()))
+            }
+            return
         }
         val failed = { error: Throwable ->
             setState { copy(saving = false) }
@@ -378,8 +410,8 @@ class LyricsEditorViewModel(
             val result = saveLyrics.save(ref, doc, output.format, output.lrcOptions)
             report.saved(result, doc, output.format)
             val outcome = (result as? LyricsSaveResult.Done)?.outcome
-            if (outcome is SaveOutcome.Saved) drafts.clear()
             val stored = outcome is SaveOutcome.Saved || outcome == SaveOutcome.NothingToSave
+            if (stored && currentState.document.current == doc) drafts.clear()
             setState {
                 copy(
                     saving = false,
@@ -390,9 +422,10 @@ class LyricsEditorViewModel(
         }
     }
 
-    private fun undoSave(backupId: BackupId) = launch {
-        val restored = saveLyrics.undo(ref, backupId) is RestoreOutcome.Restored
-        if (restored) load(restoreDraft = false)
-        showMessage(feedback.undone(restored))
-    }
+    private fun undoSave(backupId: BackupId) =
+        launch(onError = { showMessage(feedback.undone(false)) }) {
+            val restored = saveLyrics.undo(ref, backupId) is RestoreOutcome.Restored
+            if (restored) load(restoreDraft = false)
+            showMessage(feedback.undone(restored))
+        }
 }

@@ -5,7 +5,7 @@ package com.bobbyesp.metadator.core.database
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import java.io.File
 import kotlin.math.max
 

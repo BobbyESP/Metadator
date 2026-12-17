@@ -40,8 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.Dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionChip
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionChip
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.feature.lyrics.R
 import com.bobbyesp.metadator.feature.lyrics.components.labelRes
@@ -51,8 +51,8 @@ import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Publish
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Sync
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorTab
 import com.bobbyesp.metadator.feature.lyrics.state.OutputUiState
-import com.bobbyesp.metadator.lyrics.api.DiagnosticSeverity
-import com.bobbyesp.metadator.lyrics.api.LyricsDiagnostic
+import com.bobbyesp.metadator.lyrics.api.edit.DiagnosticSeverity
+import com.bobbyesp.metadator.lyrics.api.edit.LyricsDiagnostic
 
 @Composable
 internal fun InspectorAndRawPane(

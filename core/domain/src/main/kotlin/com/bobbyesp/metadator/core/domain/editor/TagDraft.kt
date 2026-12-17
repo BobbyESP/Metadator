@@ -3,12 +3,12 @@
  */
 package com.bobbyesp.metadator.core.domain.editor
 
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.TagChanges
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
-import com.bobbyesp.metadator.tags.api.diff
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.diff
 
 /**
  * Working copy of a file's tags in the editor, pairing the original snapshot with the user's edits
@@ -62,4 +62,22 @@ data class TagDraft(
     fun revertCover(): TagDraft = copy(artwork = ArtworkChange.Unchanged)
 
     fun revertAll(): TagDraft = TagDraft(original)
+
+    /**
+     * Moves the edits made since [sent] was handed to a write onto [written], the file as that
+     * write left it. What [sent] already held belongs to the write and is not repeated.
+     */
+    fun rebasedOnto(written: TagSnapshot, sent: TagDraft): TagDraft {
+        var rebased = TagDraft(written)
+        (tags.keys + sent.tags.keys)
+            .filter { tags[it] != sent.tags[it] }
+            .forEach { rebased = rebased.set(it, tags[it]) }
+        if (artwork == sent.artwork) return rebased
+        val wanted = cover
+        return when (wanted) {
+            null -> rebased.removeCover()
+            written.frontCover -> rebased
+            else -> rebased.replaceCover(wanted)
+        }
+    }
 }

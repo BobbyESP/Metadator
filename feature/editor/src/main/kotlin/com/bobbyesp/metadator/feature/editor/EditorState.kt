@@ -3,6 +3,8 @@
  */
 package com.bobbyesp.metadator.feature.editor
 
+import com.bobbyesp.metadator.analytics.api.LoadFailure
+import com.bobbyesp.metadator.core.domain.editor.LoadTrackResult
 import com.bobbyesp.metadator.core.domain.editor.LoadedTrack
 import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.editor.PositionStyle
@@ -11,9 +13,8 @@ import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.domain.save.EditHistoryEntry
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.UserSettings
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.TagField
-import kotlinx.coroutines.flow.first
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.model.TagField
 
 sealed interface EditorStatus {
     data object Loading : EditorStatus
@@ -113,4 +114,22 @@ sealed interface EditorEffect {
     data object CloseHistory : EditorEffect
 
     data object OpenLyricsEditor : EditorEffect
+}
+
+/** The status to show and the failure to report for a file that could not be loaded. */
+internal fun LoadTrackResult.unloaded(): Pair<EditorStatus, LoadFailure> =
+    when (this) {
+        LoadTrackResult.NotFound -> EditorStatus.NotFound to LoadFailure.FileGone
+        LoadTrackResult.AccessDenied -> EditorStatus.AccessDenied to LoadFailure.AccessDenied
+        LoadTrackResult.Unsupported -> EditorStatus.Unsupported to LoadFailure.Unsupported
+        is LoadTrackResult.Failed -> EditorStatus.Failed(message) to LoadFailure.Failed
+        is LoadTrackResult.Loaded -> error("A loaded track has no failure")
+    }
+
+/** The tag values that moving [field] to [position] writes, or null while no draft is open. */
+internal fun EditorState.positionValues(
+    field: TagField,
+    position: Position,
+): Map<String, List<String>>? = draft?.let {
+    TrackPositions.write(it.tags, field, position, positionStyle)
 }

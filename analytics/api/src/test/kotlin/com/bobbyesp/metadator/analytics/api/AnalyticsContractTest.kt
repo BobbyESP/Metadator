@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.analytics.api
 
-import com.bobbyesp.metadator.tags.api.EditableFormats
+import com.bobbyesp.metadator.tags.api.model.EditableFormats
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 import java.lang.reflect.WildcardType

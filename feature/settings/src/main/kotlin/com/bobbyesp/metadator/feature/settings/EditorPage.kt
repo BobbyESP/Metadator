@@ -33,11 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
-import com.bobbyesp.metadator.core.designsystem.component.NavigationItem
-import com.bobbyesp.metadator.core.designsystem.component.RadioItem
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
-import com.bobbyesp.metadator.core.designsystem.component.SwitchItem
-import com.bobbyesp.metadator.core.designsystem.component.TonalTextField
+import com.bobbyesp.metadator.core.designsystem.component.input.NavigationItem
+import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
+import com.bobbyesp.metadator.core.designsystem.component.input.SwitchItem
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalTextField
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing

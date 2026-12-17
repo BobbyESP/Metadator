@@ -6,9 +6,9 @@ package com.bobbyesp.metadator.core.domain.lyrics
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
-import com.bobbyesp.metadator.tags.api.TagField
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
+import com.bobbyesp.metadator.tags.api.model.TagField
 import kotlinx.coroutines.withContext
 
 /** The lyrics of a song as the player shows them. */

@@ -42,10 +42,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.ActionChip
-import com.bobbyesp.metadator.core.designsystem.component.ActionMenu
-import com.bobbyesp.metadator.core.designsystem.component.MenuAction
-import com.bobbyesp.metadator.core.designsystem.component.ToggleChip
+import com.bobbyesp.metadator.core.designsystem.component.input.ActionChip
+import com.bobbyesp.metadator.core.designsystem.component.input.ToggleChip
+import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.editor.LyricsSync
 import com.bobbyesp.metadator.feature.lyrics.R

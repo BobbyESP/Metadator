@@ -11,55 +11,52 @@ import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
 import com.bobbyesp.metadator.core.domain.analytics.ReportedBatch
-import com.bobbyesp.metadator.core.domain.batch.BatchItem
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
-import com.bobbyesp.metadator.core.domain.batch.numberingOrder
-import com.bobbyesp.metadator.core.domain.batch.summarize
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
-import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
+import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
+import com.bobbyesp.metadator.feature.batch.edit.CoverReader
+import com.bobbyesp.metadator.feature.batch.review.commonValue
+import com.bobbyesp.metadator.feature.batch.review.overviewOf
+import com.bobbyesp.metadator.feature.batch.state.BatchEffect
+import com.bobbyesp.metadator.feature.batch.state.BatchFileReader
+import com.bobbyesp.metadator.feature.batch.state.BatchIntent
+import com.bobbyesp.metadator.feature.batch.state.BatchPendingState
+import com.bobbyesp.metadator.feature.batch.state.BatchPreviewSession
+import com.bobbyesp.metadator.feature.batch.state.BatchStage
+import com.bobbyesp.metadator.feature.batch.state.BatchState
+import com.bobbyesp.metadator.feature.batch.state.reset
+import com.bobbyesp.metadator.feature.batch.state.withAllIncluded
+import com.bobbyesp.metadator.feature.batch.state.withExcluded
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.WriteAccess
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.PictureType
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
-import java.util.UUID
-import java.util.concurrent.atomic.AtomicInteger
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.PictureType
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
-import kotlinx.serialization.json.Json
 
 class BatchViewModel(
     refs: List<String>,
     private val source: Source,
-    private val reader: TagReader,
+    reader: TagReader,
     private val library: AudioLibrary,
-    private val fileInfo: AudioFileInfo,
+    fileInfo: AudioFileInfo,
     private val runner: BatchRunner,
     private val restore: RestoreBackupUseCase,
     private val writeAccess: WriteAccess,
@@ -68,40 +65,67 @@ class BatchViewModel(
     private val strings: StringProvider,
     private val reporter: BatchReporter,
     private val dispatchers: AppDispatchers,
-    private val savedState: SavedStateHandle,
+    savedState: SavedStateHandle,
 ) : BaseViewModel<BatchIntent, BatchState, BatchEffect>(BatchState(total = refs.distinct().size)) {
 
     private val refs: List<String> = refs.distinct()
+    private val fileReader = BatchFileReader(reader, library, fileInfo)
+    private val pending = BatchPendingState(this.refs, savedState, images)
+    private val preview =
+        BatchPreviewSession(
+            scope = viewModelScope,
+            dispatchers = dispatchers,
+            readState = { currentState },
+            updateState = ::setState,
+        )
 
-    private var summaryJob: Job? = null
+    private var coverJob: Job? = null
     private var applyJob: Job? = null
+    private var undoJob: Job? = null
 
     /**
-     * Stable session ID for cache files (such as a picked cover) that must survive process death.
+     * Tracks whether [runner]'s current progress belongs to this screen so a foreign batch still
+     * finishing in the application scope cannot hijack this editor's progress or undo UI.
      */
-    private val session: String =
-        savedState.get<String>(KEY_SESSION)
-            ?: UUID.randomUUID().toString().also { savedState[KEY_SESSION] = it }
+    private var ownsRun = false
 
-    /** Maps each song URI to its index in [refs] so excluded songs are saved as compact indices. */
-    private val positions: Map<String, Int> by lazy {
-        HashMap<String, Int>(refs.size * 2).also { map ->
-            refs.forEachIndexed { index, uri -> map.putIfAbsent(uri, index) }
-        }
-    }
+    private data class BatchSettings(
+        val separator: String,
+        val colorFromCover: Boolean,
+        val writeMode: WriteMode,
+        val writeCacheLimitMb: Int,
+        val showWriteModeGuide: Boolean,
+    )
 
     init {
-        runner.clear()
-        runner.progress.onEach { setState { copy(progress = it) } }.launchIn(viewModelScope)
+        runner.progress
+            .onEach { progress ->
+                if (ownsRun) {
+                    setState { copy(progress = progress, otherBatchRunning = false) }
+                } else {
+                    setState { copy(otherBatchRunning = progress?.isRunning == true) }
+                }
+            }
+            .launchIn(viewModelScope)
         settings.settings
-            .onEach {
+            .map { prefs ->
+                BatchSettings(
+                    separator = prefs.multiValueSeparator,
+                    colorFromCover = prefs.colorEditorFromArtwork,
+                    writeMode = prefs.writeMode,
+                    writeCacheLimitMb = prefs.writeCacheLimitMb,
+                    showWriteModeGuide = !prefs.hasSeenBatchWriteModeGuide,
+                )
+            }
+            .distinctUntilChanged()
+            .onEach { prefs ->
                 setState {
                     copy(
-                        separator = it.multiValueSeparator,
-                        colorFromCover = it.colorEditorFromArtwork,
-                        writeMode = it.writeMode,
-                        writeCacheLimitMb = it.writeCacheLimitMb,
-                        showWriteModeGuide = !it.hasSeenBatchWriteModeGuide,
+                        separator = prefs.separator,
+                        colorFromCover = prefs.colorFromCover,
+                        writeMode = prefs.writeMode,
+                        writeCacheLimitMb = prefs.writeCacheLimitMb,
+                        showWriteModeGuide = prefs.showWriteModeGuide,
                     )
                 }
             }
@@ -112,114 +136,107 @@ class BatchViewModel(
 
     override fun handleIntent(intent: BatchIntent) {
         when (intent) {
-            is BatchIntent.SetField -> editFields { it + (intent.key to intent.values) }
-            is BatchIntent.ResetField -> editFields { it - intent.key }
-            is BatchIntent.AddCustomKey -> addCustomKey(intent.key)
-            is BatchIntent.SetCoverFromUri ->
-                launch {
-                    val image = images.read(intent.uri)
-                    if (image == null)
-                        showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
-                    else {
-                        val picture =
-                            EmbeddedPicture(
-                                image.first,
-                                image.second,
-                                type = PictureType.FrontCover,
-                            )
-                        setState { copy(cover = ArtworkChange.Replace(picture)) }
-                        images.keep(session, image.first)
-                        savedState[KEY_COVER] = "$COVER_REPLACE${image.second}"
-                        refreshSummary(debounce = false)
-                    }
-                }
+            is BatchIntent.SetField -> {
+                if (currentState.isLocked || currentState.edits[intent.key] == intent.values) return
+                editFields { it + (intent.key to intent.values) }
+            }
+
+            is BatchIntent.ResetField -> {
+                if (currentState.isLocked || intent.key !in currentState.edits) return
+                editFields { it - intent.key }
+            }
+
+            is BatchIntent.AddCustomKey -> {
+                if (currentState.isLocked) return
+                addCustomKey(intent.key)
+            }
+
+            is BatchIntent.SetCoverFromUri -> {
+                if (currentState.isLocked) return
+                setCoverFromUri(intent.uri)
+            }
 
             BatchIntent.RemoveCovers -> {
-                setState { copy(cover = ArtworkChange.Remove) }
-                forgetCover(COVER_REMOVE)
-                refreshSummary(debounce = false)
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && currentState.cover == ArtworkChange.Remove) return
+                setState { copy(cover = ArtworkChange.Remove, loadingCover = false) }
+                pending.forgetCover(removed = true)
+                preview.refreshSummary(debounce = false)
             }
 
             BatchIntent.KeepCovers -> {
-                setState { copy(cover = ArtworkChange.Unchanged) }
-                forgetCover(null)
-                refreshSummary(debounce = false)
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && currentState.cover == ArtworkChange.Unchanged) return
+                setState { copy(cover = ArtworkChange.Unchanged, loadingCover = false) }
+                pending.forgetCover(removed = false)
+                preview.refreshSummary(debounce = false)
             }
 
             is BatchIntent.SetTools -> {
+                if (currentState.isLocked || intent.tools == currentState.tools) return
                 val reorder = intent.tools.numbering?.order != currentState.tools.numbering?.order
                 setState { copy(tools = intent.tools) }
-                savedState[KEY_TOOLS] = BatchToolsCodec.encode(intent.tools)
-                if (reorder) retarget() else refreshSummary(debounce = true)
+                pending.saveTools(intent.tools)
+                if (reorder) preview.retarget() else preview.refreshSummary(debounce = true)
             }
 
             is BatchIntent.SetExcluded -> {
-                setState {
-                    val updatedExcluded =
-                        if (intent.excluded) excluded + intent.key else excluded - intent.key
-                    val updatedTargets =
-                        when {
-                            intent.excluded -> targets.filterNot { it.key == intent.key }
-                            tools.numbering?.order == null ->
-                                files.filter { it.key !in updatedExcluded }
-                            else -> targets
-                        }
-                    copy(excluded = updatedExcluded, targets = updatedTargets)
-                }
-                persistExcluded()
-                retarget()
+                if (currentState.isLocked) return
+                if ((intent.key in currentState.excluded) == intent.excluded) return
+                setState { withExcluded(intent.key, intent.excluded) }
+                pending.saveExcluded(currentState.excluded)
+                preview.retarget()
             }
 
             is BatchIntent.IncludeAll -> {
-                setState {
-                    val updatedExcluded =
-                        if (intent.included) emptySet() else files.map { it.key }.toSet()
-                    val updatedTargets =
-                        when {
-                            !intent.included -> emptyList()
-                            tools.numbering?.order == null -> files
-                            else -> targets
-                        }
-                    copy(excluded = updatedExcluded, targets = updatedTargets)
-                }
-                persistExcluded()
-                retarget()
+                val state = currentState
+                if (state.isLocked) return
+                val alreadyMatches =
+                    if (intent.included) state.excluded.isEmpty()
+                    else state.files.all { it.key in state.excluded }
+                if (alreadyMatches) return
+                setState { withAllIncluded(intent.included) }
+                pending.saveExcluded(currentState.excluded)
+                preview.retarget()
             }
 
             BatchIntent.ResetAll -> {
-                setState {
-                    copy(
-                        edits = emptyMap(),
-                        cover = ArtworkChange.Unchanged,
-                        tools = BatchTools(pattern = tools.pattern),
-                        excluded = emptySet(),
-                        targets = files,
-                    )
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && !currentState.hasChanges && currentState.excluded.isEmpty()) {
+                    return
                 }
-                forgetCover(null)
-                persistPending()
-                retarget()
+                setState { reset().copy(loadingCover = false) }
+                pending.forgetCover(removed = false)
+                pending.saveFields(currentState)
+                pending.saveExcluded(currentState.excluded)
+                preview.retarget()
             }
 
             is BatchIntent.ShowStage -> {
-                savedState[KEY_STAGE] = intent.stage.name
+                if (currentState.isLocked || intent.stage == currentState.stage) return
+                pending.saveStage(intent.stage)
                 setState { copy(stage = intent.stage) }
             }
 
             is BatchIntent.SetReviewFilter -> {
+                if (intent.filter == currentState.reviewFilter) return
                 setState { copy(reviewFilter = intent.filter) }
-                refreshReviewRows()
+                preview.refreshReviewRows()
             }
 
             BatchIntent.Apply -> apply()
-            BatchIntent.Cancel -> runner.cancel()
+            BatchIntent.Cancel -> if (ownsRun) runner.cancel()
             BatchIntent.UndoAll -> undoAll()
-            BatchIntent.Dismiss -> {
-                runner.clear()
-                clearPending()
-                sendEffect(BatchEffect.Close)
-            }
-
+            BatchIntent.Dismiss -> dismiss()
             is BatchIntent.ConfirmWriteModeGuide -> {
                 setState { copy(showWriteModeGuide = false) }
                 launch {
@@ -240,10 +257,56 @@ class BatchViewModel(
         }
     }
 
+    private fun dismiss() {
+        val state = currentState
+        if (state.applying || state.undoing || state.progress?.isRunning == true) return
+        coverJob?.cancel()
+        coverJob = null
+        preview.cancel()
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
+        pending.clear()
+        sendEffect(BatchEffect.Close)
+    }
+
+    private fun setCoverFromUri(uri: String) {
+        coverJob?.cancel()
+        setState { copy(loadingCover = true) }
+        var launched: Job? = null
+        launched =
+            launch(
+                onError = {
+                    showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
+                }
+            ) {
+                try {
+                    val image = images.read(uri)
+                    if (image == null) {
+                        showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
+                    } else {
+                        val picture =
+                            EmbeddedPicture(
+                                image.first,
+                                image.second,
+                                type = PictureType.FrontCover,
+                            )
+                        pending.keepCover(image.first, image.second)
+                        setState { copy(cover = ArtworkChange.Replace(picture)) }
+                        preview.refreshSummary(debounce = false)
+                    }
+                } finally {
+                    if (coverJob === launched) setState { copy(loadingCover = false) }
+                }
+            }
+        coverJob = launched
+    }
+
     private fun editFields(change: (Map<String, List<String>>) -> Map<String, List<String>>) {
         setState { copy(edits = change(edits)) }
-        persistPending()
-        refreshSummary(debounce = true)
+        pending.saveFields(currentState)
+        preview.refreshSummary(debounce = true)
     }
 
     private fun addCustomKey(raw: String) {
@@ -255,318 +318,177 @@ class BatchViewModel(
                 common = common + (key to commonValue(files, key)),
             )
         }
-        persistPending()
+        pending.saveFields(currentState)
     }
 
     private fun load() =
-        launch(onError = { setState { copy(loading = false) } }) {
-            val gate = Semaphore(PARALLEL_READS)
-            val done = AtomicInteger()
-            val unreadable = java.util.Collections.synchronizedList(mutableListOf<String>())
-            val files = coroutineScope {
-                refs
-                    .map { uri ->
-                        async {
-                            gate.withPermit {
-                                val file = read(uri) { unreadable += it }
-                                val read = done.incrementAndGet()
-                                if (read % PROGRESS_STEP == 0) setState { copy(read = read) }
-                                file
-                            }
-                        }
-                    }
-                    .awaitAll()
-                    .filterNotNull()
+        launch(
+            onError = {
+                setState { copy(loading = false) }
+                showMessage(UiMessage(strings.get(R.string.batch_none_readable)))
             }
+        ) {
+            val loaded = fileReader.readAll(refs) { done -> setState { copy(read = done) } }
+            val needsGuide = !settings.settings.first().hasSeenBatchWriteModeGuide
             val (overview, common, recommendation) =
                 withContext(dispatchers.default) {
-                    val tracks = runCatching {
-                        library.observeTracks().first()
-                    }
-                        .getOrDefault(emptyList())
+                    val tracks =
+                        if (needsGuide) {
+                            runCatching { library.observeTracks().first() }
+                                .getOrDefault(emptyList())
+                        } else {
+                            emptyList()
+                        }
                     Triple(
-                        overviewOf(files),
-                        (currentState.fieldKeys).associateWith { commonValue(files, it) },
+                        overviewOf(loaded.files),
+                        currentState.fieldKeys.associateWith { commonValue(loaded.files, it) },
                         WriteCacheRecommendation.forLibrary(tracks),
                     )
                 }
+            // Drop any restored exclusions whose files disappeared or became unreadable.
+            val loadedKeys = loaded.files.mapTo(HashSet(loaded.files.size * 2)) { it.key }
+            val validExcluded = currentState.excluded.filterTo(LinkedHashSet()) { it in loadedKeys }
+            if (validExcluded.size != currentState.excluded.size) {
+                pending.saveExcluded(validExcluded)
+            }
             setState {
                 copy(
                     loading = false,
                     read = refs.size,
-                    files = files,
-                    unreadable = unreadable.toList(),
+                    files = loaded.files,
+                    unreadable = loaded.unreadable,
+                    excluded = validExcluded,
                     overview = overview,
                     common = common,
                     cacheRecommendation = recommendation,
                 )
             }
-            retarget()
+            if (loaded.files.isNotEmpty()) preview.retarget()
         }
-
-    private suspend fun read(uri: String, onUnreadable: (String) -> Unit): BatchFile? {
-        val ref = ContentRef(uri)
-        val track = library.findByRef(ref)
-        val name =
-            track?.displayName ?: fileInfo.describe(ref)?.displayName ?: uri.substringAfterLast('/')
-        val tags =
-            (reader.read(ref, includePictures = false) as? TagReadResult.Success)?.snapshot?.tags
-        if (tags == null) {
-            onUnreadable(name)
-            return null
-        }
-        return BatchFile(
-            item = BatchItem(ref, name),
-            title = tags.first(TagField.Title.key) ?: track?.title ?: name,
-            artist = tags[TagField.Artist.key].joinToString().ifEmpty { track?.artist },
-            artwork = track?.artworkRef?.uri,
-            tags = tags.slim(),
-        )
-    }
-
-    /** Rebuilds the ordered target list, summary, and pre-filtered review rows off Main. */
-    private fun retarget() {
-        summaryJob?.cancel()
-        summaryJob = viewModelScope.launch {
-            val state = currentState
-            val targets =
-                withContext(dispatchers.default) {
-                    val included = state.files.filter { it.key !in state.excluded }
-                    val order = state.tools.numbering?.order
-                    if (order == null) included
-                    else numberingOrder(included, order, { it.item.displayName }, { it.tags })
-                }
-            val initialRows =
-                withContext(dispatchers.default) {
-                    buildReviewRows(
-                        targets = targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = null,
-                        filter = state.reviewFilter,
-                    )
-                }
-            setState { copy(targets = targets, reviewRows = initialRows) }
-            summarize()
-        }
-    }
-
-    private fun refreshReviewRows() {
-        val state = currentState
-        viewModelScope.launch {
-            val rows =
-                withContext(dispatchers.default) {
-                    buildReviewRows(
-                        targets = state.targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = state.summary?.takeIf { it.changed.size == state.targets.size },
-                        filter = state.reviewFilter,
-                    )
-                }
-            setState { copy(reviewRows = rows) }
-        }
-    }
-
-    private fun refreshSummary(debounce: Boolean) {
-        summaryJob?.cancel()
-        summaryJob = viewModelScope.launch {
-            if (debounce) delay(SUMMARY_DEBOUNCE_MS)
-            summarize()
-        }
-    }
-
-    private suspend fun summarize() {
-        val state = currentState
-        val (summary, rows) =
-            withContext(dispatchers.default) {
-                val computed = state.edit.summarize(state.targets.map { it.item to it.tags })
-                val rows =
-                    buildReviewRows(
-                        targets = state.targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = computed,
-                        filter = state.reviewFilter,
-                    )
-                computed to rows
-            }
-        setState { copy(summary = summary, reviewRows = rows) }
-    }
 
     private fun apply() {
-        val state = currentState
-        if (!state.canApply || applyJob?.isActive == true) return
-        applyJob = launch {
-            val refs = state.targets.map { it.item.ref }
-            val run = reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
-            if (!writeAccess.canWrite(refs) && writeAccess.request(refs) != AccessResult.Granted) {
-                run.notAllowed()
-                showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
-                return@launch
+        if (!currentState.canApply || applyJob?.isActive == true || runner.isRunning) return
+        setState { copy(applying = true) }
+        var activeRun: BatchReporter.Run? = null
+        applyJob =
+            launch(
+                onError = {
+                    showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
+                }
+            ) {
+                try {
+                    preview.awaitTargets()
+                    val state = currentState
+                    if (
+                        !state.hasChanges ||
+                            state.targets.isEmpty() ||
+                            state.loadingCover ||
+                            runner.isRunning
+                    ) {
+                        return@launch
+                    }
+                    val refs = state.targets.map { it.item.ref }
+                    val run =
+                        reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
+                    activeRun = run
+                    if (
+                        !writeAccess.canWrite(refs) &&
+                            writeAccess.request(refs) != AccessResult.Granted
+                    ) {
+                        showMessage(
+                            UiMessage(strings.get(R.string.batch_access_denied), long = true)
+                        )
+                        return@launch
+                    }
+                    if (runner.isRunning) return@launch
+                    val current = settings.settings.first()
+                    ownsRun = true
+                    val started =
+                        runner.start(state.targets.map { it.item }, state.edit, run.writing()) {
+                            changes ->
+                            changes.withMultiValueMode(
+                                current.multiValueMode,
+                                current.multiValueSeparator,
+                            )
+                        }
+                    if (!started) {
+                        ownsRun = false
+                        return@launch
+                    }
+                    activeRun = null
+                    preview.cancel()
+                    setState { copy(stage = BatchStage.Review, progress = runner.progress.value) }
+                    pending.clear()
+                } finally {
+                    activeRun?.notAllowed()
+                    setState { copy(applying = false) }
+                }
             }
-            val current = settings.settings.first()
-            setState { copy(stage = BatchStage.Review) }
-            runner.start(state.targets.map { it.item }, state.edit, run.writing()) { changes ->
-                changes.withMultiValueMode(current.multiValueMode, current.multiValueSeparator)
-            }
-            clearPending()
-        }
     }
 
     private fun undoAll() {
-        val backups = currentState.progress?.backups.orEmpty()
-        launch {
-            val restored = backups.count { restore(it) is RestoreOutcome.Restored }
-            reporter.undone(SaveKind.BatchTags, songs = backups.size, restored = restored)
-            showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
-            runner.clear()
-            sendEffect(BatchEffect.Close)
+        val progress = currentState.progress
+        if (currentState.undoing || undoJob?.isActive == true || progress?.isRunning != false) {
+            return
         }
+        val backups = progress.backups
+        if (backups.isEmpty()) return
+        setState { copy(undoing = true) }
+        var restored = 0
+        undoJob =
+            launch(onError = { finishUndo(backups.size, restored) }) {
+                for (backup in backups) {
+                    if (restore(backup) is RestoreOutcome.Restored) restored++
+                }
+                finishUndo(backups.size, restored)
+            }
     }
 
-    // Persist pending edits, tools, stage, exclusions, and cover across process death. Picked
-    // covers are stored on disk because they exceed Bundle limits, and exclusions are saved as
-    // indices into refs so large selections stay small.
-
-    private fun persistPending() {
-        val state = currentState
-        savedState[KEY_EDITS] =
-            if (state.edits.isEmpty()) null else Json.encodeToString(editsSerializer, state.edits)
-        savedState[KEY_CUSTOM] = state.customKeys.ifEmpty { null }?.let { ArrayList(it) }
-        savedState[KEY_TOOLS] = BatchToolsCodec.encode(state.tools)
-    }
-
-    private fun persistExcluded() {
-        val excluded = currentState.excluded
-        savedState[KEY_EXCLUDED] =
-            if (excluded.isEmpty()) null
-            else excluded.mapNotNull { positions[it] }.sorted().toIntArray()
-    }
-
-    private fun forgetCover(mode: String?) {
-        savedState[KEY_COVER] = mode
-        images.forget(session)
+    private fun finishUndo(total: Int, restored: Int) {
+        setState { copy(undoing = false) }
+        reporter.undone(SaveKind.BatchTags, songs = total, restored = restored)
+        showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
+        sendEffect(BatchEffect.Close)
     }
 
     private fun restorePending() {
-        val edits =
-            savedState.get<String>(KEY_EDITS)?.let {
-                runCatching { Json.decodeFromString(editsSerializer, it) }.getOrNull()
-            }
-        val custom = savedState.get<ArrayList<String>>(KEY_CUSTOM)
-        val tools = savedState.get<String>(KEY_TOOLS)?.let(BatchToolsCodec::decode)
-        val excluded =
-            savedState.get<IntArray>(KEY_EXCLUDED)?.asList()?.mapNotNullTo(mutableSetOf()) {
-                refs.getOrNull(it)
-            }
-        val stage =
-            savedState.get<String>(KEY_STAGE)?.let { name ->
-                BatchStage.entries.firstOrNull { it.name == name }
-            }
+        val restored = pending.restore()
         setState {
             copy(
-                edits = edits.orEmpty(),
-                customKeys = custom.orEmpty(),
-                tools = tools ?: this.tools,
-                excluded = excluded.orEmpty(),
-                stage = stage ?: this.stage,
-                cover =
-                    if (savedState.get<String>(KEY_COVER) == COVER_REMOVE) ArtworkChange.Remove
-                    else cover,
+                edits = restored.edits,
+                customKeys = restored.customKeys,
+                tools = restored.tools ?: tools,
+                excluded = restored.excluded,
+                stage = restored.stage ?: stage,
+                cover = if (restored.coverRemoved) ArtworkChange.Remove else cover,
             )
         }
-        val mime = savedState.get<String>(KEY_COVER)?.removePrefix(COVER_REPLACE)
-        if (savedState.get<String>(KEY_COVER)?.startsWith(COVER_REPLACE) == true && mime != null) {
-            launch {
-                val bytes = images.kept(session)
-                if (bytes == null) {
-                    // Drop the pending cover flag if Android evicted the cached image file.
-                    savedState[KEY_COVER] = null
-                    return@launch
+        restored.coverMime?.let { mime ->
+            setState { copy(loadingCover = true) }
+            var launched: Job? = null
+            launched =
+                launch(onError = {}) {
+                    try {
+                        val picture = pending.restoreCover(mime) ?: return@launch
+                        setState { copy(cover = ArtworkChange.Replace(picture)) }
+                        preview.refreshSummary(debounce = false)
+                    } finally {
+                        if (coverJob === launched) setState { copy(loadingCover = false) }
+                    }
                 }
-                val picture = EmbeddedPicture(bytes, mime, type = PictureType.FrontCover)
-                setState { copy(cover = ArtworkChange.Replace(picture)) }
-                refreshSummary(debounce = false)
-            }
+            coverJob = launched
         }
-    }
-
-    private fun clearPending() {
-        listOf(KEY_EDITS, KEY_CUSTOM, KEY_TOOLS, KEY_EXCLUDED, KEY_STAGE).forEach {
-            savedState[it] = null
-        }
-        forgetCover(null)
     }
 
     override fun onCleared() {
-        images.forget(session)
-        super.onCleared()
-    }
-
-    companion object {
-        data class FieldGroup(val title: Int, val fields: List<TagField>)
-
-        /**
-         * Standard field groups suitable for multi-track editing, omitting per-track fields like
-         * title, track number, and lyrics.
-         */
-        val FieldGroups =
-            listOf(
-                FieldGroup(
-                    R.string.batch_group_album,
-                    listOf(
-                        TagField.Album,
-                        TagField.AlbumArtist,
-                        TagField.Date,
-                        TagField.Genre,
-                        TagField.Label,
-                        TagField.Copyright,
-                    ),
-                ),
-                FieldGroup(
-                    R.string.batch_group_credits,
-                    listOf(
-                        TagField.Artist,
-                        TagField.Composer,
-                        TagField.Lyricist,
-                        TagField.Conductor,
-                        TagField.Performer,
-                        TagField.Remixer,
-                    ),
-                ),
-                FieldGroup(R.string.batch_group_more, listOf(TagField.Grouping, TagField.Comment)),
-            )
-
-        /**
-         * Fields available to text transformation tools, including titles alongside the offered
-         * groups.
-         */
-        val ToolFields: List<TagField> = listOf(TagField.Title) + FieldGroups.flatMap { it.fields }
-
-        private const val PARALLEL_READS = 4
-        private const val PROGRESS_STEP = 8
-        private const val SUMMARY_DEBOUNCE_MS = 250L
-        private const val MAX_KEPT_LENGTH = 2_048
-
-        private const val KEY_EDITS = "batch_edits"
-        private const val KEY_CUSTOM = "batch_custom_keys"
-        private const val KEY_TOOLS = "batch_tools"
-        private const val KEY_EXCLUDED = "batch_excluded"
-        private const val KEY_STAGE = "batch_stage"
-        private const val KEY_COVER = "batch_cover"
-        private const val KEY_SESSION = "batch_session"
-        private const val COVER_REMOVE = "remove"
-        private const val COVER_REPLACE = "replace:"
-
-        private val editsSerializer =
-            MapSerializer(String.serializer(), ListSerializer(String.serializer()))
-
-        private fun TagMap.slim(): TagMap =
-            TagMap.of(
-                toMap().filter { (key, values) ->
-                    key != TagField.Lyrics.key && values.sumOf { it.length } <= MAX_KEPT_LENGTH
-                }
-            )
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
+        pending.release()
     }
 }

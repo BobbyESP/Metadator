@@ -28,10 +28,10 @@ lookup:*, lyrics:lrclib ──────► their *:api, core:network
 
 ### Data pipeline
 
-`deviceLibrary` (`:core:domain`) composes three layers in a fixed order:
+`deviceLibrary` (`:core:domain`) composes four layers in a fixed order:
 
 ```text
-ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
+SharedAudioLibrary(ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary)))
 ```
 
 1. **`MediaStoreAudioLibrary` (`:library:mediastore`):** Observes MediaStore as a flow keyed by
@@ -59,6 +59,11 @@ ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
      and lets toggling the setting avoid a MediaStore re-query.
    - Only list queries are filtered; direct lookups by ID or URI (external editor, batches) still
      resolve. Unsupported tracks never count toward `Track.needsFixing`.
+4. **`SharedAudioLibrary` (`:core:domain`):** Shares one live `observeTracks()` subscription across
+   concurrent screens (such as `LibraryViewModel` and `CollectionViewModel`) using
+   `WhileSubscribed(0, 0)` with replay 1, releasing the upstream observer and replay buffer as soon
+   as the last collector leaves. Upstream errors are boxed in `Result` so they never cancel the app
+   scope and clear the replay cache when collectors unsubscribe.
 
 **Folders & empty state:** `AudioLibrary.observeFolders()` runs a dedicated lightweight query
 (folder, file name, MIME) *before* exclusions so hidden folders can be restored in Settings, without
@@ -110,11 +115,20 @@ by user exclusions so the empty state links to `LibrarySettings`.
   groups, or transforms song/file collections—or needs background dispatchers or unit tests—in the
   destination's ViewModel (`dispatchers.default`), never inside `remember(...)` during composition
   (see [performance.md](performance.md)).
+- **Big ViewModels delegate:** A ViewModel routes intents and keeps the state. What it would
+  otherwise grow is a small class it builds itself and hands lambdas (`launch`, `current`,
+  `update`, `show`), because `BaseViewModel`'s helpers are protected: `EditorWriteSession`,
+  `EditorCoverSession`, `EditorLyricsSearch`, `EditorHistorySession`, `PendingFields` and
+  `EditorMessages` for the editor, `BatchPendingState` and `BatchFileReader` for batch. State changes that need no coroutine are pure functions on the state, so a test can
+  call them (`withExcluded`, `orderedTargets`, `lyricsQuery`).
 - **System prompts:** ViewModels never hold a `Context`. Permissions and MediaStore write requests
   go through `ActivityResultHost`: each activity registers its launchers in `onCreate`, the
   foreground activity displays the prompt, and the calling use case suspends for the answer.
 - **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys in
   `core:navigation/Keys.kt`. Overlays resolve before list-detail (`LocalPaneContext`).
+  `Collection` also carries a `CollectionPreview` (cover URI, subtitle, song count, accent) that
+  stays out of its identity, so a page can draw its header before its songs load. It is a few short
+  values, never a model.
   `paneDirective` disables automatic focus transfer on pane show so rotating to a wide window does
   not focus the search field and pop open the keyboard.
 - **Binder 1 MB limit:** Batch keys can hold thousands of songs, so they store `FileList` (shared
@@ -288,14 +302,14 @@ share an album, and share `BatchLayout` (two independent columns from 760 dp wid
 
 ### Batch editing (`BatchEditor`)
 
-- **Memory bounds:** Reads 4 files concurrently; `BatchFile` strips `LYRICS` and long values so
+- **Memory bounds:** `BatchFileReader` reads 4 files concurrently; `BatchFile` strips `LYRICS` and long values so
   thousands of songs stay light in RAM (actual writes re-read the full file). Review summaries
   compute off the main thread; per-row diffs compute lazily as rows scroll into view.
 - **Order of operations (`BatchEdit.changesFor`):** filename tags → explicitly set fields →
   `FieldTransform` text tools (applied value-by-value to preserve multi-value lists) → track/disc
   numbers. Only keys whose final values differ are written.
 - **Process death:** Typed fields, custom keys, excluded indices, and stage live in
-  `SavedStateHandle`. Tools serialize via manual `BatchToolsCodec` JSON (keeps `:core:domain` free
+  `SavedStateHandle`, written and read back by `BatchPendingState`. Tools serialize via manual `BatchToolsCodec` JSON (keeps `:core:domain` free
   of serialization libraries and drops unreadable legacy tools individually). A picked cover is
   stored in a cache file via `CoverReader.keep` (deleted on reset/write/dismiss; 3-day TTL).
 
