@@ -123,4 +123,48 @@ class EditorLogicTest {
         assertEquals(listOf("A", "B"), splitValues("A ; B;", "; "))
         assertEquals(listOf("Tyler, The Creator"), splitValues("Tyler, The Creator", "; "))
     }
+
+    @Test
+    fun `rebasing keeps only what changed after the draft was sent`() {
+        val sent = TagDraft(snapshot).set("TITLE", listOf("b"))
+        val current = sent.set("GENRE", listOf("Rock"))
+        val written = TagSnapshot(sent.tags, snapshot.pictures)
+
+        val rebased = current.rebasedOnto(written, sent)
+
+        assertEquals(setOf("GENRE"), rebased.changedKeys)
+        assertEquals(listOf("b"), rebased.tags["TITLE"])
+    }
+
+    @Test
+    fun `a field reverted after being sent stays reverted over the written value`() {
+        val sent = TagDraft(snapshot).set("TITLE", listOf("b"))
+        val written = TagSnapshot(sent.tags, snapshot.pictures)
+
+        val rebased = sent.revert("TITLE").rebasedOnto(written, sent)
+
+        assertEquals(listOf("a"), rebased.tags["TITLE"])
+        assertEquals(setOf("TITLE"), rebased.changedKeys)
+    }
+
+    @Test
+    fun `a cover reverted after being sent brings the previous one back`() {
+        val picked = EmbeddedPicture(byteArrayOf(2), "image/png")
+        val sent = TagDraft(snapshot).replaceCover(picked)
+        val written = TagSnapshot(snapshot.tags, listOf(picked))
+
+        val rebased = sent.revertCover().rebasedOnto(written, sent)
+
+        assertEquals(snapshot.frontCover, rebased.cover)
+        assertTrue(rebased.isCoverChanged)
+    }
+
+    @Test
+    fun `rebasing a draft nobody touched leaves it clean`() {
+        val sent = TagDraft(snapshot).set("TITLE", listOf("b")).removeCover()
+
+        val rebased = sent.rebasedOnto(TagSnapshot(sent.tags, emptyList()), sent)
+
+        assertFalse(rebased.isDirty)
+    }
 }

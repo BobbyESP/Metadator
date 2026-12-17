@@ -77,6 +77,27 @@ screens never define their own transitions.
   draw-phase layer active only during the gesture).
 - **Entry identity:** `MetadatorApp` remembers its entry provider; `NavDisplay` completes a
   released back gesture only when the scene's entry identity matches the target stack entry.
+- **Collection covers (`CollectionCover.kt`, `:feature:library`):** the cover of an album card is
+  tied to the full-width cover in its page header with `sharedElementAcrossDestinations`, and both
+  ends request `ArtworkImage` under the same `cacheKey` (`coverKey()`). It is tied only when
+  `LocalPaneContext.isSolePane`, because beside another pane both covers can be on screen at once.
+  Artist pages are not shared. The shared element shows the destination's version of the picture
+  for the whole transition, so on a back gesture the cookie became the list's circle at once; the
+  cookie now travels whole with the page.
+- **Leaving the page:** the header cover is shared only while the page arrives (`sharedCoverUnlessLeaving`, from `isDestinationLeaving()`), so a back gesture moves it with the page instead of detaching it.
+- **Over a shared element:** a shared element is drawn in an overlay above everything, so anything
+  that must stay on top of it (the header's fade and title) uses `Modifier.overSharedElements()`. It is drawn in the overlay only while the page arrives or is settled; once the page is leaving, including a back gesture grabbed halfway through the opening, it is drawn in the page so it moves and clips with it.
+- **Collection page header:** the page opens with what the key's `CollectionPreview` carries (cover,
+  subtitle, song count, accent), so the header is complete on the first frame and only the song list
+  loads afterwards. The cover trails the list while it scrolls away (`Modifier.heroParallax`, read
+  in the layer so scrolling recomposes nothing) and the back button turns into a bar with the title
+  as the header leaves (`CollectionTopBar`, read while drawing). The header image also zooms in
+  slightly as it goes, and its title lags behind the list and fades (`Modifier.heroTitle`). The
+  action buttons pop in once with the theme's spatial spring after the page has arrived
+  (`Modifier.popIn`, held until `isDestinationSettled()` so the accent color is already applied).
+  Rows also grow from 94 % as they lift in. The first eight rows lift in one
+  after another once per visit (`Modifier.rowEntrance`, theme springs started with `delay`), and
+  the window closes 1.2 s after the songs arrive so rows that scroll in later never animate.
 
 ## Player transitions (`:feature:player`)
 
@@ -123,6 +144,9 @@ position frame-synchronously into `SeekableTransitionState` with zero coroutines
 - **`ExpressiveShapes` & `MorphingShape` (`ExpressiveShapes.kt`):**
   - Material cookie polygons (`ExpressiveShapes.cookie(lobes)`) animate via `MorphPolygonShape`
     (`rememberMorphingShape` / `rememberEntranceMorph`), reading progress in the draw phase.
+    `rememberEntranceMorph(enabled = ...)` holds the morph until a screen's own transition has
+    finished (`isDestinationSettled()`). Once it has played it is remembered with
+    `rememberSaveable`, so it does not replay when a lazy item scrolls back or on rotation.
   - Use **only** on standalone solid fills (empty states, swatches) or one prominent picture
     (artist page header, gated on `ExpressiveShapes.isPictureClipSmooth` / API 33+ for smooth path
     antialiasing). Never use on scrolling list rows or album covers.

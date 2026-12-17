@@ -59,6 +59,8 @@
     <string name="show_folders">Show folders</string>
     <string name="no_results_title">Nothing matches</string>
     <string name="no_results_description">Try fewer words, or clear the filters.</string>
+    <string name="collection_missing_title">This page is gone</string>
+    <string name="collection_missing_description">Its songs were edited, moved or deleted, so it no longer exists. Go back to see the updated library.</string>
     <string name="library_load_failed">Couldn\'t read the library</string>
     <string name="no_song_open_title">Pick a song</string>
     <string name="no_song_open_description">Its tags open here, next to your library.</string>

@@ -6,11 +6,14 @@ package com.bobbyesp.metadator.core.ui.component
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,10 +61,12 @@ import com.bobbyesp.metadator.core.ui.R
 import com.bobbyesp.metadator.tags.api.model.isEditable
 
 /**
- * List row for a single track. Tapping opens the editor, the trailing button starts playback, and
- * long-pressing enters selection mode. Displays missing essential tags or an uneditable-format note
- * beneath the subtitle when applicable.
+ * List row for a single track. Tapping opens the editor and the trailing button starts playback.
+ * Displays missing essential tags or an uneditable-format note beneath the subtitle when
+ * applicable.
  *
+ * @param onLongClick Called on a long press, which the library uses to enter selection mode. A row
+ *   that has no such action leaves it `null` so TalkBack does not announce a "select" action.
  * @param isPlaybackRunning Whether the playing track is actively playing rather than paused.
  * @param showFileName Shows the file name with extension on its own line, helping distinguish
  *   untagged files that share fallback titles.
@@ -70,10 +76,10 @@ import com.bobbyesp.metadator.tags.api.model.isEditable
 fun TrackListItem(
     track: Track,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
     onPlay: () -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     selecting: Boolean = false,
     isPlaying: Boolean = false,
@@ -89,7 +95,7 @@ fun TrackListItem(
         modifier =
             modifier.semantics { if (selectedLabel != null) stateDescription = selectedLabel },
         onLongClick = onLongClick,
-        onLongClickLabel = stringResource(R.string.select),
+        onLongClickLabel = if (onLongClick != null) stringResource(R.string.select) else null,
         verticalAlignment = Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(
@@ -256,7 +262,13 @@ private fun TrackNote(text: String, icon: ImageVector, color: Color) {
     }
 }
 
-/** A square cover with a title and a subtitle under it, for album grids. */
+/**
+ * A square cover with a title and a subtitle under it, for album grids.
+ *
+ * @param artworkModifier Applied to the cover before it is sized, so a caller can tie it to the
+ *   same cover on another screen.
+ * @param artworkCacheKey Lets the cover share its decoded bitmap with that other screen.
+ */
 @Composable
 fun CollectionCard(
     title: String,
@@ -264,24 +276,39 @@ fun CollectionCard(
     artwork: Any?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    artworkModifier: Modifier = Modifier,
+    artworkCacheKey: String? = null,
     context: Context = LocalContext.current,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale =
+        animateFloatAsState(
+            if (pressed) 0.95f else 1f,
+            MaterialTheme.motionScheme.fastSpatialSpec(),
+        )
     Surface(
         onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier =
+            modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        interactionSource = interaction,
     ) {
         Column {
             ArtworkImage(
                 model = artwork,
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                shape = MaterialTheme.shapes.large,
+                modifier = artworkModifier.fillMaxWidth().aspectRatio(1f),
+                shape = MaterialTheme.shapes.extraLarge,
+                cacheKey = artworkCacheKey,
                 context = context,
             )
             Column(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(

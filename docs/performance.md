@@ -12,7 +12,10 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   (`KtorArtworkDownloader` checks `Content-Length` and reads at most `MAX_BYTES + 1L`). Never call
   unbounded `readBytes()` on user-picked files or network responses.
 - **Downsample before processing or caching:**
-  - `ArtworkAccentSource` downsamples before palette extraction.
+  - `App` caps Coil's in-memory bitmap cache at 12% of the heap so large libraries and high-res
+    cover edits coexist cleanly within the standard 256 MB ART heap.
+  - `ArtworkAccentSource` decodes bounds and streams directly into a downsampled bitmap without
+    buffering the full file in memory, and `TrackArtworkFetcher` downsamples on Android 8–9 too.
   - `rememberArtworkWash` caches at most 4 washes (`<= 128 px`, ~64 KB each).
   - `RoomTagBackupStore` / `LoadEditHistoryUseCase` read `BackupSummary` only (SHA-256 digests +
     cached JPEG/PNG thumbnails via `PicturePreviews`); full backup images are never loaded into RAM
@@ -21,11 +24,19 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
 
 ### Never hold full-library copies or bulky tags in memory
 
-- **Single live library presentation:** `LibraryViewModel` runs `LibraryPresenter` inside
-  `mapLatest` + `conflate()` so slow main-thread frames drop queued snapshots instead of stacking
-  full-library copies on the heap. `LibraryView` uses identity equality, and
-  `TagCompletedAudioLibrary` keeps object identity on unchanged tracks while updating references so
-  superseded MediaStore lists can be GC'd.
+- **Single live library presentation:** `SharedAudioLibrary` shares one active `observeTracks()`
+  stream across concurrent destinations, and collection detail pages use a lightweight
+  `CollectionViewModel` (`List<Track>.collection`) instead of duplicating `LibraryViewModel` and
+  all grouped collections. `LibraryViewModel` runs `LibraryPresenter` inside `mapLatest` +
+  `conflate()` so slow main-thread frames drop queued snapshots instead of stacking full-library
+  copies on the heap, and `LibraryPresenter` releases any superseded cached view before rebuilding.
+  `LibraryView` uses identity equality, `TagCompletedAudioLibrary` keeps object identity on
+  unchanged tracks while updating references so superseded MediaStore lists can be GC'd, and
+  `LibraryProfiler` summarizes immediately instead of retaining the track list across its settle
+  delay.
+- **Release snapshots before post-write work:** `SaveTagChangesUseCase` drops the read and target
+  `TagSnapshot`s (and their embedded picture bytes) as soon as writing finishes, before verification
+  reads or MediaStore rescanning run.
 - **Strip heavy fields in bulk flows:**
   - `BatchFile` drops `LYRICS` and long tag values (actual writes re-read the full file from disk).
   - `BatchLyrics` stores only `lyricsDigest` in RAM and writes fetched lyrics directly to disk

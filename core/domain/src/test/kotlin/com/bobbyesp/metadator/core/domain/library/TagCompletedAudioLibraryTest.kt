@@ -89,7 +89,10 @@ class TagCompletedAudioLibraryTest {
 
         library.observeTracks().test {
             awaitItem()
-            assertEquals(setOf(TrackField.Year), awaitItem().single().missingFields)
+            val after = awaitItem().single()
+            assertEquals(setOf(TrackField.Year), after.missingFields)
+            // When the file adds no missing tags, the original Track instance is kept directly.
+            assertSame(song, after)
         }
     }
 

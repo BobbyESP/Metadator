@@ -163,6 +163,7 @@ private val engineModule = module {
             settings = get(),
             reader = get(),
             cache = get(),
+            scope = get(AppScope),
         )
     }
     single<AudioFileInfo> { ContentResolverFileInfo(androidContext(), get()) }
@@ -205,7 +206,16 @@ private val engineModule = module {
     single<LyricsPublisher> { LrcLibPublisher(get(), get<AppDispatchers>().default) }
     single<LyricsTextFiles> { ContentResolverLyricsTextFiles(androidContext(), get()) }
 
-    single<PlayerController> { Media3PlayerController(androidContext(), get(MainScope)) }
+    single<PlayerController> {
+        val library: AudioLibrary = get()
+        val dispatchers: AppDispatchers = get()
+        Media3PlayerController(
+            context = androidContext(),
+            scope = get(MainScope),
+            resolveTracks = { ids -> ids.mapNotNull { library.track(it) } },
+            ioDispatcher = dispatchers.io,
+        )
+    }
     single<AudioPreviewPlayerFactory> { Media3AudioPreviewPlayerFactory(androidContext(), get()) }
 }
 

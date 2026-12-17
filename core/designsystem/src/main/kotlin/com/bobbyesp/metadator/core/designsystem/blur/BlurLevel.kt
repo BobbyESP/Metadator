@@ -54,7 +54,7 @@ enum class BlurLevel {
      */
     Reduced,
 
-    /** All blur effects enabled at Haze's balanced resolution. */
+    /** All blur effects enabled at Haze's performance resolution. */
     Full,
 }
 
@@ -69,26 +69,18 @@ val LocalBlurLevel = compositionLocalOf {
 
 /**
  * Provides [level] to [content] and configures Haze to match, disabling blur at [BlurLevel.Off] and
- * dropping to performance resolution at [BlurLevel.Reduced] so any direct `hazeBlur` call follows
- * the same level.
+ * using performance resolution whenever blur is active so any direct `hazeBlur` call stays light on
+ * the GPU.
  */
 @Composable
 fun ProvideBlurLevel(level: BlurLevel, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalBlurLevel provides level,
-        LocalHazePerformanceMode provides level.performanceMode,
+        LocalHazePerformanceMode provides HazePerformanceMode.Performance,
         LocalHazeBlurStyle provides level.hazeStyle,
         content = content,
     )
 }
-
-private val BlurLevel.performanceMode: HazePerformanceMode
-    get() =
-        when (this) {
-            BlurLevel.Full -> HazePerformanceMode.Balanced
-            BlurLevel.Reduced,
-            BlurLevel.Off -> HazePerformanceMode.Performance
-        }
 
 // Hoisted because Haze styles compare by identity; recreating this per composition forces every
 // node to re-resolve.

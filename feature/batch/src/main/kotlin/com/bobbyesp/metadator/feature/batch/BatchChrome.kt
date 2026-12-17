@@ -83,7 +83,7 @@ internal fun BatchTopBar(
     val navigationIcon: @Composable () -> Unit = {
         IconButton(
             onClick = onClose,
-            enabled = state.progress?.isRunning != true,
+            enabled = state.progress?.isRunning != true && !state.applying && !state.undoing,
             shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(Icons.Rounded.Close, stringResource(CoreUiR.string.close))

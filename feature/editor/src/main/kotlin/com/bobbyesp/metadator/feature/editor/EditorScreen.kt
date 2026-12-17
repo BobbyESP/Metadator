@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
@@ -213,7 +214,12 @@ internal fun EditorScreen(
                             (tagKeys + originalKeys).filter { it !in KnownKeys }.sorted()
                         }
 
-                    BoxWithConstraints(Modifier.fillMaxSize().imePadding().blurSource(source)) {
+                    val haloAvailable = BlurDefaults.isHaloAvailable
+                    BoxWithConstraints(
+                        Modifier.fillMaxSize()
+                            .imePadding()
+                            .then(if (haloAvailable) Modifier.blurSource(source) else Modifier)
+                    ) {
                         if (maxWidth >= TwoColumnWidth) {
                             Row(Modifier.fillMaxSize().padding(horizontal = Spacing.extraLarge)) {
                                 Column(

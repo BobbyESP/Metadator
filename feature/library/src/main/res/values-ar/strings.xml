@@ -67,6 +67,8 @@
     <string name="show_folders">إظهار المجلدات</string>
     <string name="no_results_title">لا توجد نتائج مطابقة</string>
     <string name="no_results_description">جرّب كلمات أقل، أو امحُ عوامل التصفية.</string>
+    <string name="collection_missing_title">لم تعد هذه الصفحة موجودة</string>
+    <string name="collection_missing_description">جرى تعديل أغانيها أو نقلها أو حذفها. ارجع لرؤية المكتبة بعد التحديث.</string>
     <string name="library_load_failed">تعذّرت قراءة المكتبة</string>
     <string name="no_song_open_title">اختر أغنية</string>
     <string name="no_song_open_description">تُفتح وسومها هنا، بجانب مكتبتك.</string>

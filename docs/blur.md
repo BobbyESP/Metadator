@@ -16,9 +16,8 @@ Full parameter docs live in `Blur.kt` and `Focus.kt`.
 |---|---|---|
 | `rememberBlurSource()` / `Modifier.blurSource(source, zIndex)` | Haze | Records content scrolling beneath floating surfaces. Must be a **sibling** of what blurs it, never an ancestor. Content must pass beneath via padding, not insets. `zIndex` orders overlapping sources. |
 | `Modifier.frosted(source, containerColor, shape, amount)` | Haze | Translucent blurred surface over a source. Pass the solid Material color role; make the surface's own container transparent with no shadow. Used on wide-player floating controls and menus. |
-| `Modifier.fadingFrost(source, containerColor, clearEdge, fade, amount)` | Haze | Progressive frost fading toward `clearEdge` (used at the bottom of library lists above the nav bar; the library header itself is opaque with a cheap top gradient). Active only when `BlurDefaults.isHaloAvailable` (API 33+ single-pass gradient); no-op elsewhere. |
 | `Modifier.blurHalo(source, shape, strength)` | Haze | Softens content around a floating element instead of casting a shadow. Drawn outside layout bounds (`reserveSpace = true` for popups). Used on player bar, floating toolbars, and menus. |
-| `Modifier.outOfFocus(bounded) { radius }` / `outOfFocus(fraction, scrim)` | `Modifier.blur` | Blurs content itself: screens behind player/predictive-back (`bounded = true`) or inactive lyric lines (`bounded = false`). Detaches the `RenderEffect` layer completely via `computedStateOf` when `radius == 0.dp`. |
+| `Modifier.outOfFocus(bounded) { radius }` / `outOfFocus(fraction, scrim)` | `Modifier.blur` | Blurs content itself: screens behind the expanding player (`bounded = true`) or inactive synced lyric lines (`bounded = false`). Detaches the `RenderEffect` layer completely via `computedStateOf` as soon as the quantized radius reaches `0.dp`. |
 | `Modifier.dissolved { presence }` / `Modifier.defocused { amount }` | `Modifier.blur` | Focus-based transitions between surfaces (e.g. unshared player-sheet chrome). Safe during shared element transitions because it does not use Haze. |
 | `Modifier.withRoom(room) { effect }` | Layout | Expands layer bounds for a blur/fade without changing layout size (prevents clipping effects like lyric glows). |
 | `blurBehindDialogProperties()` | Platform | Passed as `properties` to every dialog so the system blurs behind the dialog window (`BlurDefaults.BehindOverlayRadius` + `BlurredScrimOpacity`). Falls back to standard Material dialog below `Full`. |
@@ -31,8 +30,8 @@ modifier adapts automatically, so screens never inspect device capabilities dire
 | Level | Condition | Behavior |
 |---|---|---|
 | `Off` | Below Android 12, Android Go, battery saver, or thermal *severe* | Nothing blurs. `blurSource` records nothing; `frosted` draws `containerColor` at 96% itself (Haze fallback would be invisible with no recorded source); halos and focus blurs are no-ops. |
-| `Reduced` | < 3 GB RAM, thermal *moderate*, or system window blur disabled | Frosted surfaces only, at Haze's lowest input resolution. |
-| `Full` | Otherwise | All effects enabled at Haze's balanced resolution. |
+| `Reduced` | < 3 GB RAM, thermal *moderate*, or system window blur disabled | Frosted surfaces only, at Haze's performance resolution. |
+| `Full` | Otherwise | All effects enabled at Haze's performance resolution. |
 
 - `rememberDeviceBlurLevel()` tracks battery saver, thermal status, and
   `LocalWindowInfo.isCrossWindowBlurEnabled` live.

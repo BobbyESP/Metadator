@@ -6,6 +6,7 @@ package com.bobbyesp.metadator.core.navigation.motion
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
@@ -98,6 +99,13 @@ fun isDestinationSettled(): Boolean {
     return !LocalNavAnimatedContentScope.current.transition.isRunning
 }
 
+/** Whether the destination is on its way out, including while a back gesture is being dragged. */
+@Composable
+fun isDestinationLeaving(): Boolean {
+    if (LocalNavSharedTransitionScope.current == null) return false
+    return LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.PostExit
+}
+
 /** Shares an element (a cover) between two destinations; a no-op outside a navigation display. */
 @Composable
 fun Modifier.sharedElementAcrossDestinations(key: Any): Modifier {
@@ -107,6 +115,25 @@ fun Modifier.sharedElementAcrossDestinations(key: Any): Modifier {
         this@sharedElementAcrossDestinations.sharedElement(
             sharedContentState = rememberSharedContentState(key),
             animatedVisibilityScope = animatedVisibilityScope,
+        )
+    }
+}
+
+/**
+ * Keeps content drawn over a shared element while it travels, since the shared element is drawn in
+ * an overlay above everything else. While the destination leaves it is drawn in the page, so it
+ * travels with it as a back gesture drags it. A no-op outside a navigation display.
+ */
+@Composable
+fun Modifier.overSharedElements(): Modifier {
+    val scope = LocalNavSharedTransitionScope.current ?: return this
+    val transition = LocalNavAnimatedContentScope.current.transition
+    return with(scope) {
+        this@overSharedElements.renderInSharedTransitionScopeOverlay(
+            zIndexInOverlay = 1f,
+            renderInOverlay = {
+                isTransitionActive && transition.targetState != EnterExitState.PostExit
+            },
         )
     }
 }

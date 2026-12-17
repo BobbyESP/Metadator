@@ -10,14 +10,15 @@ import com.bobbyesp.metadator.feature.editor.EditorEffect
 import com.bobbyesp.metadator.feature.editor.EditorState
 import com.bobbyesp.metadator.feature.editor.EditorStatus
 import com.bobbyesp.metadator.feature.editor.FakeStrings
-import com.bobbyesp.metadator.feature.editor.HistoryState
 import com.bobbyesp.metadator.feature.editor.R
 import com.bobbyesp.metadator.feature.editor.TestRef
 import com.bobbyesp.metadator.feature.editor.session.EditorMessages
+import com.bobbyesp.metadator.feature.editor.session.WriteGate
 import com.bobbyesp.metadator.feature.editor.stateOf
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -38,7 +39,8 @@ class EditorHistorySessionTest {
     private val effects = mutableListOf<EditorEffect>()
     private val undone = mutableListOf<BackupId>()
     private var loads = 0
-    private var reloads = 0
+    private var restores = 0
+    private val gate = WriteGate { busy -> state = state.copy(saving = busy) }
     private var history: suspend (TagSnapshot) -> List<EditHistoryEntry> = {
         loads++
         listOf(entry)
@@ -48,8 +50,11 @@ class EditorHistorySessionTest {
     private val session =
         EditorHistorySession(
             loadHistory = { history(it) },
-            restore = { restore(it) },
-            afterRestore = { reloads++ },
+            restore = {
+                restores++
+                restore(it)
+            },
+            gate = gate,
             undo = { undone += it },
             messages = texts,
             launch = { onError, block ->
@@ -109,13 +114,13 @@ class EditorHistorySessionTest {
     }
 
     @Test
-    fun `a restored version reloads the file, closes the sheet and offers to undo it`() {
+    fun `a restored version closes the sheet and offers to undo it`() {
         restore = { RestoreOutcome.Restored(BackupId(9)) }
         session.open()
 
         session.restoreVersion(BackupId(1))
 
-        assertEquals(1, reloads)
+        assertEquals(1, restores)
         assertNull(state.history?.restoring)
         assertEquals(listOf<EditorEffect>(EditorEffect.CloseHistory), effects)
         val message = shown.single()
@@ -181,7 +186,6 @@ class EditorHistorySessionTest {
         assertNotNull(state.history)
         assertNull(state.history?.restoring)
         assertTrue(effects.isEmpty())
-        assertEquals(0, reloads)
     }
 
     @Test
@@ -197,11 +201,41 @@ class EditorHistorySessionTest {
 
     @Test
     fun `a second restore is ignored while one is running`() {
-        state = state.copy(history = HistoryState(entries = listOf(entry), restoring = BackupId(1)))
+        val running = CompletableDeferred<RestoreOutcome>()
+        restore = { running.await() }
+        session.open()
 
+        session.restoreVersion(BackupId(1))
         session.restoreVersion(BackupId(2))
 
         assertEquals(BackupId(1), state.history?.restoring)
+        assertEquals(1, restores)
+    }
+
+    @Test
+    fun `a sheet opened again shows the restore still running`() {
+        val running = CompletableDeferred<RestoreOutcome>()
+        restore = { running.await() }
+        session.open()
+        session.restoreVersion(BackupId(1))
+
+        session.close()
+        session.open()
+
+        assertEquals(BackupId(1), state.history?.restoring)
+        running.complete(RestoreOutcome.Restored(null))
+        assertNull(state.history?.restoring)
+    }
+
+    @Test
+    fun `restoring is ignored while a save is already running`() {
+        session.open()
+        gate.tryEnter()
+
+        session.restoreVersion(BackupId(1))
+
+        assertNull(state.history?.restoring)
+        assertEquals(0, restores)
         assertTrue(shown.isEmpty())
     }
 }

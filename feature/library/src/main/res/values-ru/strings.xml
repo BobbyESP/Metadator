@@ -63,6 +63,8 @@
     <string name="show_folders">Показать папки</string>
     <string name="no_results_title">Ничего не найдено</string>
     <string name="no_results_description">Попробуйте сократить запрос или сбросить фильтры.</string>
+    <string name="collection_missing_title">Этой страницы больше нет</string>
+    <string name="collection_missing_description">Её песни изменили, переместили или удалили. Вернитесь назад, чтобы увидеть обновлённую медиатеку.</string>
     <string name="library_load_failed">Не удалось прочитать медиатеку</string>
     <string name="no_song_open_title">Выберите песню</string>
     <string name="no_song_open_description">Её теги откроются здесь, рядом с медиатекой.</string>

@@ -75,12 +75,16 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.TrackSort
-import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
+import com.bobbyesp.metadator.core.ui.component.CoverCollage
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.feature.library.LibraryIntent
 import com.bobbyesp.metadator.feature.library.LibraryTab
 import com.bobbyesp.metadator.feature.library.R
+import com.bobbyesp.metadator.feature.library.collageCovers
+import com.bobbyesp.metadator.feature.library.coverKey
+import com.bobbyesp.metadator.feature.library.sharedCover
+import com.bobbyesp.metadator.feature.library.subtitle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -273,14 +277,13 @@ internal fun AlbumGrid(
         items(albums, key = { it.key }, contentType = { "album" }) { album ->
             CollectionCard(
                 title = album.title,
-                subtitle =
-                    listOfNotNull(album.artist, album.year?.toString())
-                        .joinToString(" · ")
-                        .ifEmpty { null },
+                subtitle = album.subtitle(),
                 artwork = album.artworkRef?.uri,
                 onClick = { onOpen(album) },
                 context = context,
                 modifier = Modifier.animateItem(),
+                artworkModifier = Modifier.sharedCover(album.coverKey()),
+                artworkCacheKey = album.coverKey(),
             )
         }
         item(key = "end", span = { GridItemSpan(maxLineSpan) }, contentType = "end") {
@@ -288,6 +291,8 @@ internal fun AlbumGrid(
         }
     }
 }
+
+private val CollectionTile = 64.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -321,18 +326,18 @@ internal fun CollectionList(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
                 leadingContent = {
-                    if (collection.artworkRef != null && collection !is TrackCollection.Folder) {
-                        ArtworkImage(
-                            model = collection.artworkRef?.uri,
-                            contentDescription = null,
-                            modifier = Modifier.size(52.dp),
+                    val covers = remember(collection) { collection.collageCovers() }
+                    if (covers.isEmpty()) {
+                        ItemIcon(icon, Modifier.size(CollectionTile))
+                    } else {
+                        CoverCollage(
+                            covers = covers,
+                            modifier = Modifier.size(CollectionTile),
                             shape =
                                 if (collection is TrackCollection.Artist) CircleShape
                                 else MaterialTheme.shapes.medium,
                             context = context,
                         )
-                    } else {
-                        ItemIcon(icon, Modifier.size(52.dp))
                     }
                 },
                 supportingContent = {

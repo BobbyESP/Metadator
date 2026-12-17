@@ -17,9 +17,36 @@ import kotlinx.serialization.Serializable
 /** Root library destination showing songs, albums, artists, and folders. */
 @Serializable data object Library : NavKey
 
-/** The songs of an album, an artist or a folder. */
+/**
+ * What the library already knows about a collection when it is opened, so its page can show the
+ * header on the first frame while the songs load. A few short strings and numbers, never a model.
+ */
 @Serializable
-data class Collection(val type: CollectionType, val key: String, val title: String) : NavKey
+data class CollectionPreview(
+    val artwork: String? = null,
+    val subtitle: String? = null,
+    val songs: Int = 0,
+    /** The cover's accent color as an ARGB int, when the library had already worked it out. */
+    val accent: Int? = null,
+)
+
+/**
+ * The songs of an album, an artist or a folder. The same collection is the same destination
+ * whatever [preview] it was opened with, so only [type] and [key] tell keys apart.
+ */
+@Serializable
+class Collection(
+    val type: CollectionType,
+    val key: String,
+    val title: String,
+    val preview: CollectionPreview = CollectionPreview(),
+) : NavKey {
+    override fun equals(other: Any?) = other is Collection && other.type == type && other.key == key
+
+    override fun hashCode() = 31 * type.hashCode() + key.hashCode()
+
+    override fun toString() = "Collection(type=$type, key=$key)"
+}
 
 /**
  * The tag editor for one file, by its `content://` URI. The same file is the same destination
