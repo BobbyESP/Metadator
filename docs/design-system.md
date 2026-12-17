@@ -75,7 +75,7 @@ Use the exact Metadator component for each UI pattern. Do not substitute stock M
 | Bottom sheet whose content changes height | `MetadatorBottomSheet(animateSize = true)`, with conditional sections in `AnimatedVisibility` on theme motion | Sections popping in and out, or `animateSize` around an `AnimatedContent` that already resizes |
 | Third dialog action (e.g. Clear beside Cancel / Apply) | `BasicAlertDialog` with the neutral action alone on the leading side | Action chips in the dialog body |
 | Navigation row / section header / empty state / loading | `NavigationItem`, `SectionHeader` (a heading for TalkBack), `PlaceholderCard` (max `480.dp`), `ShapedIcon`, `LoadingScreen` | Ad-hoc headers or raw spinners |
-| Music / artwork primitives (`:core:ui`) | `TrackListItem`, `ArtworkImage`, `CoverStack`, `PlayingBars` | Custom image loaders or duplicated track rows |
+| Music / artwork primitives (`:core:ui`) | `TrackListItem`, `ArtworkImage`, `CoverStack`, `CoverCollage` (up to four covers in one shape: the library rows of artists and folders), `CollectionCard` (album grid; extra-large corners, scales down while pressed), `PlayingBars` | Custom image loaders or duplicated track rows |
 
 ### Chips
 

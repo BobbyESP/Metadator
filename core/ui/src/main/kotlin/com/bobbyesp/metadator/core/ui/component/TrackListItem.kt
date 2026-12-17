@@ -6,11 +6,14 @@ package com.bobbyesp.metadator.core.ui.component
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -276,23 +280,35 @@ fun CollectionCard(
     artworkCacheKey: String? = null,
     context: Context = LocalContext.current,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale =
+        animateFloatAsState(
+            if (pressed) 0.95f else 1f,
+            MaterialTheme.motionScheme.fastSpatialSpec(),
+        )
     Surface(
         onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier =
+            modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        interactionSource = interaction,
     ) {
         Column {
             ArtworkImage(
                 model = artwork,
                 contentDescription = null,
                 modifier = artworkModifier.fillMaxWidth().aspectRatio(1f),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.extraLarge,
                 cacheKey = artworkCacheKey,
                 context = context,
             )
             Column(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(

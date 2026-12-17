@@ -75,12 +75,13 @@ import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.TrackSort
-import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.CollectionCard
+import com.bobbyesp.metadator.core.ui.component.CoverCollage
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.feature.library.LibraryIntent
 import com.bobbyesp.metadator.feature.library.LibraryTab
 import com.bobbyesp.metadator.feature.library.R
+import com.bobbyesp.metadator.feature.library.collageCovers
 import com.bobbyesp.metadator.feature.library.coverKey
 import com.bobbyesp.metadator.feature.library.sharedCover
 import com.bobbyesp.metadator.feature.library.subtitle
@@ -291,6 +292,8 @@ internal fun AlbumGrid(
     }
 }
 
+private val CollectionTile = 64.dp
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun CollectionList(
@@ -323,22 +326,18 @@ internal fun CollectionList(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                     ),
                 leadingContent = {
-                    if (collection.artworkRef != null && collection !is TrackCollection.Folder) {
-                        ArtworkImage(
-                            model = collection.artworkRef?.uri,
-                            contentDescription = null,
-                            modifier =
-                                (if (collection is TrackCollection.Artist) Modifier
-                                    else Modifier.sharedCover(collection.coverKey()))
-                                    .size(52.dp),
+                    val covers = remember(collection) { collection.collageCovers() }
+                    if (covers.isEmpty()) {
+                        ItemIcon(icon, Modifier.size(CollectionTile))
+                    } else {
+                        CoverCollage(
+                            covers = covers,
+                            modifier = Modifier.size(CollectionTile),
                             shape =
                                 if (collection is TrackCollection.Artist) CircleShape
                                 else MaterialTheme.shapes.medium,
-                            cacheKey = collection.coverKey(),
                             context = context,
                         )
-                    } else {
-                        ItemIcon(icon, Modifier.size(52.dp))
                     }
                 },
                 supportingContent = {

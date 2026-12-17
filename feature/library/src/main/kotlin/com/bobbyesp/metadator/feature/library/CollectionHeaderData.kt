@@ -57,3 +57,9 @@ internal fun TrackCollection.preview(accent: Int?) =
         songs = tracks.size,
         accent = accent,
     )
+
+/** Up to four different covers of the collection's songs, for a collage. */
+internal fun TrackCollection.collageCovers(): List<String> =
+    tracks.asSequence().mapNotNull { it.artworkRef?.uri }.distinct().take(MaxCollageCovers).toList()
+
+private const val MaxCollageCovers = 4
