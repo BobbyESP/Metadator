@@ -77,6 +77,17 @@ screens never define their own transitions.
   draw-phase layer active only during the gesture).
 - **Entry identity:** `MetadatorApp` remembers its entry provider; `NavDisplay` completes a
   released back gesture only when the scene's entry identity matches the target stack entry.
+- **Collection covers (`CollectionCover.kt`, `:feature:library`):** the cover of an album card or
+  artist row is tied to the cover in its page header with `sharedElementAcrossDestinations`, and
+  both ends request `ArtworkImage` under the same `cacheKey` (`coverKey()`). It is tied only when
+  `LocalPaneContext.isSolePane`, because beside another pane both covers can be on screen at once.
+  The page loads its own library view, so its cover usually appears after the transition and grows
+  from the card's size instead of travelling with the page.
+- **Collection page motion:** the header cover fades, shrinks and drifts as the list scrolls it away
+  (`Modifier.coverScroll`, read in the layer so scrolling recomposes nothing). The first eight rows
+  lift in one after another once per visit (`Modifier.rowEntrance`, theme springs started with
+  `delay`), and the window closes after 1.2 s so rows that scroll in later never animate. The top
+  bar always reserves its subtitle so its height does not change when the song count arrives.
 
 ## Player transitions (`:feature:player`)
 
@@ -123,6 +134,9 @@ position frame-synchronously into `SeekableTransitionState` with zero coroutines
 - **`ExpressiveShapes` & `MorphingShape` (`ExpressiveShapes.kt`):**
   - Material cookie polygons (`ExpressiveShapes.cookie(lobes)`) animate via `MorphPolygonShape`
     (`rememberMorphingShape` / `rememberEntranceMorph`), reading progress in the draw phase.
+    `rememberEntranceMorph(enabled = ...)` holds the morph until a screen's own transition has
+    finished (`isDestinationSettled()`). Once it has played it is remembered with
+    `rememberSaveable`, so it does not replay when a lazy item scrolls back or on rotation.
   - Use **only** on standalone solid fills (empty states, swatches) or one prominent picture
     (artist page header, gated on `ExpressiveShapes.isPictureClipSmooth` / API 33+ for smooth path
     antialiasing). Never use on scrolling list rows or album covers.

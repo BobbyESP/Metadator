@@ -258,7 +258,13 @@ private fun TrackNote(text: String, icon: ImageVector, color: Color) {
     }
 }
 
-/** A square cover with a title and a subtitle under it, for album grids. */
+/**
+ * A square cover with a title and a subtitle under it, for album grids.
+ *
+ * @param artworkModifier Applied to the cover before it is sized, so a caller can tie it to the
+ *   same cover on another screen.
+ * @param artworkCacheKey Lets the cover share its decoded bitmap with that other screen.
+ */
 @Composable
 fun CollectionCard(
     title: String,
@@ -266,6 +272,8 @@ fun CollectionCard(
     artwork: Any?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    artworkModifier: Modifier = Modifier,
+    artworkCacheKey: String? = null,
     context: Context = LocalContext.current,
 ) {
     Surface(
@@ -278,8 +286,9 @@ fun CollectionCard(
             ArtworkImage(
                 model = artwork,
                 contentDescription = null,
-                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                modifier = artworkModifier.fillMaxWidth().aspectRatio(1f),
                 shape = MaterialTheme.shapes.large,
+                cacheKey = artworkCacheKey,
                 context = context,
             )
             Column(

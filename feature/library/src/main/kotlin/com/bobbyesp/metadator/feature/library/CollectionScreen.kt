@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.PolygonShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.SearchOff
@@ -39,6 +40,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -47,11 +49,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
+import com.bobbyesp.metadator.core.designsystem.component.ShapedIcon
 import com.bobbyesp.metadator.core.designsystem.component.input.ActionButtonGroup
 import com.bobbyesp.metadator.core.designsystem.component.input.GroupAction
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
@@ -64,6 +68,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.rememberEntranceMorph
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.core.navigation.motion.isDestinationSettled
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.ArtworkImage
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
@@ -87,6 +92,7 @@ internal fun CollectionScreen(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
+    val entrance = remember { RowEntrance() }
     val motion = MaterialTheme.motionScheme
     val missing = page is CollectionPage.Missing
     // A fresh page can read the library before its tags are completed, so a missing collection is
@@ -112,18 +118,19 @@ internal fun CollectionScreen(
         topBar = {
             LargeFlexibleTopAppBar(
                 title = { Text(title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                subtitle =
-                    ready?.let {
-                        {
-                            Text(
-                                pluralStringResource(
-                                    R.plurals.song_count,
-                                    it.collection.tracks.size,
-                                    it.collection.tracks.size,
-                                )
+                // The slot stays even before the count is known so the bar keeps its height and the
+                // content below does not jump when the page loads.
+                subtitle = {
+                    Text(
+                        ready?.let {
+                            pluralStringResource(
+                                R.plurals.song_count,
+                                it.collection.tracks.size,
+                                it.collection.tracks.size,
                             )
-                        }
-                    },
+                        } ?: ""
+                    )
+                },
                 navigationIcon = {
                     if (showBack) {
                         IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
@@ -159,6 +166,7 @@ internal fun CollectionScreen(
                         CollectionTracks(
                             collection = loaded.collection,
                             listState = listState,
+                            entrance = entrance,
                             padding = padding,
                             playingId = playingId,
                             isPlaybackRunning = isPlaybackRunning,
@@ -186,6 +194,7 @@ private val MissingGrace = 800.milliseconds
 private fun CollectionTracks(
     collection: TrackCollection,
     listState: LazyListState,
+    entrance: RowEntrance,
     padding: PaddingValues,
     playingId: TrackId?,
     isPlaybackRunning: Boolean,
@@ -198,6 +207,18 @@ private fun CollectionTracks(
     val tracks = collection.tracks
     val shapes = GroupShapes.listItemShapeSet()
     val context = LocalContext.current
+    val coverPx = with(LocalDensity.current) { CoverSize.toPx() }
+    val scrolled =
+        remember(listState, coverPx) {
+            {
+                if (listState.firstVisibleItemIndex > 0) 1f
+                else (listState.firstVisibleItemScrollOffset / coverPx).coerceIn(0f, 1f)
+            }
+        }
+    LaunchedEffect(entrance) {
+        delay(EntranceWindow)
+        entrance.open = false
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize().sidesOf(padding),
@@ -215,6 +236,7 @@ private fun CollectionTracks(
         item(key = "header", contentType = "header") {
             CollectionHeader(
                 collection = collection,
+                scrolled = scrolled,
                 onPlay = { onPlay(tracks, 0, false) },
                 onShuffle = { onPlay(tracks, 0, true) },
                 onEditAll = { onEditAll(tracks) },
@@ -230,7 +252,7 @@ private fun CollectionTracks(
                 onClick = { onOpenTrack(track) },
                 onPlay = { onPlay(tracks, index, false) },
                 shapes = shapes.of(index, tracks.size),
-                modifier = Modifier.animateItem(),
+                modifier = Modifier.animateItem().rowEntrance(index, entrance),
                 isPlaying = isPlaying,
                 isPlaybackRunning = isPlaying && isPlaybackRunning,
                 showFileName = showFileNames,
@@ -260,6 +282,7 @@ private fun MissingCollection(onBack: () -> Unit, modifier: Modifier = Modifier)
 @Composable
 private fun CollectionHeader(
     collection: TrackCollection,
+    scrolled: () -> Float,
     onPlay: () -> Unit,
     onShuffle: () -> Unit,
     onEditAll: () -> Unit,
@@ -270,17 +293,31 @@ private fun CollectionHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Spacing.large),
     ) {
-        if (collection !is TrackCollection.Folder) {
-            if (collection is TrackCollection.Artist) {
-                ArtistPicture(collection.artworkRef?.uri, Modifier.size(220.dp))
-            } else {
+        when (collection) {
+            is TrackCollection.Folder ->
+                ShapedIcon(
+                    Icons.Rounded.FolderOpen,
+                    modifier = Modifier.coverScroll(scrolled),
+                    size = FolderBadgeSize,
+                )
+
+            is TrackCollection.Artist ->
+                ArtistPicture(
+                    model = collection.artworkRef?.uri,
+                    cacheKey = collection.coverKey(),
+                    modifier =
+                        Modifier.sharedCover(collection).size(CoverSize).coverScroll(scrolled),
+                )
+
+            is TrackCollection.Album ->
                 ArtworkImage(
                     model = collection.artworkRef?.uri,
                     contentDescription = null,
-                    modifier = Modifier.size(220.dp),
+                    modifier =
+                        Modifier.sharedCover(collection).size(CoverSize).coverScroll(scrolled),
                     shape = MaterialTheme.shapes.extraLarge,
+                    cacheKey = collection.coverKey(),
                 )
-            }
         }
         ActionButtonGroup(
             primary =
@@ -317,24 +354,34 @@ private fun CollectionHeader(
 }
 
 private val ActionsMaxWidth = 520.dp
+private val CoverSize = 220.dp
+private val FolderBadgeSize = 160.dp
 
 /**
  * Displays an artist's artwork, morphing it from a circle into a cookie shape to distinguish artist
  * pages from albums. Falls back to a plain circle when smooth polygon clipping is unavailable.
  */
 @Composable
-private fun ArtistPicture(model: Any?, modifier: Modifier) {
+private fun ArtistPicture(model: Any?, cacheKey: String, modifier: Modifier) {
     if (!ExpressiveShapes.isPictureClipSmooth) {
-        ArtworkImage(model, contentDescription = null, modifier = modifier, shape = CircleShape)
+        ArtworkImage(
+            model,
+            contentDescription = null,
+            modifier = modifier,
+            shape = CircleShape,
+            cacheKey = cacheKey,
+        )
         return
     }
     val circle = remember { PolygonShape.circle() }
     val cookie = remember { ExpressiveShapes.cookie(12) }
-    val shape = rememberEntranceMorph(circle, cookie)
+    // The morph waits for the page to arrive so it does not run under the shared cover.
+    val shape = rememberEntranceMorph(circle, cookie, enabled = isDestinationSettled())
     ArtworkImage(
         model,
         contentDescription = null,
         modifier = modifier.clipMorphing(shape),
         shape = RectangleShape,
+        cacheKey = cacheKey,
     )
 }

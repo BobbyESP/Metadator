@@ -81,6 +81,8 @@ import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.feature.library.LibraryIntent
 import com.bobbyesp.metadator.feature.library.LibraryTab
 import com.bobbyesp.metadator.feature.library.R
+import com.bobbyesp.metadator.feature.library.coverKey
+import com.bobbyesp.metadator.feature.library.sharedCover
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -281,6 +283,8 @@ internal fun AlbumGrid(
                 onClick = { onOpen(album) },
                 context = context,
                 modifier = Modifier.animateItem(),
+                artworkModifier = Modifier.sharedCover(album),
+                artworkCacheKey = album.coverKey(),
             )
         }
         item(key = "end", span = { GridItemSpan(maxLineSpan) }, contentType = "end") {
@@ -325,10 +329,11 @@ internal fun CollectionList(
                         ArtworkImage(
                             model = collection.artworkRef?.uri,
                             contentDescription = null,
-                            modifier = Modifier.size(52.dp),
+                            modifier = Modifier.sharedCover(collection).size(52.dp),
                             shape =
                                 if (collection is TrackCollection.Artist) CircleShape
                                 else MaterialTheme.shapes.medium,
+                            cacheKey = collection.coverKey(),
                             context = context,
                         )
                     } else {
