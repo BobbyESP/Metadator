@@ -163,6 +163,7 @@ private val engineModule = module {
             settings = get(),
             reader = get(),
             cache = get(),
+            scope = get(AppScope),
         )
     }
     single<AudioFileInfo> { ContentResolverFileInfo(androidContext(), get()) }

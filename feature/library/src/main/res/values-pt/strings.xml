@@ -61,6 +61,8 @@
     <string name="show_folders">Mostrar pastas</string>
     <string name="no_results_title">Nenhum resultado</string>
     <string name="no_results_description">Tente menos palavras ou limpe os filtros.</string>
+    <string name="collection_missing_title">Esta página não existe mais</string>
+    <string name="collection_missing_description">As músicas foram editadas, movidas ou apagadas. Volte para ver a biblioteca atualizada.</string>
     <string name="library_load_failed">Não foi possível ler a biblioteca</string>
     <string name="no_song_open_title">Escolha uma música</string>
     <string name="no_song_open_description">As tags dela abrem aqui, ao lado da sua biblioteca.</string>

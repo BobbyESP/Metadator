@@ -161,13 +161,17 @@ internal fun LibraryScreen(
 
             SelectionToolbar(
                 selecting = state.selecting,
-                selectedCount = state.selectedTracks.size,
+                selectedCount = state.selection.size,
                 playerActive = state.playerActive,
                 source = source,
                 haloed = selectionHaloed,
                 haloStrength = { selectionHalo.value },
-                onEdit = { onEditTracks(latestState.selectedTracks) },
-                onFindLyrics = { onFindLyrics(latestState.selectedTracks) },
+                onEdit = {
+                    latestState.selectedTracks.takeIf { it.isNotEmpty() }?.let(onEditTracks)
+                },
+                onFindLyrics = {
+                    latestState.selectedTracks.takeIf { it.isNotEmpty() }?.let(onFindLyrics)
+                },
                 onEditLyrics = {
                     latestState.selectedTracks.singleOrNull()?.let(onEditLyrics)
                 },

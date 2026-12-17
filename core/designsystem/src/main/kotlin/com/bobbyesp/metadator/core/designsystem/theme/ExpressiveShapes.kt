@@ -12,7 +12,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
@@ -78,12 +82,26 @@ fun rememberMorphingShape(
 /**
  * Morphs from [start] to [end] once on entrance using the theme's spatial motion, then stops so it
  * incurs no ongoing draw cost once settled.
+ *
+ * The morph waits while [enabled] is `false`, so a screen can hold it until its own transition has
+ * finished. Once it has played it does not play again when a lazy list item scrolls back into view,
+ * and a rotation does not replay it.
  */
 @Composable
-fun rememberEntranceMorph(start: PolygonShape, end: PolygonShape): MorphingShape {
-    val progress = remember { Animatable(0f) }
+fun rememberEntranceMorph(
+    start: PolygonShape,
+    end: PolygonShape,
+    enabled: Boolean = true,
+): MorphingShape {
+    var played by rememberSaveable { mutableStateOf(false) }
+    val progress = remember { Animatable(if (played) 1f else 0f) }
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
-    LaunchedEffect(progress) { progress.animateTo(1f, spec) }
+    LaunchedEffect(progress, enabled) {
+        if (enabled && progress.value < 1f) {
+            progress.animateTo(1f, spec)
+            played = true
+        }
+    }
     return rememberMorphingShape(start, end) { progress.value }
 }
 
