@@ -16,7 +16,6 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -28,8 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
-import com.bobbyesp.metadator.analytics.api.Analytics
-import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
@@ -48,10 +45,9 @@ import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.Settings
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
-import com.bobbyesp.metadator.feature.library.list.icon
-import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 
 /** Registers the library root and collection detail destinations. */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -99,11 +95,12 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
     entry<Collection>(
         metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoSongOpen() })
     ) { key ->
-        val viewModel: LibraryViewModel = koinViewModel(key = "collection:${key.key}")
+        val viewModel: CollectionViewModel =
+            koinViewModel(key = "collection:${key.type}:${key.key}") {
+                parametersOf(key.type, key.key)
+            }
         val state by viewModel.state.collectAsStateWithLifecycle()
-        LaunchedEffect(Unit) { viewModel.onIntent(LibraryIntent.Start) }
-        val player: PlayerController = koinInject()
-        val analytics: Analytics = koinInject()
+        ShowMessages(viewModel.messages)
         val source =
             when (key.type) {
                 CollectionType.Album -> Source.Album
@@ -111,17 +108,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
                 CollectionType.Folder -> Source.Folder
             }
 
-        val collections =
-            when (key.type) {
-                CollectionType.Album -> state.albums
-                CollectionType.Artist -> state.artists
-                CollectionType.Folder -> state.folders
-            }
-        val page =
-            remember(state.loading, collections, key) {
-                collectionPage(state.loading, collections, key.key)
-            }
-        val header = remember(key, page) { collectionHeader(key, page) }
+        val header = remember(key, state.page) { collectionHeader(key, state.page) }
         val coverUri =
             header.artwork.takeIf { state.colorFromCover && header.type != CollectionType.Folder }
         val accent = rememberCoverAccent(coverUri, key.preview.accent)
@@ -129,15 +116,14 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         MetadatorAccentTheme(accent = accent) {
             CollectionScreen(
                 header = header,
-                page = page,
+                page = state.page,
                 playingId = state.playingId,
                 isPlaybackRunning = state.playbackRunning,
                 showFileNames = state.showFileNames,
                 onBack = navigator::goBack,
                 onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
                 onPlay = { tracks, index, shuffle ->
-                    player.play(tracks, index, shuffle)
-                    analytics.log(AnalyticsEvent.PlaybackStart(source, tracks.size, shuffle))
+                    viewModel.onIntent(CollectionIntent.Play(tracks, index, shuffle))
                 },
                 onEditAll = { tracks: List<Track> ->
                     navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, source))

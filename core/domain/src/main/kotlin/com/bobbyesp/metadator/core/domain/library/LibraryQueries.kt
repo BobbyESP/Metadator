@@ -5,6 +5,7 @@ package com.bobbyesp.metadator.core.domain.library
 
 import com.bobbyesp.metadator.core.common.groupingKey
 import com.bobbyesp.metadator.core.common.normalizedForComparison
+import com.bobbyesp.metadator.core.model.CollectionType
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
@@ -186,28 +187,26 @@ fun List<Track>.albums(): List<TrackCollection.Album> {
     val collator = Collator.getInstance()
     return filter { !it.album.isNullOrBlank() }
         .groupBy { albumKey(it) }
-        .map { (key, tracks) ->
-            val ordered =
-                tracks.sortedWith(
-                    compareBy<Track>(
-                        { it.discNumber ?: 0 },
-                        { it.trackNumber ?: 0 },
-                        { it.id.value },
-                    )
-                )
-            TrackCollection.Album(
-                key = key,
-                title = ordered.mapNotNull { it.album }.commonSpelling().orEmpty(),
-                artist = ordered.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling(),
-                year = ordered.firstNotNullOfOrNull { it.year },
-                tracks = ordered,
-            )
-        }
+        .map { (key, tracks) -> buildAlbum(key, tracks) }
         .sortedWith(
             compareBy<TrackCollection.Album, String>(collator) { it.title }
                 .thenBy(nullsLast(collator)) { it.artist }
                 .thenBy { it.key }
         )
+}
+
+private fun buildAlbum(key: String, tracks: List<Track>): TrackCollection.Album {
+    val ordered =
+        tracks.sortedWith(
+            compareBy<Track>({ it.discNumber ?: 0 }, { it.trackNumber ?: 0 }, { it.id.value })
+        )
+    return TrackCollection.Album(
+        key = key,
+        title = ordered.mapNotNull { it.album }.commonSpelling().orEmpty(),
+        artist = ordered.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling(),
+        year = ordered.firstNotNullOfOrNull { it.year },
+        tracks = ordered,
+    )
 }
 
 private fun albumKey(track: Track): String =
@@ -217,6 +216,10 @@ private fun albumKey(track: Track): String =
         track.album!!.groupingKey(),
     )
 
+private fun artistKey(artist: String): String = ItemKey.of("artist", artist.groupingKey())
+
+private fun folderKey(folder: String): String = ItemKey.of("folder", folder)
+
 /**
  * Artists by album artist when there is one, so features do not split an album's artist. An artist
  * shows the spelling most of its songs use.
@@ -225,38 +228,73 @@ fun List<Track>.artists(): List<TrackCollection.Artist> {
     val titles = Collator.getInstance()
     val trackCollator = trackCollator()
     return filter { !(it.albumArtist ?: it.artist).isNullOrBlank() }
-        .groupBy { (it.albumArtist ?: it.artist)!!.groupingKey() }
-        .map { (name, tracks) ->
-            TrackCollection.Artist(
-                key = ItemKey.of("artist", name),
-                title =
-                    tracks.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling().orEmpty(),
-                tracks = tracks.sorted(SortOrder(TrackSort.Album), trackCollator),
-            )
-        }
+        .groupBy { artistKey((it.albumArtist ?: it.artist)!!) }
+        .map { (key, tracks) -> buildArtist(key, tracks, trackCollator) }
         .sortedWith(
             compareBy<TrackCollection.Artist, String>(titles) { it.title }.thenBy { it.key }
         )
 }
 
+private fun buildArtist(
+    key: String,
+    tracks: List<Track>,
+    collator: Collator,
+): TrackCollection.Artist =
+    TrackCollection.Artist(
+        key = key,
+        title = tracks.mapNotNull { it.albumArtist ?: it.artist }.commonSpelling().orEmpty(),
+        tracks = tracks.sorted(SortOrder(TrackSort.Album), collator),
+    )
+
 fun List<Track>.folders(): List<TrackCollection.Folder> {
     val titles = Collator.getInstance()
     val trackCollator = trackCollator()
     return groupBy { it.folder.orEmpty() }
-        .map { (folder, tracks) ->
-            TrackCollection.Folder(
-                key = ItemKey.of("folder", folder),
-                title =
-                    folder.trimEnd('/').substringAfterLast('/').ifEmpty {
-                        folder.ifEmpty { "/" }
-                    },
-                tracks = tracks.sorted(SortOrder(TrackSort.Title), trackCollator),
-            )
-        }
+        .map { (folder, tracks) -> buildFolder(folderKey(folder), folder, tracks, trackCollator) }
         .sortedWith(
             compareBy<TrackCollection.Folder, String>(titles) { it.title }.thenBy { it.key }
         )
 }
+
+private fun buildFolder(
+    key: String,
+    folder: String,
+    tracks: List<Track>,
+    collator: Collator,
+): TrackCollection.Folder =
+    TrackCollection.Folder(
+        key = key,
+        title = folder.trimEnd('/').substringAfterLast('/').ifEmpty { folder.ifEmpty { "/" } },
+        tracks = tracks.sorted(SortOrder(TrackSort.Title), collator),
+    )
+
+/**
+ * Builds the single collection identified by [type] and [key], matching the grouping and track
+ * ordering of [albums], [artists], and [folders] without allocating or sorting unrelated
+ * collections. Returns `null` when no song matches.
+ */
+fun List<Track>.collection(type: CollectionType, key: String): TrackCollection? =
+    when (type) {
+        CollectionType.Album -> {
+            val matched = filter { !it.album.isNullOrBlank() && albumKey(it) == key }
+            if (matched.isEmpty()) null else buildAlbum(key, matched)
+        }
+        CollectionType.Artist -> {
+            val matched = filter {
+                val artist = it.albumArtist ?: it.artist
+                !artist.isNullOrBlank() && artistKey(artist) == key
+            }
+            if (matched.isEmpty()) null else buildArtist(key, matched, trackCollator())
+        }
+        CollectionType.Folder -> {
+            val matched = filter { folderKey(it.folder.orEmpty()) == key }
+            if (matched.isEmpty()) {
+                null
+            } else {
+                buildFolder(key, matched.first().folder.orEmpty(), matched, trackCollator())
+            }
+        }
+    }
 
 /**
  * The trimmed spelling most of [this] use. A tie goes to the smallest, so the result never depends

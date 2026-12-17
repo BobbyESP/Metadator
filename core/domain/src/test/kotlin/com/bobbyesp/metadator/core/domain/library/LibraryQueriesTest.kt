@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.core.domain.library
 
+import com.bobbyesp.metadator.core.model.CollectionType
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
@@ -10,6 +11,7 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.TrackSort
 import java.util.Locale
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LibraryQueriesTest {
@@ -409,5 +411,34 @@ class LibraryQueriesTest {
             listOf(3L),
             tracks.filtered(LibraryFilter(search = "pressure"), index).map { it.id.value },
         )
+    }
+
+    @Test
+    fun `single collection lookup matches albums, artists, and folders exactly`() {
+        val library =
+            listOf(
+                track(1, "Come Together", artist = "The Beatles", album = "Abbey Road", track = 2)
+                    .copy(folder = "Music/Beatles/"),
+                track(2, "Something", artist = "The beatles", album = "Abbey Road", track = 1)
+                    .copy(folder = "Music/Beatles/"),
+                track(3, "Bohemian Rhapsody", artist = "Queen", album = "Greatest Hits", track = 1)
+                    .copy(folder = "Music/Queen/"),
+                track(4, "Tagless", artist = null, album = null, year = null)
+                    .copy(folder = "Music/Misc/"),
+            )
+
+        for (album in library.albums()) {
+            assertEquals(album, library.collection(CollectionType.Album, album.key))
+        }
+        for (artist in library.artists()) {
+            assertEquals(artist, library.collection(CollectionType.Artist, artist.key))
+        }
+        for (folder in library.folders()) {
+            assertEquals(folder, library.collection(CollectionType.Folder, folder.key))
+        }
+
+        assertNull(library.collection(CollectionType.Album, "missing"))
+        assertNull(library.collection(CollectionType.Artist, "missing"))
+        assertNull(library.collection(CollectionType.Folder, "missing"))
     }
 }

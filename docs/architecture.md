@@ -28,10 +28,10 @@ lookup:*, lyrics:lrclib ──────► their *:api, core:network
 
 ### Data pipeline
 
-`deviceLibrary` (`:core:domain`) composes three layers in a fixed order:
+`deviceLibrary` (`:core:domain`) composes four layers in a fixed order:
 
 ```text
-ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
+SharedAudioLibrary(ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary)))
 ```
 
 1. **`MediaStoreAudioLibrary` (`:library:mediastore`):** Observes MediaStore as a flow keyed by
@@ -59,6 +59,11 @@ ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
      and lets toggling the setting avoid a MediaStore re-query.
    - Only list queries are filtered; direct lookups by ID or URI (external editor, batches) still
      resolve. Unsupported tracks never count toward `Track.needsFixing`.
+4. **`SharedAudioLibrary` (`:core:domain`):** Shares one live `observeTracks()` subscription across
+   concurrent screens (such as `LibraryViewModel` and `CollectionViewModel`) using
+   `WhileSubscribed(0, 0)` with replay 1, releasing the upstream observer and replay buffer as soon
+   as the last collector leaves. Upstream errors are boxed in `Result` so they never cancel the app
+   scope and clear the replay cache when collectors unsubscribe.
 
 **Folders & empty state:** `AudioLibrary.observeFolders()` runs a dedicated lightweight query
 (folder, file name, MIME) *before* exclusions so hidden folders can be restored in Settings, without

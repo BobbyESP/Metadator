@@ -16,12 +16,5 @@ internal sealed interface CollectionPage {
     data class Ready(val collection: TrackCollection) : CollectionPage
 }
 
-internal fun collectionPage(
-    loading: Boolean,
-    collections: List<TrackCollection>,
-    key: String,
-): CollectionPage {
-    if (loading) return CollectionPage.Loading
-    val collection = collections.firstOrNull { it.key == key } ?: return CollectionPage.Missing
-    return CollectionPage.Ready(collection)
-}
+internal fun collectionPage(collection: TrackCollection?): CollectionPage =
+    collection?.let(CollectionPage::Ready) ?: CollectionPage.Missing
