@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -128,6 +129,7 @@ internal fun CollectionHero(
         Column(
             Modifier.align(Alignment.BottomStart)
                 .overSharedElements()
+                .heroTitle(offset, with(LocalDensity.current) { height.toPx() })
                 .fillMaxWidth()
                 .padding(horizontal = Spacing.screen)
                 .padding(bottom = Spacing.small)

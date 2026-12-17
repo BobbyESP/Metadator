@@ -54,6 +54,8 @@ import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.core.navigation.motion.isDestinationSettled
+import com.bobbyesp.metadator.core.navigation.motion.overSharedElements
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import kotlin.time.Duration.Companion.milliseconds
@@ -129,6 +131,7 @@ internal fun CollectionScreen(
                 }
             }
             CollectionTopBar(
+                modifier = Modifier.overSharedElements(),
                 title = header.title,
                 padding = padding,
                 progress = titleProgress,
@@ -228,7 +231,10 @@ private fun CollectionList(
         }
         item(key = "actions", contentType = "actions") {
             Box(
-                inset.fillMaxWidth().padding(vertical = Spacing.large),
+                inset
+                    .fillMaxWidth()
+                    .padding(vertical = Spacing.large)
+                    .popIn(enabled = isDestinationSettled()),
                 contentAlignment = Alignment.Center,
             ) {
                 CollectionActions(

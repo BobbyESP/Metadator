@@ -91,7 +91,11 @@ screens never define their own transitions.
   subtitle, song count, accent), so the header is complete on the first frame and only the song list
   loads afterwards. The cover trails the list while it scrolls away (`Modifier.heroParallax`, read
   in the layer so scrolling recomposes nothing) and the back button turns into a bar with the title
-  as the header leaves (`CollectionTopBar`, read while drawing). The first eight rows lift in one
+  as the header leaves (`CollectionTopBar`, read while drawing). The header image also zooms in
+  slightly as it goes, and its title lags behind the list and fades (`Modifier.heroTitle`). The
+  action buttons pop in once with the theme's spatial spring after the page has arrived
+  (`Modifier.popIn`, held until `isDestinationSettled()` so the accent color is already applied).
+  Rows also grow from 94 % as they lift in. The first eight rows lift in one
   after another once per visit (`Modifier.rowEntrance`, theme springs started with `delay`), and
   the window closes 1.2 s after the songs arrive so rows that scroll in later never animate.
 
