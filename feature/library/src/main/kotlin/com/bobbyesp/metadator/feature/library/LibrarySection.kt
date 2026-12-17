@@ -109,10 +109,13 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
                 CollectionType.Artist -> state.artists
                 CollectionType.Folder -> state.folders
             }
-        val collection =
-            remember(collections, key) { collections.firstOrNull { it.key == key.key } }
+        val page =
+            remember(state.loading, collections, key) {
+                collectionPage(state.loading, collections, key.key)
+            }
         val coverUri =
-            collection
+            (page as? CollectionPage.Ready)
+                ?.collection
                 ?.takeIf { state.colorFromCover && it !is TrackCollection.Folder }
                 ?.artworkRef
                 ?.uri
@@ -121,7 +124,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         MetadatorAccentTheme(accent = accent) {
             CollectionScreen(
                 title = key.title,
-                collection = collection.takeUnless { state.loading },
+                page = page,
                 playingId = state.playingId,
                 isPlaybackRunning = state.playbackRunning,
                 showFileNames = state.showFileNames,

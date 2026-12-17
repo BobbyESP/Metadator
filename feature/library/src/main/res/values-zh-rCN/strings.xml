@@ -57,6 +57,8 @@
     <string name="show_folders">显示文件夹</string>
     <string name="no_results_title">没有匹配项</string>
     <string name="no_results_description">请尝试减少字词，或清除筛选条件。</string>
+    <string name="collection_missing_title">此页面已不存在</string>
+    <string name="collection_missing_description">其中的歌曲已被编辑、移动或删除。返回即可查看更新后的音乐库。</string>
     <string name="library_load_failed">无法读取音乐库</string>
     <string name="no_song_open_title">选择一首歌曲</string>
     <string name="no_song_open_description">它的标签会在这里打开，就在音乐库旁边。</string>

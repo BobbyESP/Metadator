@@ -57,10 +57,12 @@ import com.bobbyesp.metadator.core.ui.R
 import com.bobbyesp.metadator.tags.api.model.isEditable
 
 /**
- * List row for a single track. Tapping opens the editor, the trailing button starts playback, and
- * long-pressing enters selection mode. Displays missing essential tags or an uneditable-format note
- * beneath the subtitle when applicable.
+ * List row for a single track. Tapping opens the editor and the trailing button starts playback.
+ * Displays missing essential tags or an uneditable-format note beneath the subtitle when
+ * applicable.
  *
+ * @param onLongClick Called on a long press, which the library uses to enter selection mode. A row
+ *   that has no such action leaves it `null` so TalkBack does not announce a "select" action.
  * @param isPlaybackRunning Whether the playing track is actively playing rather than paused.
  * @param showFileName Shows the file name with extension on its own line, helping distinguish
  *   untagged files that share fallback titles.
@@ -70,10 +72,10 @@ import com.bobbyesp.metadator.tags.api.model.isEditable
 fun TrackListItem(
     track: Track,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
     onPlay: () -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     selecting: Boolean = false,
     isPlaying: Boolean = false,
@@ -89,7 +91,7 @@ fun TrackListItem(
         modifier =
             modifier.semantics { if (selectedLabel != null) stateDescription = selectedLabel },
         onLongClick = onLongClick,
-        onLongClickLabel = stringResource(R.string.select),
+        onLongClickLabel = if (onLongClick != null) stringResource(R.string.select) else null,
         verticalAlignment = Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(

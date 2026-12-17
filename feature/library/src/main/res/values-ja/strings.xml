@@ -57,6 +57,8 @@
     <string name="show_folders">フォルダを表示</string>
     <string name="no_results_title">一致する項目がありません</string>
     <string name="no_results_description">単語を減らすか、フィルタをクリアしてください。</string>
+    <string name="collection_missing_title">このページはもう存在しません</string>
+    <string name="collection_missing_description">曲が編集、移動、または削除されました。戻って更新されたライブラリを確認してください。</string>
     <string name="library_load_failed">ライブラリを読み込めませんでした</string>
     <string name="no_song_open_title">曲を選択</string>
     <string name="no_song_open_description">ライブラリの横に、その曲のタグがここに開きます。</string>
