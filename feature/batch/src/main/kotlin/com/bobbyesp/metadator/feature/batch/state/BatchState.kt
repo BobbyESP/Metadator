@@ -17,7 +17,6 @@ import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.feature.batch.edit.FieldGroups
 import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import com.bobbyesp.metadator.tags.api.model.TagMap
-import kotlinx.coroutines.flow.first
 
 /** Distinct tag value paired with how many selected songs share it. */
 data class ValueCount(val values: List<String>, val songs: Int)
@@ -123,6 +122,10 @@ data class BatchState(
     val reviewRows: List<ReviewRow> = emptyList(),
     val stage: BatchStage = BatchStage.Edit,
     val progress: BatchProgress? = null,
+    val loadingCover: Boolean = false,
+    val applying: Boolean = false,
+    val undoing: Boolean = false,
+    val otherBatchRunning: Boolean = false,
     val separator: String = "; ",
     val colorFromCover: Boolean = true,
     val writeMode: WriteMode = WriteMode.Safe,
@@ -145,7 +148,18 @@ data class BatchState(
         get() = !edit.isEmpty
 
     val canApply: Boolean
-        get() = hasChanges && targets.isNotEmpty() && progress?.isRunning != true
+        get() =
+            hasChanges &&
+                targets.isNotEmpty() &&
+                progress == null &&
+                !loadingCover &&
+                !applying &&
+                !undoing &&
+                !otherBatchRunning
+
+    /** True once applying, writing, or undoing has started so pending edits stay frozen. */
+    val isLocked: Boolean
+        get() = applying || undoing || progress != null
 
     /** All displayed field keys, standard fields first followed by custom keys. */
     val fieldKeys: List<String>

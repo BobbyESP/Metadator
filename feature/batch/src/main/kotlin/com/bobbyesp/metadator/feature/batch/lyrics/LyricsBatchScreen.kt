@@ -92,8 +92,10 @@ internal fun LyricsBatchScreen(
     val hasUnsaved = state.hasUnsavedFindings
     val stage = state.stage
     val finished = stage == LyricsStage.Done
+    val busy = state.preparingSave || state.undoing || stage == LyricsStage.Saving
     val leave = {
         when {
+            busy -> Unit
             finished -> onIntent(LyricsBatchIntent.Dismiss)
             hasUnsaved -> confirmDiscard = true
             else -> onClose()
@@ -102,8 +104,8 @@ internal fun LyricsBatchScreen(
 
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-        isBackEnabled = hasUnsaved || finished,
-        onBackCompleted = { leave() },
+        isBackEnabled = hasUnsaved || finished || busy,
+        onBackCompleted = { if (!busy) leave() },
     )
 
     val source = rememberBlurSource()
@@ -126,7 +128,7 @@ internal fun LyricsBatchScreen(
                     navigationIcon = {
                         IconButton(
                             onClick = leave,
-                            enabled = stage != LyricsStage.Saving,
+                            enabled = !busy,
                             shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(Icons.Rounded.Close, stringResource(CoreUiR.string.close))
@@ -177,6 +179,7 @@ internal fun LyricsBatchScreen(
                             layout = layout,
                             onFinish = { onIntent(LyricsBatchIntent.Dismiss) },
                             onUndoAll = { onIntent(LyricsBatchIntent.UndoAll) },
+                            undoing = state.undoing,
                         )
                     } else {
                         LyricsContent(state, layout, onIntent, loadLyrics)

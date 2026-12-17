@@ -80,6 +80,7 @@ internal fun BatchReviewContent(
             layout = layout,
             onFinish = { onIntent(BatchIntent.Dismiss) },
             onUndoAll = { onIntent(BatchIntent.UndoAll) },
+            undoing = state.undoing,
         )
         return
     }

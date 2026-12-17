@@ -9,6 +9,7 @@ import com.bobbyesp.metadator.lookup.api.LookupQuery
 import com.bobbyesp.metadator.lookup.api.LookupResult
 import com.bobbyesp.metadator.lookup.api.MetadataProvider
 import com.bobbyesp.metadator.lookup.api.rank
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -32,7 +33,21 @@ class LookupService(
         if (query.isBlank) return LookupOutcome.Results(emptyList(), failedProviders = emptyList())
 
         val results = coroutineScope {
-            active.map { provider -> async { provider to provider.search(query) } }.awaitAll()
+            active
+                .map { provider ->
+                    async {
+                        val result =
+                            try {
+                                provider.search(query)
+                            } catch (cancellation: CancellationException) {
+                                throw cancellation
+                            } catch (e: Exception) {
+                                LookupResult.Failed(e.message ?: e::class.simpleName.orEmpty())
+                            }
+                        provider to result
+                    }
+                }
+                .awaitAll()
         }
         // Deduplicate by provider and ID because lazy lists key results by that pair and duplicate
         // keys crash.

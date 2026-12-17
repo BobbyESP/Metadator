@@ -71,6 +71,7 @@ internal fun LazyListScope.songs(
     onIntent: (LyricsBatchIntent) -> Unit,
     loadLyrics: suspend (Int) -> String?,
 ) {
+    val selectionEnabled = !state.preparingSave
     item(key = "songs-header", contentType = "header-text") {
         val search = state.search
         SectionHeader(
@@ -82,6 +83,7 @@ internal fun LazyListScope.songs(
                         val all = state.chosen.size == search.foundCount
                         TextButton(
                             onClick = { onIntent(LyricsBatchIntent.SetAllChosen(!all)) },
+                            enabled = selectionEnabled,
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(
@@ -108,6 +110,7 @@ internal fun LazyListScope.songs(
             position = position,
             count = shown.size,
             checked = if (reviewing && entry.found != null) index in state.chosen else null,
+            selectionEnabled = selectionEnabled,
             expanded = expanded == index,
             onExpand = { onExpand(index) },
             onToggle = { onIntent(LyricsBatchIntent.ToggleChosen(index)) },
@@ -132,6 +135,7 @@ private fun SongRow(
     position: Int,
     count: Int,
     checked: Boolean?,
+    selectionEnabled: Boolean,
     expanded: Boolean,
     onExpand: () -> Unit,
     onToggle: () -> Unit,
@@ -156,8 +160,15 @@ private fun SongRow(
         )
     }
     val trailing: @Composable () -> Unit = {
-        if (checked != null) Checkbox(checked = checked, onCheckedChange = { onToggle() })
-        else StatusIcon(entry.status)
+        if (checked != null) {
+            Checkbox(
+                checked = checked,
+                onCheckedChange = { onToggle() },
+                enabled = selectionEnabled,
+            )
+        } else {
+            StatusIcon(entry.status)
+        }
     }
     val headline: @Composable () -> Unit = {
         Text(

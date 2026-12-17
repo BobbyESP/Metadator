@@ -35,7 +35,12 @@ interface CoverReader {
 
 class AndroidCoverReader(private val context: Context, private val dispatchers: AppDispatchers) :
     CoverReader {
-    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
+    /**
+     * Serializes cache writes, reads, and deletions so an earlier forget cannot delete a newer
+     * keep.
+     */
+    private val cacheDispatcher = dispatchers.io.limitedParallelism(1)
+    private val scope = CoroutineScope(SupervisorJob() + cacheDispatcher)
     private val dir: File
         get() = File(context.cacheDir, "batch-covers")
 
@@ -62,7 +67,7 @@ class AndroidCoverReader(private val context: Context, private val dispatchers: 
         }
 
     override suspend fun keep(session: String, bytes: ByteArray) {
-        withContext(dispatchers.io) {
+        withContext(cacheDispatcher) {
             runCatching {
                 dir.mkdirs()
                 file(session).writeBytes(bytes)
@@ -71,10 +76,10 @@ class AndroidCoverReader(private val context: Context, private val dispatchers: 
     }
 
     override suspend fun kept(session: String): ByteArray? =
-        withContext(dispatchers.io) { runCatching { file(session).readBytes() }.getOrNull() }
+        withContext(cacheDispatcher) { runCatching { file(session).readBytes() }.getOrNull() }
 
     override fun forget(session: String) {
-        scope.launch { file(session).delete() }
+        scope.launch { runCatching { file(session).delete() } }
     }
 
     private fun file(session: String) =

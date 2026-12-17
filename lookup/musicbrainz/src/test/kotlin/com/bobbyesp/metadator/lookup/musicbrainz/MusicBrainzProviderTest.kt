@@ -193,6 +193,16 @@ class MusicBrainzProviderTest {
     }
 
     @Test
+    fun `blank title omits recording clause`() {
+        assertEquals(
+            "artist:\"Queen\" AND release:\"A Night at the Opera\"",
+            MusicBrainzProvider.buildLuceneQuery(
+                LookupQuery(title = "  ", artist = "Queen", album = "A Night at the Opera")
+            ),
+        )
+    }
+
+    @Test
     fun `503 means rate limited`() = runTest {
         val engine = MockEngine { respond("", HttpStatusCode.ServiceUnavailable) }
         val provider = MusicBrainzProvider(HttpClientFactory.create("test", engine))
