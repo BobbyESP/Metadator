@@ -15,6 +15,9 @@ Related docs: [blur.md](blur.md) (frosted surfaces, halos, `BlurLevel`) and
   swapped, never animated.
 - **Per-artwork color:** Destinations with artwork (editor, player, album/artist pages, single-album
   batches) nest `MetadatorAccentTheme` seeded from `ArtworkAccentSource`.
+  Album, artist and folder pages also wash the page with that accent: a gradient from the header's
+  bottom edge into the background, drawn once behind the list so it scrolls with the content, and
+  the header image fades into the same color so there is no seam.
 - **Typography & brand colors:** Bundled variable `Instrument Sans` (italic for display and top
   headlines, upright for body). Never use `BrandColors` directly in screens—it only seeds the
   default theme and system surfaces (launcher icon, splash screen).

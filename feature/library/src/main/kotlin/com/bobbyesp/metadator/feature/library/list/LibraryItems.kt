@@ -83,6 +83,7 @@ import com.bobbyesp.metadator.feature.library.LibraryTab
 import com.bobbyesp.metadator.feature.library.R
 import com.bobbyesp.metadator.feature.library.coverKey
 import com.bobbyesp.metadator.feature.library.sharedCover
+import com.bobbyesp.metadator.feature.library.subtitle
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -275,15 +276,12 @@ internal fun AlbumGrid(
         items(albums, key = { it.key }, contentType = { "album" }) { album ->
             CollectionCard(
                 title = album.title,
-                subtitle =
-                    listOfNotNull(album.artist, album.year?.toString())
-                        .joinToString(" · ")
-                        .ifEmpty { null },
+                subtitle = album.subtitle(),
                 artwork = album.artworkRef?.uri,
                 onClick = { onOpen(album) },
                 context = context,
                 modifier = Modifier.animateItem(),
-                artworkModifier = Modifier.sharedCover(album),
+                artworkModifier = Modifier.sharedCover(album.coverKey()),
                 artworkCacheKey = album.coverKey(),
             )
         }
@@ -329,7 +327,10 @@ internal fun CollectionList(
                         ArtworkImage(
                             model = collection.artworkRef?.uri,
                             contentDescription = null,
-                            modifier = Modifier.sharedCover(collection).size(52.dp),
+                            modifier =
+                                (if (collection is TrackCollection.Artist) Modifier
+                                    else Modifier.sharedCover(collection.coverKey()))
+                                    .size(52.dp),
                             shape =
                                 if (collection is TrackCollection.Artist) CircleShape
                                 else MaterialTheme.shapes.medium,

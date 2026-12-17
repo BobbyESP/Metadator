@@ -18,8 +18,8 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
 | `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML/Lyricsfile 1.0 YAML parsing & serialization, safe `YamlReader`, tokenizer/editor ops (`LyricsDocumentEditor`, `LyricsTimingEditor`, `LyricsSegmentEditor`, `LyricsEditHistory`), validator diagnostics, LRCLIB SHA-256 PoW solver & publisher |
 | `:analytics:api` | Contract enforcement: GA4 name/parameter limits and zero free-form `String` fields (`AnalyticsContractTest`) |
 | `:core:common`, `:core:model`, `:core:data` | Text normalization, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
-| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
-| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, `BatchPendingState`, batch state reducers, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `CollectionPage`, `EditorDraftStore`, `EditorViewModel`, `PendingFields`, `EditorHistorySession`, `EditorMessages`, `RawCodeHighlight` |
+| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor, `Collection` & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
+| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, `BatchPendingState`, batch state reducers, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `CollectionPage`, `CollectionHeader`, `EditorDraftStore`, `EditorViewModel`, `PendingFields`, `EditorHistorySession`, `EditorMessages`, `RawCodeHighlight` |
 
 ## Conventions
 

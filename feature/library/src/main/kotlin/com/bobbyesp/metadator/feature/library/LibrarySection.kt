@@ -71,7 +71,15 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             onIntent = viewModel::onIntent,
             onOpenTrack = { navigator.goTo(Editor(it.ref.uri, Source.Library)) },
             onOpenCollection = { collection ->
-                navigator.goTo(Collection(collection.type, collection.key, collection.title))
+                val accent = collection.artworkRef?.uri?.let { CoverAccents[it] }
+                navigator.goTo(
+                    Collection(
+                        collection.type,
+                        collection.key,
+                        collection.title,
+                        collection.preview(accent),
+                    )
+                )
             },
             onEditTracks = { tracks ->
                 navigator.goTo(BatchEditor(tracks.map { it.ref.uri }, Source.Selection))
@@ -113,22 +121,18 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             remember(state.loading, collections, key) {
                 collectionPage(state.loading, collections, key.key)
             }
+        val header = remember(key, page) { collectionHeader(key, page) }
         val coverUri =
-            (page as? CollectionPage.Ready)
-                ?.collection
-                ?.takeIf { state.colorFromCover && it !is TrackCollection.Folder }
-                ?.artworkRef
-                ?.uri
-        val accent = rememberCoverAccent(coverUri)
+            header.artwork.takeIf { state.colorFromCover && header.type != CollectionType.Folder }
+        val accent = rememberCoverAccent(coverUri, key.preview.accent)
 
         MetadatorAccentTheme(accent = accent) {
             CollectionScreen(
-                title = key.title,
+                header = header,
                 page = page,
                 playingId = state.playingId,
                 isPlaybackRunning = state.playbackRunning,
                 showFileNames = state.showFileNames,
-                showBack = true,
                 onBack = navigator::goBack,
                 onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
                 onPlay = { tracks, index, shuffle ->
@@ -151,10 +155,10 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
  * applies their theme immediately.
  */
 @Composable
-private fun rememberCoverAccent(uri: String?): Color? {
+private fun rememberCoverAccent(uri: String?, known: Int? = null): Color? {
     val accents: ArtworkAccentSource = koinInject()
     val accent by
-        produceState(initialValue = uri?.let { CoverAccents[it] }, uri) {
+        produceState(initialValue = uri?.let { CoverAccents[it] } ?: known, uri) {
             value = uri?.let { key ->
                 CoverAccents[key] ?: accents.fromUri(key)?.also { CoverAccents.put(key, it) }
             }

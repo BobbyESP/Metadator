@@ -121,6 +121,9 @@ by user exclusions so the empty state links to `LibrarySettings`.
   foreground activity displays the prompt, and the calling use case suspends for the answer.
 - **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys in
   `core:navigation/Keys.kt`. Overlays resolve before list-detail (`LocalPaneContext`).
+  `Collection` also carries a `CollectionPreview` (cover URI, subtitle, song count, accent) that
+  stays out of its identity, so a page can draw its header before its songs load. It is a few short
+  values, never a model.
   `paneDirective` disables automatic focus transfer on pane show so rotating to a wide window does
   not focus the search field and pop open the keyboard.
 - **Binder 1 MB limit:** Batch keys can hold thousands of songs, so they store `FileList` (shared
