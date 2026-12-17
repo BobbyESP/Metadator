@@ -25,7 +25,6 @@ import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
-import com.bobbyesp.metadator.feature.editor.fields.fields
 import com.bobbyesp.metadator.feature.editor.history.HistorySheet
 import com.bobbyesp.metadator.feature.editor.history.rememberHistorySheetState
 import com.bobbyesp.metadator.feature.editor.lookup.LookupSheet
@@ -79,6 +78,26 @@ fun EditorDestination(
         }
     }
 
+    // Seed lookup from the draft when opened (including after process death) and clear transient
+    // sheet state when dismissed.
+    val canLoadLookup = state.draft != null
+    LaunchedEffect(showLookup, canLoadLookup) {
+        when {
+            !showLookup -> lookup.onDismissed()
+            canLoadLookup -> {
+                val draft = state.draft ?: return@LaunchedEffect
+                lookup.ensureStarted(
+                    title =
+                        draft.tags.first(TagField.Title.key)
+                            ?: state.loaded?.track?.title.orEmpty(),
+                    artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty(),
+                    album = draft.tags.first(TagField.Album.key).orEmpty(),
+                    durationMs = state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
+                )
+            }
+        }
+    }
+
     ShowMessages(viewModel.messages)
     viewModel.effects.CollectEffects { effect ->
         when (effect) {
@@ -121,21 +140,7 @@ fun EditorDestination(
         EditorScreen(
             state = state,
             onIntent = viewModel::onIntent,
-            onFindMetadata = {
-                val draft = state.draft ?: return@EditorScreen
-                showLookup = true
-                if (lookupState.title.isEmpty() && lookupState.artist.isEmpty()) {
-                    lookup.start(
-                        title =
-                            draft.tags.first(TagField.Title.key)
-                                ?: state.loaded?.track?.title.orEmpty(),
-                        artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty(),
-                        album = draft.tags.first(TagField.Album.key).orEmpty(),
-                        durationMs =
-                            state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
-                    )
-                }
-            },
+            onFindMetadata = { if (state.draft != null) showLookup = true },
             onOpenHistory = { showHistory = true },
             onClose = onClose,
             showClose = showClose,
@@ -151,7 +156,7 @@ fun EditorDestination(
             )
         }
 
-        if (showLookup) {
+        if (showLookup && canLoadLookup) {
             LookupSheet(
                 state = lookupState,
                 onTitleChange = { lookup.setQuery(title = it) },
@@ -165,11 +170,13 @@ fun EditorDestination(
                 onCheckOnly = lookup::checkOnly,
                 onToggleCover = lookup::toggleCover,
                 onBackToResults = lookup::closeComparison,
-                onApply = { fields, coverUrl ->
-                    lookup.onApplied()
-                    viewModel.onIntent(EditorIntent.ApplyLookup(fields, coverUrl))
-                    lookup.closeComparison()
-                    showLookup = false
+                onApply = {
+                    lookup.apply()?.let { applied ->
+                        viewModel.onIntent(
+                            EditorIntent.ApplyLookup(applied.fields, applied.coverUrl)
+                        )
+                        showLookup = false
+                    }
                 },
                 onDismiss = { showLookup = false },
             )

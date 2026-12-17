@@ -218,13 +218,15 @@ class BatchRunner(
     /**
      * [finalize] adjusts each file's changes just before writing, e.g. for multi-value mode.
      * [onFinished] is told how the batch ended, even if its screen is gone by then.
+     *
+     * @return `true` when this batch started, or `false` if another batch is already running.
      */
     fun start(
         items: List<BatchItem>,
         edit: BatchEdit,
         onFinished: (BatchProgress) -> Unit = {},
         finalize: (TagChanges) -> TagChanges = { it },
-    ) =
+    ): Boolean =
         start(items, onFinished) { index, item, snapshot ->
             finalize(edit.changesFor(item, index, items.size, snapshot))
         }
@@ -234,7 +236,7 @@ class BatchRunner(
         items: List<BatchItem>,
         onFinished: (BatchProgress) -> Unit = {},
         changesFor: (index: Int, item: BatchItem, snapshot: TagSnapshot) -> TagChanges,
-    ) =
+    ): Boolean =
         start(items, onFinished, prepare = { index, item -> index to item }) { (index, item), tags
             ->
             changesFor(index, item, tags)
@@ -243,14 +245,16 @@ class BatchRunner(
     /**
      * Runs a batch whose changes are stored externally until needed. [prepare] loads data for one
      * file right before writing so only a single file's payload is held in memory at a time.
+     *
+     * @return `true` when this batch started, or `false` if another batch is already running.
      */
     fun <T> start(
         items: List<BatchItem>,
         onFinished: (BatchProgress) -> Unit = {},
         prepare: suspend (index: Int, item: BatchItem) -> T,
         changesFor: (prepared: T, snapshot: TagSnapshot) -> TagChanges,
-    ) {
-        if (isRunning) return
+    ): Boolean {
+        if (isRunning) return false
         _progress.value = BatchProgress(total = items.size)
         job =
             scope
@@ -274,9 +278,11 @@ class BatchRunner(
                         _progress.updateAndGet { it?.copy(isRunning = false) }?.let(onFinished)
                     }
                 }
+        return true
     }
 
     fun cancel() {
+        if (!isRunning) return
         _progress.update { it?.copy(wasCancelled = true) }
         job?.cancel()
     }

@@ -62,4 +62,22 @@ data class TagDraft(
     fun revertCover(): TagDraft = copy(artwork = ArtworkChange.Unchanged)
 
     fun revertAll(): TagDraft = TagDraft(original)
+
+    /**
+     * Moves the edits made since [sent] was handed to a write onto [written], the file as that
+     * write left it. What [sent] already held belongs to the write and is not repeated.
+     */
+    fun rebasedOnto(written: TagSnapshot, sent: TagDraft): TagDraft {
+        var rebased = TagDraft(written)
+        (tags.keys + sent.tags.keys)
+            .filter { tags[it] != sent.tags[it] }
+            .forEach { rebased = rebased.set(it, tags[it]) }
+        if (artwork == sent.artwork) return rebased
+        val wanted = cover
+        return when (wanted) {
+            null -> rebased.removeCover()
+            written.frontCover -> rebased
+            else -> rebased.replaceCover(wanted)
+        }
+    }
 }

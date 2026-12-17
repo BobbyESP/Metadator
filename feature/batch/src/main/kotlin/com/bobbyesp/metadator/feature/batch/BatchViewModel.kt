@@ -12,25 +12,23 @@ import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
 import com.bobbyesp.metadator.core.domain.analytics.ReportedBatch
 import com.bobbyesp.metadator.core.domain.batch.BatchRunner
-import com.bobbyesp.metadator.core.domain.batch.summarize
 import com.bobbyesp.metadator.core.domain.editor.withMultiValueMode
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreOutcome
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation
+import com.bobbyesp.metadator.core.model.WriteMode
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.feature.batch.edit.CoverReader
-import com.bobbyesp.metadator.feature.batch.lyrics.songs
-import com.bobbyesp.metadator.feature.batch.review.buildReviewRows
 import com.bobbyesp.metadator.feature.batch.review.commonValue
-import com.bobbyesp.metadator.feature.batch.review.orderedTargets
 import com.bobbyesp.metadator.feature.batch.review.overviewOf
 import com.bobbyesp.metadator.feature.batch.state.BatchEffect
 import com.bobbyesp.metadator.feature.batch.state.BatchFileReader
 import com.bobbyesp.metadator.feature.batch.state.BatchIntent
 import com.bobbyesp.metadator.feature.batch.state.BatchPendingState
+import com.bobbyesp.metadator.feature.batch.state.BatchPreviewSession
 import com.bobbyesp.metadator.feature.batch.state.BatchStage
 import com.bobbyesp.metadator.feature.batch.state.BatchState
 import com.bobbyesp.metadator.feature.batch.state.reset
@@ -46,11 +44,11 @@ import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.model.PictureType
 import com.bobbyesp.metadator.tags.api.model.TagMap
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class BatchViewModel(
@@ -73,22 +71,61 @@ class BatchViewModel(
     private val refs: List<String> = refs.distinct()
     private val fileReader = BatchFileReader(reader, library, fileInfo)
     private val pending = BatchPendingState(this.refs, savedState, images)
+    private val preview =
+        BatchPreviewSession(
+            scope = viewModelScope,
+            dispatchers = dispatchers,
+            readState = { currentState },
+            updateState = ::setState,
+        )
 
-    private var summaryJob: Job? = null
+    private var coverJob: Job? = null
     private var applyJob: Job? = null
+    private var undoJob: Job? = null
+
+    /**
+     * Tracks whether [runner]'s current progress belongs to this screen so a foreign batch still
+     * finishing in the application scope cannot hijack this editor's progress or undo UI.
+     */
+    private var ownsRun = false
+
+    private data class BatchSettings(
+        val separator: String,
+        val colorFromCover: Boolean,
+        val writeMode: WriteMode,
+        val writeCacheLimitMb: Int,
+        val showWriteModeGuide: Boolean,
+    )
 
     init {
-        runner.clear()
-        runner.progress.onEach { setState { copy(progress = it) } }.launchIn(viewModelScope)
+        runner.progress
+            .onEach { progress ->
+                if (ownsRun) {
+                    setState { copy(progress = progress, otherBatchRunning = false) }
+                } else {
+                    setState { copy(otherBatchRunning = progress?.isRunning == true) }
+                }
+            }
+            .launchIn(viewModelScope)
         settings.settings
-            .onEach {
+            .map { prefs ->
+                BatchSettings(
+                    separator = prefs.multiValueSeparator,
+                    colorFromCover = prefs.colorEditorFromArtwork,
+                    writeMode = prefs.writeMode,
+                    writeCacheLimitMb = prefs.writeCacheLimitMb,
+                    showWriteModeGuide = !prefs.hasSeenBatchWriteModeGuide,
+                )
+            }
+            .distinctUntilChanged()
+            .onEach { prefs ->
                 setState {
                     copy(
-                        separator = it.multiValueSeparator,
-                        colorFromCover = it.colorEditorFromArtwork,
-                        writeMode = it.writeMode,
-                        writeCacheLimitMb = it.writeCacheLimitMb,
-                        showWriteModeGuide = !it.hasSeenBatchWriteModeGuide,
+                        separator = prefs.separator,
+                        colorFromCover = prefs.colorFromCover,
+                        writeMode = prefs.writeMode,
+                        writeCacheLimitMb = prefs.writeCacheLimitMb,
+                        showWriteModeGuide = prefs.showWriteModeGuide,
                     )
                 }
             }
@@ -99,84 +136,107 @@ class BatchViewModel(
 
     override fun handleIntent(intent: BatchIntent) {
         when (intent) {
-            is BatchIntent.SetField -> editFields { it + (intent.key to intent.values) }
-            is BatchIntent.ResetField -> editFields { it - intent.key }
-            is BatchIntent.AddCustomKey -> addCustomKey(intent.key)
-            is BatchIntent.SetCoverFromUri ->
-                launch {
-                    val image = images.read(intent.uri)
-                    if (image == null)
-                        showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
-                    else {
-                        val picture =
-                            EmbeddedPicture(
-                                image.first,
-                                image.second,
-                                type = PictureType.FrontCover,
-                            )
-                        setState { copy(cover = ArtworkChange.Replace(picture)) }
-                        pending.keepCover(image.first, image.second)
-                        refreshSummary(debounce = false)
-                    }
-                }
+            is BatchIntent.SetField -> {
+                if (currentState.isLocked || currentState.edits[intent.key] == intent.values) return
+                editFields { it + (intent.key to intent.values) }
+            }
+
+            is BatchIntent.ResetField -> {
+                if (currentState.isLocked || intent.key !in currentState.edits) return
+                editFields { it - intent.key }
+            }
+
+            is BatchIntent.AddCustomKey -> {
+                if (currentState.isLocked) return
+                addCustomKey(intent.key)
+            }
+
+            is BatchIntent.SetCoverFromUri -> {
+                if (currentState.isLocked) return
+                setCoverFromUri(intent.uri)
+            }
 
             BatchIntent.RemoveCovers -> {
-                setState { copy(cover = ArtworkChange.Remove) }
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && currentState.cover == ArtworkChange.Remove) return
+                setState { copy(cover = ArtworkChange.Remove, loadingCover = false) }
                 pending.forgetCover(removed = true)
-                refreshSummary(debounce = false)
+                preview.refreshSummary(debounce = false)
             }
 
             BatchIntent.KeepCovers -> {
-                setState { copy(cover = ArtworkChange.Unchanged) }
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && currentState.cover == ArtworkChange.Unchanged) return
+                setState { copy(cover = ArtworkChange.Unchanged, loadingCover = false) }
                 pending.forgetCover(removed = false)
-                refreshSummary(debounce = false)
+                preview.refreshSummary(debounce = false)
             }
 
             is BatchIntent.SetTools -> {
+                if (currentState.isLocked || intent.tools == currentState.tools) return
                 val reorder = intent.tools.numbering?.order != currentState.tools.numbering?.order
                 setState { copy(tools = intent.tools) }
                 pending.saveTools(intent.tools)
-                if (reorder) retarget() else refreshSummary(debounce = true)
+                if (reorder) preview.retarget() else preview.refreshSummary(debounce = true)
             }
 
             is BatchIntent.SetExcluded -> {
+                if (currentState.isLocked) return
+                if ((intent.key in currentState.excluded) == intent.excluded) return
                 setState { withExcluded(intent.key, intent.excluded) }
                 pending.saveExcluded(currentState.excluded)
-                retarget()
+                preview.retarget()
             }
 
             is BatchIntent.IncludeAll -> {
+                val state = currentState
+                if (state.isLocked) return
+                val alreadyMatches =
+                    if (intent.included) state.excluded.isEmpty()
+                    else state.files.all { it.key in state.excluded }
+                if (alreadyMatches) return
                 setState { withAllIncluded(intent.included) }
                 pending.saveExcluded(currentState.excluded)
-                retarget()
+                preview.retarget()
             }
 
             BatchIntent.ResetAll -> {
-                setState { reset() }
+                if (currentState.isLocked) return
+                val hadCoverJob = coverJob?.isActive == true
+                coverJob?.cancel()
+                coverJob = null
+                if (!hadCoverJob && !currentState.hasChanges && currentState.excluded.isEmpty()) {
+                    return
+                }
+                setState { reset().copy(loadingCover = false) }
                 pending.forgetCover(removed = false)
                 pending.saveFields(currentState)
-                retarget()
+                pending.saveExcluded(currentState.excluded)
+                preview.retarget()
             }
 
             is BatchIntent.ShowStage -> {
+                if (currentState.isLocked || intent.stage == currentState.stage) return
                 pending.saveStage(intent.stage)
                 setState { copy(stage = intent.stage) }
             }
 
             is BatchIntent.SetReviewFilter -> {
+                if (intent.filter == currentState.reviewFilter) return
                 setState { copy(reviewFilter = intent.filter) }
-                refreshReviewRows()
+                preview.refreshReviewRows()
             }
 
             BatchIntent.Apply -> apply()
-            BatchIntent.Cancel -> runner.cancel()
+            BatchIntent.Cancel -> if (ownsRun) runner.cancel()
             BatchIntent.UndoAll -> undoAll()
-            BatchIntent.Dismiss -> {
-                runner.clear()
-                pending.clear()
-                sendEffect(BatchEffect.Close)
-            }
-
+            BatchIntent.Dismiss -> dismiss()
             is BatchIntent.ConfirmWriteModeGuide -> {
                 setState { copy(showWriteModeGuide = false) }
                 launch {
@@ -197,10 +257,56 @@ class BatchViewModel(
         }
     }
 
+    private fun dismiss() {
+        val state = currentState
+        if (state.applying || state.undoing || state.progress?.isRunning == true) return
+        coverJob?.cancel()
+        coverJob = null
+        preview.cancel()
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
+        pending.clear()
+        sendEffect(BatchEffect.Close)
+    }
+
+    private fun setCoverFromUri(uri: String) {
+        coverJob?.cancel()
+        setState { copy(loadingCover = true) }
+        var launched: Job? = null
+        launched =
+            launch(
+                onError = {
+                    showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
+                }
+            ) {
+                try {
+                    val image = images.read(uri)
+                    if (image == null) {
+                        showMessage(UiMessage(strings.get(CoreUiR.string.cover_unreadable)))
+                    } else {
+                        val picture =
+                            EmbeddedPicture(
+                                image.first,
+                                image.second,
+                                type = PictureType.FrontCover,
+                            )
+                        pending.keepCover(image.first, image.second)
+                        setState { copy(cover = ArtworkChange.Replace(picture)) }
+                        preview.refreshSummary(debounce = false)
+                    }
+                } finally {
+                    if (coverJob === launched) setState { copy(loadingCover = false) }
+                }
+            }
+        coverJob = launched
+    }
+
     private fun editFields(change: (Map<String, List<String>>) -> Map<String, List<String>>) {
         setState { copy(edits = change(edits)) }
         pending.saveFields(currentState)
-        refreshSummary(debounce = true)
+        preview.refreshSummary(debounce = true)
     }
 
     private fun addCustomKey(raw: String) {
@@ -216,130 +322,137 @@ class BatchViewModel(
     }
 
     private fun load() =
-        launch(onError = { setState { copy(loading = false) } }) {
+        launch(
+            onError = {
+                setState { copy(loading = false) }
+                showMessage(UiMessage(strings.get(R.string.batch_none_readable)))
+            }
+        ) {
             val loaded = fileReader.readAll(refs) { done -> setState { copy(read = done) } }
+            val needsGuide = !settings.settings.first().hasSeenBatchWriteModeGuide
             val (overview, common, recommendation) =
                 withContext(dispatchers.default) {
-                    val tracks = runCatching {
-                        library.observeTracks().first()
-                    }
-                        .getOrDefault(emptyList())
+                    val tracks =
+                        if (needsGuide) {
+                            runCatching { library.observeTracks().first() }
+                                .getOrDefault(emptyList())
+                        } else {
+                            emptyList()
+                        }
                     Triple(
                         overviewOf(loaded.files),
-                        (currentState.fieldKeys).associateWith { commonValue(loaded.files, it) },
+                        currentState.fieldKeys.associateWith { commonValue(loaded.files, it) },
                         WriteCacheRecommendation.forLibrary(tracks),
                     )
                 }
+            // Drop any restored exclusions whose files disappeared or became unreadable.
+            val loadedKeys = loaded.files.mapTo(HashSet(loaded.files.size * 2)) { it.key }
+            val validExcluded = currentState.excluded.filterTo(LinkedHashSet()) { it in loadedKeys }
+            if (validExcluded.size != currentState.excluded.size) {
+                pending.saveExcluded(validExcluded)
+            }
             setState {
                 copy(
                     loading = false,
                     read = refs.size,
                     files = loaded.files,
                     unreadable = loaded.unreadable,
+                    excluded = validExcluded,
                     overview = overview,
                     common = common,
                     cacheRecommendation = recommendation,
                 )
             }
-            retarget()
+            if (loaded.files.isNotEmpty()) preview.retarget()
         }
-
-    /** Rebuilds the ordered target list, summary, and pre-filtered review rows off Main. */
-    private fun retarget() {
-        summaryJob?.cancel()
-        summaryJob = viewModelScope.launch {
-            val state = currentState
-            val targets =
-                withContext(dispatchers.default) {
-                    orderedTargets(state.files, state.excluded, state.tools.numbering?.order)
-                }
-            val initialRows =
-                withContext(dispatchers.default) {
-                    buildReviewRows(
-                        targets = targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = null,
-                        filter = state.reviewFilter,
-                    )
-                }
-            setState { copy(targets = targets, reviewRows = initialRows) }
-            summarize()
-        }
-    }
-
-    private fun refreshReviewRows() {
-        val state = currentState
-        viewModelScope.launch {
-            val rows =
-                withContext(dispatchers.default) {
-                    buildReviewRows(
-                        targets = state.targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = state.summary?.takeIf { it.changed.size == state.targets.size },
-                        filter = state.reviewFilter,
-                    )
-                }
-            setState { copy(reviewRows = rows) }
-        }
-    }
-
-    private fun refreshSummary(debounce: Boolean) {
-        summaryJob?.cancel()
-        summaryJob = viewModelScope.launch {
-            if (debounce) delay(SUMMARY_DEBOUNCE_MS)
-            summarize()
-        }
-    }
-
-    private suspend fun summarize() {
-        val state = currentState
-        val (summary, rows) =
-            withContext(dispatchers.default) {
-                val computed = state.edit.summarize(state.targets.map { it.item to it.tags })
-                val rows =
-                    buildReviewRows(
-                        targets = state.targets,
-                        files = state.files,
-                        excluded = state.excluded,
-                        summary = computed,
-                        filter = state.reviewFilter,
-                    )
-                computed to rows
-            }
-        setState { copy(summary = summary, reviewRows = rows) }
-    }
 
     private fun apply() {
-        val state = currentState
-        if (!state.canApply || applyJob?.isActive == true) return
-        applyJob = launch {
-            val refs = state.targets.map { it.item.ref }
-            val run = reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
-            if (!writeAccess.canWrite(refs) && writeAccess.request(refs) != AccessResult.Granted) {
-                run.notAllowed()
-                showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
-                return@launch
+        if (!currentState.canApply || applyJob?.isActive == true || runner.isRunning) return
+        setState { copy(applying = true) }
+        var activeRun: BatchReporter.Run? = null
+        applyJob =
+            launch(
+                onError = {
+                    showMessage(UiMessage(strings.get(R.string.batch_access_denied), long = true))
+                }
+            ) {
+                try {
+                    preview.awaitTargets()
+                    val state = currentState
+                    if (
+                        !state.hasChanges ||
+                            state.targets.isEmpty() ||
+                            state.loadingCover ||
+                            runner.isRunning
+                    ) {
+                        return@launch
+                    }
+                    val refs = state.targets.map { it.item.ref }
+                    val run =
+                        reporter.start(ReportedBatch.tags(state.edit, source, songs = refs.size))
+                    activeRun = run
+                    if (
+                        !writeAccess.canWrite(refs) &&
+                            writeAccess.request(refs) != AccessResult.Granted
+                    ) {
+                        showMessage(
+                            UiMessage(strings.get(R.string.batch_access_denied), long = true)
+                        )
+                        return@launch
+                    }
+                    if (runner.isRunning) return@launch
+                    val current = settings.settings.first()
+                    ownsRun = true
+                    val started =
+                        runner.start(state.targets.map { it.item }, state.edit, run.writing()) {
+                            changes ->
+                            changes.withMultiValueMode(
+                                current.multiValueMode,
+                                current.multiValueSeparator,
+                            )
+                        }
+                    if (!started) {
+                        ownsRun = false
+                        return@launch
+                    }
+                    activeRun = null
+                    preview.cancel()
+                    setState { copy(stage = BatchStage.Review, progress = runner.progress.value) }
+                    pending.clear()
+                } finally {
+                    activeRun?.notAllowed()
+                    setState { copy(applying = false) }
+                }
             }
-            val current = settings.settings.first()
-            setState { copy(stage = BatchStage.Review) }
-            runner.start(state.targets.map { it.item }, state.edit, run.writing()) { changes ->
-                changes.withMultiValueMode(current.multiValueMode, current.multiValueSeparator)
-            }
-            pending.clear()
-        }
     }
 
     private fun undoAll() {
-        val backups = currentState.progress?.backups.orEmpty()
-        launch {
-            val restored = backups.count { restore(it) is RestoreOutcome.Restored }
-            reporter.undone(SaveKind.BatchTags, songs = backups.size, restored = restored)
-            showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
-            runner.clear()
-            sendEffect(BatchEffect.Close)
+        val progress = currentState.progress
+        if (currentState.undoing || undoJob?.isActive == true || progress?.isRunning != false) {
+            return
         }
+        val backups = progress.backups
+        if (backups.isEmpty()) return
+        setState { copy(undoing = true) }
+        var restored = 0
+        undoJob =
+            launch(onError = { finishUndo(backups.size, restored) }) {
+                for (backup in backups) {
+                    if (restore(backup) is RestoreOutcome.Restored) restored++
+                }
+                finishUndo(backups.size, restored)
+            }
+    }
+
+    private fun finishUndo(total: Int, restored: Int) {
+        setState { copy(undoing = false) }
+        reporter.undone(SaveKind.BatchTags, songs = total, restored = restored)
+        showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
+        sendEffect(BatchEffect.Close)
     }
 
     private fun restorePending() {
@@ -355,20 +468,27 @@ class BatchViewModel(
             )
         }
         restored.coverMime?.let { mime ->
-            launch {
-                val picture = pending.restoreCover(mime) ?: return@launch
-                setState { copy(cover = ArtworkChange.Replace(picture)) }
-                refreshSummary(debounce = false)
-            }
+            setState { copy(loadingCover = true) }
+            var launched: Job? = null
+            launched =
+                launch(onError = {}) {
+                    try {
+                        val picture = pending.restoreCover(mime) ?: return@launch
+                        setState { copy(cover = ArtworkChange.Replace(picture)) }
+                        preview.refreshSummary(debounce = false)
+                    } finally {
+                        if (coverJob === launched) setState { copy(loadingCover = false) }
+                    }
+                }
+            coverJob = launched
         }
     }
 
     override fun onCleared() {
+        if (ownsRun) {
+            ownsRun = false
+            runner.clear()
+        }
         pending.release()
-        super.onCleared()
-    }
-
-    private companion object {
-        const val SUMMARY_DEBOUNCE_MS = 250L
     }
 }
