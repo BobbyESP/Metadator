@@ -314,14 +314,18 @@ private const val FNV_PRIME = 0x100000001b3L
 /**
  * Writes the lyrics found for [entries], each read from where the search kept it ([lyricsOf]) just
  * before its file is written, so the batch never holds them all at once.
+ *
+ * @return `true` when the batch started, or `false` when no entry had lyrics or another batch is
+ *   already running.
  */
 fun BatchRunner.startWritingLyrics(
     entries: List<LyricsEntry>,
     lyricsOf: suspend (LyricsEntry) -> String?,
     onFinished: (BatchProgress) -> Unit = {},
-) {
+): Boolean {
     val found = entries.filter { it.found != null }
-    start(
+    if (found.isEmpty()) return false
+    return start(
         items = found.map { it.target.item },
         onFinished = onFinished,
         prepare = { index, _ -> lyricsOf(found[index]) },

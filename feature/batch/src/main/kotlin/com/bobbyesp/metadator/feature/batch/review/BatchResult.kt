@@ -16,8 +16,10 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Done
 import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,16 +49,17 @@ import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.feature.batch.BatchColumns
 import com.bobbyesp.metadator.feature.batch.BatchLayout
 import com.bobbyesp.metadator.feature.batch.R
-import com.bobbyesp.metadator.feature.batch.lyrics.songs
 import com.bobbyesp.metadator.feature.batch.reason
 
 /** Displays batch completion counts, grouped failure reasons, and any failed files. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ResultContent(
     progress: BatchProgress,
     layout: BatchLayout,
     onFinish: () -> Unit,
     onUndoAll: () -> Unit,
+    undoing: Boolean = false,
 ) {
     val failed = progress.failed
     val partial = progress.partiallyStored
@@ -134,23 +137,30 @@ internal fun ResultContent(
                             }
                         }
                     }
-                    ActionButtonGroup(
-                        primary =
-                            GroupAction(stringResource(R.string.batch_finish), Icons.Rounded.Done) {
-                                onFinish()
-                            },
-                        secondary =
-                            listOfNotNull(
+                    if (undoing) {
+                        LoadingIndicator(Modifier.padding(top = Spacing.small))
+                    } else {
+                        ActionButtonGroup(
+                            primary =
                                 GroupAction(
-                                        stringResource(R.string.batch_undo_all),
-                                        Icons.AutoMirrored.Rounded.Undo,
-                                    ) {
-                                        onUndoAll()
-                                    }
-                                    .takeIf { progress.backups.isNotEmpty() }
-                            ),
-                        modifier = Modifier.widthIn(max = 520.dp).padding(top = Spacing.small),
-                    )
+                                    stringResource(R.string.batch_finish),
+                                    Icons.Rounded.Done,
+                                ) {
+                                    onFinish()
+                                },
+                            secondary =
+                                listOfNotNull(
+                                    GroupAction(
+                                            stringResource(R.string.batch_undo_all),
+                                            Icons.AutoMirrored.Rounded.Undo,
+                                        ) {
+                                            onUndoAll()
+                                        }
+                                        .takeIf { progress.backups.isNotEmpty() }
+                                ),
+                            modifier = Modifier.widthIn(max = 520.dp).padding(top = Spacing.small),
+                        )
+                    }
                 }
             }
         },

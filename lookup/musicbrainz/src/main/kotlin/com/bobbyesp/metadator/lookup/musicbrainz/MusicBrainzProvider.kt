@@ -90,7 +90,7 @@ class MusicBrainzProvider(
         private const val RELEASES_PER_RECORDING = 3
 
         internal fun buildLuceneQuery(query: LookupQuery): String = buildList {
-            add("recording:${quote(query.title)}")
+            query.title.takeIf { it.isNotBlank() }?.let { add("recording:${quote(it)}") }
             query.artist?.takeIf { it.isNotBlank() }?.let { add("artist:${quote(it)}") }
             query.album?.takeIf { it.isNotBlank() }?.let { add("release:${quote(it)}") }
         }

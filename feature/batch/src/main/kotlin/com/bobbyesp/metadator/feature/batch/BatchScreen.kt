@@ -77,8 +77,10 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
     val finished = progress != null && !progress.isRunning
     val reviewing = state.stage == BatchStage.Review && !finished
     val unsaved = state.hasChanges && progress == null
+    val busy = state.applying || state.undoing || progress?.isRunning == true
     val leave = {
         when {
+            busy -> Unit
             finished -> onIntent(BatchIntent.Dismiss)
             unsaved -> confirmDiscard = true
             else -> onClose()
@@ -87,8 +89,9 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
 
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
-        isBackEnabled = reviewing || unsaved || finished,
+        isBackEnabled = reviewing || unsaved || finished || busy,
         onBackCompleted = {
+            if (busy) return@NavigationBackHandler
             if (reviewing) onIntent(BatchIntent.ShowStage(BatchStage.Edit)) else leave()
         },
     )

@@ -41,12 +41,20 @@ data class LyricsBatchState(
     /** Indices into [LyricsSearchProgress.entries] that will be written. */
     val chosen: Set<Int> = emptySet(),
     val saving: BatchProgress? = null,
+    val preparingSave: Boolean = false,
+    val undoing: Boolean = false,
+    val otherBatchRunning: Boolean = false,
 ) {
     /** Planned lookup entries for the current [scope], computed lazily once per state. */
     val plan: LyricsSearchProgress by lazy { LyricsSearchProgress.plan(targets, scope) }
 
     val canSave: Boolean
-        get() = stage == LyricsStage.Review && chosen.isNotEmpty()
+        get() =
+            stage == LyricsStage.Review &&
+                chosen.isNotEmpty() &&
+                !preparingSave &&
+                !undoing &&
+                !otherBatchRunning
 
     /** True when found lyrics have not been written yet and leaving would discard them. */
     val hasUnsavedFindings: Boolean
