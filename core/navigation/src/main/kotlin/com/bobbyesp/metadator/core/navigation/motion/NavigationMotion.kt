@@ -121,12 +121,19 @@ fun Modifier.sharedElementAcrossDestinations(key: Any): Modifier {
 
 /**
  * Keeps content drawn over a shared element while it travels, since the shared element is drawn in
- * an overlay above everything else. A no-op outside a navigation display.
+ * an overlay above everything else. While the destination leaves it is drawn in the page, so it
+ * travels with it as a back gesture drags it. A no-op outside a navigation display.
  */
 @Composable
 fun Modifier.overSharedElements(): Modifier {
     val scope = LocalNavSharedTransitionScope.current ?: return this
+    val transition = LocalNavAnimatedContentScope.current.transition
     return with(scope) {
-        this@overSharedElements.renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+        this@overSharedElements.renderInSharedTransitionScopeOverlay(
+            zIndexInOverlay = 1f,
+            renderInOverlay = {
+                isTransitionActive && transition.targetState != EnterExitState.PostExit
+            },
+        )
     }
 }

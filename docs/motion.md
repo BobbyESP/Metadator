@@ -86,7 +86,7 @@ screens never define their own transitions.
   cookie now travels whole with the page.
 - **Leaving the page:** the header cover is shared only while the page arrives (`sharedCoverUnlessLeaving`, from `isDestinationLeaving()`), so a back gesture moves it with the page instead of detaching it.
 - **Over a shared element:** a shared element is drawn in an overlay above everything, so anything
-  that must stay on top of it (the header's fade and title) uses `Modifier.overSharedElements()`.
+  that must stay on top of it (the header's fade and title) uses `Modifier.overSharedElements()`. It is drawn in the overlay only while the page arrives or is settled; once the page is leaving, including a back gesture grabbed halfway through the opening, it is drawn in the page so it moves and clips with it.
 - **Collection page header:** the page opens with what the key's `CollectionPreview` carries (cover,
   subtitle, song count, accent), so the header is complete on the first frame and only the song list
   loads afterwards. The cover trails the list while it scrolls away (`Modifier.heroParallax`, read
