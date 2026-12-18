@@ -39,6 +39,17 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">متزامنة</string>
+    <string name="lyrics_empty_title">لا توجد كلمات بعد</string>
+    <string name="lyrics_empty_description">افتح محرر الكلمات لإضافة الكلمات أو مزامنتها</string>
+    <string name="lyrics_remove">إزالة الكلمات</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="zero">%1$d سطر</item>
+        <item quantity="one">سطر واحد</item>
+        <item quantity="two">سطران</item>
+        <item quantity="few">%1$d أسطر</item>
+        <item quantity="many">%1$d سطرًا</item>
+        <item quantity="other">%1$d سطر</item>
+    </plurals>
     <string name="lyrics_found_synced">تمت إضافة الكلمات المتزامنة</string>
     <string name="lyrics_found_plain">تمت إضافة الكلمات</string>
     <string name="lyrics_not_found">لم يتم العثور على كلمات لهذه الأغنية</string>

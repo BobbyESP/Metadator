@@ -59,9 +59,9 @@ import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
+import com.bobbyesp.metadator.feature.editor.components.LyricsSummary
 import com.bobbyesp.metadator.feature.editor.fields.EditorProblem
 import com.bobbyesp.metadator.feature.editor.fields.fields
-import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Ordered fields shown in each editor section. */
@@ -203,10 +203,7 @@ internal fun EditorScreen(
                         }
 
                     val lyrics = draft.tags.first(TagField.Lyrics.key).orEmpty()
-                    val lyricsFormat =
-                        remember(lyrics) {
-                            lyrics.takeIf { it.isNotBlank() }?.let(LyricsFormat::detect)
-                        }
+                    val lyricsSummary = remember(lyrics) { LyricsSummary.fromRaw(lyrics) }
                     val tagKeys = draft.tags.keys
                     val originalKeys = draft.original.tags.keys
                     val otherKeys =
@@ -237,7 +234,7 @@ internal fun EditorScreen(
                                     contentPadding =
                                         PaddingValues(bottom = Spacing.floatingClearance),
                                 ) {
-                                    fields(state, draft, otherKeys, lyricsFormat, onIntent)
+                                    fields(state, draft, otherKeys, lyricsSummary, onIntent)
                                 }
                             }
                         } else {
@@ -253,7 +250,7 @@ internal fun EditorScreen(
                                 item(key = "cover", contentType = "cover") {
                                     cover(Modifier.padding(vertical = Spacing.large))
                                 }
-                                fields(state, draft, otherKeys, lyricsFormat, onIntent)
+                                fields(state, draft, otherKeys, lyricsSummary, onIntent)
                                 item(key = "file-header", contentType = FieldsContent.Header) {
                                     SectionHeader(stringResource(R.string.section_file))
                                 }

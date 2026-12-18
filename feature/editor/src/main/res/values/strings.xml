@@ -40,6 +40,13 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">Synced</string>
+    <string name="lyrics_empty_title">No lyrics yet</string>
+    <string name="lyrics_empty_description">Open the lyrics editor to add or sync lyrics</string>
+    <string name="lyrics_remove">Remove lyrics</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="one">%1$d line</item>
+        <item quantity="other">%1$d lines</item>
+    </plurals>
     <string name="lyrics_found_synced">Synced lyrics added</string>
     <string name="lyrics_found_plain">Lyrics added</string>
     <string name="lyrics_not_found">No lyrics found for this song</string>

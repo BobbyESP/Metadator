@@ -39,6 +39,13 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">सिंक किए गए</string>
+    <string name="lyrics_empty_title">अभी कोई बोल नहीं</string>
+    <string name="lyrics_empty_description">बोल जोड़ने या सिंक करने के लिए बोल संपादक खोलें</string>
+    <string name="lyrics_remove">बोल हटाएं</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="one">%1$d पंक्ति</item>
+        <item quantity="other">%1$d पंक्तियाँ</item>
+    </plurals>
     <string name="lyrics_found_synced">सिंक किए गए बोल जोड़े गए</string>
     <string name="lyrics_found_plain">बोल जोड़े गए</string>
     <string name="lyrics_not_found">इस गाने के बोल नहीं मिले</string>

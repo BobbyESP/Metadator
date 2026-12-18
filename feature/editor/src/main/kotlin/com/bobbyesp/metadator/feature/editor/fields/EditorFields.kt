@@ -17,17 +17,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Album
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PriorityHigh
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Subtitles
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -54,9 +52,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.editor.TagDraft
-import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.component.TagChipsField
-import com.bobbyesp.metadator.core.ui.component.TagTextField
 import com.bobbyesp.metadator.core.ui.component.fieldLabel
 import com.bobbyesp.metadator.feature.editor.CreditFields
 import com.bobbyesp.metadator.feature.editor.EditorIntent
@@ -66,9 +62,10 @@ import com.bobbyesp.metadator.feature.editor.MainFields
 import com.bobbyesp.metadator.feature.editor.MoreFields
 import com.bobbyesp.metadator.feature.editor.PositionFields
 import com.bobbyesp.metadator.feature.editor.R
+import com.bobbyesp.metadator.feature.editor.components.LyricsCard
+import com.bobbyesp.metadator.feature.editor.components.LyricsSummary
 import com.bobbyesp.metadator.feature.editor.components.PositionField
 import com.bobbyesp.metadator.feature.editor.lyricsFormatLabel
-import com.bobbyesp.metadator.lyrics.api.LyricsFormat
 import com.bobbyesp.metadator.tags.api.model.TagField
 
 /** Emits all editable tag sections as grouped items in the editor list. */
@@ -76,7 +73,7 @@ internal fun LazyListScope.fields(
     state: EditorState,
     draft: TagDraft,
     otherKeys: List<String>,
-    lyricsFormat: LyricsFormat?,
+    lyricsSummary: LyricsSummary?,
     onIntent: (EditorIntent) -> Unit,
 ) {
     val separator = state.settings.multiValueSeparator
@@ -128,62 +125,35 @@ internal fun LazyListScope.fields(
     }
     fieldGroup(MoreFields, draft, separator, onIntent)
 
-    val lyrics = draft.tags.first(TagField.Lyrics.key).orEmpty()
     item(key = "lyrics-header", contentType = "lyrics-header") {
         SectionHeader(
             stringResource(R.string.section_lyrics),
-            trailing = {
-                FilledTonalButton(
-                    onClick = { onIntent(EditorIntent.FindLyrics) },
-                    enabled = !state.findingLyrics,
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Icon(Icons.Rounded.Lyrics, null, Modifier.size(ButtonDefaults.IconSize))
-                    Text(
-                        stringResource(CoreUiR.string.lyrics_find),
-                        Modifier.padding(start = ButtonDefaults.IconSpacing),
-                    )
-                }
-            },
+            trailing =
+                lyricsSummary?.let { summary ->
+                    {
+                        LabelChip(
+                            label = lyricsFormatLabel(summary.format),
+                            icon =
+                                when {
+                                    summary.isWordSynced -> Icons.Rounded.Subtitles
+                                    summary.isSynced -> Icons.Rounded.Schedule
+                                    else -> Icons.Rounded.Lyrics
+                                },
+                        )
+                    }
+                },
         )
     }
-    item(key = "lyrics-actions", contentType = "lyrics-actions") {
-        @OptIn(ExperimentalLayoutApi::class)
-        FlowRow(
-            modifier = Modifier.padding(bottom = Spacing.small).animateItem(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-            verticalArrangement = Arrangement.spacedBy(Spacing.small),
-        ) {
-            FilledTonalButton(
-                onClick = { onIntent(EditorIntent.OpenLyricsEditor) },
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Icon(Icons.Rounded.EditNote, null, Modifier.size(ButtonDefaults.IconSize))
-                Text(
-                    stringResource(CoreUiR.string.lyrics_editor),
-                    Modifier.padding(start = ButtonDefaults.IconSpacing),
-                )
-            }
-            if (lyricsFormat != null) {
-                LabelChip(
-                    label = lyricsFormatLabel(lyricsFormat),
-                    icon =
-                        if (lyricsFormat == LyricsFormat.Plain) Icons.Rounded.Lyrics
-                        else Icons.Rounded.Schedule,
-                )
-            }
-        }
-    }
-    item(key = TagField.Lyrics.key, contentType = FieldsContent.Text) {
-        TagTextField(
-            label = fieldLabel(TagField.Lyrics.key),
-            value = lyrics,
-            onValueChange = { onIntent(EditorIntent.SetField(TagField.Lyrics.key, listOf(it))) },
+    item(key = TagField.Lyrics.key, contentType = "lyrics-card") {
+        LyricsCard(
+            summary = lyricsSummary,
             changed = draft.isChanged(TagField.Lyrics.key),
+            findingLyrics = state.findingLyrics,
+            onOpenEditor = { onIntent(EditorIntent.OpenLyricsEditor) },
+            onFindLyrics = { onIntent(EditorIntent.FindLyrics) },
+            onClearLyrics = { onIntent(EditorIntent.SetField(TagField.Lyrics.key, emptyList())) },
             onRevert = { onIntent(EditorIntent.Revert(listOf(TagField.Lyrics.key))) },
-            singleLine = false,
-            minLines = 4,
-            maxLines = 14,
+            modifier = Modifier.animateItem(),
         )
     }
 

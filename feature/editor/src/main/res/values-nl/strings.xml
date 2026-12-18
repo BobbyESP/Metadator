@@ -39,6 +39,13 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">Gesynchroniseerd</string>
+    <string name="lyrics_empty_title">Nog geen songtekst</string>
+    <string name="lyrics_empty_description">Open de songteksteditor om tekst toe te voegen of te synchroniseren</string>
+    <string name="lyrics_remove">Songtekst verwijderen</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="one">%1$d regel</item>
+        <item quantity="other">%1$d regels</item>
+    </plurals>
     <string name="lyrics_found_synced">Gesynchroniseerde songtekst toegevoegd</string>
     <string name="lyrics_found_plain">Songtekst toegevoegd</string>
     <string name="lyrics_not_found">Geen songtekst gevonden voor dit nummer</string>
