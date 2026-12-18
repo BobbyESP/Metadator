@@ -50,7 +50,17 @@
         <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d أغنية</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="zero">لا ألبومات</item>
+        <item quantity="one">ألبوم واحد</item>
+        <item quantity="two">ألبومان</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبومًا</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
     <string name="collection_edit_all">تعديل الكل</string>
+    <string name="collection_disc">القرص %1$d</string>
+    <string name="collection_disc_other">مقاطع أخرى</string>
 
     <!-- Access to the music -->
     <string name="permission_title">موسيقاك جاهزة للتعديل</string>

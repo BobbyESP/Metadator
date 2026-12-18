@@ -44,7 +44,14 @@
         <item quantity="many">%1$d brani</item>
         <item quantity="other">%1$d brani</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="many">%1$d album</item>
+        <item quantity="other">%1$d album</item>
+    </plurals>
     <string name="collection_edit_all">Modifica tutti</string>
+    <string name="collection_disc">Disco %1$d</string>
+    <string name="collection_disc_other">Altre tracce</string>
 
     <!-- Access to the music -->
     <string name="permission_title">La tua musica, pronta da modificare</string>

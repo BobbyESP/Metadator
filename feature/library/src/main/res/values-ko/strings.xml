@@ -40,7 +40,12 @@
     <plurals name="song_count">
         <item quantity="other">%1$d곡</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="other">앨범 %1$d개</item>
+    </plurals>
     <string name="collection_edit_all">모두 편집</string>
+    <string name="collection_disc">디스크 %1$d</string>
+    <string name="collection_disc_other">기타 트랙</string>
 
     <!-- Access to the music -->
     <string name="permission_title">내 음악을 바로 편집하세요</string>

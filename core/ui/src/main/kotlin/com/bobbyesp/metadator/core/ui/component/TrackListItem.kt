@@ -70,6 +70,10 @@ import com.bobbyesp.metadator.tags.api.model.isEditable
  * @param isPlaybackRunning Whether the playing track is actively playing rather than paused.
  * @param showFileName Shows the file name with extension on its own line, helping distinguish
  *   untagged files that share fallback titles.
+ * @param showTrackNumber Replaces the leading artwork thumbnail with a tabular track number (for
+ *   album tracklists) that morphs into the selection badge when selected.
+ * @param subtitleText Overrides the default artist · album supporting line when the caller already
+ *   provides context (such as an album page omitting the repeated album name).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -85,6 +89,8 @@ fun TrackListItem(
     isPlaying: Boolean = false,
     isPlaybackRunning: Boolean = isPlaying,
     showFileName: Boolean = false,
+    showTrackNumber: Boolean = false,
+    subtitleText: String? = null,
     context: Context = LocalContext.current,
 ) {
     val selectedLabel = if (selected) stringResource(R.string.selected) else null
@@ -101,8 +107,18 @@ fun TrackListItem(
             ListItemDefaults.segmentedColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-        leadingContent = { TrackArtwork(track, selected, selecting, context) },
-        supportingContent = { TrackSubtitle(track, showFileName) },
+        leadingContent = {
+            if (showTrackNumber) {
+                TrackNumberBadge(
+                    trackNumber = track.trackNumber,
+                    selected = selected,
+                    isPlaying = isPlaying,
+                )
+            } else {
+                TrackArtwork(track, selected, selecting, context)
+            }
+        },
+        supportingContent = { TrackSubtitle(track, showFileName, subtitleText) },
         trailingContent =
             if (selecting) null
             else {
@@ -198,21 +214,60 @@ private fun TrackArtwork(
 }
 
 private val ArtworkSize = 52.dp
+private val TrackNumberSize = 44.dp
 private val DefaultArtworkShape = RoundedCornerShape(12.dp)
 
 @Composable
-private fun TrackSubtitle(track: Track, showFileName: Boolean) {
-    val artist = track.artist ?: stringResource(R.string.unknown_artist)
-    val album = track.album ?: stringResource(R.string.unknown_album)
-    val subtitle = remember(artist, album) { "$artist · $album" }
+private fun TrackNumberBadge(trackNumber: Int?, selected: Boolean, isPlaying: Boolean) {
+    val motion = MaterialTheme.motionScheme
+    Box(modifier = Modifier.size(TrackNumberSize), contentAlignment = Alignment.Center) {
+        Text(
+            text = trackNumber?.toString() ?: "—",
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            color =
+                if (isPlaying) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        AnimatedVisibility(
+            visible = selected,
+            enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+            exit = scaleOut(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            Box(
+                Modifier.size(TrackNumberSize)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackSubtitle(track: Track, showFileName: Boolean, subtitleText: String? = null) {
+    val subtitle =
+        subtitleText
+            ?: run {
+                val artist = track.artist ?: stringResource(R.string.unknown_artist)
+                val album = track.album ?: stringResource(R.string.unknown_album)
+                remember(artist, album) { "$artist · $album" }
+            }
     val editable = track.isEditable
     val missing = if (editable) missingTagsText(track.missingFields) else null
     if (editable && missing == null && !showFileName) {
-        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle.isNotEmpty()) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle.isNotEmpty()) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (showFileName) {
             Text(
                 track.displayName,
@@ -262,13 +317,7 @@ private fun TrackNote(text: String, icon: ImageVector, color: Color) {
     }
 }
 
-/**
- * A square cover with a title and a subtitle under it, for album grids.
- *
- * @param artworkModifier Applied to the cover before it is sized, so a caller can tie it to the
- *   same cover on another screen.
- * @param artworkCacheKey Lets the cover share its decoded bitmap with that other screen.
- */
+/** A square cover with a title and a subtitle under it, for album grids and carousels. */
 @Composable
 fun CollectionCard(
     title: String,
@@ -276,8 +325,6 @@ fun CollectionCard(
     artwork: Any?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    artworkModifier: Modifier = Modifier,
-    artworkCacheKey: String? = null,
     context: Context = LocalContext.current,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -302,9 +349,8 @@ fun CollectionCard(
             ArtworkImage(
                 model = artwork,
                 contentDescription = null,
-                modifier = artworkModifier.fillMaxWidth().aspectRatio(1f),
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
                 shape = MaterialTheme.shapes.extraLarge,
-                cacheKey = artworkCacheKey,
                 context = context,
             )
             Column(

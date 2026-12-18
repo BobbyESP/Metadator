@@ -26,11 +26,10 @@ composition.
 
 ## `SharedTransitionLayout` scopes
 
-Metadator has **two** `SharedTransitionLayout` scopes. Never mix keys or modifiers across them.
+Metadator has **one** `SharedTransitionLayout` scope (`PlayerSheet` in `:feature:player`):
 
 | Scope | Owner | Purpose |
 |---|---|---|
-| `LocalNavSharedTransitionScope` | `MetadatorNavDisplay` (`:core:navigation`) | Cross-destination transitions via `Modifier.sharedElementAcrossDestinations(key)` and arrival check `isDestinationSettled()` (`NavigationMotion.kt`). |
 | `PlayerSheet` scope | `PlayerSheet` (`:feature:player`) | Bar ↔ full player (`SheetPieces.kt`) and stacked player ↔ lyrics (`LyricsMorph.kt`). |
 
 ### Rules for every shared transition
@@ -77,27 +76,13 @@ screens never define their own transitions.
   draw-phase layer active only during the gesture).
 - **Entry identity:** `MetadatorApp` remembers its entry provider; `NavDisplay` completes a
   released back gesture only when the scene's entry identity matches the target stack entry.
-- **Collection covers (`CollectionCover.kt`, `:feature:library`):** the cover of an album card is
-  tied to the full-width cover in its page header with `sharedElementAcrossDestinations`, and both
-  ends request `ArtworkImage` under the same `cacheKey` (`coverKey()`). It is tied only when
-  `LocalPaneContext.isSolePane`, because beside another pane both covers can be on screen at once.
-  Artist pages are not shared. The shared element shows the destination's version of the picture
-  for the whole transition, so on a back gesture the cookie became the list's circle at once; the
-  cookie now travels whole with the page.
-- **Leaving the page:** the header cover is shared only while the page arrives (`sharedCoverUnlessLeaving`, from `isDestinationLeaving()`), so a back gesture moves it with the page instead of detaching it.
-- **Over a shared element:** a shared element is drawn in an overlay above everything, so anything
-  that must stay on top of it (the header's fade and title) uses `Modifier.overSharedElements()`. It is drawn in the overlay only while the page arrives or is settled; once the page is leaving, including a back gesture grabbed halfway through the opening, it is drawn in the page so it moves and clips with it.
-- **Collection page header:** the page opens with what the key's `CollectionPreview` carries (cover,
-  subtitle, song count, accent), so the header is complete on the first frame and only the song list
-  loads afterwards. The cover trails the list while it scrolls away (`Modifier.heroParallax`, read
-  in the layer so scrolling recomposes nothing) and the back button turns into a bar with the title
-  as the header leaves (`CollectionTopBar`, read while drawing). The header image also zooms in
-  slightly as it goes, and its title lags behind the list and fades (`Modifier.heroTitle`). The
-  action buttons pop in once with the theme's spatial spring after the page has arrived
-  (`Modifier.popIn`, held until `isDestinationSettled()` so the accent color is already applied).
-  Rows also grow from 94 % as they lift in. The first eight rows lift in one
-  after another once per visit (`Modifier.rowEntrance`, theme springs started with `delay`), and
-  the window closes 1.2 s after the songs arrive so rows that scroll in later never animate.
+- **Collection pages:** Albums, artists, and folders use standard `NavigationMotion` transitions
+  (no cross-destination shared cover transition). Artist artwork morphs from a circle to a 12-lobe
+  cookie once on entrance via `rememberEntranceMorph` (API 33+).
+- **Collection header & top bar:** `CollectionScreen` reads `CollectionPreview` from the `Collection`
+  key so the centered editorial header renders on frame 1. `CollectionTopBar` fades its background
+  and title in during draw once the hero title scrolls past (the title stays hidden in two-column
+  mode).
 
 ## Player transitions (`:feature:player`)
 

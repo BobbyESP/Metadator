@@ -128,21 +128,25 @@ internal const val BottomFadeMaxFraction = 0.2f
 internal fun selectionToolbarLift(playerActive: Boolean): Dp =
     if (playerActive) Spacing.floatingClearance - Spacing.small else Spacing.large
 
+@Composable
+internal fun listBottomClearance(state: LibraryState): Dp =
+    listBottomClearance(selecting = state.selecting, playerActive = state.playerActive)
+
 /**
  * Computes bottom content padding covering the navigation bar and any floating controls so the last
  * item can always scroll completely into view.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun listBottomClearance(state: LibraryState): Dp {
+internal fun listBottomClearance(selecting: Boolean, playerActive: Boolean): Dp {
     val navigationBar = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val floating =
         when {
-            state.selecting ->
-                selectionToolbarLift(state.playerActive) +
+            selecting ->
+                selectionToolbarLift(playerActive) +
                     FloatingToolbarDefaults.ContainerSize +
                     Spacing.small
-            state.playerActive -> Spacing.floatingClearance
+            playerActive -> Spacing.floatingClearance
             else -> Spacing.large
         }
     return navigationBar + floating

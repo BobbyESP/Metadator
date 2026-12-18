@@ -413,7 +413,7 @@ class LibraryViewModel(
     }
 }
 
-private fun TrackSort.reported(): LibrarySortKind =
+internal fun TrackSort.reported(): LibrarySortKind =
     when (this) {
         TrackSort.Title -> LibrarySortKind.Title
         TrackSort.Artist -> LibrarySortKind.Artist

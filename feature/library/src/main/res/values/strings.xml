@@ -42,7 +42,13 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
     <string name="collection_edit_all">Edit all</string>
+    <string name="collection_disc">Disc %1$d</string>
+    <string name="collection_disc_other">Other tracks</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Your music, ready to edit</string>

@@ -81,6 +81,10 @@ by user exclusions so the empty state links to `LibrarySettings`.
   - Runs in `mapLatest` with cooperative cancellation to drop stale keystrokes; `conflate()` drops
     queued full-library snapshots so large libraries cannot exhaust the heap; `LibraryView` uses
     identity equality to avoid diffing full lists on the main thread.
+- **Collection pages (`collection/CollectionViewModel.kt`):** Build `CollectionView` off the main
+  thread (filtering, sorting on artist/folder pages, multi-disc album grouping, artist album
+  extraction, and duration totals), persist filter/sort state in `SavedStateHandle`, and support
+  long-press multi-selection with the shared `SelectionTopBar` and `SelectionToolbar`.
 - **Grouping & sorting (`LibraryQueries.kt`):**
   - `groupingKey` (`:core:common`) trims, normalizes Unicode, and lowercases (case variants merge;
     accented vs. unaccented stay distinct). Display spelling picks the most frequent variant (lowest

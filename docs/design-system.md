@@ -15,9 +15,8 @@ Related docs: [blur.md](blur.md) (frosted surfaces, halos, `BlurLevel`) and
   swapped, never animated.
 - **Per-artwork color:** Destinations with artwork (editor, player, album/artist pages, single-album
   batches) nest `MetadatorAccentTheme` seeded from `ArtworkAccentSource`.
-  Album, artist and folder pages also wash the page with that accent: a gradient from the header's
-  bottom edge into the background, drawn once behind the list so it scrolls with the content, and
-  the header image fades into the same color so there is no seam.
+  Collection pages apply a subtle `drawWithCache` tint (`primaryContainer`) directly to the hero
+  container so it scrolls cleanly with the header without per-frame allocations.
 - **Typography & brand colors:** Bundled variable `Instrument Sans` (italic for display and top
   headlines, upright for body). Never use `BrandColors` directly in screens—it only seeds the
   default theme and system surfaces (launcher icon, splash screen).
@@ -134,8 +133,8 @@ screen, and desktop/resizable windows. Follow these four rules:
 | Pattern | Threshold / API | Behavior |
 |---|---|---|
 | Readable single column | `Modifier.readableWidth()` (`Common.kt`) | Full width on phones; centered and capped at `Spacing.contentMaxWidth` (`720.dp`) on wide panes (settings, forms, single-column lists). `PlaceholderCard` caps at `480.dp`. |
-| Two-column detail / batch | Pane `maxWidth >= 760.dp` (`EditorScreen`, `BatchLayout`) | Side column `(width * 0.4f).coerceIn(340.dp, 440.dp)` beside main content; each column scrolls independently; on ultra-wide windows both stay centered together (`sideWidth + Spacing.extraLarge + Spacing.contentMaxWidth + Spacing.screen * 2`). |
-| Compact height (landscape phone) | Pane `maxHeight < 480.dp` (`ShortHeight`) | Collapse `LargeFlexibleTopAppBar` to single-row `TopAppBar` (see `BatchAppBar`) and avoid tall non-scrolling headers. |
+| Two-column detail / batch / collection | Pane `maxWidth >= 760.dp` (`EditorScreen`, `BatchLayout`, `CollectionScreen`) | Side column (`EditorScreen` / `BatchLayout` `0.4f`, `CollectionScreen` `0.38f`) beside main content; each column scrolls independently; on ultra-wide windows both stay centered together. |
+| Compact height (landscape phone) | Pane `maxHeight < 480.dp` (`ShortHeight`) | Collapse `LargeFlexibleTopAppBar` to single-row `TopAppBar` (`BatchAppBar`) and switch `CollectionHero` to its compact horizontal layout. |
 | Full player (`PlayerLayout.forWindow`, measured by shell) | `Stacked`, `SideBySide` (`width >= 600.dp` & landscape), `SideBySideCompact` (landscape & `height < 600.dp`) | Stacked caps column at `480.dp`; `SideBySideCompact` floats frosted controls over lyrics because height is too short to stack controls under artwork. |
 | Adaptive button rows | `ActionButtonGroup` | Measures actual localized label widths with `rememberTextMeasurer()` inside `BoxWithConstraints`; drops secondary labels to icon-only whenever labels would clip (handles long translations and 200% font scale automatically). |
 

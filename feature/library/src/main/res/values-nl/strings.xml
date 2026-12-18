@@ -42,7 +42,13 @@
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
     <string name="collection_edit_all">Alles bewerken</string>
+    <string name="collection_disc">Schijf %1$d</string>
+    <string name="collection_disc_other">Overige nummers</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Je muziek, klaar om te bewerken</string>

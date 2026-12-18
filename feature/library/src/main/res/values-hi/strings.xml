@@ -42,7 +42,13 @@
         <item quantity="one">%1$d गाना</item>
         <item quantity="other">%1$d गाने</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d एल्बम</item>
+        <item quantity="other">%1$d एल्बम</item>
+    </plurals>
     <string name="collection_edit_all">सभी में बदलाव करें</string>
+    <string name="collection_disc">डिस्क %1$d</string>
+    <string name="collection_disc_other">अन्य ट्रैक</string>
 
     <!-- Access to the music -->
     <string name="permission_title">आपका संगीत, बदलाव के लिए तैयार</string>

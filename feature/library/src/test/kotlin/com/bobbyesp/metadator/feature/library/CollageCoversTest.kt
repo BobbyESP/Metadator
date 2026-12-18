@@ -7,6 +7,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.feature.library.collection.collageCovers
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

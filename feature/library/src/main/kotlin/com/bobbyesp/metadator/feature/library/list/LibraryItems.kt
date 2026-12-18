@@ -81,10 +81,69 @@ import com.bobbyesp.metadator.core.ui.component.TrackListItem
 import com.bobbyesp.metadator.feature.library.LibraryIntent
 import com.bobbyesp.metadator.feature.library.LibraryTab
 import com.bobbyesp.metadator.feature.library.R
-import com.bobbyesp.metadator.feature.library.collageCovers
-import com.bobbyesp.metadator.feature.library.coverKey
-import com.bobbyesp.metadator.feature.library.sharedCover
-import com.bobbyesp.metadator.feature.library.subtitle
+import com.bobbyesp.metadator.feature.library.collection.collageCovers
+import com.bobbyesp.metadator.feature.library.collection.subtitle
+
+@Composable
+internal fun SortMenuChip(
+    sort: SortOrder,
+    onSelectSort: (TrackSort) -> Unit,
+    onToggleDirection: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        // Use an action chip rather than a toggle chip because sort opens a menu instead of
+        // toggling a filter.
+        ActionChip(
+            onClick = { sortMenuOpen = true },
+            label = stringResource(sort.sort.label),
+            icon = Icons.AutoMirrored.Rounded.Sort,
+            opensMenu = true,
+        )
+        PopupMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+            PopupMenuGroup(index = 0, count = 2) {
+                TrackSort.entries.forEachIndexed { index, option ->
+                    SelectableDropdownMenuItem(
+                        selected = sort.sort == option,
+                        onClick = {
+                            onSelectSort(option)
+                            sortMenuOpen = false
+                        },
+                        text = { Text(stringResource(option.label)) },
+                        shapes = MenuDefaults.itemShape(index, TrackSort.entries.size),
+                        selectedLeadingIcon = { Icon(Icons.Rounded.Check, null) },
+                    )
+                }
+            }
+            Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+            PopupMenuGroup(index = 1, count = 2) {
+                DropdownMenuItem(
+                    onClick = {
+                        onToggleDirection()
+                        sortMenuOpen = false
+                    },
+                    text = {
+                        Text(
+                            stringResource(
+                                if (sort.ascending) R.string.sort_descending
+                                else R.string.sort_ascending
+                            )
+                        )
+                    },
+                    shape = MenuDefaults.itemShape(0, 1).shape,
+                    leadingIcon = {
+                        Icon(
+                            if (sort.ascending) Icons.Rounded.ArrowDownward
+                            else Icons.Rounded.ArrowUpward,
+                            null,
+                        )
+                    },
+                )
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -96,7 +155,6 @@ internal fun FilterRow(
     selectedFormats: Set<String>,
     onIntent: (LibraryIntent) -> Unit,
 ) {
-    var sortMenuOpen by remember { mutableStateOf(false) }
     Row(
         modifier =
             Modifier.fillMaxWidth()
@@ -105,57 +163,11 @@ internal fun FilterRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.small),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box {
-            // Use an action chip rather than a toggle chip because sort opens a menu instead of
-            // toggling a filter.
-            ActionChip(
-                onClick = { sortMenuOpen = true },
-                label = stringResource(sort.sort.label),
-                icon = Icons.AutoMirrored.Rounded.Sort,
-                opensMenu = true,
-            )
-            PopupMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
-                PopupMenuGroup(index = 0, count = 2) {
-                    TrackSort.entries.forEachIndexed { index, option ->
-                        SelectableDropdownMenuItem(
-                            selected = sort.sort == option,
-                            onClick = {
-                                onIntent(LibraryIntent.Sort(option))
-                                sortMenuOpen = false
-                            },
-                            text = { Text(stringResource(option.label)) },
-                            shapes = MenuDefaults.itemShape(index, TrackSort.entries.size),
-                            selectedLeadingIcon = { Icon(Icons.Rounded.Check, null) },
-                        )
-                    }
-                }
-                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-                PopupMenuGroup(index = 1, count = 2) {
-                    DropdownMenuItem(
-                        onClick = {
-                            onIntent(LibraryIntent.ToggleSortDirection)
-                            sortMenuOpen = false
-                        },
-                        text = {
-                            Text(
-                                stringResource(
-                                    if (sort.ascending) R.string.sort_descending
-                                    else R.string.sort_ascending
-                                )
-                            )
-                        },
-                        shape = MenuDefaults.itemShape(0, 1).shape,
-                        leadingIcon = {
-                            Icon(
-                                if (sort.ascending) Icons.Rounded.ArrowDownward
-                                else Icons.Rounded.ArrowUpward,
-                                null,
-                            )
-                        },
-                    )
-                }
-            }
-        }
+        SortMenuChip(
+            sort = sort,
+            onSelectSort = { onIntent(LibraryIntent.Sort(it)) },
+            onToggleDirection = { onIntent(LibraryIntent.ToggleSortDirection) },
+        )
         if (needsAttentionCount > 0 || needsAttention) {
             ToggleChip(
                 selected = needsAttention,
@@ -282,8 +294,6 @@ internal fun AlbumGrid(
                 onClick = { onOpen(album) },
                 context = context,
                 modifier = Modifier.animateItem(),
-                artworkModifier = Modifier.sharedCover(album.coverKey()),
-                artworkCacheKey = album.coverKey(),
             )
         }
         item(key = "end", span = { GridItemSpan(maxLineSpan) }, contentType = "end") {

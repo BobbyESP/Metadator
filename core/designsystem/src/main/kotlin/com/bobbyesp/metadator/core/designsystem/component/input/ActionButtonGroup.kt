@@ -48,6 +48,7 @@ class GroupAction(
     val label: String,
     val icon: ImageVector,
     val labeled: Boolean = true,
+    val enabled: Boolean = true,
     val onClick: () -> Unit,
 )
 
@@ -170,6 +171,7 @@ private fun LabeledAction(
     if (filled) {
         Button(
             onClick = action.onClick,
+            enabled = action.enabled,
             shapes = shapes,
             modifier = modifier.heightIn(min = Height),
             contentPadding = padding,
@@ -180,6 +182,7 @@ private fun LabeledAction(
     } else {
         FilledTonalButton(
             onClick = action.onClick,
+            enabled = action.enabled,
             shapes = shapes,
             modifier = modifier.heightIn(min = Height),
             contentPadding = padding,
@@ -199,6 +202,7 @@ private fun IconAction(
 ) {
     FilledTonalIconButton(
         onClick = action.onClick,
+        enabled = action.enabled,
         shapes =
             IconButtonDefaults.shapes(
                 shape = IconButtonDefaults.mediumSquareShape,
@@ -219,6 +223,7 @@ private fun IconAction(
 private fun MenuAction(action: GroupAction, menuState: ButtonGroupMenuState) {
     DropdownMenuItem(
         text = { Text(action.label) },
+        enabled = action.enabled,
         leadingIcon = { Icon(action.icon, contentDescription = null) },
         onClick = {
             menuState.dismiss()

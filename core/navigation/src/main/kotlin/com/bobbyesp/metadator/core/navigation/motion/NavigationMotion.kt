@@ -6,8 +6,6 @@ package com.bobbyesp.metadator.core.navigation.motion
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
 import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterExitState
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
@@ -22,11 +20,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.material3.MotionScheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
-import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigationevent.NavigationEvent
 
 /** Every transition between destinations, in one place. Screens contribute nothing. */
@@ -88,52 +82,4 @@ object NavigationMotion {
     private fun FiniteAnimationSpec<IntOffset>.toThePixel(): FiniteAnimationSpec<IntOffset> =
         if (this is SpringSpec) spring(dampingRatio, stiffness, IntOffset.VisibilityThreshold)
         else this
-}
-
-val LocalNavSharedTransitionScope = staticCompositionLocalOf<SharedTransitionScope?> { null }
-
-/** Whether the destination has finished arriving, to start work that would stutter its motion. */
-@Composable
-fun isDestinationSettled(): Boolean {
-    if (LocalNavSharedTransitionScope.current == null) return true
-    return !LocalNavAnimatedContentScope.current.transition.isRunning
-}
-
-/** Whether the destination is on its way out, including while a back gesture is being dragged. */
-@Composable
-fun isDestinationLeaving(): Boolean {
-    if (LocalNavSharedTransitionScope.current == null) return false
-    return LocalNavAnimatedContentScope.current.transition.targetState == EnterExitState.PostExit
-}
-
-/** Shares an element (a cover) between two destinations; a no-op outside a navigation display. */
-@Composable
-fun Modifier.sharedElementAcrossDestinations(key: Any): Modifier {
-    val scope = LocalNavSharedTransitionScope.current ?: return this
-    val animatedVisibilityScope = LocalNavAnimatedContentScope.current
-    return with(scope) {
-        this@sharedElementAcrossDestinations.sharedElement(
-            sharedContentState = rememberSharedContentState(key),
-            animatedVisibilityScope = animatedVisibilityScope,
-        )
-    }
-}
-
-/**
- * Keeps content drawn over a shared element while it travels, since the shared element is drawn in
- * an overlay above everything else. While the destination leaves it is drawn in the page, so it
- * travels with it as a back gesture drags it. A no-op outside a navigation display.
- */
-@Composable
-fun Modifier.overSharedElements(): Modifier {
-    val scope = LocalNavSharedTransitionScope.current ?: return this
-    val transition = LocalNavAnimatedContentScope.current.transition
-    return with(scope) {
-        this@overSharedElements.renderInSharedTransitionScopeOverlay(
-            zIndexInOverlay = 1f,
-            renderInOverlay = {
-                isTransitionActive && transition.targetState != EnterExitState.PostExit
-            },
-        )
-    }
 }

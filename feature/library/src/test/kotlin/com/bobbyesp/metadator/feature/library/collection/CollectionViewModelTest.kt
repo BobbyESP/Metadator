@@ -1,22 +1,28 @@
 /*
  * Copyright (C) 2026  Gabriel Fontán (BobbyESP)
  */
-package com.bobbyesp.metadator.feature.library
+package com.bobbyesp.metadator.feature.library.collection
 
+import androidx.lifecycle.SavedStateHandle
 import com.bobbyesp.metadator.analytics.api.Analytics
 import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
+import com.bobbyesp.metadator.analytics.api.LibraryFilterKind
+import com.bobbyesp.metadator.analytics.api.LibrarySortKind
 import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.analytics.api.UserProperty
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.domain.library.albums
+import com.bobbyesp.metadator.core.domain.library.artists
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.CollectionType
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
+import com.bobbyesp.metadator.core.model.TrackSort
 import com.bobbyesp.metadator.core.model.UserSettings
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
+import com.bobbyesp.metadator.feature.library.R
 import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.player.api.PlaybackState
@@ -40,6 +46,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -76,11 +84,12 @@ class CollectionViewModelTest {
 
             val ready = vm.state.value.page as CollectionPage.Ready
             assertEquals("Abbey Road", ready.collection.title)
-            assertEquals(listOf(song1, song2), ready.collection.tracks)
+            assertEquals(listOf(song1, song2), vm.state.value.visibleTracks)
 
             h.tracks.emit(listOf(other))
             advanceUntilIdle()
             assertEquals(CollectionPage.Missing, vm.state.value.page)
+            assertNull(vm.state.value.view)
         }
 
     @Test
@@ -104,7 +113,6 @@ class CollectionViewModelTest {
                 }
             val baseline = states.size
 
-            // Unrelated album changes and playback ticks should not re-emit state.
             h.tracks.emit(listOf(song, other.copy(title = "Help! (Remastered)")))
             h.player.playback.value = h.player.playback.value.copy(positionMs = 1_500)
             advanceUntilIdle()
@@ -134,26 +142,142 @@ class CollectionViewModelTest {
         }
 
     @Test
-    fun `play intent starts playback, logs source analytics, and ignores empty queues`() =
+    fun `play intents enqueue tracks, log source analytics, and ignore empty queues`() =
         runTest(testDispatcher) {
             val h = TestHarness()
             val song1 = track(1, "One", album = "Album", trackNumber = 1)
             val song2 = track(2, "Two", album = "Album", trackNumber = 2)
-            val vm = h.createViewModel(CollectionType.Artist, "artist")
+            val artistKey = listOf(song1, song2).artists().single().key
+            val vm = h.createViewModel(CollectionType.Artist, artistKey)
 
-            vm.onIntent(CollectionIntent.Play(emptyList(), index = 0, shuffle = false))
+            vm.onIntent(CollectionIntent.PlayAll(shuffle = false))
             assertTrue(h.player.playCalls.isEmpty())
             assertTrue(h.analytics.events.isEmpty())
 
-            vm.onIntent(CollectionIntent.Play(listOf(song1, song2), index = 1, shuffle = true))
-            assertEquals(PlayCall(listOf(song1, song2), 1, true), h.player.playCalls.single())
+            h.tracks.emit(listOf(song1, song2))
+            advanceUntilIdle()
+
+            vm.onIntent(CollectionIntent.PlayAll(shuffle = true))
+            vm.onIntent(CollectionIntent.PlayTrack(song2))
+
             assertEquals(
-                listOf(AnalyticsEvent.PlaybackStart(Source.Artist, 2, true)),
+                listOf(
+                    PlayCall(listOf(song1, song2), startIndex = 0, shuffle = true),
+                    PlayCall(listOf(song1, song2), startIndex = 1, shuffle = false),
+                ),
+                h.player.playCalls,
+            )
+            assertEquals(
+                listOf(
+                    AnalyticsEvent.PlaybackStart(Source.Artist, 2, true),
+                    AnalyticsEvent.PlaybackStart(Source.Artist, 2, false),
+                ),
                 h.analytics.events,
             )
         }
 
-    private fun track(id: Long, title: String, album: String, trackNumber: Int) =
+    @Test
+    fun `selection supports toggle, select all, play selection, and prunes disappeared tracks`() =
+        runTest(testDispatcher) {
+            val h = TestHarness()
+            val song1 = track(1, "One", album = "Abbey Road", trackNumber = 1)
+            val song2 = track(2, "Two", album = "Abbey Road", trackNumber = null)
+            val abbeyKey = listOf(song1, song2).albums().single().key
+            val vm = h.createViewModel(CollectionType.Album, abbeyKey)
+
+            h.tracks.emit(listOf(song1, song2))
+            advanceUntilIdle()
+
+            vm.onIntent(CollectionIntent.ToggleSelection(song1.id))
+            assertEquals(setOf(song1.id), vm.state.value.selection)
+            assertTrue(vm.state.value.selecting)
+
+            vm.onIntent(CollectionIntent.SelectAll)
+            assertEquals(setOf(song1.id, song2.id), vm.state.value.selection)
+
+            // Filtering to needs-attention prunes song1 (which has all essential tags) from
+            // selection.
+            vm.onIntent(CollectionIntent.ToggleNeedsAttention)
+            advanceUntilIdle()
+            assertEquals(listOf(song2), vm.state.value.visibleTracks)
+            assertEquals(setOf(song2.id), vm.state.value.selection)
+
+            vm.onIntent(CollectionIntent.PlaySelection)
+            assertEquals(
+                PlayCall(listOf(song2), startIndex = 0, shuffle = false),
+                h.player.playCalls.single(),
+            )
+            assertEquals(
+                listOf(
+                    AnalyticsEvent.LibraryFilter(LibraryFilterKind.NeedsAttention),
+                    AnalyticsEvent.PlaybackStart(Source.Selection, 1, false),
+                ),
+                h.analytics.events,
+            )
+            assertFalse(vm.state.value.selecting)
+        }
+
+    @Test
+    fun `sort and filter persist across SavedStateHandle restore and album ignores sort`() =
+        runTest(testDispatcher) {
+            val h = TestHarness()
+            val song1 = track(1, "Zebra", album = "A", trackNumber = 1)
+            val song2 = track(2, "Alpha", album = "B", trackNumber = 2)
+            val artistKey = listOf(song1, song2).artists().single().key
+            val savedState = SavedStateHandle()
+
+            val vm = h.createViewModel(CollectionType.Artist, artistKey, savedState)
+            h.tracks.emit(listOf(song1, song2))
+            advanceUntilIdle()
+
+            vm.onIntent(CollectionIntent.Sort(TrackSort.Title))
+            vm.onIntent(CollectionIntent.ToggleSortDirection)
+            advanceUntilIdle()
+            assertEquals(listOf(song1, song2), vm.state.value.visibleTracks)
+
+            vm.onIntent(CollectionIntent.ToggleNeedsAttention)
+            advanceUntilIdle()
+            assertEquals(
+                listOf(
+                    AnalyticsEvent.LibrarySort(LibrarySortKind.Title),
+                    AnalyticsEvent.LibraryFilter(LibraryFilterKind.NeedsAttention),
+                ),
+                h.analytics.events,
+            )
+
+            // Recreate with the same SavedStateHandle to verify restoration.
+            val restored = h.createViewModel(CollectionType.Artist, artistKey, savedState)
+            advanceUntilIdle()
+            assertEquals(TrackSort.Title, restored.state.value.sort.sort)
+            assertFalse(restored.state.value.sort.ascending)
+            assertTrue(restored.state.value.needsAttentionOnly)
+
+            // Album ignores sort changes.
+            val albumKey = listOf(song1).albums().single().key
+            val albumVm = h.createViewModel(CollectionType.Album, albumKey)
+            albumVm.onIntent(CollectionIntent.Sort(TrackSort.Title))
+            assertEquals(TrackSort.Album, albumVm.state.value.sort.sort)
+        }
+
+    @Test
+    fun `tracks playerActive and colorFromCover settings accurately`() =
+        runTest(testDispatcher) {
+            val h = TestHarness()
+            val vm = h.createViewModel(CollectionType.Folder, "folder")
+            assertNull(vm.state.value.colorFromCover)
+            assertFalse(vm.state.value.playerActive)
+
+            h.settings.update { it.copy(colorEditorFromArtwork = false, showFileNames = true) }
+            val song = track(1, "One", album = "Album", trackNumber = 1)
+            h.player.playback.value = PlaybackState(queue = listOf(song), currentIndex = 0)
+            advanceUntilIdle()
+
+            assertEquals(false, vm.state.value.colorFromCover)
+            assertTrue(vm.state.value.showFileNames)
+            assertTrue(vm.state.value.playerActive)
+        }
+
+    private fun track(id: Long, title: String, album: String, trackNumber: Int?) =
         Track(
             id = TrackId(id),
             ref = ContentRef("content://media/$id"),
@@ -206,7 +330,11 @@ class CollectionViewModelTest {
                 override fun plural(id: Int, quantity: Int, vararg args: Any) = "$id#$quantity"
             }
 
-        fun createViewModel(type: CollectionType, key: String) =
+        fun createViewModel(
+            type: CollectionType,
+            key: String,
+            savedState: SavedStateHandle = SavedStateHandle(),
+        ) =
             CollectionViewModel(
                 type = type,
                 key = key,
@@ -216,6 +344,7 @@ class CollectionViewModelTest {
                 strings = strings,
                 analytics = analytics,
                 dispatchers = dispatchers,
+                savedState = savedState,
             )
     }
 
