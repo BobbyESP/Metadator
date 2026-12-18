@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: 음악 태그 편집기</string>
-    <string name="store_short_description">음악 메타데이터 편집기: MP3·FLAC 태그, 앨범 아트, 가사 편집. 무료, 광고 없음.</string>
+    <string name="store_short_description">음악 메타데이터 편집기: MP3·FLAC 태그, 앨범 아트, 싱크 가사 편집. 무료, 광고 없음.</string>
     <string name="store_full_description">"Metadator는 휴대전화와 태블릿에서 쓰는 무료 오픈소스 음악 태그 편집기이며, 광고가 없습니다. MP3, FLAC, M4A 파일의 메타데이터 편집기로 사용해 태그를 고치고 앨범 아트와 싱크 가사를 추가하고 앨범 전체를 정리하세요. 파일에 원래 있던 정보는 그대로 남습니다.
 
 모든 태그 편집
@@ -14,8 +14,8 @@ MusicBrainz와 Deezer를 동시에 검색하고, 각 항목을 노래의 현재 
 앨범 아트
 기기에서 또는 온라인 검색으로 노래의 커버를 추가, 변경, 삭제하세요. 파일의 다른 이미지는 그대로 유지됩니다.
 
-가사
-LRCLIB에서 일반 가사나 싱크 가사를 찾아, 확인한 뒤 파일 안에 저장하세요. 한 곡이든 앨범 전체든 가능합니다. 내장 가사를 읽는 모든 플레이어에서 보입니다.
+가사 편집기
+가사를 작성하고 줄 또는 단어 단위로 싱크를 맞춘 뒤 음악과 함께 확인하세요. LRC와 TTML 파일을 가져오고 내보낼 수 있습니다. LRCLIB에서 일반 가사나 싱크 가사를 한 곡 또는 앨범 전체 단위로 찾아 파일 안에 저장하고, 직접 만든 가사를 LRCLIB에 게시하세요.
 
 일괄 편집
 여러 곡의 메타데이터를 한 번에 편집하세요. 앨범 전체의 앨범, 앨범 아티스트, 커버를 지정하고, 트랙 번호를 매기거나 파일 이름에서 태그를 읽을 수 있습니다. 한 곡씩이 아니라 앨범 단위로 쓰는 태그 편집기입니다.
@@ -36,7 +36,7 @@ Material 3 Expressive, 배경화면이나 커버에서 가져온 색상, 태블�
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA, APE.
 
 개인정보 보호
-파일은 기기를 벗어나지 않습니다. 곡의 제목, 아티스트, 앨범, 길이는 메타데이터나 가사를 검색할 때만 전송됩니다. 계정, 광고, 인앱 구매가 없습니다.
+파일은 기기를 벗어나지 않습니다. 곡의 제목, 아티스트, 앨범, 길이는 메타데이터나 가사를 검색할 때나 가사를 게시할 때만 전송됩니다. 계정, 광고, 인앱 구매가 없습니다.
 이 버전은 비정상 종료 보고서와 사용 데이터도 전송합니다. 어떤 기능을 쓰는지, 무엇이 실패하는지, 라이브러리의 크기와 형식(대략적인 범위)입니다. 노래, 태그, 파일 이름은 절대 포함되지 않습니다. 사용 데이터는 설정 → 사용 데이터 공유에서 끌 수 있습니다."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">태그 없는 곡\n찾기</string>
@@ -52,14 +52,20 @@ MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA, APE.
     <string name="store_line_03">MusicBrainz × Deezer · 항목별 비교</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">라이브러리와\n편집기를\n나란히.</string>
-    <string name="store_tablet_title_02">정확한\n메타데이터 찾기.</string>
-    <string name="store_tablet_title_03">앨범 전체를\n한 번에 편집.</string>
-    <string name="store_tablet_title_04">가사를\n박자에 맞게.</string>
+    <string name="store_tablet_title_02">앨범을 열고\n노래를 편집.</string>
+    <string name="store_tablet_title_03">커버를\n한눈에.</string>
+    <string name="store_tablet_title_04">가사를\n한 줄씩 동기화.</string>
+    <string name="store_tablet_title_05">정확한\n메타데이터 찾기.</string>
+    <string name="store_tablet_title_06">앨범 전체를\n한 번에 편집.</string>
+    <string name="store_tablet_title_07">가사를\n박자에 맞게.</string>
     <string name="store_tablet_subtitle_01">두 화면에서 둘러보고 편집하세요.</string>
-    <string name="store_tablet_subtitle_02">남길 항목을 하나씩 고르세요.</string>
-    <string name="store_tablet_subtitle_03">여러 곡을 한 번에 업데이트하세요.</string>
-    <string name="store_tablet_subtitle_04">재생에 맞춰 가사를 따라가세요.</string>
-    <string name="store_tablet_counter">"태블릿   /   %1$s / 04"</string>
+    <string name="store_tablet_subtitle_02">앨범이 편집기 옆에 그대로 있습니다.</string>
+    <string name="store_tablet_subtitle_03">앨범별로 라이브러리를 둘러보세요.</string>
+    <string name="store_tablet_subtitle_04">재생 컨트롤을 갖춘 가사 편집기.</string>
+    <string name="store_tablet_subtitle_05">남길 항목을 하나씩 고르세요.</string>
+    <string name="store_tablet_subtitle_06">여러 곡을 한 번에 업데이트하세요.</string>
+    <string name="store_tablet_subtitle_07">재생에 맞춰 가사를 따라가세요.</string>
+    <string name="store_tablet_counter">"태블릿   /   %1$s / 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">당신의 음악,\n제자리에.</string>
     <string name="store_feature_subtitle">태그, 커버, 가사.</string>

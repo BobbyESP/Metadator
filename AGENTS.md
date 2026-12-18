@@ -2,8 +2,10 @@
 
 Metadator is an Android tag editor for local music: it lists the songs on the device, edits their
 tags and covers, finds metadata and lyrics online, edits many songs at once, and plays them. Of the
-user's music, nothing leaves the device but a song's title, artist, album and length, when they
-search online. The Play build also reports how the app is used, never on what (see `:analytics:api`).
+user's music, searching online sends a song's title, artist, album and length. Because the lyrics
+editor can publish to LRCLIB, the song's lyrics also leave the device, together with those four,
+when the user confirms a publication, which makes them public. Nothing else of their music is sent.
+The Play build also reports how the app is used, never on what (see `:analytics:api`).
 
 This file is the map and the rules. How each part works, and why, is in [`docs/`](docs/README.md).
 

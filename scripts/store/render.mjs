@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draws the store's graphics from the captures: eight phone screenshots, four tablet ones and the
+// Draws the store's graphics from the captures: eight phone screenshots, seven tablet ones and the
 // feature graphic for each language. `--locale es,fr` chooses languages, and `--preview` also puts
 // each series side by side in build/store-preview, to compare with the design. A language shows its
 // own captures once it has them, and the English ones until then.
