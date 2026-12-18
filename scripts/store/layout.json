@@ -74,6 +74,9 @@
       { "background": "acid", "ink": "violet", "band": "violet", "body": "violet" },
       { "background": "violet", "ink": "acid", "detail": "lavender", "band": "acid", "body": "lavender" },
       { "background": "lavender", "ink": "violet", "band": "violet", "body": "violet" },
+      { "background": "acid", "ink": "violet", "band": "violet", "body": "violet" },
+      { "background": "violet", "ink": "acid", "detail": "lavender", "band": "acid", "body": "lavender" },
+      { "background": "lavender", "ink": "violet", "band": "violet", "body": "violet" },
       { "background": "acid", "ink": "violet", "band": "violet", "body": "violet" }
     ]
   },

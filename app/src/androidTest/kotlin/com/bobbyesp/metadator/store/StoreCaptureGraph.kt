@@ -126,7 +126,9 @@ private class LibraryLyrics(private val library: SampleLibrary) : LyricsProvider
 }
 
 private class InMemorySettings : SettingsRepository {
-    override val settings = MutableStateFlow(UserSettings(useDynamicColor = false))
+    // The guide of a first batch edit would cover the screen being taken.
+    override val settings =
+        MutableStateFlow(UserSettings(useDynamicColor = false, hasSeenBatchWriteModeGuide = true))
 
     override suspend fun update(transform: (UserSettings) -> UserSettings) {
         settings.value = transform(settings.value)
