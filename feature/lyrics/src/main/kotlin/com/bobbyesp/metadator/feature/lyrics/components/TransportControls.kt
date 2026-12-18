@@ -30,7 +30,6 @@ import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -221,9 +220,18 @@ private fun SpeedChip(speed: Float, onSetSpeed: (Float) -> Unit) {
  * The tap reaction compensation. Dragging moves only this slider, and the value is kept once the
  * drag ends.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TapLatency(offsetMs: Int, onChange: (Int) -> Unit) {
-    var draft by remember(offsetMs) { mutableFloatStateOf(offsetMs.toFloat()) }
+    val maxMs = LyricsSync.MAX_TAP_OFFSET_MS
+    val steps = maxMs / TapStepMs - 1
+    val fraction = (offsetMs.toFloat() / maxMs).coerceIn(0f, 1f)
+    val sliderState = rememberSliderState(steps = steps)
+    LaunchedEffect(fraction, sliderState.isDragging) {
+        if (!sliderState.isDragging) sliderState.value = fraction
+    }
+    val displayedMs =
+        ((sliderState.value * maxMs / TapStepMs).roundToInt() * TapStepMs).coerceIn(0, maxMs)
     val title = stringResource(R.string.sync_tap_latency_title)
     Column(modifier = Modifier.padding(top = Spacing.small)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -233,7 +241,7 @@ private fun TapLatency(offsetMs: Int, onChange: (Int) -> Unit) {
                 modifier = Modifier.weight(1f),
             )
             Text(
-                stringResource(R.string.ms_value, draft.roundToInt()),
+                stringResource(R.string.ms_value, displayedMs),
                 style = MaterialTheme.typography.titleSmallEmphasized.merge(TabularNumbers),
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -244,11 +252,9 @@ private fun TapLatency(offsetMs: Int, onChange: (Int) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Slider(
-            value = draft,
-            onValueChange = { draft = it },
-            onValueChangeFinished = { onChange(draft.roundToInt()) },
-            valueRange = 0f..LyricsSync.MAX_TAP_OFFSET_MS.toFloat(),
-            steps = LyricsSync.MAX_TAP_OFFSET_MS / TapStepMs - 1,
+            state = sliderState,
+            onValueChange = { sliderState.value = it },
+            onValueChangeFinished = { onChange(displayedMs) },
             modifier = Modifier.semantics { contentDescription = title },
         )
     }
