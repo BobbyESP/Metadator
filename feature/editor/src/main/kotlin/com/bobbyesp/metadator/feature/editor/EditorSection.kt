@@ -4,8 +4,6 @@
 package com.bobbyesp.metadator.feature.editor
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -20,26 +18,34 @@ import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.navigation.Editor
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
+import com.bobbyesp.metadator.core.navigation.NavLeaveGuard
 import com.bobbyesp.metadator.core.navigation.Navigator
+import com.bobbyesp.metadator.core.navigation.SceneKeys
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
+import com.bobbyesp.metadator.core.navigation.pane.TwoPaneDetailSceneStrategy
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import com.bobbyesp.metadator.feature.editor.history.HistorySheet
 import com.bobbyesp.metadator.feature.editor.history.rememberHistorySheetState
 import com.bobbyesp.metadator.feature.editor.lookup.LookupSheet
 import com.bobbyesp.metadator.feature.editor.lookup.LookupViewModel
-import com.bobbyesp.metadator.tags.api.TagField
+import com.bobbyesp.metadator.tags.api.model.TagField
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Registers the editor destination as a detail pane beside the library on wide screens. */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
-    entry<Editor>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+    entry<Editor>(metadata = TwoPaneDetailSceneStrategy.detailPane(SceneKeys.Library)) { key ->
         EditorDestination(
             uri = key.uri,
             source = key.source,
             onClose = { navigator.removeDestination(key) },
+            onOpenLyricsEditor = {
+                navigator.goTo(LyricsEditor(key.uri, Source.Editor, returnToEditor = true))
+            },
+            navigator = navigator,
+            navKey = key,
         )
     }
 }
@@ -50,7 +56,14 @@ fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
+fun EditorDestination(
+    uri: String,
+    source: Source,
+    onClose: () -> Unit,
+    onOpenLyricsEditor: () -> Unit = {},
+    navigator: Navigator? = null,
+    navKey: NavKey? = null,
+) {
     val viewModel: EditorViewModel =
         koinViewModel(key = uri) { parametersOf(ContentRef(uri), source) }
     val lookup: LookupViewModel = koinViewModel(key = "lookup:$uri")
@@ -59,6 +72,21 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
     var showLookup by rememberSaveable(uri) { mutableStateOf(false) }
     var showHistory by rememberSaveable(uri) { mutableStateOf(false) }
     val historySheet = rememberHistorySheetState()
+    var pendingProceed by
+        androidx.compose.runtime.remember {
+            mutableStateOf<(() -> Unit)?>(null)
+        }
+
+    if (navigator != null && navKey != null) {
+        NavLeaveGuard(navigator, navKey) { proceed ->
+            if (state.isDirty) {
+                pendingProceed = proceed
+                true
+            } else {
+                false
+            }
+        }
+    }
 
     // Load edit history when opened, and reload it once track loading finishes after process death.
     val canLoadHistory = state.loaded != null
@@ -66,6 +94,26 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
         when {
             !showHistory -> viewModel.onIntent(EditorIntent.CloseHistory)
             canLoadHistory -> viewModel.onIntent(EditorIntent.OpenHistory)
+        }
+    }
+
+    // Seed lookup from the draft when opened (including after process death) and clear transient
+    // sheet state when dismissed.
+    val canLoadLookup = state.draft != null
+    LaunchedEffect(showLookup, canLoadLookup) {
+        when {
+            !showLookup -> lookup.onDismissed()
+            canLoadLookup -> {
+                val draft = state.draft ?: return@LaunchedEffect
+                lookup.ensureStarted(
+                    title =
+                        draft.tags.first(TagField.Title.key)
+                            ?: state.loaded?.track?.title.orEmpty(),
+                    artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty(),
+                    album = draft.tags.first(TagField.Album.key).orEmpty(),
+                    durationMs = state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
+                )
+            }
         }
     }
 
@@ -79,6 +127,7 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
                 } finally {
                     showHistory = false
                 }
+            EditorEffect.OpenLyricsEditor -> onOpenLyricsEditor()
         }
     }
 
@@ -110,24 +159,12 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
         EditorScreen(
             state = state,
             onIntent = viewModel::onIntent,
-            onFindMetadata = {
-                val draft = state.draft ?: return@EditorScreen
-                showLookup = true
-                if (lookupState.title.isEmpty() && lookupState.artist.isEmpty()) {
-                    lookup.start(
-                        title =
-                            draft.tags.first(TagField.Title.key)
-                                ?: state.loaded?.track?.title.orEmpty(),
-                        artist = draft.tags[TagField.Artist.key].firstOrNull().orEmpty(),
-                        album = draft.tags.first(TagField.Album.key).orEmpty(),
-                        durationMs =
-                            state.loaded?.audio?.durationMs ?: state.loaded?.track?.durationMs,
-                    )
-                }
-            },
+            onFindMetadata = { if (state.draft != null) showLookup = true },
             onOpenHistory = { showHistory = true },
             onClose = onClose,
             showClose = showClose,
+            pendingLeave = pendingProceed,
+            onClearPendingLeave = { pendingProceed = null },
         )
 
         if (showHistory) {
@@ -140,7 +177,7 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
             )
         }
 
-        if (showLookup) {
+        if (showLookup && canLoadLookup) {
             LookupSheet(
                 state = lookupState,
                 onTitleChange = { lookup.setQuery(title = it) },
@@ -154,11 +191,13 @@ fun EditorDestination(uri: String, source: Source, onClose: () -> Unit) {
                 onCheckOnly = lookup::checkOnly,
                 onToggleCover = lookup::toggleCover,
                 onBackToResults = lookup::closeComparison,
-                onApply = { fields, coverUrl ->
-                    lookup.onApplied()
-                    viewModel.onIntent(EditorIntent.ApplyLookup(fields, coverUrl))
-                    lookup.closeComparison()
-                    showLookup = false
+                onApply = {
+                    lookup.apply()?.let { applied ->
+                        viewModel.onIntent(
+                            EditorIntent.ApplyLookup(applied.fields, applied.coverUrl)
+                        )
+                        showLookup = false
+                    }
                 },
                 onDismiss = { showLookup = false },
             )

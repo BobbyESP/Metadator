@@ -60,6 +60,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">बोल खोजें</string>
+    <string name="lyrics_editor">बोल संपादक</string>
+    <string name="edit_lyrics">बोल संपादित करें</string>
+    <string name="lyrics_format_plain">सादा पाठ</string>
+    <string name="lyrics_format_standard_lrc">मानक LRC</string>
+    <string name="lyrics_format_enhanced_lrc">उन्नत LRC</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">सादा</string>
+    <string name="lyrics_type_line_synced">पंक्ति-सिंक</string>
+    <string name="lyrics_type_word_synced">शब्द-सिंक</string>
     <string name="immersive_lyrics_info">फ़ुल-स्क्रीन बोल</string>
     <string name="immersive_info_side">किनारे</string>
     <string name="immersive_info_top">शीर्ष</string>

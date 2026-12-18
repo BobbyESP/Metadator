@@ -62,6 +62,16 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Find lyrics</string>
+    <string name="lyrics_editor">Lyrics editor</string>
+    <string name="edit_lyrics">Edit lyrics</string>
+    <string name="lyrics_format_plain">Plain text</string>
+    <string name="lyrics_format_standard_lrc">Standard LRC</string>
+    <string name="lyrics_format_enhanced_lrc">Enhanced LRC</string>
+    <string name="lyrics_format_ttml" translatable="false">TTML</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">Plain</string>
+    <string name="lyrics_type_line_synced">Line-synced</string>
+    <string name="lyrics_type_word_synced">Word-synced</string>
     <string name="immersive_lyrics_info">Full-screen lyrics</string>
     <string name="immersive_info_side">Side</string>
     <string name="immersive_info_top">Top</string>

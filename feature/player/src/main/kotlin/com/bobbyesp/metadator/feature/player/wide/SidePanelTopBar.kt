@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
@@ -30,10 +31,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import com.bobbyesp.metadator.core.designsystem.component.Choice
-import com.bobbyesp.metadator.core.designsystem.component.ConnectedChoices
-import com.bobbyesp.metadator.core.designsystem.component.PopupMenu
-import com.bobbyesp.metadator.core.designsystem.component.PopupMenuGroup
+import com.bobbyesp.metadator.core.designsystem.component.input.Choice
+import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedChoices
+import com.bobbyesp.metadator.core.designsystem.component.surface.PopupMenu
+import com.bobbyesp.metadator.core.designsystem.component.surface.PopupMenuGroup
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R
@@ -53,6 +54,7 @@ internal fun SidePanelTopBar(
     showEdit: Boolean,
     onLayoutChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     modifier: Modifier = Modifier,
 ) {
     val lyricsLabel = stringResource(R.string.lyrics)
@@ -67,6 +69,11 @@ internal fun SidePanelTopBar(
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         ConnectedChoices(choices = panes, selected = state.pane, onSelect = state::selectPane)
         Spacer(Modifier.weight(1f))
+        if (state.pane == SidePane.Lyrics) {
+            IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
+                Icon(Icons.Rounded.EditNote, stringResource(CoreUiR.string.edit_lyrics))
+            }
+        }
         if (canEnterFullscreen) {
             IconButton(onClick = state.immersive::enter, shapes = IconButtonDefaults.shapes()) {
                 Icon(Icons.Rounded.Fullscreen, stringResource(R.string.enter_fullscreen))

@@ -12,6 +12,7 @@ import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.AppInfo
 import com.bobbyesp.metadator.core.common.StringProvider
 import com.bobbyesp.metadator.core.data.AndroidStringProvider
+import com.bobbyesp.metadator.core.data.ContentResolverLyricsTextFiles
 import com.bobbyesp.metadator.core.data.DataStoreSettingsRepository
 import com.bobbyesp.metadator.core.data.DataStoreUsageStore
 import com.bobbyesp.metadator.core.data.FileLyricsDrafts
@@ -23,6 +24,7 @@ import com.bobbyesp.metadator.core.database.TagBackupFiles
 import com.bobbyesp.metadator.core.domain.analytics.BatchReporter
 import com.bobbyesp.metadator.core.domain.analytics.EditReporter
 import com.bobbyesp.metadator.core.domain.analytics.LibraryProfiler
+import com.bobbyesp.metadator.core.domain.analytics.LyricsEditorReporter
 import com.bobbyesp.metadator.core.domain.analytics.SaveRecorder
 import com.bobbyesp.metadator.core.domain.analytics.UsageStore
 import com.bobbyesp.metadator.core.domain.analytics.UsageTracker
@@ -32,11 +34,17 @@ import com.bobbyesp.metadator.core.domain.library.ObserveAllFoldersHiddenUseCase
 import com.bobbyesp.metadator.core.domain.library.audioQuery
 import com.bobbyesp.metadator.core.domain.library.deviceLibrary
 import com.bobbyesp.metadator.core.domain.lookup.LookupService
-import com.bobbyesp.metadator.core.domain.lyrics.FindBatchLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.FindLyricsUseCase
-import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsTargetsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
 import com.bobbyesp.metadator.core.domain.lyrics.LyricsDrafts
+import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
+import com.bobbyesp.metadator.core.domain.lyrics.LyricsTextFiles
+import com.bobbyesp.metadator.core.domain.lyrics.PublishLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.FindBatchLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LoadLyricsTargetsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.OpenLyricsEditorUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.RenderLyricsOutputUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.editor.SaveEditedLyricsUseCase
 import com.bobbyesp.metadator.core.domain.save.LoadEditHistoryUseCase
 import com.bobbyesp.metadator.core.domain.save.RestoreBackupUseCase
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
@@ -49,6 +57,7 @@ import com.bobbyesp.metadator.core.ui.component.clearArtworkWashes
 import com.bobbyesp.metadator.feature.batch.batchModule
 import com.bobbyesp.metadator.feature.editor.editorModule
 import com.bobbyesp.metadator.feature.library.libraryModule
+import com.bobbyesp.metadator.feature.lyrics.lyricsModule
 import com.bobbyesp.metadator.feature.player.playerModule
 import com.bobbyesp.metadator.feature.settings.settingsModule
 import com.bobbyesp.metadator.library.api.AudioFileInfo
@@ -68,14 +77,18 @@ import com.bobbyesp.metadator.lookup.api.ArtworkDownloader
 import com.bobbyesp.metadator.lookup.deezer.DeezerProvider
 import com.bobbyesp.metadator.lookup.musicbrainz.MusicBrainzProvider
 import com.bobbyesp.metadator.lyrics.api.LyricsProvider
+import com.bobbyesp.metadator.lyrics.api.LyricsPublisher
 import com.bobbyesp.metadator.lyrics.lrclib.LrcLibProvider
+import com.bobbyesp.metadator.lyrics.lrclib.LrcLibPublisher
+import com.bobbyesp.metadator.player.api.AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.player.api.PlayerController
+import com.bobbyesp.metadator.player.media3.Media3AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.player.media3.Media3PlayerController
-import com.bobbyesp.metadator.tags.api.TagBackupStore
 import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.WriteSafetyCache
 import com.bobbyesp.metadator.tags.api.WriteSafetySettings
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.taglib.FileWriteSafetyCache
 import com.bobbyesp.metadator.tags.taglib.TagLibTagFiles
 import java.io.File
@@ -150,6 +163,7 @@ private val engineModule = module {
             settings = get(),
             reader = get(),
             cache = get(),
+            scope = get(AppScope),
         )
     }
     single<AudioFileInfo> { ContentResolverFileInfo(androidContext(), get()) }
@@ -189,8 +203,20 @@ private val engineModule = module {
     single { MusicBrainzProvider(get()) }
     single { DeezerProvider(get()) }
     single<LyricsProvider> { LrcLibProvider(get()) }
+    single<LyricsPublisher> { LrcLibPublisher(get(), get<AppDispatchers>().default) }
+    single<LyricsTextFiles> { ContentResolverLyricsTextFiles(androidContext(), get()) }
 
-    single<PlayerController> { Media3PlayerController(androidContext(), get(MainScope)) }
+    single<PlayerController> {
+        val library: AudioLibrary = get()
+        val dispatchers: AppDispatchers = get()
+        Media3PlayerController(
+            context = androidContext(),
+            scope = get(MainScope),
+            resolveTracks = { ids -> ids.mapNotNull { library.track(it) } },
+            ioDispatcher = dispatchers.io,
+        )
+    }
+    single<AudioPreviewPlayerFactory> { Media3AudioPreviewPlayerFactory(androidContext(), get()) }
 }
 
 private val domainModule = module {
@@ -200,14 +226,20 @@ private val domainModule = module {
     factory { RestoreBackupUseCase(get(), get(), get(), get(), get()) }
     factory { LoadEditHistoryUseCase(get()) }
     factory { FindLyricsUseCase(get()) }
+    factory { PublishLyricsUseCase(get()) }
+    factory { OpenLyricsEditorUseCase(get(), get(), get()) }
+    factory { SaveEditedLyricsUseCase(get(), get(), get(), get(), get()) }
+    factory { RenderLyricsOutputUseCase(get()) }
     factory { LoadLyricsUseCase(get(), get()) }
     factory { LoadLyricsTargetsUseCase(get(), get(), get()) }
-    factory { FindBatchLyricsUseCase(get()) }
+    factory { FindBatchLyricsUseCase(get(), settingsRepository = get()) }
+    single { LyricsEditorBridge() }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
     single { BatchRunner(get(AppScope), get()) }
 
     single { SaveRecorder(get(), get(), get(), get(AppScope)) }
     single { EditReporter(get(), get()) }
+    single { LyricsEditorReporter(get(), get()) }
     single { BatchReporter(get(), get(), get()) }
     single { LibraryProfiler(get(), get(), get(), get(AppScope)) }
     single { UsageTracker(get(), get(), get(), get(AppScope)) }
@@ -221,6 +253,7 @@ val appModules =
         analyticsModule,
         libraryModule,
         editorModule,
+        lyricsModule,
         batchModule,
         playerModule,
         settingsModule,

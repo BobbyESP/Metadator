@@ -40,7 +40,12 @@
     <plurals name="song_count">
         <item quantity="other">%1$d 曲</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="other">%1$d 枚のアルバム</item>
+    </plurals>
     <string name="collection_edit_all">すべて編集</string>
+    <string name="collection_disc">ディスク %1$d</string>
+    <string name="collection_disc_other">その他のトラック</string>
 
     <!-- Access to the music -->
     <string name="permission_title">あなたの音楽を、すぐに編集</string>
@@ -57,7 +62,7 @@
     <string name="show_folders">フォルダを表示</string>
     <string name="no_results_title">一致する項目がありません</string>
     <string name="no_results_description">単語を減らすか、フィルタをクリアしてください。</string>
+    <string name="collection_missing_title">このページはもう存在しません</string>
+    <string name="collection_missing_description">曲が編集、移動、または削除されました。戻って更新されたライブラリを確認してください。</string>
     <string name="library_load_failed">ライブラリを読み込めませんでした</string>
-    <string name="no_song_open_title">曲を選択</string>
-    <string name="no_song_open_description">ライブラリの横に、その曲のタグがここに開きます。</string>
 </resources>

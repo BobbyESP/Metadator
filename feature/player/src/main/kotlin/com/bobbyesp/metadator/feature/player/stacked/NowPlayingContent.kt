@@ -34,24 +34,24 @@ import androidx.compose.ui.res.stringResource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.dissolved
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.feature.player.R
 import com.bobbyesp.metadator.feature.player.backdrop.PlayerBackdrop
-import com.bobbyesp.metadator.feature.player.components.MorphingCornerShape
-import com.bobbyesp.metadator.feature.player.components.SmallCoverCorner
-import com.bobbyesp.metadator.feature.player.components.morphArrivingSpec
-import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
-import com.bobbyesp.metadator.feature.player.components.morphSpec
 import com.bobbyesp.metadator.feature.player.immersive.rememberImmersiveController
 import com.bobbyesp.metadator.feature.player.immersive.wakeOnPointerActivity
+import com.bobbyesp.metadator.feature.player.lyrics.following.rememberPlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline
 import com.bobbyesp.metadator.feature.player.lyrics.rememberHasSyncedLines
-import com.bobbyesp.metadator.feature.player.lyrics.rememberPlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.syncedLines
+import com.bobbyesp.metadator.feature.player.track.MorphingCornerShape
+import com.bobbyesp.metadator.feature.player.track.SmallCoverCorner
+import com.bobbyesp.metadator.feature.player.track.morphArrivingSpec
+import com.bobbyesp.metadator.feature.player.track.morphLeavingSpec
+import com.bobbyesp.metadator.feature.player.track.morphSpec
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -76,6 +76,7 @@ internal fun NowPlayingContent(
     settled: Boolean,
     onClose: () -> Unit,
     onEdit: (String) -> Unit,
+    onEditLyrics: (String) -> Unit = onEdit,
     modifier: Modifier = Modifier,
     lyrics: TrackLyrics? = null,
     showLyrics: Boolean = false,
@@ -139,6 +140,7 @@ internal fun NowPlayingContent(
                         track = track,
                         onClose = onClose,
                         onShowLyricsChange = onShowLyricsChange,
+                        onEditLyrics = track?.let { { onEditLyrics(it.ref.uri) } },
                         modifier = topBarModifier,
                     )
                 },
@@ -157,6 +159,7 @@ internal fun NowPlayingContent(
                     return@Scaffold
                 }
                 val onEditTrack = { onEdit(track.ref.uri) }
+                val onEditTrackLyrics = { onEditLyrics(track.ref.uri) }
                 lyricsShown.AnimatedContent(
                     // Shared elements travel over the transition, so fade out outgoing content
                     // early and bring in incoming content as the morph lands to avoid overlap.
@@ -185,6 +188,7 @@ internal fun NowPlayingContent(
                             source = source,
                             onFollowingChanged = { lyricsFollowing = it },
                             onEdit = onEditTrack,
+                            onEditLyrics = onEditTrackLyrics,
                             topPadding = padding.calculateTopPadding(),
                             bottomPadding = padding.calculateBottomPadding(),
                             artworkShape = coverShape,

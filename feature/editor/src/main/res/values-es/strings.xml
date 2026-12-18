@@ -39,6 +39,14 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">Sincronizada</string>
+    <string name="lyrics_empty_title">Sin letra todavía</string>
+    <string name="lyrics_empty_description">Abre el editor de letras para añadir o sincronizar</string>
+    <string name="lyrics_remove">Quitar letra</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="one">%1$d línea</item>
+        <item quantity="many">%1$d líneas</item>
+        <item quantity="other">%1$d líneas</item>
+    </plurals>
     <string name="lyrics_found_synced">Letra sincronizada añadida</string>
     <string name="lyrics_found_plain">Letra añadida</string>
     <string name="lyrics_not_found">No se encontró la letra de esta canción</string>

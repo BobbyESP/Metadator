@@ -11,10 +11,13 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
@@ -58,6 +61,10 @@ class PlaybackService : MediaSessionService() {
             override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = showButtons()
 
             override fun onRepeatModeChanged(repeatMode: Int) = showButtons()
+
+            override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+                hasActiveQueue = !timeline.isEmpty
+            }
         }
 
     private val callback =
@@ -143,6 +150,7 @@ class PlaybackService : MediaSessionService() {
             )
         }
         session = builder.build()
+        hasActiveQueue = false
     }
 
     private fun showButtons() {
@@ -206,6 +214,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        hasActiveQueue = false
         session?.run {
             player.release()
             release()
@@ -214,21 +223,49 @@ class PlaybackService : MediaSessionService() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val ACTION_TOGGLE_SHUFFLE = "com.bobbyesp.metadator.player.TOGGLE_SHUFFLE"
-        const val ACTION_CYCLE_REPEAT = "com.bobbyesp.metadator.player.CYCLE_REPEAT"
+    internal companion object {
+        /**
+         * Whether the service currently holds a non-empty queue, so [Media3PlayerController] can
+         * reconnect on foreground without starting an idle service when nothing is loaded.
+         */
+        @Volatile
+        var hasActiveQueue: Boolean = false
+            private set
+
+        private const val ACTION_TOGGLE_SHUFFLE = "com.bobbyesp.metadator.player.TOGGLE_SHUFFLE"
+        private const val ACTION_CYCLE_REPEAT = "com.bobbyesp.metadator.player.CYCLE_REPEAT"
     }
 }
 
 /**
  * ExoPlayer's default factories reach every renderer and container it has, so R8 keeps its video,
  * subtitle and image playback. Naming the audio ones lets it drop the rest.
+ *
+ * [audioProcessorChain] replaces Media3's default speed and silence processing. It is a factory
+ * because a renderers factory may be asked for renderers more than once, and every audio sink needs
+ * processors of its own.
  */
 @OptIn(UnstableApi::class)
-private fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
+internal fun audioPlayerBuilder(
+    context: Context,
+    audioProcessorChain: (() -> AudioProcessorChain)? = null,
+): ExoPlayer.Builder {
+    // Use the application context inside Media3 builders so a destroyed Service instance cannot be
+    // retained through audio sink or wake-lock references.
+    val appContext = context.applicationContext ?: context
     val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
+        val sink =
+            DefaultAudioSink.Builder(appContext)
+                .apply { audioProcessorChain?.let { setAudioProcessorChain(it()) } }
+                .build()
         arrayOf(
-            MediaCodecAudioRenderer(context, MediaCodecSelector.DEFAULT, handler, audioListener)
+            MediaCodecAudioRenderer(
+                appContext,
+                MediaCodecSelector.DEFAULT,
+                handler,
+                audioListener,
+                sink,
+            )
         )
     }
     // Content URIs carry no extension, so sniff files in DefaultExtractorsFactory order, strictest
@@ -250,8 +287,8 @@ private fun audioPlayerBuilder(context: Context): ExoPlayer.Builder {
         )
     }
     return ExoPlayer.Builder(
-        context,
+        appContext,
         renderers,
-        ProgressiveMediaSource.Factory(DefaultDataSource.Factory(context), extractors),
+        ProgressiveMediaSource.Factory(DefaultDataSource.Factory(appContext), extractors),
     )
 }

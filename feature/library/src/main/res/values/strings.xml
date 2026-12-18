@@ -42,7 +42,13 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
     <string name="collection_edit_all">Edit all</string>
+    <string name="collection_disc">Disc %1$d</string>
+    <string name="collection_disc_other">Other tracks</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Your music, ready to edit</string>
@@ -59,7 +65,7 @@
     <string name="show_folders">Show folders</string>
     <string name="no_results_title">Nothing matches</string>
     <string name="no_results_description">Try fewer words, or clear the filters.</string>
+    <string name="collection_missing_title">This page is gone</string>
+    <string name="collection_missing_description">Its songs were edited, moved or deleted, so it no longer exists. Go back to see the updated library.</string>
     <string name="library_load_failed">Couldn\'t read the library</string>
-    <string name="no_song_open_title">Pick a song</string>
-    <string name="no_song_open_description">Its tags open here, next to your library.</string>
 </resources>

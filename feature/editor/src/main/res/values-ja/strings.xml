@@ -39,6 +39,12 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">同期歌詞</string>
+    <string name="lyrics_empty_title">歌詞がありません</string>
+    <string name="lyrics_empty_description">歌詞エディターを開いて追加または同期します</string>
+    <string name="lyrics_remove">歌詞を削除</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="other">%1$d 行</item>
+    </plurals>
     <string name="lyrics_found_synced">同期歌詞を追加しました</string>
     <string name="lyrics_found_plain">歌詞を追加しました</string>
     <string name="lyrics_not_found">この曲の歌詞は見つかりませんでした</string>

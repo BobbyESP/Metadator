@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">编辑</string>
+    <string name="mode_sync">同步</string>
+    <string name="mode_review">检查</string>
+    <string name="action_save">保存</string>
+    <string name="action_apply">应用</string>
+    <string name="action_apply_timing">应用时间</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_clear">清空</string>
+    <string name="action_discard">放弃</string>
+    <string name="action_keep_editing">继续编辑</string>
+    <string name="action_retry">重试</string>
+    <string name="action_undo">撤销</string>
+    <string name="action_redo">重做</string>
+    <string name="action_paste">粘贴</string>
+    <string name="action_copy">复制</string>
+    <string name="action_import_file">导入文件</string>
+    <string name="action_export_file">导出文件</string>
+    <string name="action_jump">跳转</string>
+    <string name="saving_label">正在保存…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">已同步行数：%1$d/%2$d</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">暂无歌词</string>
+    <string name="empty_lyrics_desc">在线搜索、粘贴现有歌词、导入文件，或直接输入行文本准备同步。</string>
+    <string name="action_start_typing">开始输入</string>
+    <string name="action_bulk_edit">整段文本</string>
+    <string name="action_add_line">添加行</string>
+    <string name="action_add_gap">添加间奏</string>
+    <string name="instrumental_mark">标记为纯音乐</string>
+    <string name="instrumental_unmark">不是纯音乐</string>
+    <string name="instrumental_track_title">纯音乐曲目</string>
+    <string name="instrumental_track_desc">已标记为无人声歌词。关闭纯音乐模式以添加或同步歌词行。</string>
+    <string name="instrumental_turn_off">改为添加歌词</string>
+    <string name="instrumental_break_label">间奏停顿</string>
+    <string name="line_label">第 %1$d 行</string>
+    <string name="bulk_text_label">完整歌词文本</string>
+    <string name="bulk_text_placeholder">每行一句歌词。匹配行上已有的时间戳将被保留并对齐。</string>
+    <string name="bulk_synced_detected">检测到时间戳或歌词标记</string>
+    <string name="bulk_parse_timings">解析时间轴</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">拆分音节</string>
+    <string name="action_edit_timing">编辑时间</string>
+    <string name="action_insert_above">在上方插入行</string>
+    <string name="action_insert_below">在下方插入行</string>
+    <string name="action_duplicate_line">复制行</string>
+    <string name="action_merge_next">与下一行合并</string>
+    <string name="action_move_up">上移</string>
+    <string name="action_move_down">下移</string>
+    <string name="action_delete_line">删除行</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">第 %1$d 行时间</string>
+    <string name="timing_start_label">开始 (mm:ss.xx)</string>
+    <string name="timing_end_label">结束（可选）</string>
+    <string name="timing_use_now_start">设为当前开始</string>
+    <string name="timing_use_now_end">设为当前结束</string>
+    <string name="timing_clear">清除时间</string>
+    <string name="clear_timings_title">清除所有时间</string>
+    <string name="clear_timings_desc">删除所有行和词的时间戳，同时保留歌词文本？</string>
+    <string name="syllable_editor_title">第 %1$d 行的词与音节</string>
+    <string name="syllable_editor_description">点击词以调整时间，或将其拆分为音节以便进行卡拉 OK 同步。</string>
+    <string name="syllable_split_section">拆分为音节</string>
+    <string name="syllable_split_hint">点击字母之间即可拆分该词</string>
+    <string name="syllable_auto_split">自动拆分音节</string>
+    <string name="syllable_merge_next">与下一段合并</string>
+    <string name="syllable_timing_section">片段时间</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">暂无可同步的内容</string>
+    <string name="sync_no_lines_desc">请先在编辑模式中添加或粘贴歌词行，然后返回此处跟随歌曲节拍点击。</string>
+    <string name="sync_tap_line">点击 / 按住本行</string>
+    <string name="sync_tap_word">点击 / 按住本词</string>
+    <string name="sync_step_back">退回一步</string>
+    <string name="sync_set_end">设结束并下一项</string>
+    <string name="sync_play_to_start">播放以开始同步</string>
+    <string name="sync_release_for_end">松开以设置结束时间</string>
+    <string name="sync_settings">同步控制</string>
+    <string name="sync_seek_line">跳转至此行</string>
+    <string name="sync_finished">同步完成</string>
+    <string name="sync_prev_line">上一行</string>
+    <string name="sync_next_line">下一行</string>
+    <string name="sync_line_counter">第 %1$d / %2$d 行</string>
+    <string name="sync_loop_line">循环本行</string>
+    <string name="sync_clear_line_words">清除本行逐词时间</string>
+    <string name="seek_back_5s">后退 5 秒</string>
+    <string name="seek_forward_5s">前进 5 秒</string>
+    <string name="seek_back_2s">后退 2 秒</string>
+    <string name="seek_forward_2s">前进 2 秒</string>
+    <string name="player_show_controls">显示播放器控件</string>
+    <string name="player_hide_controls">隐藏播放器控件</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">整体平移时间轴</string>
+    <string name="offset_shift_description">以毫秒为单位将时间戳提前（负数）或延后（正数）。</string>
+    <string name="offset_shift_label">偏移量 (ms)</string>
+    <string name="offset_presets">预设</string>
+    <string name="offset_scope_all">全部行</string>
+    <string name="offset_scope_from_line">从第 %1$d 行起</string>
+    <string name="sync_tap_latency_title">点击反应补偿</string>
+    <string name="sync_tap_latency_subtitle">在同步点击时自动减去您的反应延迟</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d 毫秒</string>
+    <string name="output_format_section">输出格式</string>
+    <string name="format_desc_enhanced_lrc">保留逐行和逐词时间。大多数卡拉 OK 播放器和音乐应用都能读取。</string>
+    <string name="format_desc_standard_lrc">仅保留逐行时间。几乎所有播放器都能读取。</string>
+    <string name="format_desc_ttml">保留逐行和逐词时间。流媒体服务和字幕工具使用此格式。</string>
+    <string name="format_desc_lyricsfile">保留全部时间和歌曲信息。最适合完整备份和发布到 LRCLIB。</string>
+    <string name="format_desc_plain">仅保留文本，不含时间。适用于任何应用。</string>
+    <string name="lrc_formatting_section">LRC 格式设置</string>
+    <string name="lrc_opt_headers">包含 [ti:] / [ar:] 头标签</string>
+    <string name="lrc_opt_headers_desc">在 LRC 输出顶部嵌入曲目元数据行</string>
+    <string name="lrc_opt_millis">毫秒精度 (.xxx)</string>
+    <string name="lrc_opt_millis_desc">使用三位小数而非两位</string>
+    <string name="lrc_opt_gaps">间奏停顿标记</string>
+    <string name="lrc_opt_gaps_desc">在长停顿前输出空时间戳行以结束上一句</string>
+    <string name="lrc_opt_word_end">逐字结束时间戳</string>
+    <string name="lrc_opt_word_end_desc">在停顿前的词后包含结束时间标记</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">实时预览</string>
+    <string name="review_inspector_raw">检查器与源码</string>
+    <string name="review_tap_line_to_seek">点击任意行即可跳转并核对</string>
+    <string name="review_diagnostics_section">时间轴检查</string>
+    <string name="review_output_section">格式与导出</string>
+    <string name="review_empty_output">暂无可导出的内容。</string>
+    <string name="preview_empty_title">暂无可预览内容</string>
+    <string name="preview_empty_desc">添加歌词或时间戳即可配合音频预览效果。</string>
+    <string name="diagnostics_all_clean">未发现时间轴或格式问题。</string>
+    <string name="diagnostics_sort_order">按时间排序</string>
+    <string name="diag_unsynced_lines">有 %1$d 行尚未设置开始时间。</string>
+    <string name="diag_partial_words">第 %1$d 行有 %2$d 个未定时的词。</string>
+    <string name="diag_out_of_order_line">第 %1$d 行的开始时间早于上一行。</string>
+    <string name="diag_out_of_order_word">第 %2$d 行中第 %1$d 个词的顺序有误。</string>
+    <string name="diag_invalid_range">第 %1$d 行的结束时间早于开始时间。</string>
+    <string name="diag_exceeds_duration">第 %1$d 行超出了音频总时长。</string>
+    <string name="diag_overlapping_lines">第 %1$d 行与上一行时间重叠。</string>
+    <string name="diag_format_downgrade">保存为 %1$s 将省略更精细的时间轴数据。</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">发布到 LRCLIB</string>
+    <string name="publish_sheet_title">发布到 LRCLIB</string>
+    <string name="publish_sheet_privacy">这会将曲目的标题、艺术家、专辑、时长和歌词以 Lyricsfile YAML 格式公开上传到 LRCLIB。</string>
+    <string name="publish_meta_title">标题</string>
+    <string name="publish_meta_artist">艺术家</string>
+    <string name="publish_meta_album">专辑</string>
+    <string name="publish_meta_duration">时长</string>
+    <string name="publish_missing_value">缺失</string>
+    <string name="publish_missing_requirements">发布前请补全以下内容：</string>
+    <string name="publish_err_title">需要曲目标题</string>
+    <string name="publish_err_artist">需要艺术家名称</string>
+    <string name="publish_err_album">LRCLIB 要求填写专辑名称</string>
+    <string name="publish_err_duration">无法获取音频时长</string>
+    <string name="publish_err_lyrics">添加歌词或标记为纯音乐</string>
+    <string name="publish_stage_challenge">正在请求 LRCLIB 验证挑战…</string>
+    <string name="publish_stage_solving">正在计算工作量证明…</string>
+    <string name="publish_stage_uploading">正在上传歌词…</string>
+    <string name="publish_confirm_button">公开发布</string>
+    <string name="publish_missing_details_err">缺少 LRCLIB 所需的曲目信息。</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">在线搜索前请先填写标题和艺术家</string>
+    <string name="lyrics_editor_found_online">已从 LRCLIB 加载歌词</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB 将此曲目标记为纯音乐</string>
+    <string name="lyrics_editor_not_found">在线未找到此曲目的歌词</string>
+    <string name="lyrics_editor_offline">当前处于离线状态</string>
+    <string name="lyrics_editor_find_failed">无法在线获取歌词</string>
+    <string name="lyrics_editor_imported">歌词已导入</string>
+    <string name="lyrics_editor_import_failed">无法读取该歌词文件</string>
+    <string name="lyrics_editor_exported">歌词已导出</string>
+    <string name="lyrics_editor_export_failed">无法导出歌词文件</string>
+    <string name="lyrics_publish_success">已发布到 LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB 拒绝提交：%1$s</string>
+    <string name="lyrics_publish_rate_limited">已达到 LRCLIB 请求上限，请稍后再试。</string>
+    <string name="lyrics_publish_failed">无法发布到 LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">发布失败：%1$s</string>
+    <string name="lyrics_editor_saved">歌词已保存</string>
+    <string name="lyrics_editor_undo_save">撤销</string>
+    <string name="lyrics_editor_undone">歌词已恢复</string>
+    <string name="lyrics_editor_undo_failed">无法恢复之前的歌词</string>
+    <string name="lyrics_editor_nothing_changed">没有需要保存的更改</string>
+    <string name="lyrics_editor_write_denied">写入权限被拒绝</string>
+    <string name="lyrics_editor_write_refused">Android 拒绝了对该文件的写入权限</string>
+    <string name="lyrics_editor_read_only">此文件以只读方式打开</string>
+    <string name="lyrics_editor_file_gone">已找不到该文件</string>
+    <string name="lyrics_editor_unsupported">此格式不支持保存歌词标签</string>
+    <string name="lyrics_editor_save_failed">无法保存歌词：%1$s</string>
+    <string name="copied_to_clipboard">已复制到剪贴板</string>
+    <string name="clipboard_empty">剪贴板为空</string>
+    <string name="save_confirm_title">保存歌词？</string>
+    <string name="apply_confirm_title">应用歌词？</string>
+    <string name="save_confirm_desc">将把%1$s歌词（%2$s）保存到“%3$s”。</string>
+    <string name="apply_confirm_desc">将把%1$s歌词（%2$s）应用到“%3$s”。</string>
+    <string name="save_confirm_instrumental_desc">将把“%1$s”保存为纯音乐曲目。</string>
+    <string name="apply_confirm_instrumental_desc">将把“%1$s”应用为纯音乐曲目。</string>
+    <string name="save_confirm_unnamed_track">此歌曲</string>
+    <string name="save_confirm_change_format">格式</string>
+    <string name="discard_lyrics_title">放弃歌词更改？</string>
+    <string name="discard_lyrics_desc">未保存的歌词编辑内容将会丢失。</string>
+    <string name="problem_not_found_title">未找到歌曲</string>
+    <string name="problem_not_found_desc">此文件可能已被移动或删除。</string>
+    <string name="problem_denied_title">无权访问此文件</string>
+    <string name="problem_denied_desc">请授予存储权限以读取和编辑此歌曲。</string>
+    <string name="problem_unsupported_title">不支持的格式</string>
+    <string name="problem_unsupported_desc">Metadator 无法读写此文件格式的标签。</string>
+    <string name="problem_failed_title">无法打开歌曲</string>
+    <string name="problem_failed_desc">读取文件时发生意外错误。</string>
+</resources>

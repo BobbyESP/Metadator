@@ -19,6 +19,7 @@ The `playstore` build reports **how** Metadator is used to Google Analytics for 
 | Screens | `TrackScreens` (`:app`) from back-stack top (fixed screen names only; SDK auto screen tracking is off; player counts once fully open; returning to app counts again, rotation does not) |
 | Editor | `EditReporter` (tracks last saved album in memory for `same_album`) |
 | Batches | `BatchReporter` (driven by `BatchRunner`, survives leaving the screen) |
+| Lyrics editor | `LyricsEditorReporter` (one session per opened editor: saves, which also go to `SaveRecorder`, and LRCLIB publishing) |
 | All saves | `SaveRecorder` in application scope (tracks total saves in `UsageStore`) |
 | Library | `LibraryProfiler` after 15 s of library stability (at most once per week) |
 | Settings & playback | `UsageTracker` started in `App` |
@@ -58,6 +59,8 @@ In addition to Firebase's automatic events (`first_open`, `session_start`, `user
 | `lookup_search` | Online lookup ends | `kind` (`automatic`/`manual`), `outcome`, `result_count`, `failed_count` (providers), time |
 | `lookup_apply` | Lookup result applied | `provider`, `result_rank`, `field_count`, `proposed_count`, `with_cover` |
 | `lyrics_search` | Single-song lyrics search ends | `outcome`, time |
+| `lyrics_editor_save` | Standalone or draft lyrics editor save finishes | `outcome`, `entry_point`, `kind`, `lyrics_format`, time |
+| `lyrics_publish` | LRCLIB publish attempt ends | `outcome`, `kind`, time |
 | `lyrics_batch_search` | Batch lyrics search ends or stops | `outcome`, `entry_point`, `success_count`, `synced_count`, `failed_count`, songs, time |
 | `lyrics_view` | Lyrics opened in player | `kind`, `layout` |
 | `batch_start` | Batch write starts | `kind`, `entry_point`, `operations`, songs |
@@ -81,7 +84,8 @@ In addition to Firebase's automatic events (`first_open`, `session_start`, `user
   nothing.
 - `operations` is sorted and `+`-joined (e.g. `fields+numbering`). Batch text tools add
   `find_replace`, `change_case`, `copy_field`, `clean_up`, `disc` and report `field_save` with
-  `origin = transform`.
+  `origin = transform`; returning edited lyrics from `:feature:lyrics` reports `origin = lyrics_editor`
+  and `kind = lyrics_editor` on standalone saves.
 - `library_profile` reflects what the user chooses to list (exclusions and unsupported formats
   included only if visible). Process death drops an in-flight `playback_summary` or abandoned batch
   lyrics search, and re-opening an editor after process death logs `editor_open` again.
@@ -121,9 +125,9 @@ before shipping**. Under *Admin* in [Google Analytics](https://analytics.google.
 
 1. **Data retention** (*Data collection and modification*): set event retention to **14 months**
    (default 2 months limits Explorations).
-2. **Event-scoped custom dimensions (24 / 50):** `outcome`, `entry_point`, `kind`, `format`,
+2. **Event-scoped custom dimensions (25 / 50):** `outcome`, `entry_point`, `kind`, `format`,
    `field`, `origin`, `has_cover`, `has_lyrics`, `same_album`, `duration_range`, `size_range`,
-   `provider`, `result_rank`, `with_cover`, `layout`, `operations`, `library_size`,
+   `provider`, `result_rank`, `with_cover`, `layout`, `operations`, `lyrics_format`, `library_size`,
    `attention_share`, `lossless_share`, `main_format`, `top_missing_field`, `shuffle`, `setting`,
    `setting_value`.
 3. **User-scoped custom dimensions (8 / 25):** the 8 user properties above (give `library_size`,

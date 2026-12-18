@@ -26,11 +26,10 @@ composition.
 
 ## `SharedTransitionLayout` scopes
 
-Metadator has **two** `SharedTransitionLayout` scopes. Never mix keys or modifiers across them.
+Metadator has **one** `SharedTransitionLayout` scope (`PlayerSheet` in `:feature:player`):
 
 | Scope | Owner | Purpose |
 |---|---|---|
-| `LocalNavSharedTransitionScope` | `MetadatorNavDisplay` (`:core:navigation`) | Cross-destination transitions via `Modifier.sharedElementAcrossDestinations(key)` and arrival check `isDestinationSettled()` (`NavigationMotion.kt`). |
 | `PlayerSheet` scope | `PlayerSheet` (`:feature:player`) | Bar ↔ full player (`SheetPieces.kt`) and stacked player ↔ lyrics (`LyricsMorph.kt`). |
 
 ### Rules for every shared transition
@@ -77,6 +76,13 @@ screens never define their own transitions.
   draw-phase layer active only during the gesture).
 - **Entry identity:** `MetadatorApp` remembers its entry provider; `NavDisplay` completes a
   released back gesture only when the scene's entry identity matches the target stack entry.
+- **Collection pages:** Albums, artists, and folders use standard `NavigationMotion` transitions
+  (no cross-destination shared cover transition). Artist artwork morphs from a circle to a 12-lobe
+  cookie once on entrance via `rememberEntranceMorph` (API 33+).
+- **Collection header & top bar:** `CollectionScreen` reads `CollectionPreview` from the `Collection`
+  key so the centered editorial header renders on frame 1. `CollectionTopBar` fades its background
+  and title in during draw once the hero title scrolls past (the title stays hidden in two-column
+  mode).
 
 ## Player transitions (`:feature:player`)
 
@@ -123,6 +129,9 @@ position frame-synchronously into `SeekableTransitionState` with zero coroutines
 - **`ExpressiveShapes` & `MorphingShape` (`ExpressiveShapes.kt`):**
   - Material cookie polygons (`ExpressiveShapes.cookie(lobes)`) animate via `MorphPolygonShape`
     (`rememberMorphingShape` / `rememberEntranceMorph`), reading progress in the draw phase.
+    `rememberEntranceMorph(enabled = ...)` holds the morph until a screen's own transition has
+    finished (`isDestinationSettled()`). Once it has played it is remembered with
+    `rememberSaveable`, so it does not replay when a lazy item scrolls back or on rotation.
   - Use **only** on standalone solid fills (empty states, swatches) or one prominent picture
     (artist page header, gated on `ExpressiveShapes.isPictureClipSmooth` / API 33+ for smooth path
     antialiasing). Never use on scrolling list rows or album covers.

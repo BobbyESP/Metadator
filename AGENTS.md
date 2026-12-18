@@ -29,7 +29,7 @@ This file is the map and the rules. How each part works, and why, is in [`docs/`
 | `:lyrics:api` / `:lyrics:lrclib` | Lyrics: finding them, and reading LRC and TTML. | Plain Kotlin. |
 | `:player:api` / `:player:media3` | The music player. | |
 | `:analytics:api` / `:analytics:firebase` | Usage data. | The contract is plain Kotlin. Only the `playstore` flavor depends on the implementation; FOSS uses `NoAnalytics`. |
-| `:feature:*` | `library`, `editor`, `batch`, `player`, `settings`. | Depend on `:core:*` and `*:api` only, never on an implementation or another feature. The `metadator.android.feature` convention fails the build otherwise. |
+| `:feature:*` | `library`, `editor`, `lyrics`, `batch`, `player`, `settings`. | Depend on `:core:*` and `*:api` only, never on an implementation or another feature. The `metadator.android.feature` convention fails the build otherwise. |
 
 Build setup: `buildSrc` holds the convention plugins (`metadator.jvm.library`,
 `metadator.android.library`, `metadator.android.compose`, `metadator.android.feature`,
@@ -109,6 +109,10 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
   `LocalPaneContext` and `LocalOverlayContext` rather than measuring the window to guess navigation
   layout; measure only a pane's own bounds with `BoxWithConstraints` for internal layouts
   (`Modifier.readableWidth()`, `760.dp` two-column threshold, `480.dp` compact-height threshold).
+- Focus leaves a text input on a tap outside it and when a back gesture starts, through
+  `Modifier.clearFocusOnTapOutside()` and `keepFocusOnTap()`. The navigation host and
+  `MetadatorBottomSheet` apply it; a dialog with a text input applies it itself. Never hand-roll
+  `clearFocus` for this.
 - Scrolling lists run under the navigation bar: apply top padding + `Modifier.sidesOf(padding)` for
   side cutouts/bars, and carry bottom bar + floating chrome clearance in `contentPadding.bottom`
   (never wrap lists in `Modifier.padding(scaffoldPadding)`). Mark persistent bottom bars with
@@ -157,6 +161,9 @@ Versions are in `gradle/libs.versions.toml`; the app's version in the root `buil
 - A string lives in the module that shows it, under the section comment it belongs to, in the same
   place in every language. One that several features show lives in `:core:ui`: a name is defined
   in one module only, since the app merges them all.
+- A package matches its folder. When a directory grows past nine Kotlin files, group them by what
+  they do in subpackages (`format`, `edit`, `state`…) and keep in the root only what the rest of the
+  app imports. A file stays under about 400 lines; tests may run longer when they cover one thing.
 - Commits follow `type(scope): summary`; the body explains why.
 - Comments and KDoc explain why, not what. Write fluent plain English without choppy mid-sentence
   colons, and skip obvious comments (see [docs/comments.md](docs/comments.md)).

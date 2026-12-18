@@ -39,6 +39,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">Синхронизирован</string>
+    <string name="lyrics_empty_title">Текста пока нет</string>
+    <string name="lyrics_empty_description">Откройте редактор текста, чтобы добавить или синхронизировать строки</string>
+    <string name="lyrics_remove">Удалить текст</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="one">%1$d строка</item>
+        <item quantity="few">%1$d строки</item>
+        <item quantity="many">%1$d строк</item>
+        <item quantity="other">%1$d строк</item>
+    </plurals>
     <string name="lyrics_found_synced">Добавлен синхронизированный текст</string>
     <string name="lyrics_found_plain">Текст добавлен</string>
     <string name="lyrics_not_found">Текст этой песни не найден</string>

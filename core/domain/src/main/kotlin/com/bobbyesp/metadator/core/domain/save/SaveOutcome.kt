@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.core.domain.save
 
-import com.bobbyesp.metadator.tags.api.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupId
 
 /** How a save ended. What the user can cause or fix is a result here, not an exception. */
 sealed interface SaveOutcome {

@@ -67,6 +67,12 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             preferences[Keys.WriteMode] = updated.writeMode.name
             preferences[Keys.WriteCacheLimitMb] = updated.writeCacheLimitMb
             preferences[Keys.HasSeenBatchWriteModeGuide] = updated.hasSeenBatchWriteModeGuide
+            preferences[Keys.PreferredLyricsFormat] = updated.preferredLyricsFormat.name
+            preferences[Keys.LyricsTapOffsetMs] = updated.lyricsTapOffsetMs
+            preferences[Keys.LrcIncludeHeaders] = updated.lrcIncludeHeaders
+            preferences[Keys.LrcMillisecondPrecision] = updated.lrcMillisecondPrecision
+            preferences[Keys.LrcIncludeWordEndTimes] = updated.lrcIncludeWordEndTimes
+            preferences[Keys.LrcIncludeGapMarkers] = updated.lrcIncludeGapMarkers
         }
     }
 
@@ -104,6 +110,16 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
             writeCacheLimitMb = this[Keys.WriteCacheLimitMb] ?: defaults.writeCacheLimitMb,
             hasSeenBatchWriteModeGuide =
                 this[Keys.HasSeenBatchWriteModeGuide] ?: defaults.hasSeenBatchWriteModeGuide,
+            preferredLyricsFormat =
+                enumOrDefault(this[Keys.PreferredLyricsFormat], defaults.preferredLyricsFormat),
+            lyricsTapOffsetMs =
+                (this[Keys.LyricsTapOffsetMs] ?: defaults.lyricsTapOffsetMs).coerceIn(0, 300),
+            lrcIncludeHeaders = this[Keys.LrcIncludeHeaders] ?: defaults.lrcIncludeHeaders,
+            lrcMillisecondPrecision =
+                this[Keys.LrcMillisecondPrecision] ?: defaults.lrcMillisecondPrecision,
+            lrcIncludeWordEndTimes =
+                this[Keys.LrcIncludeWordEndTimes] ?: defaults.lrcIncludeWordEndTimes,
+            lrcIncludeGapMarkers = this[Keys.LrcIncludeGapMarkers] ?: defaults.lrcIncludeGapMarkers,
         )
     }
 
@@ -135,6 +151,12 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>)
         val WriteMode = stringPreferencesKey("write_mode")
         val WriteCacheLimitMb = intPreferencesKey("write_cache_limit_mb")
         val HasSeenBatchWriteModeGuide = booleanPreferencesKey("has_seen_batch_write_mode_guide")
+        val PreferredLyricsFormat = stringPreferencesKey("preferred_lyrics_format")
+        val LyricsTapOffsetMs = intPreferencesKey("lyrics_tap_offset_ms")
+        val LrcIncludeHeaders = booleanPreferencesKey("lrc_include_headers")
+        val LrcMillisecondPrecision = booleanPreferencesKey("lrc_millisecond_precision")
+        val LrcIncludeWordEndTimes = booleanPreferencesKey("lrc_include_word_end_times")
+        val LrcIncludeGapMarkers = booleanPreferencesKey("lrc_include_gap_markers")
     }
 
     companion object {

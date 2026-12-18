@@ -22,11 +22,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
-import com.bobbyesp.metadator.feature.player.components.morphSettledSpec
-import com.bobbyesp.metadator.feature.player.components.morphSpec
 import com.bobbyesp.metadator.feature.player.immersive.HideWhenIdle
 import com.bobbyesp.metadator.feature.player.immersive.ImmersiveController
+import com.bobbyesp.metadator.feature.player.track.morphLeavingSpec
+import com.bobbyesp.metadator.feature.player.track.morphSettledSpec
+import com.bobbyesp.metadator.feature.player.track.morphSpec
 
 internal enum class SidePane {
     Lyrics,

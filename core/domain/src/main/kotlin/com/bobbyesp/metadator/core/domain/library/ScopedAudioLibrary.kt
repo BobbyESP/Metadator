@@ -10,7 +10,7 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.AudioQuery
-import com.bobbyesp.metadator.tags.api.isEditable
+import com.bobbyesp.metadator.tags.api.model.isEditable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged

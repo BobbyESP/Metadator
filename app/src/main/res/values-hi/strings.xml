@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="edit_with_metadator">टैग में बदलाव करें</string>
+    <string name="shortcuts_library">लाइब्रेरी</string>
+    <string name="shortcuts_editor">एडिटर</string>
 </resources>

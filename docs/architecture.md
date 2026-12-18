@@ -28,10 +28,10 @@ lookup:*, lyrics:lrclib ──────► their *:api, core:network
 
 ### Data pipeline
 
-`deviceLibrary` (`:core:domain`) composes three layers in a fixed order:
+`deviceLibrary` (`:core:domain`) composes four layers in a fixed order:
 
 ```text
-ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
+SharedAudioLibrary(ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary)))
 ```
 
 1. **`MediaStoreAudioLibrary` (`:library:mediastore`):** Observes MediaStore as a flow keyed by
@@ -59,6 +59,11 @@ ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLibrary))
      and lets toggling the setting avoid a MediaStore re-query.
    - Only list queries are filtered; direct lookups by ID or URI (external editor, batches) still
      resolve. Unsupported tracks never count toward `Track.needsFixing`.
+4. **`SharedAudioLibrary` (`:core:domain`):** Shares one live `observeTracks()` subscription across
+   concurrent screens (such as `LibraryViewModel` and `CollectionViewModel`) using
+   `WhileSubscribed(0, 0)` with replay 1, releasing the upstream observer and replay buffer as soon
+   as the last collector leaves. Upstream errors are boxed in `Result` so they never cancel the app
+   scope and clear the replay cache when collectors unsubscribe.
 
 **Folders & empty state:** `AudioLibrary.observeFolders()` runs a dedicated lightweight query
 (folder, file name, MIME) *before* exclusions so hidden folders can be restored in Settings, without
@@ -76,6 +81,10 @@ by user exclusions so the empty state links to `LibrarySettings`.
   - Runs in `mapLatest` with cooperative cancellation to drop stale keystrokes; `conflate()` drops
     queued full-library snapshots so large libraries cannot exhaust the heap; `LibraryView` uses
     identity equality to avoid diffing full lists on the main thread.
+- **Collection pages (`collection/CollectionViewModel.kt`):** Build `CollectionView` off the main
+  thread (filtering, sorting on artist/folder pages, multi-disc album grouping, artist album
+  extraction, and duration totals), persist filter/sort state in `SavedStateHandle`, and support
+  long-press multi-selection with the shared `SelectionTopBar` and `SelectionToolbar`.
 - **Grouping & sorting (`LibraryQueries.kt`):**
   - `groupingKey` (`:core:common`) trims, normalizes Unicode, and lowercases (case variants merge;
     accented vs. unaccented stay distinct). Display spelling picks the most frequent variant (lowest
@@ -110,13 +119,31 @@ by user exclusions so the empty state links to `LibrarySettings`.
   groups, or transforms song/file collections—or needs background dispatchers or unit tests—in the
   destination's ViewModel (`dispatchers.default`), never inside `remember(...)` during composition
   (see [performance.md](performance.md)).
+- **Big ViewModels delegate:** A ViewModel routes intents and keeps the state. What it would
+  otherwise grow is a small class it builds itself and hands lambdas (`launch`, `current`,
+  `update`, `show`), because `BaseViewModel`'s helpers are protected: `EditorWriteSession`,
+  `EditorCoverSession`, `EditorLyricsSearch`, `EditorHistorySession`, `PendingFields` and
+  `EditorMessages` for the editor, `BatchPendingState` and `BatchFileReader` for batch. State changes that need no coroutine are pure functions on the state, so a test can
+  call them (`withExcluded`, `orderedTargets`, `lyricsQuery`).
 - **System prompts:** ViewModels never hold a `Context`. Permissions and MediaStore write requests
   go through `ActivityResultHost`: each activity registers its launchers in `onCreate`, the
   foreground activity displays the prompt, and the calling use case suspends for the answer.
-- **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys in
-  `core:navigation/Keys.kt`. Overlays resolve before list-detail (`LocalPaneContext`).
-  `paneDirective` disables automatic focus transfer on pane show so rotating to a wide window does
-  not focus the search field and pop open the keyboard.
+- **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys and
+  `SceneKeys` in `core:navigation/Keys.kt`. Overlays resolve before `TwoPaneDetailSceneStrategy`
+  (`LocalPaneContext`), which pairs matching `listPane` and `detailPane` scene keys and handles
+  foldable hinges when present:
+  - **Expand-on-select (`SceneKeys.Library`):** `Library` and `Collection` fill the window alone on
+    wide screens and split into two panes with a subtle `VerticalDivider` as soon as `Editor` opens
+    beside them.
+  - **Persistent two-pane (`SceneKeys.Settings`):** `Settings` keeps `AppearanceSettings` in the
+    trailing pane as a default placeholder and swaps settings detail pages in place.
+  - **Detail replacement & leave guard (`BackStackNavigator`):** Opening another `Editor` or
+    non-lyrics destination from an active `Editor` replaces the trailing `Editor` (consulting
+    `NavLeaveGuard` first if unsaved changes exist) instead of piling editors onto the stack;
+    `popFrom` closes `Collection` along with any trailing `Editor` above it.
+  - `Collection` also carries a `CollectionPreview` (cover URI, subtitle, song count, accent) that
+    stays out of its identity, so a page can draw its header before its songs load. It is a few
+    short values, never a model.
 - **Binder 1 MB limit:** Batch keys can hold thousands of songs, so they store `FileList` (shared
   prefixes stored once + 8 bytes per file) with a digest `toString()` (Navigation 3 names entry
   saved state after `key.toString()`). Any future list-bearing key must follow the same pattern.
@@ -128,8 +155,9 @@ by user exclusions so the empty state links to `LibrarySettings`.
 - **`androidx.navigationevent >= 1.2.0`:** Pinned explicitly in `:core:navigation`. Closing a popup
   removes its back input while the system can still report one trailing gesture frame; older
   versions threw (`RemovedBackInputTest`).
-- **External entry:** "Open with Metadator" launches `ExternalEditorActivity` in its own task with
-  only the editor, so closing it returns to the calling app.
+- **External entry:** "Open with Metadator" launches `ExternalEditorActivity` in its own task
+  hosting `MetadatorNavDisplay` with `Editor` and `LyricsEditor` so closing it returns to the
+  calling app.
 
 ## Snackbars
 
@@ -206,8 +234,15 @@ frame-synchronously (zero coroutines per touch event). All `SharedTransitionLayo
 - Reads only the file's `LYRICS` tag (`LoadLyricsUseCase`), reloaded on track change and when
   opening the player (tags may have been edited meanwhile). No online lookup occurs from the player.
 - `SongLyrics.parse` (`:lyrics:api`) parses TTML (DTDs and external entities disabled), LRC /
-  word-timed enhanced LRC, and plain text. Empty timed lines end the previous line (instrumental
-  breaks).
+  word-timed enhanced LRC, Lyricsfile 1.0 YAML (`YamlReader` bounded safe subset), and plain text.
+  Empty timed lines end the previous line (instrumental breaks).
+- `AudioPreviewPlayer` (`:player:api`, implemented by `Media3AudioPreviewPlayer` in
+  `:player:media3`) gives the lyrics editor an isolated ExoPlayer sharing `PlaybackService`'s audio
+  builder, pausing the main queue without clearing it and providing speed control, synchronous
+  position reads, and single-line A-B looping. Its audio sink swaps Media3's speech-tuned Sonic for
+  `PreviewAudioProcessorChain`, whose `MusicTimeStretchProcessor` slows music down with WSOLA
+  (40 ms Hann windows, a ±12 ms similarity search) and never changes its pitch; the main player
+  keeps Media3's default processing.
 - `PlaybackClock` interpolates frames between 2 Hz player position updates and is read only in the
   draw phase; active line selection uses `derivedStateOf` (recomposes at most once per line).
 - `ImmersiveLyricsInfo` (`Side`, `Top`, `Hidden`; persisted in `UserSettings.immersiveLyricsInfo`)
@@ -216,6 +251,63 @@ frame-synchronously (zero coroutines per touch event). All `SharedTransitionLayo
 - Word-timed lines render per-word clips from `TextLayoutResult` with per-word glow layouts (assumes
   LTR).
 
+## Lyrics editor (`:feature:lyrics`)
+
+Standalone and tag-editor-linked editor for plain, line-synced, and word/syllable-synced lyrics:
+
+- **Canonical model (`LyricsDocument` in `:lyrics:api`):** Converts losslessly between Plain text,
+  Standard LRC, Enhanced LRC (`<mm:ss.xx>`), TTML (`<p>`/`<span>`), and Lyricsfile 1.0 YAML
+  (`YamlReader`, rejecting anchors/tags/duplicate keys). `UserSettings.preferredLyricsFormat` and
+  LRC formatting toggles decide how fetched or edited lyrics serialize to files via
+  `formatLyricsForSettings` (`:core:domain`).
+- **Workspace modes:** **Edit** (line list, timing dialog, syllable splitter, bulk text import,
+  undo/redo stack, instrumental mode in the ⋮ menu), **Sync** (tap-and-hold line/word capture with tap reaction
+  compensation, step-back, A-B line loop, playback speed), and **Review** (interactive synced live
+  preview, timing diagnostics/validator, raw syntax-highlighted output, sidecar `.lrc`/`.ttml`/
+  `.lyricsfile.yaml`/`.txt` import & export via `LyricsTextFiles`, and publishing Lyricsfile YAML to
+  LRCLIB with SHA-256 proof-of-work via `LrcLibPublisher`).
+- **One type for the whole document:** the lyrics type (Plain, Line-synced, Word-synced) is picked
+  in a fixed header above the tabs (`LyricsEditorHeader`, a `ConnectedIconChoices` beside the
+  synced-lines count), the same on every tab, and `Document.ConvertType` is the only way to change
+  it. Sync follows it: `LyricsSync` times words in a word-synced document and lines in any other,
+  and tapping a plain document makes it line-synced. On a short window the header and the tabs
+  share one row.
+- **Player and bottom dock:** Edit and Review dock `PreviewPlayer` above `LyricsEditorToolbar`
+  inside `BottomDock` (`bottomControl()`). On phones, Sync replaces that pair with a unified
+  `SyncDeck` (transport, steady contextual nudge strip, and tap-and-hold pad with live hold fill)
+  plus a `SyncSettingsSheet` for seek bar, speed, loop, and tap latency, while wide panes
+  (`>= 760 dp`) show `PreviewPlayer` unfolded beside the stage. Rapid sync taps merge press+hold
+  into one undo step via `replaceCurrent` and debounce draft/output work off the tap critical path.
+  Only the tab content makes room for the keyboard (`ime.exclude`), keeping docked controls behind it.
+- **Options sheet:** the Tune button opens only the output format (`RadioItem`s saying what each
+  keeps and where it fits) and the LRC options.
+- **Nothing is lost while editing:** the lyrics type (Plain, Line-synced, Word-synced) only decides
+  which timings are shown and written. Switching to a coarser type hides finer timings without
+  deleting them, and `LyricsDocument.projected()` drops them only where the document leaves the
+  editor (serializing, validating, previewing, publishing). Bulk text pairs edited lines with the
+  lines they replace, so they keep their timing. The unsaved draft and bulk text survive process
+  death through `DraftCodec` (JSON of the whole document) in the `SavedStateHandle`, since export
+  formats drop untimed lines and hidden timings.
+- **Layers:** `:lyrics:api` edits the document (`LyricsDocumentEditor` for lines, type and bulk
+  text, `LyricsTimingEditor` for timestamps, `LyricsSegmentEditor` for syllables) and keeps
+  `LyricsEditHistory`. `:core:domain` (`lyrics.editor`) holds the sync tapping rules (`LyricsSync`),
+  the output format choice (`LyricsOutputFormat`) and the use cases that open, save or hand back
+  and render the lyrics; `LyricsEditorReporter` reports saves and publishing. The feature keeps
+  only the screen: `LyricsEditorViewModel` routes intents grouped by area (`Document`, `Edit`,
+  `Sync`, `Preview`, `Output`, `Transfer`, `Publish`) over state sliced the same way, and every
+  edit goes through one `commit` that keeps the draft (`EditorDraftStore`) and renders the output
+  again off the main thread, a newer render cancelling the older one. The ViewModel reads the
+  settings' output options and tap offset once, when it opens, and afterwards follows only
+  `colorEditorFromArtwork`. `PreviewSession` owns the preview player and `PublishSession` the LRCLIB upload. Sheets and
+  dialogs that only show state are one `EditorOverlay` kept by the screen in `rememberSaveable`.
+- **Playback position:** `LyricsEditorViewModel.positionMs` is a separate flow, kept out of the
+  screen state so playing does not recompose the editor. The workspace keeps one
+  `PreviewPlaybackClock` that interpolates it per frame for the player and the tabs, and
+  `PlaybackTimeText` and the player's progress line read it in the draw phase only.
+- **Feature handoff:** `LyricsEditorBridge` (`:core:domain`) stages unsaved Tag Editor drafts when
+  opening from `:feature:editor` (`returnToEditor = true`), returns formatted results back without
+  forced disk writes, and notifies `:feature:player` (`savedFiles`) after standalone saves.
+
 ## Batch operations
 
 Batch screens (`:feature:batch`) fill their window, adopt the album's cover accent when all songs
@@ -223,14 +315,14 @@ share an album, and share `BatchLayout` (two independent columns from 760 dp wid
 
 ### Batch editing (`BatchEditor`)
 
-- **Memory bounds:** Reads 4 files concurrently; `BatchFile` strips `LYRICS` and long values so
+- **Memory bounds:** `BatchFileReader` reads 4 files concurrently; `BatchFile` strips `LYRICS` and long values so
   thousands of songs stay light in RAM (actual writes re-read the full file). Review summaries
   compute off the main thread; per-row diffs compute lazily as rows scroll into view.
 - **Order of operations (`BatchEdit.changesFor`):** filename tags → explicitly set fields →
   `FieldTransform` text tools (applied value-by-value to preserve multi-value lists) → track/disc
   numbers. Only keys whose final values differ are written.
 - **Process death:** Typed fields, custom keys, excluded indices, and stage live in
-  `SavedStateHandle`. Tools serialize via manual `BatchToolsCodec` JSON (keeps `:core:domain` free
+  `SavedStateHandle`, written and read back by `BatchPendingState`. Tools serialize via manual `BatchToolsCodec` JSON (keeps `:core:domain` free
   of serialization libraries and drops unreadable legacy tools individually). A picked cover is
   stored in a cache file via `CoverReader.keep` (deleted on reset/write/dismiss; 3-day TTL).
 
@@ -248,7 +340,7 @@ Five stages—Setup, Search, Review, Save, Done—where only Save modifies files
    triggers a back confirmation dialog. Saving requests write access once and runs through
    `BatchRunner` (reading each song's lyrics from drafts via `prepare`; see
    [saving-tags.md](saving-tags.md)). Both editor and batch convert found lyrics through
-   `lyricsTagFields`.
+   `formatLyricsForSettings` and `lyricsTagFields`.
 4. **Drafts & process death:** `LyricsDrafts` (`:core:domain`, implemented by `FileLyricsDrafts` in
    `:core:data`) persists an append-only journal plus payload file off the main thread.
    `LyricsSearchProgress.replay` restores review ticks and resumes unfinished searches; an

@@ -4,15 +4,15 @@
 package com.bobbyesp.metadator.core.domain.save
 
 import com.bobbyesp.metadator.core.model.ContentRef
-import com.bobbyesp.metadator.tags.api.BackupId
-import com.bobbyesp.metadator.tags.api.BackupSummary
-import com.bobbyesp.metadator.tags.api.EmbeddedPicture
-import com.bobbyesp.metadator.tags.api.PictureSummary
-import com.bobbyesp.metadator.tags.api.PictureType
-import com.bobbyesp.metadator.tags.api.TagBackupStore
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
-import com.bobbyesp.metadator.tags.api.TagSnapshot
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.PictureSummary
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
+import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
+import com.bobbyesp.metadator.tags.api.model.PictureType
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 
 /**
  * Loads a song's edit history newest first with the changes each save made. Since each backup

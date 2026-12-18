@@ -3,8 +3,8 @@
  */
 package com.bobbyesp.metadator.core.domain.batch
 
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 
 /**
  * A file name pattern such as `{track} - {artist} - {title}`, for reading tags out of file names.

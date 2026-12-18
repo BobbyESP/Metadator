@@ -8,6 +8,7 @@ import com.bobbyesp.metadator.analytics.api.AnalyticsEvent
 import com.bobbyesp.metadator.analytics.api.LyricsKind
 import com.bobbyesp.metadator.analytics.api.LyricsLayout
 import com.bobbyesp.metadator.core.domain.lyrics.LoadLyricsUseCase
+import com.bobbyesp.metadator.core.domain.lyrics.LyricsEditorBridge
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.domain.settings.SettingsRepository
 import com.bobbyesp.metadator.core.model.ContentRef
@@ -54,6 +55,7 @@ internal sealed interface NowPlayingIntent {
 
 internal class NowPlayingViewModel(
     private val loadLyrics: LoadLyricsUseCase,
+    private val lyricsBridge: LyricsEditorBridge,
     private val accents: ArtworkAccentSource,
     private val settings: SettingsRepository,
     private val analytics: Analytics,
@@ -69,6 +71,13 @@ internal class NowPlayingViewModel(
                 .map { it.immersiveLyricsInfo }
                 .distinctUntilChanged()
                 .collect { info -> setState { copy(immersiveLyricsInfo = info) } }
+        }
+        launch {
+            lyricsBridge.savedFiles.collect { savedRef ->
+                if (savedRef == currentState.ref) {
+                    reloadLyrics(savedRef)
+                }
+            }
         }
     }
 
@@ -103,6 +112,24 @@ internal class NowPlayingViewModel(
                     setState { copy(accent = color) }
                 }
                 val lyrics = loadLyrics(track.ref)
+                setState { copy(lyrics = lyrics) }
+                reportLyrics()
+            }
+    }
+
+    /**
+     * Reloads lyrics in place after an external/lyrics-editor save without flashing loading state.
+     */
+    private fun reloadLyrics(savedRef: ContentRef) {
+        loading?.cancel()
+        loading =
+            launch(
+                onError = {
+                    setState { copy(lyrics = TrackLyrics.Unreadable) }
+                    reportLyrics()
+                }
+            ) {
+                val lyrics = loadLyrics(savedRef)
                 setState { copy(lyrics = lyrics) }
                 reportLyrics()
             }

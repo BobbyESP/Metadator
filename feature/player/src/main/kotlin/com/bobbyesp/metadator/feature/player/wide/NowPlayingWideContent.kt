@@ -59,6 +59,7 @@ internal fun NowPlayingWideContent(
     settled: Boolean,
     onClose: () -> Unit,
     onEdit: (String) -> Unit,
+    onEditLyrics: (String) -> Unit = onEdit,
     modifier: Modifier = Modifier,
     topBarModifier: Modifier = Modifier,
     artworkShape: Shape = MaterialTheme.shapes.extraLarge,
@@ -87,6 +88,7 @@ internal fun NowPlayingWideContent(
     val headerShown by remember(state) { computedStateOf { state.progress.value > HEADER_GONE } }
     val slots = remember { HeaderSlotHolder() }
     val onEditTrack = { onEdit(track.ref.uri) }
+    val onEditTrackLyrics = { onEditLyrics(track.ref.uri) }
 
     ImmersiveSystemBars(immersive = state.isImmersive)
     val insets = rememberFrozenSafeDrawingPadding(frozen = state.isImmersive)
@@ -164,6 +166,7 @@ internal fun NowPlayingWideContent(
                         canEnterFullscreen = canEnterFullscreen,
                         onLayoutChange = onImmersiveLyricsInfoChange,
                         onEdit = onEditTrack,
+                        onEditLyrics = onEditTrackLyrics,
                         topBarModifier = topBarModifier,
                         playButtonModifier = playButtonModifier,
                         modifier = Modifier.fillMaxSize(),

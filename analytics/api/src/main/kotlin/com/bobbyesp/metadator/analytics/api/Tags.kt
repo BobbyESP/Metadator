@@ -4,8 +4,8 @@
 package com.bobbyesp.metadator.analytics.api
 
 import com.bobbyesp.metadator.core.model.TrackField
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 
 /**
  * What a file is, by its extension. The formats the app cannot edit are told apart too, to know

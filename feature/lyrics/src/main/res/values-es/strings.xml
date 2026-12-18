@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modes & general actions -->
+    <string name="mode_edit">Editar</string>
+    <string name="mode_sync">Sincronizar</string>
+    <string name="mode_review">Revisar</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_apply">Aplicar</string>
+    <string name="action_apply_timing">Aplicar tiempo</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_clear">Limpiar</string>
+    <string name="action_discard">Descartar</string>
+    <string name="action_keep_editing">Seguir editando</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_redo">Rehacer</string>
+    <string name="action_paste">Pegar</string>
+    <string name="action_copy">Copiar</string>
+    <string name="action_import_file">Importar archivo</string>
+    <string name="action_export_file">Exportar archivo</string>
+    <string name="action_jump">Ir</string>
+    <string name="saving_label">Guardando…</string>
+    <string name="synced_lines_count">%1$d/%2$d</string>
+    <string name="synced_lines_count_desc">Líneas sincronizadas: %1$d de %2$d</string>
+
+    <!-- Edit mode -->
+    <string name="empty_lyrics_title">Sin letra todavía</string>
+    <string name="empty_lyrics_desc">Busca en internet, pega una letra existente, importa un archivo o empieza a escribir líneas para sincronizar.</string>
+    <string name="action_start_typing">Empezar a escribir</string>
+    <string name="action_bulk_edit">Texto completo</string>
+    <string name="action_add_line">Añadir línea</string>
+    <string name="action_add_gap">Añadir pausa</string>
+    <string name="instrumental_mark">Marcar como instrumental</string>
+    <string name="instrumental_unmark">No es instrumental</string>
+    <string name="instrumental_track_title">Pista instrumental</string>
+    <string name="instrumental_track_desc">Marcada como pista sin letra cantada. Desactiva el modo instrumental para añadir o sincronizar líneas.</string>
+    <string name="instrumental_turn_off">Añadir letra en su lugar</string>
+    <string name="instrumental_break_label">Pausa instrumental</string>
+    <string name="line_label">Línea %1$d</string>
+    <string name="bulk_text_label">Texto completo de la letra</string>
+    <string name="bulk_text_placeholder">Una estrofa por línea. Las marcas de tiempo existentes se mantienen alineadas en las líneas que coincidan.</string>
+    <string name="bulk_synced_detected">Se detectaron marcas de tiempo o formato de letra</string>
+    <string name="bulk_parse_timings">Analizar tiempos</string>
+
+    <!-- Line actions -->
+    <string name="action_edit_syllables">Dividir en sílabas</string>
+    <string name="action_edit_timing">Editar tiempo</string>
+    <string name="action_insert_above">Insertar línea arriba</string>
+    <string name="action_insert_below">Insertar línea abajo</string>
+    <string name="action_duplicate_line">Duplicar línea</string>
+    <string name="action_merge_next">Unir con la línea siguiente</string>
+    <string name="action_move_up">Subir</string>
+    <string name="action_move_down">Bajar</string>
+    <string name="action_delete_line">Eliminar línea</string>
+
+    <!-- Line timing & syllable sheets -->
+    <string name="line_timing_title">Tiempo de la línea %1$d</string>
+    <string name="timing_start_label">Inicio (mm:ss.xx)</string>
+    <string name="timing_end_label">Fin (opcional)</string>
+    <string name="timing_use_now_start">Fijar inicio ahora</string>
+    <string name="timing_use_now_end">Fijar fin ahora</string>
+    <string name="timing_clear">Quitar tiempo</string>
+    <string name="clear_timings_title">Limpiar todos los tiempos</string>
+    <string name="clear_timings_desc">¿Eliminar todas las marcas de tiempo de líneas y palabras conservando el texto de la letra?</string>
+    <string name="syllable_editor_title">Palabras y sílabas de la línea %1$d</string>
+    <string name="syllable_editor_description">Toca una palabra para ajustar su tiempo o divídela en sílabas para sincronización estilo karaoke.</string>
+    <string name="syllable_split_section">Dividir en sílabas</string>
+    <string name="syllable_split_hint">Toca entre letras para dividir esta palabra</string>
+    <string name="syllable_auto_split">Dividir sílabas automáticamente</string>
+    <string name="syllable_merge_next">Unir con la siguiente</string>
+    <string name="syllable_timing_section">Tiempo del segmento</string>
+
+    <!-- Sync mode -->
+    <string name="sync_no_lines_title">Nada que sincronizar todavía</string>
+    <string name="sync_no_lines_desc">Añade o pega líneas de letra en el modo Editar primero y vuelve aquí para sincronizar al ritmo de la canción.</string>
+    <string name="sync_tap_line">Toca o mantén la línea</string>
+    <string name="sync_tap_word">Toca o mantén la palabra</string>
+    <string name="sync_step_back">Retroceder paso</string>
+    <string name="sync_set_end">Fijar fin y seguir</string>
+    <string name="sync_play_to_start">Reproduce para empezar a sincronizar</string>
+    <string name="sync_release_for_end">Suelta para fijar el fin</string>
+    <string name="sync_settings">Controles de sincronización</string>
+    <string name="sync_seek_line">Ir a la línea</string>
+    <string name="sync_finished">Sincronización terminada</string>
+    <string name="sync_prev_line">Línea anterior</string>
+    <string name="sync_next_line">Línea siguiente</string>
+    <string name="sync_line_counter">Línea %1$d de %2$d</string>
+    <string name="sync_loop_line">Repetir línea</string>
+    <string name="sync_clear_line_words">Limpiar palabras de la línea</string>
+    <string name="seek_back_5s">Retroceder 5 segundos</string>
+    <string name="seek_forward_5s">Adelantar 5 segundos</string>
+    <string name="seek_back_2s">Retroceder 2 segundos</string>
+    <string name="seek_forward_2s">Adelantar 2 segundos</string>
+    <string name="player_show_controls">Mostrar los controles del reproductor</string>
+    <string name="player_hide_controls">Ocultar los controles del reproductor</string>
+
+    <!-- Offset shift & options -->
+    <string name="offset_shift_title">Desplazar todos los tiempos</string>
+    <string name="offset_shift_description">Mueve las marcas de tiempo antes (negativo) o después (positivo) en milisegundos.</string>
+    <string name="offset_shift_label">Desplazamiento (ms)</string>
+    <string name="offset_presets">Valores predefinidos</string>
+    <string name="offset_scope_all">Todas las líneas</string>
+    <string name="offset_scope_from_line">Desde la línea %1$d en adelante</string>
+    <string name="sync_tap_latency_title">Compensación de pulsación</string>
+    <string name="sync_tap_latency_subtitle">Resta tu retraso de reacción al pulsar Sincronizar</string>
+    <string name="ms_value">%1$d ms</string>
+    <string name="ms_signed">%1$+d ms</string>
+    <string name="output_format_section">Formato de salida</string>
+    <string name="format_desc_enhanced_lrc">Conserva la sincronía de líneas y palabras. La leen casi todos los reproductores de karaoke y apps de música.</string>
+    <string name="format_desc_standard_lrc">Conserva solo la sincronía de líneas. La lee casi cualquier reproductor.</string>
+    <string name="format_desc_ttml">Conserva la sincronía de líneas y palabras. La usan los servicios de streaming y las herramientas de subtítulos.</string>
+    <string name="format_desc_lyricsfile">Conserva toda la sincronía y los datos de la canción. Ideal para una copia completa y para LRCLIB.</string>
+    <string name="format_desc_plain">Conserva solo el texto, sin sincronía. Sirve en cualquier app.</string>
+    <string name="lrc_formatting_section">Formato LRC</string>
+    <string name="lrc_opt_headers">Incluir cabeceras [ti:] / [ar:]</string>
+    <string name="lrc_opt_headers_desc">Inserta líneas de metadatos de la pista al principio del archivo LRC</string>
+    <string name="lrc_opt_millis">Precisión de milisegundos (.xxx)</string>
+    <string name="lrc_opt_millis_desc">Tres decimales en lugar de dos</string>
+    <string name="lrc_opt_gaps">Marcadores de pausa instrumental</string>
+    <string name="lrc_opt_gaps_desc">Emite marcas vacías para cerrar líneas antes de pausas</string>
+    <string name="lrc_opt_word_end">Tiempos de fin de palabra</string>
+    <string name="lrc_opt_word_end_desc">Incluye marcas de fin tras palabras antes de pausas</string>
+
+    <!-- Review & diagnostics -->
+    <string name="review_live_preview">Vista previa en vivo</string>
+    <string name="review_inspector_raw">Inspector y código</string>
+    <string name="review_tap_line_to_seek">Toca cualquier línea para saltar y comprobar</string>
+    <string name="review_diagnostics_section">Comprobación de tiempos</string>
+    <string name="review_output_section">Formato y exportación</string>
+    <string name="review_empty_output">Nada que exportar todavía.</string>
+    <string name="preview_empty_title">Nada que previsualizar todavía</string>
+    <string name="preview_empty_desc">Añade letra o marcas de tiempo para previsualizarlas con el audio.</string>
+    <string name="diagnostics_all_clean">No se encontraron problemas de tiempo ni formato.</string>
+    <string name="diagnostics_sort_order">Ordenar cronológicamente</string>
+    <string name="diag_unsynced_lines">%1$d línea(s) aún no tienen tiempo de inicio.</string>
+    <string name="diag_partial_words">La línea %1$d tiene %2$d palabra(s) sin tiempo.</string>
+    <string name="diag_out_of_order_line">La línea %1$d empieza antes que la línea anterior.</string>
+    <string name="diag_out_of_order_word">La palabra %1$d de la línea %2$d está fuera de orden.</string>
+    <string name="diag_invalid_range">La línea %1$d tiene un tiempo de fin anterior al inicio.</string>
+    <string name="diag_exceeds_duration">La línea %1$d supera la duración del audio.</string>
+    <string name="diag_overlapping_lines">La línea %1$d se solapa con la línea anterior.</string>
+    <string name="diag_format_downgrade">Guardar como %1$s omitirá los datos de tiempo más precisos.</string>
+
+    <!-- Publish to LRCLIB -->
+    <string name="action_publish_lrclib">Publicar en LRCLIB</string>
+    <string name="publish_sheet_title">Publicar en LRCLIB</string>
+    <string name="publish_sheet_privacy">Esto sube públicamente a LRCLIB el título, artista, álbum, duración y letra de esta canción como Lyricsfile YAML.</string>
+    <string name="publish_meta_title">Título</string>
+    <string name="publish_meta_artist">Artista</string>
+    <string name="publish_meta_album">Álbum</string>
+    <string name="publish_meta_duration">Duración</string>
+    <string name="publish_missing_value">Falta</string>
+    <string name="publish_missing_requirements">Completa esto antes de publicar:</string>
+    <string name="publish_err_title">Se requiere el título de la pista</string>
+    <string name="publish_err_artist">Se requiere el nombre del artista</string>
+    <string name="publish_err_album">LRCLIB requiere el nombre del álbum</string>
+    <string name="publish_err_duration">La duración del audio no está disponible</string>
+    <string name="publish_err_lyrics">Añade letra o marca la pista como instrumental</string>
+    <string name="publish_stage_challenge">Solicitando desafío a LRCLIB…</string>
+    <string name="publish_stage_solving">Resolviendo prueba de trabajo…</string>
+    <string name="publish_stage_uploading">Subiendo letra…</string>
+    <string name="publish_confirm_button">Publicar públicamente</string>
+    <string name="publish_missing_details_err">Faltan datos obligatorios de la canción para LRCLIB.</string>
+
+    <!-- Messages & problems -->
+    <string name="lyrics_editor_need_title_artist">Añade un título y un artista antes de buscar en internet</string>
+    <string name="lyrics_editor_found_online">Letra cargada desde LRCLIB</string>
+    <string name="lyrics_editor_found_instrumental">LRCLIB marca esta pista como instrumental</string>
+    <string name="lyrics_editor_not_found">No se encontró letra en internet para esta pista</string>
+    <string name="lyrics_editor_offline">No tienes conexión</string>
+    <string name="lyrics_editor_find_failed">No se pudo obtener la letra en internet</string>
+    <string name="lyrics_editor_imported">Letra importada</string>
+    <string name="lyrics_editor_import_failed">No se pudo leer ese archivo de letra</string>
+    <string name="lyrics_editor_exported">Letra exportada</string>
+    <string name="lyrics_editor_export_failed">No se pudo exportar el archivo de letra</string>
+    <string name="lyrics_publish_success">Publicado en LRCLIB</string>
+    <string name="lyrics_publish_validation_failed">LRCLIB rechazó el envío: %1$s</string>
+    <string name="lyrics_publish_rate_limited">Se alcanzó el límite de LRCLIB. Inténtalo de nuevo en breve.</string>
+    <string name="lyrics_publish_failed">No se pudo publicar en LRCLIB</string>
+    <string name="lyrics_publish_failed_reason">No se pudo publicar: %1$s</string>
+    <string name="lyrics_editor_saved">Letra guardada</string>
+    <string name="lyrics_editor_undo_save">Deshacer</string>
+    <string name="lyrics_editor_undone">Letra restaurada</string>
+    <string name="lyrics_editor_undo_failed">No se pudo restaurar la letra anterior</string>
+    <string name="lyrics_editor_nothing_changed">No hay cambios que guardar</string>
+    <string name="lyrics_editor_write_denied">Se denegó el permiso de escritura</string>
+    <string name="lyrics_editor_write_refused">Android rechazó el acceso de escritura a este archivo</string>
+    <string name="lyrics_editor_read_only">Este archivo se abrió en modo solo lectura</string>
+    <string name="lyrics_editor_file_gone">Ya no se encuentra el archivo</string>
+    <string name="lyrics_editor_unsupported">Este formato no admite etiquetas de letra</string>
+    <string name="lyrics_editor_save_failed">No se pudo guardar la letra: %1$s</string>
+    <string name="copied_to_clipboard">Copiado al portapapeles</string>
+    <string name="clipboard_empty">El portapapeles está vacío</string>
+    <string name="save_confirm_title">¿Guardar la letra?</string>
+    <string name="apply_confirm_title">¿Aplicar la letra?</string>
+    <string name="save_confirm_desc">Se guardará la letra de tipo %1$s (%2$s) en «%3$s».</string>
+    <string name="apply_confirm_desc">Se aplicará la letra de tipo %1$s (%2$s) en «%3$s».</string>
+    <string name="save_confirm_instrumental_desc">Se guardará «%1$s» como pista instrumental.</string>
+    <string name="apply_confirm_instrumental_desc">Se aplicará «%1$s» como pista instrumental.</string>
+    <string name="save_confirm_unnamed_track">esta canción</string>
+    <string name="save_confirm_change_format">Formato</string>
+    <string name="discard_lyrics_title">¿Descartar los cambios en la letra?</string>
+    <string name="discard_lyrics_desc">Se perderán las ediciones sin guardar en la letra.</string>
+    <string name="problem_not_found_title">Canción no encontrada</string>
+    <string name="problem_not_found_desc">Es posible que este archivo se haya movido o eliminado.</string>
+    <string name="problem_denied_title">Sin acceso a este archivo</string>
+    <string name="problem_denied_desc">Concede permiso de almacenamiento para leer y editar esta canción.</string>
+    <string name="problem_unsupported_title">Formato no compatible</string>
+    <string name="problem_unsupported_desc">Metadator no puede leer ni escribir etiquetas en este formato.</string>
+    <string name="problem_failed_title">No se pudo abrir la canción</string>
+    <string name="problem_failed_desc">Ocurrió un error inesperado al leer el archivo.</string>
+</resources>

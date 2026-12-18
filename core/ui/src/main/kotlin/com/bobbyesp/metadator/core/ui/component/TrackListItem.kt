@@ -6,11 +6,14 @@ package com.bobbyesp.metadator.core.ui.component
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,8 +31,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,56 +54,88 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.PlayingBars
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R
-import com.bobbyesp.metadator.tags.api.isEditable
+import com.bobbyesp.metadator.tags.api.model.isEditable
 
 /**
- * List row for a single track. Tapping opens the editor, the trailing button starts playback, and
- * long-pressing enters selection mode. Displays missing essential tags or an uneditable-format note
- * beneath the subtitle when applicable.
+ * List row for a single track. Tapping opens the editor and the trailing button starts playback.
+ * Displays missing essential tags or an uneditable-format note beneath the subtitle when
+ * applicable.
  *
+ * @param onLongClick Called on a long press, which the library uses to enter selection mode. A row
+ *   that has no such action leaves it `null` so TalkBack does not announce a "select" action.
  * @param isPlaybackRunning Whether the playing track is actively playing rather than paused.
  * @param showFileName Shows the file name with extension on its own line, helping distinguish
  *   untagged files that share fallback titles.
+ * @param showTrackNumber Replaces the leading artwork thumbnail with a tabular track number (for
+ *   album tracklists) that morphs into the selection badge when selected.
+ * @param subtitleText Overrides the default artist · album supporting line when the caller already
+ *   provides context (such as an album page omitting the repeated album name).
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TrackListItem(
     track: Track,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
     onPlay: () -> Unit,
     shapes: ListItemShapes,
     modifier: Modifier = Modifier,
+    onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     selecting: Boolean = false,
+    active: Boolean = false,
     isPlaying: Boolean = false,
     isPlaybackRunning: Boolean = isPlaying,
     showFileName: Boolean = false,
+    showTrackNumber: Boolean = false,
+    subtitleText: String? = null,
     context: Context = LocalContext.current,
 ) {
     val selectedLabel = if (selected) stringResource(R.string.selected) else null
+    val highlighted = active && !selecting
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
         shapes = shapes,
         modifier =
-            modifier.semantics { if (selectedLabel != null) stateDescription = selectedLabel },
+            modifier.semantics {
+                if (selectedLabel != null) stateDescription = selectedLabel
+            },
         onLongClick = onLongClick,
-        onLongClickLabel = stringResource(R.string.select),
+        onLongClickLabel = if (onLongClick != null) stringResource(R.string.select) else null,
         verticalAlignment = Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor =
+                    if (highlighted) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor =
+                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurface,
+                supportingContentColor =
+                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
             ),
-        leadingContent = { TrackArtwork(track, selected, selecting, context) },
-        supportingContent = { TrackSubtitle(track, showFileName) },
+        leadingContent = {
+            if (showTrackNumber) {
+                TrackNumberBadge(
+                    trackNumber = track.trackNumber,
+                    selected = selected,
+                    isPlaying = isPlaying,
+                )
+            } else {
+                TrackArtwork(track, selected, selecting, context)
+            }
+        },
+        supportingContent = { TrackSubtitle(track, showFileName, subtitleText) },
         trailingContent =
             if (selecting) null
             else {
                 {
-                    IconButton(onClick = onPlay, shapes = IconButtonDefaults.shapes()) {
+                    val playLabel = stringResource(R.string.play)
+                    TooltipIconButton(label = playLabel, onClick = onPlay) {
                         if (isPlaying) {
                             val nowPlaying = stringResource(R.string.now_playing)
                             PlayingBars(
@@ -112,8 +146,10 @@ fun TrackListItem(
                         } else {
                             Icon(
                                 Icons.Rounded.PlayArrow,
-                                contentDescription = stringResource(R.string.play),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                contentDescription = playLabel,
+                                tint =
+                                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -126,8 +162,11 @@ fun TrackListItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color =
-                if (isPlaying) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurface,
+                when {
+                    isPlaying -> MaterialTheme.colorScheme.primary
+                    highlighted -> MaterialTheme.colorScheme.onSecondaryContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
         )
     }
 }
@@ -192,21 +231,60 @@ private fun TrackArtwork(
 }
 
 private val ArtworkSize = 52.dp
+private val TrackNumberSize = 44.dp
 private val DefaultArtworkShape = RoundedCornerShape(12.dp)
 
 @Composable
-private fun TrackSubtitle(track: Track, showFileName: Boolean) {
-    val artist = track.artist ?: stringResource(R.string.unknown_artist)
-    val album = track.album ?: stringResource(R.string.unknown_album)
-    val subtitle = remember(artist, album) { "$artist · $album" }
+private fun TrackNumberBadge(trackNumber: Int?, selected: Boolean, isPlaying: Boolean) {
+    val motion = MaterialTheme.motionScheme
+    Box(modifier = Modifier.size(TrackNumberSize), contentAlignment = Alignment.Center) {
+        Text(
+            text = trackNumber?.toString() ?: "—",
+            style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+            color =
+                if (isPlaying) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+        )
+        AnimatedVisibility(
+            visible = selected,
+            enter = scaleIn(motion.fastSpatialSpec()) + fadeIn(motion.fastEffectsSpec()),
+            exit = scaleOut(motion.fastEffectsSpec()) + fadeOut(motion.fastEffectsSpec()),
+        ) {
+            Box(
+                Modifier.size(TrackNumberSize)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.Rounded.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(24.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrackSubtitle(track: Track, showFileName: Boolean, subtitleText: String? = null) {
+    val subtitle =
+        subtitleText
+            ?: run {
+                val artist = track.artist ?: stringResource(R.string.unknown_artist)
+                val album = track.album ?: stringResource(R.string.unknown_album)
+                remember(artist, album) { "$artist · $album" }
+            }
     val editable = track.isEditable
     val missing = if (editable) missingTagsText(track.missingFields) else null
     if (editable && missing == null && !showFileName) {
-        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle.isNotEmpty()) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle.isNotEmpty()) Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (showFileName) {
             Text(
                 track.displayName,
@@ -256,7 +334,7 @@ private fun TrackNote(text: String, icon: ImageVector, color: Color) {
     }
 }
 
-/** A square cover with a title and a subtitle under it, for album grids. */
+/** A square cover with a title and a subtitle under it, for album grids and carousels. */
 @Composable
 fun CollectionCard(
     title: String,
@@ -266,22 +344,34 @@ fun CollectionCard(
     modifier: Modifier = Modifier,
     context: Context = LocalContext.current,
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale =
+        animateFloatAsState(
+            if (pressed) 0.95f else 1f,
+            MaterialTheme.motionScheme.fastSpatialSpec(),
+        )
     Surface(
         onClick = onClick,
-        modifier = modifier,
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier =
+            modifier.graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            },
+        shape = MaterialTheme.shapes.extraLarge,
+        color = Color.Transparent,
+        interactionSource = interaction,
     ) {
         Column {
             ArtworkImage(
                 model = artwork,
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().aspectRatio(1f),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.extraLarge,
                 context = context,
             )
             Column(
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.padding(start = 6.dp, end = 6.dp, top = 10.dp, bottom = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(

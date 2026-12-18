@@ -39,6 +39,12 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">싱크 가사</string>
+    <string name="lyrics_empty_title">가사가 없습니다</string>
+    <string name="lyrics_empty_description">가사 편집기를 열어 가사를 추가하거나 동기화하세요</string>
+    <string name="lyrics_remove">가사 제거</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="other">%1$d줄</item>
+    </plurals>
     <string name="lyrics_found_synced">싱크 가사를 추가했습니다</string>
     <string name="lyrics_found_plain">가사를 추가했습니다</string>
     <string name="lyrics_not_found">이 곡의 가사를 찾을 수 없습니다</string>

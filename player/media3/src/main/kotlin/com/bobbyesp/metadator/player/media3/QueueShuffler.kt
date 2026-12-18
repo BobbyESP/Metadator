@@ -20,7 +20,7 @@ internal class QueueShuffler(private val player: ExoPlayer) : Player.Listener {
     private var shuffled: PlayQueue<MediaItem>? = null
 
     init {
-        player.setShuffleOrder(ShuffleOrder.UnshuffledShuffleOrder(0))
+        player.shuffleOrder = ShuffleOrder.UnshuffledShuffleOrder(0)
         player.addListener(this)
     }
 

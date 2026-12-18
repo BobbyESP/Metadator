@@ -66,7 +66,8 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
-import com.bobbyesp.metadator.core.designsystem.component.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.TonalFieldDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.keepFocusOnTap
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R
@@ -163,7 +164,9 @@ fun TagChipsField(
         )
     Surface(
         modifier =
-            modifier.fillMaxWidth().changedState(changed).pointerInput(focusRequester) {
+            modifier.fillMaxWidth().keepFocusOnTap().changedState(changed).pointerInput(
+                focusRequester
+            ) {
                 detectTapGestures { focusRequester.requestFocus() }
             },
         shape = GroupShapes.focusedShape(shape, focused),

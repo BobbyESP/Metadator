@@ -6,15 +6,17 @@ package com.bobbyesp.metadator.core.domain.save
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.MediaIndexer
 import com.bobbyesp.metadator.library.api.WriteAccess
-import com.bobbyesp.metadator.tags.api.ArtworkChange
-import com.bobbyesp.metadator.tags.api.TagBackupStore
-import com.bobbyesp.metadator.tags.api.TagChanges
 import com.bobbyesp.metadator.tags.api.TagReadResult
 import com.bobbyesp.metadator.tags.api.TagReader
-import com.bobbyesp.metadator.tags.api.TagSnapshot
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
-import com.bobbyesp.metadator.tags.api.applying
+import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.backup.PictureDigest
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
+import com.bobbyesp.metadator.tags.api.model.ArtworkChange
+import com.bobbyesp.metadator.tags.api.model.TagChanges
+import com.bobbyesp.metadator.tags.api.model.TagSnapshot
+import com.bobbyesp.metadator.tags.api.model.applying
 
 /**
  * Saves changes to a file without losing anything else in it:
@@ -56,23 +58,60 @@ class SaveTagChangesUseCase(
         ref: ContentRef,
         changesFor: (TagSnapshot) -> TagChanges,
     ): SaveOutcome {
+        val written =
+            when (val phase = backupAndWrite(ref, changesFor)) {
+                is WritePhase.Done -> return phase.outcome
+                is WritePhase.Written -> phase
+            }
+
+        val verify = reader.read(ref, includePictures = written.coverCheck != CoverCheck.Unchanged)
+        val notStored =
+            if (verify is TagReadResult.Success) {
+                written.expectedFields.keys.filterTo(mutableSetOf()) { key ->
+                    verify.snapshot.tags[key] != written.expectedFields[key]
+                }
+            } else emptySet()
+        val coverNotStored =
+            if (verify is TagReadResult.Success) {
+                when (val check = written.coverCheck) {
+                    CoverCheck.Unchanged -> false
+                    is CoverCheck.Replaced ->
+                        verify.snapshot.frontCover?.let { PictureDigest.of(it.data) } !=
+                            check.digest
+                    CoverCheck.Removed -> verify.snapshot.frontCover != null
+                }
+            } else false
+
+        indexer.rescan(listOf(ref))
+        return SaveOutcome.Saved(written.backupId, notStored, coverNotStored)
+    }
+
+    /**
+     * Kept separate from verification and rescanning so the full snapshots (including embedded
+     * picture bytes) leave the coroutine frame as soon as the write finishes.
+     */
+    private suspend fun backupAndWrite(
+        ref: ContentRef,
+        changesFor: (TagSnapshot) -> TagChanges,
+    ): WritePhase {
         val current =
             when (val read = reader.read(ref, includePictures = true)) {
                 is TagReadResult.Success -> read.snapshot
-                TagReadResult.NotFound -> return SaveOutcome.FileGone
-                TagReadResult.AccessDenied -> return SaveOutcome.NeedsAccess
-                TagReadResult.Unsupported -> return SaveOutcome.Unsupported
-                is TagReadResult.Failed -> return SaveOutcome.Failed(read.message, restored = true)
+                TagReadResult.NotFound -> return WritePhase.Done(SaveOutcome.FileGone)
+                TagReadResult.AccessDenied -> return WritePhase.Done(SaveOutcome.NeedsAccess)
+                TagReadResult.Unsupported -> return WritePhase.Done(SaveOutcome.Unsupported)
+                is TagReadResult.Failed ->
+                    return WritePhase.Done(SaveOutcome.Failed(read.message, restored = true))
             }
 
         val changes = changesFor(current)
-        if (changes.isEmpty) return SaveOutcome.NothingToSave
+        if (changes.isEmpty) return WritePhase.Done(SaveOutcome.NothingToSave)
         val target = current.applying(changes)
         if (
             target.tags == current.tags &&
                 (target.pictures == null || target.pictures == current.pictures)
         ) {
-            return SaveOutcome.NothingToSave
+            return WritePhase.Done(SaveOutcome.NothingToSave)
         }
 
         val backupId = backups.save(ref, current, clock())
@@ -81,41 +120,49 @@ class SaveTagChangesUseCase(
             TagWriteResult.Written -> Unit
             TagWriteResult.NeedsAccess -> {
                 backups.delete(backupId)
-                return SaveOutcome.NeedsAccess
+                return WritePhase.Done(SaveOutcome.NeedsAccess)
             }
 
             TagWriteResult.NotFound -> {
                 backups.delete(backupId)
-                return SaveOutcome.FileGone
+                return WritePhase.Done(SaveOutcome.FileGone)
             }
 
             is TagWriteResult.Failed -> {
+                val rollbackPictures = if (target.pictures != null) current.pictures else null
                 val restored =
-                    writer.write(ref, current.tags, current.pictures) == TagWriteResult.Written
+                    writer.write(ref, current.tags, rollbackPictures) == TagWriteResult.Written
                 if (restored) backups.delete(backupId)
-                return SaveOutcome.Failed(write.message, restored)
+                return WritePhase.Done(SaveOutcome.Failed(write.message, restored))
             }
         }
 
-        val verify = reader.read(ref, includePictures = changes.artwork != ArtworkChange.Unchanged)
-        val notStored =
-            if (verify is TagReadResult.Success) {
-                changes.changedKeys.filterTo(mutableSetOf()) { key ->
-                    verify.snapshot.tags[key] != target.tags[key]
-                }
-            } else emptySet()
-        val coverNotStored =
-            if (verify is TagReadResult.Success) {
-                when (val artwork = changes.artwork) {
-                    ArtworkChange.Unchanged -> false
-                    is ArtworkChange.Replace ->
-                        verify.snapshot.frontCover?.data?.contentEquals(artwork.picture.data) !=
-                            true
-                    ArtworkChange.Remove -> verify.snapshot.frontCover != null
-                }
-            } else false
+        val expectedFields = changes.changedKeys.associateWith { key -> target.tags[key] }
+        val coverCheck =
+            when (val artwork = changes.artwork) {
+                ArtworkChange.Unchanged -> CoverCheck.Unchanged
+                is ArtworkChange.Replace ->
+                    CoverCheck.Replaced(PictureDigest.of(artwork.picture.data))
+                ArtworkChange.Remove -> CoverCheck.Removed
+            }
+        return WritePhase.Written(backupId, expectedFields, coverCheck)
+    }
 
-        indexer.rescan(listOf(ref))
-        return SaveOutcome.Saved(backupId, notStored, coverNotStored)
+    private sealed interface WritePhase {
+        data class Done(val outcome: SaveOutcome) : WritePhase
+
+        data class Written(
+            val backupId: BackupId,
+            val expectedFields: Map<String, List<String>>,
+            val coverCheck: CoverCheck,
+        ) : WritePhase
+    }
+
+    private sealed interface CoverCheck {
+        data object Unchanged : CoverCheck
+
+        data class Replaced(val digest: String) : CoverCheck
+
+        data object Removed : CoverCheck
     }
 }

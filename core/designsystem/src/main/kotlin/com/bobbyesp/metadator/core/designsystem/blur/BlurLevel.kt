@@ -31,6 +31,7 @@ import dev.chrisbanes.haze.LocalHazePerformanceMode
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
 import java.util.concurrent.Executor
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Current blur capability for this device. Provided once at the theme root via [rememberBlurLevel]
@@ -54,7 +55,7 @@ enum class BlurLevel {
      */
     Reduced,
 
-    /** All blur effects enabled at Haze's balanced resolution. */
+    /** All blur effects enabled at Haze's performance resolution. */
     Full,
 }
 
@@ -69,26 +70,18 @@ val LocalBlurLevel = compositionLocalOf {
 
 /**
  * Provides [level] to [content] and configures Haze to match, disabling blur at [BlurLevel.Off] and
- * dropping to performance resolution at [BlurLevel.Reduced] so any direct `hazeBlur` call follows
- * the same level.
+ * using performance resolution whenever blur is active so any direct `hazeBlur` call stays light on
+ * the GPU.
  */
 @Composable
 fun ProvideBlurLevel(level: BlurLevel, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalBlurLevel provides level,
-        LocalHazePerformanceMode provides level.performanceMode,
+        LocalHazePerformanceMode provides HazePerformanceMode.Performance,
         LocalHazeBlurStyle provides level.hazeStyle,
         content = content,
     )
 }
-
-private val BlurLevel.performanceMode: HazePerformanceMode
-    get() =
-        when (this) {
-            BlurLevel.Full -> HazePerformanceMode.Balanced
-            BlurLevel.Reduced,
-            BlurLevel.Off -> HazePerformanceMode.Performance
-        }
 
 // Hoisted because Haze styles compare by identity; recreating this per composition forces every
 // node to re-resolve.
@@ -113,11 +106,13 @@ fun rememberBlurLevel(preferred: BlurLevel = BlurLevel.Full): BlurLevel =
 @Composable
 fun rememberDeviceBlurLevel(): BlurLevel {
     if (LocalInspectionMode.current) return BlurLevel.Full
-    val context = LocalContext.current
+    // Always hold the application context here because Binder thermal listeners can keep the
+    // PowerManager instance reachable past unregistration, which leaks an Activity context.
+    val appContext = LocalContext.current.let { it.applicationContext ?: it }
     // Read outside computedStateOf because the first read registers Compose's listener and writes
     // state immediately, which is disallowed inside a read-only snapshot.
     val windowBlurEnabled = LocalWindowInfo.current.isCrossWindowBlurEnabled
-    val signals = remember(context) { DeviceBlurSignals(context) }
+    val signals = remember(appContext) { DeviceBlurSignals(appContext) }
     DisposableEffect(signals) {
         signals.start()
         onDispose { signals.stop() }
@@ -236,12 +231,20 @@ private class ThermalStatusSubscription(
     executor: Executor,
     onChange: (Int) -> Unit,
 ) {
-    private val listener = PowerManager.OnThermalStatusChangedListener(onChange)
+    // Indirection allows clearing the callback reference on cancel so native Binder stubs left
+    // behind in system_server cannot pin the Compose state holder or its objects.
+    private val callback = AtomicReference<((Int) -> Unit)?>(onChange)
+    private val listener = PowerManager.OnThermalStatusChangedListener { status ->
+        callback.get()?.invoke(status)
+    }
 
     init {
         onChange(powerManager.currentThermalStatus)
         powerManager.addThermalStatusListener(executor, listener)
     }
 
-    fun cancel() = powerManager.removeThermalStatusListener(listener)
+    fun cancel() {
+        callback.set(null)
+        powerManager.removeThermalStatusListener(listener)
+    }
 }

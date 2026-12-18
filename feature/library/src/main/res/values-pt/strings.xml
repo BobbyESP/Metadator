@@ -44,7 +44,14 @@
         <item quantity="many">%1$d músicas</item>
         <item quantity="other">%1$d músicas</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d álbum</item>
+        <item quantity="many">%1$d álbuns</item>
+        <item quantity="other">%1$d álbuns</item>
+    </plurals>
     <string name="collection_edit_all">Editar todas</string>
+    <string name="collection_disc">Disco %1$d</string>
+    <string name="collection_disc_other">Outras faixas</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Suas músicas, prontas para editar</string>
@@ -61,7 +68,7 @@
     <string name="show_folders">Mostrar pastas</string>
     <string name="no_results_title">Nenhum resultado</string>
     <string name="no_results_description">Tente menos palavras ou limpe os filtros.</string>
+    <string name="collection_missing_title">Esta página não existe mais</string>
+    <string name="collection_missing_description">As músicas foram editadas, movidas ou apagadas. Volte para ver a biblioteca atualizada.</string>
     <string name="library_load_failed">Não foi possível ler a biblioteca</string>
-    <string name="no_song_open_title">Escolha uma música</string>
-    <string name="no_song_open_description">As tags dela abrem aqui, ao lado da sua biblioteca.</string>
 </resources>

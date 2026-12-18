@@ -3,8 +3,8 @@
  */
 package com.bobbyesp.metadator.core.domain.editor
 
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 
 /**
  * Track or disc position and total kept as raw text so non-numeric values like `"A1"` on vinyl rips

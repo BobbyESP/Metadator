@@ -43,6 +43,18 @@ data class UserSettings(
     val writeCacheLimitMb: Int = DEFAULT_WRITE_CACHE_MB,
     /** Whether the user has seen the write-mode guide before their first batch edit. */
     val hasSeenBatchWriteModeGuide: Boolean = false,
+    /** Preferred format when embedding fetched or edited lyrics into audio tags. */
+    val preferredLyricsFormat: PreferredLyricsFormat = PreferredLyricsFormat.EnhancedLrc,
+    /** Reaction-time compensation in milliseconds subtracted when tapping in the lyrics syncer. */
+    val lyricsTapOffsetMs: Int = 0,
+    /** Whether exported or embedded LRC files include `[ti:]`/`[ar:]` metadata header tags. */
+    val lrcIncludeHeaders: Boolean = false,
+    /** Whether LRC timestamps use milliseconds (`.xxx`) instead of centiseconds (`.xx`). */
+    val lrcMillisecondPrecision: Boolean = false,
+    /** Whether enhanced LRC emits explicit word end timestamps when available. */
+    val lrcIncludeWordEndTimes: Boolean = true,
+    /** Whether LRC emits empty `[end_ms]` lines to close lines before instrumental gaps. */
+    val lrcIncludeGapMarkers: Boolean = true,
 ) {
     companion object {
         /** The brand's violet (`BrandColors.Violet`). */
@@ -125,4 +137,19 @@ enum class ImmersiveLyricsInfo {
 
     /** Lyrics only, with no song info shown. */
     Hidden,
+}
+
+/** Format used when saving or fetching lyrics into a track's tag. */
+enum class PreferredLyricsFormat {
+    /** Enhanced LRC (`[mm:ss.xx]<mm:ss.xx>word`), falling back to line-synced LRC. */
+    EnhancedLrc,
+
+    /** Line-synced LRC (`[mm:ss.xx] line`), stripping word-level timestamps. */
+    StandardLrc,
+
+    /** Apple Music / W3C TTML (`<p>` and `<span>` timings). */
+    Ttml,
+
+    /** Raw Lyricsfile 1.0 YAML document. */
+    Lyricsfile,
 }

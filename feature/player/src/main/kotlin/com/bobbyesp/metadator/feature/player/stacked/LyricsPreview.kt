@@ -53,7 +53,7 @@ import com.bobbyesp.metadator.feature.player.lyrics.InterludeDots
 import com.bobbyesp.metadator.feature.player.lyrics.LyricLine
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsFrame
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsStyle
-import com.bobbyesp.metadator.feature.player.lyrics.PlaybackClock
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.feature.player.lyrics.motion.activeSlotIndexAt
 import com.bobbyesp.metadator.feature.player.lyrics.motion.buildLyricsTimeline

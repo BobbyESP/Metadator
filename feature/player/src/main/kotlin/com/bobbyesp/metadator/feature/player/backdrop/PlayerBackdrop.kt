@@ -18,7 +18,7 @@ import com.bobbyesp.metadator.core.designsystem.theme.LocalDarkTheme
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.component.artworkModel
 import com.bobbyesp.metadator.core.ui.component.rememberArtworkWash
-import com.bobbyesp.metadator.feature.player.components.artworkCacheKey
+import com.bobbyesp.metadator.feature.player.track.artworkCacheKey
 
 /**
  * Draws the full player's animated backdrop using colors sampled from the track cover under a

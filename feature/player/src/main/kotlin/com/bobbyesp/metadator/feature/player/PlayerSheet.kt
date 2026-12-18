@@ -48,7 +48,6 @@ import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
 import com.bobbyesp.metadator.feature.player.bar.MiniPlayerBar
 import com.bobbyesp.metadator.feature.player.bar.RequestNotificationsOnFirstPlay
-import com.bobbyesp.metadator.feature.player.components.LocalCoverGlow
 import com.bobbyesp.metadator.feature.player.sheet.BAR_GONE_BY
 import com.bobbyesp.metadator.feature.player.sheet.BarHalo
 import com.bobbyesp.metadator.feature.player.sheet.BarShadow
@@ -66,6 +65,7 @@ import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerPlayback
 import com.bobbyesp.metadator.feature.player.sheet.rememberPlayerSheetState
 import com.bobbyesp.metadator.feature.player.sheet.rememberSheetPieces
 import com.bobbyesp.metadator.feature.player.stacked.NowPlayingContent
+import com.bobbyesp.metadator.feature.player.track.LocalCoverGlow
 import com.bobbyesp.metadator.feature.player.wide.NowPlayingWideContent
 import com.bobbyesp.metadator.player.api.PlayerController
 import org.koin.androidx.compose.koinViewModel
@@ -114,6 +114,7 @@ object PlayerSheetDefaults {
 fun PlayerSheet(
     visible: Boolean,
     onEdit: (String) -> Unit,
+    onEditLyrics: (String) -> Unit = onEdit,
     modifier: Modifier = Modifier,
     layout: PlayerLayout = PlayerLayout.Stacked,
     expansion: PlayerSheetExpansion? = null,
@@ -213,6 +214,7 @@ fun PlayerSheet(
                             viewModel.onIntent(NowPlayingIntent.SetImmersiveLyricsInfo(it))
                         },
                         onEdit = onEdit,
+                        onEditLyrics = onEditLyrics,
                         onBarHeight = { barHeight.intValue = it },
                     )
                 }
@@ -237,6 +239,7 @@ private fun SharedTransitionScope.SheetContent(
     immersiveLyricsInfo: ImmersiveLyricsInfo,
     onImmersiveLyricsInfoChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: (String) -> Unit,
+    onEditLyrics: (String) -> Unit,
     onBarHeight: (Int) -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
@@ -308,6 +311,10 @@ private fun SharedTransitionScope.SheetContent(
                     sheet.collapse()
                     onEdit(uri)
                 }
+                val editLyrics = { uri: String ->
+                    sheet.collapse()
+                    onEditLyrics(uri)
+                }
                 val content = pieces.container.then(pieces.screenContent)
                 if (track == null || layout == PlayerLayout.Stacked) {
                     NowPlayingContent(
@@ -318,6 +325,7 @@ private fun SharedTransitionScope.SheetContent(
                         settled = sheet.isSettledExpanded,
                         onClose = sheet::collapse,
                         onEdit = edit,
+                        onEditLyrics = editLyrics,
                         modifier = content,
                         lyrics = lyrics,
                         showLyrics = showPortraitLyrics,
@@ -340,6 +348,7 @@ private fun SharedTransitionScope.SheetContent(
                         settled = sheet.isSettledExpanded,
                         onClose = sheet::collapse,
                         onEdit = edit,
+                        onEditLyrics = editLyrics,
                         modifier = content,
                         topBarModifier = dragToMove,
                         artworkShape = pieces.artworkShape,

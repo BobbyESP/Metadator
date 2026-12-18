@@ -7,6 +7,7 @@ import android.app.Application
 import android.content.Context
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import com.bobbyesp.metadator.core.domain.analytics.UsageTracker
 import com.bobbyesp.metadator.core.ui.component.TrackArtworkFetcher
 import com.bobbyesp.metadator.core.ui.component.TrackArtworkKeyer
@@ -36,9 +37,18 @@ class App : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: Context): ImageLoader =
         ImageLoader.Builder(context)
+            // Keep Coil's in-memory bitmap cache conservative so large music libraries and
+            // embedded cover edits share the standard ART heap without triggering OOMs.
+            .memoryCache {
+                MemoryCache.Builder().maxSizePercent(context, MEMORY_CACHE_PERCENT).build()
+            }
             .components {
                 add(TrackArtworkKeyer())
                 add(TrackArtworkFetcher.Factory())
             }
             .build()
+
+    private companion object {
+        const val MEMORY_CACHE_PERCENT = 0.12
+    }
 }

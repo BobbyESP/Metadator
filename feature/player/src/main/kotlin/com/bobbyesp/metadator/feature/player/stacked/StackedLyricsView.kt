@@ -34,17 +34,17 @@ import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.Track
-import com.bobbyesp.metadator.feature.player.components.CompactTrackName
-import com.bobbyesp.metadator.feature.player.components.FloatingControls
-import com.bobbyesp.metadator.feature.player.components.FloatingControlsClearance
-import com.bobbyesp.metadator.feature.player.components.TrackArtwork
-import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
-import com.bobbyesp.metadator.feature.player.components.morphSettledSpec
-import com.bobbyesp.metadator.feature.player.components.slidingPresence
+import com.bobbyesp.metadator.feature.player.controls.FloatingControls
+import com.bobbyesp.metadator.feature.player.controls.FloatingControlsClearance
+import com.bobbyesp.metadator.feature.player.controls.slidingPresence
 import com.bobbyesp.metadator.feature.player.immersive.ImmersiveController
 import com.bobbyesp.metadator.feature.player.immersive.wakeOnTapWhenImmersive
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsDisplayMode
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsPane
+import com.bobbyesp.metadator.feature.player.track.CompactTrackName
+import com.bobbyesp.metadator.feature.player.track.TrackArtwork
+import com.bobbyesp.metadator.feature.player.track.morphLeavingSpec
+import com.bobbyesp.metadator.feature.player.track.morphSettledSpec
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 
@@ -71,6 +71,7 @@ internal fun StackedLyricsView(
     source: BlurSource,
     onFollowingChanged: (Boolean) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     topPadding: Dp,
     bottomPadding: Dp,
     artworkShape: Shape,
@@ -101,6 +102,7 @@ internal fun StackedLyricsView(
             positionMs = positionMs,
             onSeek = player::seekTo,
             onEdit = onEdit,
+            onEditLyrics = onEditLyrics,
             displayMode = LyricsDisplayMode.Standard,
             bottomClearance = FloatingControlsClearance + bottomPadding,
             blurSource = source,

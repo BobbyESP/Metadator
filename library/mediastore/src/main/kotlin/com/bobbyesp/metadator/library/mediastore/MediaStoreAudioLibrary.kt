@@ -26,7 +26,7 @@ import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.library.api.AudioFolder
 import com.bobbyesp.metadator.library.api.AudioLibrary
 import com.bobbyesp.metadator.library.api.AudioQuery
-import com.bobbyesp.metadator.tags.api.EditableFormats
+import com.bobbyesp.metadator.tags.api.model.EditableFormats
 import kotlin.coroutines.resume
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.FlowPreview
@@ -57,10 +57,16 @@ class MediaStoreAudioLibrary(
         get() = context.contentResolver
 
     override fun observeTracks(): Flow<List<Track>> =
-        whenChanged().map { query -> queryTracks(selection = audioSelection(query), args = null) }
+        whenChanged()
+            .map { query -> queryTracks(selection = audioSelection(query), args = null) }
+            .flowOn(dispatchers.io)
+            .conflate()
 
     override fun observeFolders(): Flow<List<AudioFolder>> =
-        whenChanged().map { query -> queryFolders(audioSelection(query)) }
+        whenChanged()
+            .map { query -> queryFolders(audioSelection(query)) }
+            .flowOn(dispatchers.io)
+            .conflate()
 
     @OptIn(FlowPreview::class)
     private fun whenChanged(): Flow<AudioQuery> =
@@ -84,7 +90,6 @@ class MediaStoreAudioLibrary(
                 query
             }
             .conflate()
-            .flowOn(dispatchers.io)
 
     override suspend fun track(id: TrackId): Track? =
         withContext(dispatchers.io) {
@@ -130,13 +135,16 @@ class MediaStoreAudioLibrary(
         }
         val all = mutableMapOf<String, Int>()
         val editable = mutableMapOf<String, Int>()
+        val rootPrefix = legacyStorageRootPrefix()
         resolver.query(AudioCollection, projection.toTypedArray(), selection, null, null)?.use {
             cursor ->
+            val columns = FolderColumns(cursor)
             while (cursor.moveToNext()) {
-                val folder = cursor.folder() ?: continue
+                val folder =
+                    cursor.folder(columns.relativePath, columns.data, rootPrefix) ?: continue
                 all.merge(folder, 1, Int::plus)
-                val name = cursor.string(MediaStore.Audio.Media.DISPLAY_NAME).orEmpty()
-                val mimeType = cursor.string(MediaStore.Audio.Media.MIME_TYPE)
+                val name = cursor.stringAt(columns.displayName).orEmpty()
+                val mimeType = cursor.stringAt(columns.mimeType)
                 if (EditableFormats.canEditFile(name, mimeType))
                     editable.merge(folder, 1, Int::plus)
             }
@@ -170,72 +178,131 @@ class MediaStoreAudioLibrary(
                 add(MediaStore.Audio.Media.DISC_NUMBER)
             }
         }
+        val rootPrefix = legacyStorageRootPrefix()
         return resolver
             .query(AudioCollection, projection.toTypedArray(), selection, args, null)
-            ?.use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.toTrack()) } }
+            ?.use { cursor ->
+                val columns = TrackColumns(cursor)
+                val tracks = ArrayList<Track>(cursor.count.coerceAtLeast(0))
+                while (cursor.moveToNext()) tracks.add(cursor.toTrack(columns, rootPrefix))
+                tracks
+            }
             .orEmpty()
     }
 
-    private fun Cursor.toTrack(): Track {
-        val id = long(MediaStore.Audio.Media._ID)!!
-        val albumId = long(MediaStore.Audio.Media.ALBUM_ID) ?: 0
+    private fun Cursor.toTrack(columns: TrackColumns, rootPrefix: String?): Track {
+        val id = longAt(columns.id)!!
+        val albumId = longAt(columns.albumId) ?: 0
         // MediaStore packs the disc number in the thousands place (for example, 2005 is disc 2,
         // track 5).
-        val packedTrack = int(MediaStore.Audio.Media.TRACK)
-        val discColumn =
-            string(MediaStore.Audio.Media.DISC_NUMBER)?.substringBefore('/')?.toIntOrNull()
-        val displayName = string(MediaStore.Audio.Media.DISPLAY_NAME).orEmpty()
+        val packedTrack = intAt(columns.track)
+        val discColumn = stringAt(columns.discNumber)?.substringBefore('/')?.toIntOrNull()
+        val displayName = stringAt(columns.displayName).orEmpty()
         return Track(
             id = TrackId(id),
-            ref = ContentRef(ContentUris.withAppendedId(AudioCollection, id).toString()),
+            ref = ContentRef("$AudioCollectionPrefix$id"),
             title =
-                string(MediaStore.Audio.Media.TITLE)?.ifBlank { null }
-                    ?: displayName.substringBeforeLast('.'),
-            artist = string(MediaStore.Audio.Media.ARTIST).known(),
-            album = string(MediaStore.Audio.Media.ALBUM).known(),
-            albumArtist = string(MediaStore.Audio.Media.ALBUM_ARTIST).known(),
+                stringAt(columns.title)?.ifBlank { null } ?: displayName.substringBeforeLast('.'),
+            artist = stringAt(columns.artist).known(),
+            album = stringAt(columns.album).known(),
+            albumArtist = stringAt(columns.albumArtist).known(),
             albumId = albumId,
-            durationMs = long(MediaStore.Audio.Media.DURATION) ?: 0,
+            durationMs = longAt(columns.duration) ?: 0,
             trackNumber = packedTrack?.rem(1000)?.takeIf { it > 0 },
             discNumber = discColumn ?: packedTrack?.div(1000)?.takeIf { it > 0 },
-            year = int(MediaStore.Audio.Media.YEAR)?.takeIf { it > 0 },
-            genre = string(MediaStore.Audio.Media.GENRE).known(),
-            mimeType = string(MediaStore.Audio.Media.MIME_TYPE),
-            sizeBytes = long(MediaStore.Audio.Media.SIZE) ?: 0,
+            year = intAt(columns.year)?.takeIf { it > 0 },
+            genre = stringAt(columns.genre).known(),
+            mimeType = stringAt(columns.mimeType),
+            sizeBytes = longAt(columns.size) ?: 0,
             displayName = displayName,
-            folder = folder(),
-            dateAddedEpochSeconds = long(MediaStore.Audio.Media.DATE_ADDED) ?: 0,
-            dateModifiedEpochSeconds = long(MediaStore.Audio.Media.DATE_MODIFIED) ?: 0,
-            artworkRef =
-                ContentRef(ContentUris.withAppendedId(AlbumArtCollection, albumId).toString()),
+            folder = folder(columns.relativePath, columns.data, rootPrefix),
+            dateAddedEpochSeconds = longAt(columns.dateAdded) ?: 0,
+            dateModifiedEpochSeconds = longAt(columns.dateModified) ?: 0,
+            artworkRef = ContentRef("$ALBUM_ART_COLLECTION_PREFIX$albumId"),
         )
     }
 
-    private fun Cursor.folder(): String? =
-        string(MediaStore.Audio.Media.RELATIVE_PATH)
-            ?: string(DATA_COLUMN)?.let { relativeFolder(it) }
+    private fun Cursor.folder(relativePathCol: Int, dataCol: Int, rootPrefix: String?): String? =
+        stringAt(relativePathCol)
+            ?: stringAt(dataCol)?.let { relativeFolder(it, rootPrefix.orEmpty()) }
 
-    private fun Cursor.index(column: String): Int? =
-        getColumnIndex(column).takeIf { it >= 0 && !isNull(it) }
+    private fun Cursor.stringAt(column: Int): String? =
+        if (column >= 0 && !isNull(column)) getString(column) else null
 
-    private fun Cursor.string(column: String): String? = index(column)?.let { getString(it) }
+    private fun Cursor.longAt(column: Int): Long? =
+        if (column >= 0 && !isNull(column)) getLong(column) else null
 
-    private fun Cursor.long(column: String): Long? = index(column)?.let { getLong(it) }
-
-    private fun Cursor.int(column: String): Int? = index(column)?.let { getInt(it) }
+    private fun Cursor.intAt(column: Int): Int? =
+        if (column >= 0 && !isNull(column)) getInt(column) else null
 
     /** MediaStore spells "no value" as `<unknown>`. */
     private fun String?.known(): String? =
         this?.takeIf { it.isNotBlank() && it != MediaStore.UNKNOWN_STRING }
 
-    private fun relativeFolder(path: String): String {
-        val root = Environment.getExternalStorageDirectory().absolutePath.trimEnd('/') + "/"
-        return path.removePrefix(root).substringBeforeLast('/', "") + "/"
+    private fun legacyStorageRootPrefix(): String? =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            Environment.getExternalStorageDirectory().absolutePath.trimEnd('/') + "/"
+        } else {
+            null
+        }
+
+    private fun relativeFolder(path: String, rootPrefix: String): String =
+        path.removePrefix(rootPrefix).substringBeforeLast('/', "") + "/"
+
+    private class FolderColumns(cursor: Cursor) {
+        val displayName = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+        val mimeType = cursor.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
+        val relativePath =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+            } else -1
+        val data =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                cursor.getColumnIndex(DATA_COLUMN)
+            } else -1
+    }
+
+    private class TrackColumns(cursor: Cursor) {
+        val id = cursor.getColumnIndex(MediaStore.Audio.Media._ID)
+        val title = cursor.getColumnIndex(MediaStore.Audio.Media.TITLE)
+        val artist = cursor.getColumnIndex(MediaStore.Audio.Media.ARTIST)
+        val album = cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM)
+        val albumId = cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM_ID)
+        val duration = cursor.getColumnIndex(MediaStore.Audio.Media.DURATION)
+        val track = cursor.getColumnIndex(MediaStore.Audio.Media.TRACK)
+        val year = cursor.getColumnIndex(MediaStore.Audio.Media.YEAR)
+        val mimeType = cursor.getColumnIndex(MediaStore.Audio.Media.MIME_TYPE)
+        val size = cursor.getColumnIndex(MediaStore.Audio.Media.SIZE)
+        val displayName = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+        val dateAdded = cursor.getColumnIndex(MediaStore.Audio.Media.DATE_ADDED)
+        val dateModified = cursor.getColumnIndex(MediaStore.Audio.Media.DATE_MODIFIED)
+        val relativePath =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+            } else -1
+        val data =
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                cursor.getColumnIndex(DATA_COLUMN)
+            } else -1
+        val albumArtist =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.ALBUM_ARTIST)
+            } else -1
+        val genre =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.GENRE)
+            } else -1
+        val discNumber =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.DISC_NUMBER)
+            } else -1
     }
 
     companion object {
         val AudioCollection: Uri = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-        private val AlbumArtCollection: Uri = "content://media/external/audio/albumart".toUri()
+        private val AudioCollectionPrefix: String = "$AudioCollection/"
+        private const val ALBUM_ART_COLLECTION_PREFIX: String =
+            "content://media/external/audio/albumart/"
 
         /** Deprecated file path column, read only on API < 29 where RELATIVE_PATH is absent. */
         internal const val DATA_COLUMN = "_data"

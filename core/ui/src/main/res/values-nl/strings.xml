@@ -60,6 +60,15 @@
 
     <!-- Lyrics -->
     <string name="lyrics_find">Songtekst zoeken</string>
+    <string name="lyrics_editor">Songtekstbewerker</string>
+    <string name="edit_lyrics">Songtekst bewerken</string>
+    <string name="lyrics_format_plain">Platte tekst</string>
+    <string name="lyrics_format_standard_lrc">Standaard LRC</string>
+    <string name="lyrics_format_enhanced_lrc">Uitgebreid LRC</string>
+    <string name="lyrics_format_lyricsfile">Lyricsfile YAML</string>
+    <string name="lyrics_type_plain">Plat</string>
+    <string name="lyrics_type_line_synced">Regelsynchronisatie</string>
+    <string name="lyrics_type_word_synced">Woordsynchronisatie</string>
     <string name="immersive_lyrics_info">Songtekst op volledig scherm</string>
     <string name="immersive_info_side">Zijkant</string>
     <string name="immersive_info_top">Bovenkant</string>

@@ -7,8 +7,8 @@ import com.bobbyesp.metadator.core.domain.editor.Position
 import com.bobbyesp.metadator.core.domain.editor.PositionStyle
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.lookup.api.LookupCandidate
-import com.bobbyesp.metadator.tags.api.TagField
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagField
+import com.bobbyesp.metadator.tags.api.model.TagMap
 
 /** One field of a lookup result next to what the file has. */
 data class FieldProposal(
@@ -33,10 +33,11 @@ fun proposalsFor(
     val values = linkedMapOf<String, List<String>>()
 
     fun put(field: TagField, value: List<String>) {
-        if (value.isNotEmpty()) values[field.key] = value
+        val cleaned = value.filter { it.isNotBlank() }
+        if (cleaned.isNotEmpty()) values[field.key] = cleaned
     }
 
-    put(TagField.Title, listOf(candidate.title).filter { it.isNotBlank() })
+    put(TagField.Title, listOf(candidate.title))
     put(TagField.Artist, candidate.artists)
     candidate.album?.let { put(TagField.Album, listOf(it)) }
     put(TagField.AlbumArtist, candidate.albumArtists)
@@ -69,7 +70,9 @@ fun proposalsFor(
                 positionStyle,
             )
     }
-    candidate.identifiers.forEach { (key, value) -> values[key] = listOf(value) }
+    candidate.identifiers.forEach { (key, value) ->
+        if (key.isNotBlank() && value.isNotBlank()) values[key] = listOf(value)
+    }
 
     return values
         .filterValues { it.isNotEmpty() }

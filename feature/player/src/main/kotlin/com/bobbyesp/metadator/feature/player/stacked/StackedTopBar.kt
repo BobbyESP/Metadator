@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,8 +37,8 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R
-import com.bobbyesp.metadator.feature.player.components.morphLeavingSpec
-import com.bobbyesp.metadator.feature.player.components.morphSettledSpec
+import com.bobbyesp.metadator.feature.player.track.morphLeavingSpec
+import com.bobbyesp.metadator.feature.player.track.morphSettledSpec
 
 /**
  * Closes the player, and opens and closes the lyrics. Over the lyrics, the song the cover and the
@@ -53,7 +54,8 @@ internal fun StackedTopBar(
     track: Track?,
     onClose: () -> Unit,
     onShowLyricsChange: (Boolean) -> Unit,
-    modifier: Modifier,
+    onEditLyrics: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     TopAppBar(
         modifier = modifier,
@@ -95,6 +97,14 @@ internal fun StackedTopBar(
         actions = {
             if (track != null) {
                 val showing = lyricsShown.targetState
+                if (showing && onEditLyrics != null) {
+                    IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            Icons.Rounded.EditNote,
+                            contentDescription = stringResource(CoreUiR.string.edit_lyrics),
+                        )
+                    }
+                }
                 FilledTonalIconToggleButton(
                     checked = showing,
                     onCheckedChange = onShowLyricsChange,

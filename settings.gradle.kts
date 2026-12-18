@@ -76,6 +76,8 @@ include(":feature:library")
 
 include(":feature:editor")
 
+include(":feature:lyrics")
+
 include(":feature:batch")
 
 include(":feature:player")

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -32,11 +32,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
-import com.bobbyesp.metadator.core.designsystem.component.PlaceholderCard
+import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.player.R
+import com.bobbyesp.metadator.feature.player.lyrics.following.PlaybackClock
+import com.bobbyesp.metadator.feature.player.lyrics.following.fadingEdges
 import com.bobbyesp.metadator.feature.player.lyrics.motion.LyricSlot
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.player.api.PlaybackState
@@ -70,6 +72,7 @@ internal fun LyricsPane(
     positionMs: () -> Long,
     onSeek: (Long) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     displayMode: LyricsDisplayMode,
     bottomClearance: Dp,
     modifier: Modifier = Modifier,
@@ -97,9 +100,11 @@ internal fun LyricsPane(
                             title = stringResource(R.string.no_lyrics),
                             description = stringResource(R.string.no_lyrics_description),
                             icon = Icons.Rounded.Lyrics,
-                            actionText = stringResource(CoreUiR.string.edit_tags),
-                            actionIcon = Icons.Rounded.Edit,
-                            onAction = onEdit,
+                            actionText = stringResource(CoreUiR.string.edit_lyrics),
+                            actionIcon = Icons.Rounded.EditNote,
+                            onAction = onEditLyrics,
+                            secondaryActionText = stringResource(CoreUiR.string.edit_tags),
+                            onSecondaryAction = onEdit,
                         )
                     }
 

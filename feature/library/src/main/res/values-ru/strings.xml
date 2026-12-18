@@ -46,7 +46,15 @@
         <item quantity="many">%1$d песен</item>
         <item quantity="other">%1$d песни</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d альбом</item>
+        <item quantity="few">%1$d альбома</item>
+        <item quantity="many">%1$d альбомов</item>
+        <item quantity="other">%1$d альбома</item>
+    </plurals>
     <string name="collection_edit_all">Изменить все</string>
+    <string name="collection_disc">Диск %1$d</string>
+    <string name="collection_disc_other">Другие треки</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Ваша музыка готова к редактированию</string>
@@ -63,7 +71,7 @@
     <string name="show_folders">Показать папки</string>
     <string name="no_results_title">Ничего не найдено</string>
     <string name="no_results_description">Попробуйте сократить запрос или сбросить фильтры.</string>
+    <string name="collection_missing_title">Этой страницы больше нет</string>
+    <string name="collection_missing_description">Её песни изменили, переместили или удалили. Вернитесь назад, чтобы увидеть обновлённую медиатеку.</string>
     <string name="library_load_failed">Не удалось прочитать медиатеку</string>
-    <string name="no_song_open_title">Выберите песню</string>
-    <string name="no_song_open_description">Её теги откроются здесь, рядом с медиатекой.</string>
 </resources>

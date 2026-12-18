@@ -3,6 +3,8 @@
  */
 package com.bobbyesp.metadator.core.domain.lyrics
 
+import com.bobbyesp.metadator.core.domain.lyrics.batch.LyricsOutcome
+
 /**
  * Persists batch lyrics search results on disk until saved or discarded so thousands of songs do
  * not consume memory and an open search or review survives process death. Each session is an

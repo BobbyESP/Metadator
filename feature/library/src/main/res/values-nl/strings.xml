@@ -42,7 +42,13 @@
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="one">%1$d album</item>
+        <item quantity="other">%1$d albums</item>
+    </plurals>
     <string name="collection_edit_all">Alles bewerken</string>
+    <string name="collection_disc">Schijf %1$d</string>
+    <string name="collection_disc_other">Overige nummers</string>
 
     <!-- Access to the music -->
     <string name="permission_title">Je muziek, klaar om te bewerken</string>
@@ -59,7 +65,7 @@
     <string name="show_folders">Mappen tonen</string>
     <string name="no_results_title">Geen resultaten</string>
     <string name="no_results_description">Probeer minder woorden of wis de filters.</string>
+    <string name="collection_missing_title">Deze pagina bestaat niet meer</string>
+    <string name="collection_missing_description">De nummers zijn bewerkt, verplaatst of verwijderd. Ga terug om de bijgewerkte bibliotheek te zien.</string>
     <string name="library_load_failed">De bibliotheek kon niet worden gelezen</string>
-    <string name="no_song_open_title">Kies een nummer</string>
-    <string name="no_song_open_description">De tags openen hier, naast je bibliotheek.</string>
 </resources>

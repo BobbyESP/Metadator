@@ -37,8 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.bobbyesp.metadator.core.designsystem.component.GroupedItemDefaults
-import com.bobbyesp.metadator.core.designsystem.component.RadioItem
+import com.bobbyesp.metadator.core.designsystem.component.input.GroupedItemDefaults
+import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.WriteCacheRecommendation

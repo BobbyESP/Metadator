@@ -39,6 +39,12 @@
 
     <!-- Lyrics -->
     <string name="lyrics_synced">同步歌词</string>
+    <string name="lyrics_empty_title">尚无歌词</string>
+    <string name="lyrics_empty_description">打开歌词编辑器以添加或同步歌词</string>
+    <string name="lyrics_remove">移除歌词</string>
+    <plurals name="lyrics_lines_count">
+        <item quantity="other">%1$d 行</item>
+    </plurals>
     <string name="lyrics_found_synced">已添加同步歌词</string>
     <string name="lyrics_found_plain">已添加歌词</string>
     <string name="lyrics_not_found">未找到这首歌曲的歌词</string>

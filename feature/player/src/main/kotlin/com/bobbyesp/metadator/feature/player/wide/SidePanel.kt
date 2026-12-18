@@ -35,13 +35,13 @@ import com.bobbyesp.metadator.core.designsystem.component.ThroughFocus
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.domain.lyrics.TrackLyrics
 import com.bobbyesp.metadator.core.model.ImmersiveLyricsInfo
-import com.bobbyesp.metadator.feature.player.components.ExitFullscreenButton
-import com.bobbyesp.metadator.feature.player.components.FloatingControls
-import com.bobbyesp.metadator.feature.player.components.FloatingControlsClearance
-import com.bobbyesp.metadator.feature.player.components.UpNextPane
-import com.bobbyesp.metadator.feature.player.components.slidingPresence
+import com.bobbyesp.metadator.feature.player.controls.ExitFullscreenButton
+import com.bobbyesp.metadator.feature.player.controls.FloatingControls
+import com.bobbyesp.metadator.feature.player.controls.FloatingControlsClearance
+import com.bobbyesp.metadator.feature.player.controls.slidingPresence
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsDisplayMode
 import com.bobbyesp.metadator.feature.player.lyrics.LyricsPane
+import com.bobbyesp.metadator.feature.player.track.UpNextPane
 import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 import kotlin.math.roundToInt
@@ -67,6 +67,7 @@ internal fun SidePanel(
     canEnterFullscreen: Boolean,
     onLayoutChange: (ImmersiveLyricsInfo) -> Unit,
     onEdit: () -> Unit,
+    onEditLyrics: () -> Unit = onEdit,
     modifier: Modifier,
     topBarModifier: Modifier,
     playButtonModifier: Modifier,
@@ -90,6 +91,7 @@ internal fun SidePanel(
                             positionMs = positionMs,
                             onSeek = player::seekTo,
                             onEdit = onEdit,
+                            onEditLyrics = onEditLyrics,
                             displayMode =
                                 if (compact) LyricsDisplayMode.Compact
                                 else LyricsDisplayMode.Immersive,
@@ -125,6 +127,7 @@ internal fun SidePanel(
                     state.immersive.bumpActivity()
                 },
                 onEdit = onEdit,
+                onEditLyrics = onEditLyrics,
                 modifier =
                     Modifier.fillMaxWidth()
                         .align(Alignment.TopCenter)

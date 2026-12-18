@@ -152,6 +152,7 @@ dependencies {
 
     implementation(project(":feature:library"))
     implementation(project(":feature:editor"))
+    implementation(project(":feature:lyrics"))
     implementation(project(":feature:batch"))
     implementation(project(":feature:player"))
     implementation(project(":feature:settings"))

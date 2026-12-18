@@ -50,7 +50,17 @@
         <item quantity="many">%1$d أغنية</item>
         <item quantity="other">%1$d أغنية</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="zero">لا ألبومات</item>
+        <item quantity="one">ألبوم واحد</item>
+        <item quantity="two">ألبومان</item>
+        <item quantity="few">%1$d ألبومات</item>
+        <item quantity="many">%1$d ألبومًا</item>
+        <item quantity="other">%1$d ألبوم</item>
+    </plurals>
     <string name="collection_edit_all">تعديل الكل</string>
+    <string name="collection_disc">القرص %1$d</string>
+    <string name="collection_disc_other">مقاطع أخرى</string>
 
     <!-- Access to the music -->
     <string name="permission_title">موسيقاك جاهزة للتعديل</string>
@@ -67,7 +77,7 @@
     <string name="show_folders">إظهار المجلدات</string>
     <string name="no_results_title">لا توجد نتائج مطابقة</string>
     <string name="no_results_description">جرّب كلمات أقل، أو امحُ عوامل التصفية.</string>
+    <string name="collection_missing_title">لم تعد هذه الصفحة موجودة</string>
+    <string name="collection_missing_description">جرى تعديل أغانيها أو نقلها أو حذفها. ارجع لرؤية المكتبة بعد التحديث.</string>
     <string name="library_load_failed">تعذّرت قراءة المكتبة</string>
-    <string name="no_song_open_title">اختر أغنية</string>
-    <string name="no_song_open_description">تُفتح وسومها هنا، بجانب مكتبتك.</string>
 </resources>

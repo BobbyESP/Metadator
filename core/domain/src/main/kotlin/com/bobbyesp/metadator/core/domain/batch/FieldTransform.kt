@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.core.domain.batch
 
-import com.bobbyesp.metadator.tags.api.TagMap
+import com.bobbyesp.metadator.tags.api.model.TagMap
 import java.util.Locale
 
 /**

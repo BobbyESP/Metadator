@@ -3,7 +3,7 @@
  */
 package com.bobbyesp.metadator.analytics.api
 
-import com.bobbyesp.metadator.tags.api.EditableFormats
+import com.bobbyesp.metadator.tags.api.model.EditableFormats
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 import java.lang.reflect.WildcardType
@@ -60,6 +60,18 @@ class AnalyticsContractTest {
                 1.seconds,
             ),
             AnalyticsEvent.LyricsView(LyricsKind.Plain, LyricsLayout.Stacked),
+            AnalyticsEvent.LyricsEditorSave(
+                SaveResult.Saved,
+                Source.Editor,
+                LyricsKind.WordSynced,
+                LyricsFormatWire.EnhancedLrc,
+                1.seconds,
+            ),
+            AnalyticsEvent.LyricsPublish(
+                LyricsPublishResult.Published,
+                LyricsKind.WordSynced,
+                1.seconds,
+            ),
             AnalyticsEvent.BatchStart(
                 SaveKind.BatchTags,
                 Source.Selection,

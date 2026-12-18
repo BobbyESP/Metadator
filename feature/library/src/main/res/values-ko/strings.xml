@@ -40,7 +40,12 @@
     <plurals name="song_count">
         <item quantity="other">%1$d곡</item>
     </plurals>
+    <plurals name="album_count">
+        <item quantity="other">앨범 %1$d개</item>
+    </plurals>
     <string name="collection_edit_all">모두 편집</string>
+    <string name="collection_disc">디스크 %1$d</string>
+    <string name="collection_disc_other">기타 트랙</string>
 
     <!-- Access to the music -->
     <string name="permission_title">내 음악을 바로 편집하세요</string>
@@ -57,7 +62,7 @@
     <string name="show_folders">폴더 표시</string>
     <string name="no_results_title">일치하는 항목이 없습니다</string>
     <string name="no_results_description">단어 수를 줄이거나 필터를 지워 보세요.</string>
+    <string name="collection_missing_title">이 페이지는 더 이상 없습니다</string>
+    <string name="collection_missing_description">곡이 편집, 이동 또는 삭제되었습니다. 뒤로 가서 업데이트된 라이브러리를 확인하세요.</string>
     <string name="library_load_failed">라이브러리를 읽을 수 없습니다</string>
-    <string name="no_song_open_title">곡을 선택하세요</string>
-    <string name="no_song_open_description">라이브러리 옆 이곳에 해당 곡의 태그가 열립니다.</string>
 </resources>

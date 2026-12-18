@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name" translatable="false">Metadator</string>
     <string name="edit_with_metadator">Edit tags</string>
+    <string name="shortcuts_library">Library</string>
+    <string name="shortcuts_editor">Editor</string>
 </resources>

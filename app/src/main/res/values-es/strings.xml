@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="edit_with_metadator">Editar etiquetas</string>
+    <string name="shortcuts_library">Biblioteca</string>
+    <string name="shortcuts_editor">Editor</string>
 </resources>
