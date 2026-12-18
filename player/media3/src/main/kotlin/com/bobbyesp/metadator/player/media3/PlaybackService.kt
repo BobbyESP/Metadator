@@ -250,14 +250,17 @@ internal fun audioPlayerBuilder(
     context: Context,
     audioProcessorChain: (() -> AudioProcessorChain)? = null,
 ): ExoPlayer.Builder {
+    // Use the application context inside Media3 builders so a destroyed Service instance cannot be
+    // retained through audio sink or wake-lock references.
+    val appContext = context.applicationContext ?: context
     val renderers = RenderersFactory { handler, _, audioListener, _, _ ->
         val sink =
-            DefaultAudioSink.Builder(context)
+            DefaultAudioSink.Builder(appContext)
                 .apply { audioProcessorChain?.let { setAudioProcessorChain(it()) } }
                 .build()
         arrayOf(
             MediaCodecAudioRenderer(
-                context,
+                appContext,
                 MediaCodecSelector.DEFAULT,
                 handler,
                 audioListener,
@@ -284,8 +287,8 @@ internal fun audioPlayerBuilder(
         )
     }
     return ExoPlayer.Builder(
-        context,
+        appContext,
         renderers,
-        ProgressiveMediaSource.Factory(DefaultDataSource.Factory(context), extractors),
+        ProgressiveMediaSource.Factory(DefaultDataSource.Factory(appContext), extractors),
     )
 }
