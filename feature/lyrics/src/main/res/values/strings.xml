@@ -32,7 +32,6 @@
     <string name="action_add_gap">Add gap</string>
     <string name="instrumental_mark">Mark as instrumental</string>
     <string name="instrumental_unmark">Not instrumental</string>
-    <string name="types_timings_kept">Timings are kept. Switch back to see them again.</string>
     <string name="instrumental_track_title">Instrumental track</string>
     <string name="instrumental_track_desc">Marked as having no vocal lyrics. Turn off instrumental mode to add or sync lines.</string>
     <string name="instrumental_turn_off">Add lyrics instead</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nothing to sync yet</string>
     <string name="sync_no_lines_desc">Add or paste lyric lines in Edit mode first, then come back to tap along with the song.</string>
-    <string name="sync_tap_line">TAP / HOLD LINE</string>
-    <string name="sync_tap_word">TAP / HOLD WORD</string>
+    <string name="sync_tap_line">Tap or hold line</string>
+    <string name="sync_tap_word">Tap or hold word</string>
     <string name="sync_step_back">Step back</string>
     <string name="sync_set_end">Set end &amp; next</string>
+    <string name="sync_play_to_start">Play to start syncing</string>
+    <string name="sync_release_for_end">Release to set end</string>
+    <string name="sync_settings">Sync controls</string>
+    <string name="sync_seek_line">Jump to line</string>
     <string name="sync_finished">Sync finished</string>
     <string name="sync_prev_line">Previous line</string>
     <string name="sync_next_line">Next line</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Couldn\'t save lyrics: %1$s</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
     <string name="clipboard_empty">Clipboard is empty</string>
+    <string name="save_confirm_title">Save lyrics?</string>
+    <string name="apply_confirm_title">Apply lyrics?</string>
+    <string name="save_confirm_desc">%1$s lyrics (%2$s) will be saved to "%3$s".</string>
+    <string name="apply_confirm_desc">%1$s lyrics (%2$s) will be applied to "%3$s".</string>
+    <string name="save_confirm_instrumental_desc">"%1$s" will be saved as an instrumental track.</string>
+    <string name="apply_confirm_instrumental_desc">"%1$s" will be applied as an instrumental track.</string>
+    <string name="save_confirm_unnamed_track">this song</string>
+    <string name="save_confirm_change_format">Format</string>
     <string name="discard_lyrics_title">Discard lyrics changes?</string>
     <string name="discard_lyrics_desc">Your unsaved lyrics edits will be lost.</string>
     <string name="problem_not_found_title">Song not found</string>

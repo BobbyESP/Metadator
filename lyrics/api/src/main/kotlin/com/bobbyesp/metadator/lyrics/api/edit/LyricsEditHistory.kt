@@ -27,6 +27,17 @@ data class LyricsEditHistory(
         return copy(past = nextPast, current = next, future = emptyList())
     }
 
+    /**
+     * Updates [current] in place without pushing a new undo entry, merging two-phase gestures into
+     * one undo step. Falls back to [apply] when [past] is empty so the baseline is preserved.
+     */
+    fun replaceCurrent(transform: (LyricsDocument) -> LyricsDocument): LyricsEditHistory {
+        val next = transform(current)
+        if (next == current) return this
+        if (past.isEmpty()) return apply { next }
+        return copy(current = next, future = emptyList())
+    }
+
     /** Replaces [current] without clearing undo history (e.g. initial load or metadata sync). */
     fun reset(document: LyricsDocument): LyricsEditHistory =
         copy(past = emptyList(), current = document, future = emptyList())

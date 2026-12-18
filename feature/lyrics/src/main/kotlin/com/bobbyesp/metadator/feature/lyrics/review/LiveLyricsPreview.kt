@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.review
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -31,15 +32,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.ItemKey
@@ -49,7 +49,6 @@ import com.bobbyesp.metadator.feature.lyrics.components.TabularNumbers
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.lyrics.api.TimedLine
-import com.bobbyesp.metadator.lyrics.api.TimedWord
 
 /**
  * Interactive karaoke & line-synced preview driven by [PreviewPlaybackClock] in the draw phase so
@@ -154,16 +153,26 @@ private fun PreviewLyricLineRow(
     clock: PreviewPlaybackClock,
     onClick: () -> Unit,
 ) {
-    val activeColor = MaterialTheme.colorScheme.primary
-    val sungColor = MaterialTheme.colorScheme.onSurface
-    val dimColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.42f)
-    var layout by remember(line.text) { mutableStateOf<TextLayoutResult?>(null) }
+    val palette = rememberPreviewLyricsPalette()
+    val scratch = remember(palette.dark) { PreviewSweepScratch(palette.dark) }
+    val measurer = rememberTextMeasurer()
+    var layout by remember(line.text, active) { mutableStateOf<TextLayoutResult?>(null) }
+    val colors = MaterialTheme.colorScheme
+    val cardColor =
+        if (active) {
+            lerp(
+                colors.surfaceContainerHigh,
+                colors.primaryContainer,
+                if (palette.dark) 0.28f else 0.35f,
+            )
+        } else {
+            colors.surfaceContainerLow
+        }
 
     Surface(
         shape = MaterialTheme.shapes.large,
-        color =
-            if (active) MaterialTheme.colorScheme.surfaceContainerHigh
-            else MaterialTheme.colorScheme.surfaceContainerLow,
+        color = cardColor,
+        border = if (active) BorderStroke(1.dp, colors.primary.copy(alpha = 0.32f)) else null,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Column(
@@ -173,94 +182,47 @@ private fun PreviewLyricLineRow(
             Text(
                 formatCentiseconds(line.startMs),
                 style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
-                color =
-                    if (active) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (active) colors.primary else colors.onSurfaceVariant,
             )
             val baseStyle =
                 MaterialTheme.typography.titleLargeEmphasized.copy(
                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
                 )
-            if (line.words.isEmpty() || !active) {
+            if (!active) {
                 Text(
                     line.text,
                     style = baseStyle,
-                    color = if (active) activeColor else dimColor,
+                    color = palette.dim,
                     modifier = Modifier.fillMaxWidth(),
                 )
             } else {
                 Text(
                     line.text,
                     style = baseStyle,
-                    color = dimColor,
-                    onTextLayout = { layout = it },
+                    color = Color.Transparent,
+                    onTextLayout = {
+                        scratch.rowLayouts.prepare(it, baseStyle, measurer)
+                        layout = it
+                    },
                     modifier =
-                        Modifier.fillMaxWidth()
-                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            .drawWithContent {
+                        Modifier.fillMaxWidth().drawWithContent {
+                            val textLayout = layout
+                            if (textLayout == null) {
                                 drawContent()
-                                val textLayout = layout ?: return@drawWithContent
-                                val pos = clock.positionMs
-                                drawWordSweepOverlay(
-                                    words = line.words,
-                                    positionMs = pos,
+                                return@drawWithContent
+                            }
+                            if (line.words.isEmpty()) {
+                                drawActiveLineGlow(textLayout, palette, scratch)
+                            } else {
+                                drawWordSyncedPreview(
                                     layout = textLayout,
-                                    activeColor = activeColor,
-                                    sungColor = sungColor,
+                                    words = line.words,
+                                    positionMs = clock.positionMs,
+                                    palette = palette,
+                                    scratch = scratch,
                                 )
-                            },
-                )
-            }
-        }
-    }
-}
-
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWordSweepOverlay(
-    words: List<TimedWord>,
-    positionMs: Long,
-    layout: TextLayoutResult,
-    activeColor: androidx.compose.ui.graphics.Color,
-    sungColor: androidx.compose.ui.graphics.Color,
-) {
-    val maxIdx = layout.layoutInput.text.length
-    words.forEach { word ->
-        if (positionMs < word.startMs) return@forEach
-        val startChar = word.start.coerceIn(0, maxIdx)
-        val endChar = word.end.coerceIn(startChar, maxIdx)
-        if (endChar <= startChar) return@forEach
-
-        val progress =
-            if (positionMs >= word.endMs || word.endMs <= word.startMs) 1f
-            else
-                ((positionMs - word.startMs).toFloat() / (word.endMs - word.startMs)).coerceIn(
-                    0f,
-                    1f,
-                )
-
-        val startLine = layout.getLineForOffset(startChar)
-        val endLine = layout.getLineForOffset((endChar - 1).coerceAtLeast(startChar))
-        for (lineIdx in startLine..endLine) {
-            val lineStart = if (lineIdx == startLine) startChar else layout.getLineStart(lineIdx)
-            val lineEnd =
-                if (lineIdx == endLine) endChar
-                else layout.getLineEnd(lineIdx, visibleEnd = true).coerceAtMost(endChar)
-            if (lineEnd <= lineStart) continue
-            val left = layout.getHorizontalPosition(lineStart, usePrimaryDirection = true)
-            val right = layout.getHorizontalPosition(lineEnd, usePrimaryDirection = true)
-            val top = layout.getLineTop(lineIdx)
-            val bottom = layout.getLineBottom(lineIdx)
-            val rect =
-                Rect(
-                    left = minOf(left, right),
-                    top = top,
-                    right = maxOf(left, right),
-                    bottom = bottom,
-                )
-            val sweepRight = rect.left + rect.width * progress
-            clipRect(rect.left, rect.top, sweepRight, rect.bottom) {
-                drawRect(
-                    color = if (progress >= 1f) sungColor else activeColor,
-                    blendMode = BlendMode.SrcIn,
+                            }
+                        },
                 )
             }
         }

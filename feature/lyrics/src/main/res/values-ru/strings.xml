@@ -32,7 +32,6 @@
     <string name="action_add_gap">Добавить паузу</string>
     <string name="instrumental_mark">Отметить как инструментал</string>
     <string name="instrumental_unmark">Не инструментал</string>
-    <string name="types_timings_kept">Тайминги сохранены. Вернитесь к прежнему типу, чтобы снова их увидеть.</string>
     <string name="instrumental_track_title">Инструментальный трек</string>
     <string name="instrumental_track_desc">Отмечен как трек без вокала. Отключите инструментальный режим, чтобы добавить строки.</string>
     <string name="instrumental_turn_off">Добавить текст</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Пока нечего синхронизировать</string>
     <string name="sync_no_lines_desc">Сначала добавьте или вставьте строки в режиме правки, затем вернитесь и отбивайте ритм.</string>
-    <string name="sync_tap_line">НАЖАТЬ / ДЕРЖАТЬ СТРОКУ</string>
-    <string name="sync_tap_word">НАЖАТЬ / ДЕРЖАТЬ СЛОВО</string>
+    <string name="sync_tap_line">Нажать или удерживать строку</string>
+    <string name="sync_tap_word">Нажать или удерживать слово</string>
     <string name="sync_step_back">Шаг назад</string>
     <string name="sync_set_end">Конец и далее</string>
+    <string name="sync_play_to_start">Включите воспроизведение для синхронизации</string>
+    <string name="sync_release_for_end">Отпустите, чтобы задать конец</string>
+    <string name="sync_settings">Управление синхронизацией</string>
+    <string name="sync_seek_line">Перейти к строке</string>
     <string name="sync_finished">Синхронизация завершена</string>
     <string name="sync_prev_line">Пред. строка</string>
     <string name="sync_next_line">След. строка</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Не удалось сохранить текст: %1$s</string>
     <string name="copied_to_clipboard">Скопировано в буфер обмена</string>
     <string name="clipboard_empty">Буфер обмена пуст</string>
+    <string name="save_confirm_title">Сохранить текст?</string>
+    <string name="apply_confirm_title">Применить текст?</string>
+    <string name="save_confirm_desc">Текст (%1$s, %2$s) будет сохранён в «%3$s».</string>
+    <string name="apply_confirm_desc">Текст (%1$s, %2$s) будет применён к «%3$s».</string>
+    <string name="save_confirm_instrumental_desc">«%1$s» будет сохранена как инструментальный трек.</string>
+    <string name="apply_confirm_instrumental_desc">«%1$s» будет применена как инструментальный трек.</string>
+    <string name="save_confirm_unnamed_track">эта песня</string>
+    <string name="save_confirm_change_format">Формат</string>
     <string name="discard_lyrics_title">Отменить изменения текста?</string>
     <string name="discard_lyrics_desc">Несохранённые правки текста будут потеряны.</string>
     <string name="problem_not_found_title">Песня не найдена</string>

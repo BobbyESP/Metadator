@@ -32,7 +32,6 @@
     <string name="action_add_gap">간주 추가</string>
     <string name="instrumental_mark">연주곡으로 표시</string>
     <string name="instrumental_unmark">연주곡 아님</string>
-    <string name="types_timings_kept">타이밍은 유지됩니다. 이전 유형으로 돌아가면 다시 표시됩니다.</string>
     <string name="instrumental_track_title">연주곡 트랙</string>
     <string name="instrumental_track_desc">보컬 가사가 없는 트랙으로 표시됨. 줄을 추가하거나 동기화하려면 연주곡 모드를 끄세요.</string>
     <string name="instrumental_turn_off">가사 추가하기</string>
@@ -78,6 +77,10 @@
     <string name="sync_tap_word">단어 탭 / 길게 누르기</string>
     <string name="sync_step_back">한 단계 뒤로</string>
     <string name="sync_set_end">종료 설정 후 다음</string>
+    <string name="sync_play_to_start">재생하여 동기화 시작</string>
+    <string name="sync_release_for_end">놓아서 종료 시간 설정</string>
+    <string name="sync_settings">동기화 컨트롤</string>
+    <string name="sync_seek_line">줄로 이동</string>
     <string name="sync_finished">싱크 완료</string>
     <string name="sync_prev_line">이전 줄</string>
     <string name="sync_next_line">다음 줄</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">가사를 저장할 수 없습니다: %1$s</string>
     <string name="copied_to_clipboard">클립보드에 복사됨</string>
     <string name="clipboard_empty">클립보드가 비어 있습니다</string>
+    <string name="save_confirm_title">가사를 저장할까요?</string>
+    <string name="apply_confirm_title">가사를 적용할까요?</string>
+    <string name="save_confirm_desc">\'%3$s\'에 %1$s 가사(%2$s)를 저장합니다.</string>
+    <string name="apply_confirm_desc">\'%3$s\'에 %1$s 가사(%2$s)를 적용합니다.</string>
+    <string name="save_confirm_instrumental_desc">\'%1$s\'을(를) 연주곡으로 저장합니다.</string>
+    <string name="apply_confirm_instrumental_desc">\'%1$s\'을(를) 연주곡으로 적용합니다.</string>
+    <string name="save_confirm_unnamed_track">이 노래</string>
+    <string name="save_confirm_change_format">형식</string>
     <string name="discard_lyrics_title">가사 변경 사항을 버릴까요?</string>
     <string name="discard_lyrics_desc">저장하지 않은 가사 편집 내용이 손실됩니다.</string>
     <string name="problem_not_found_title">노래를 찾을 수 없음</string>

@@ -98,7 +98,7 @@ internal fun LyricsEditorTopBar(
             if (state.status == LyricsEditorStatus.Ready) {
                 if (state.activeTab == LyricsEditorTab.Sync) {
                     IconButton(
-                        onClick = { onIntent(LyricsEditorIntent.SaveOrApply) },
+                        onClick = { onOpenOverlay(EditorOverlay.ConfirmSave) },
                         enabled = !state.saving && (state.isDirty || state.returnToEditor),
                         shapes = IconButtonDefaults.shapes(),
                     ) {

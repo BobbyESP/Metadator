@@ -32,7 +32,6 @@
     <string name="action_add_gap">間奏を追加</string>
     <string name="instrumental_mark">インストゥルメンタルにする</string>
     <string name="instrumental_unmark">インストゥルメンタルではない</string>
-    <string name="types_timings_kept">タイミングは保持されています。元の種類に戻すと再び表示されます。</string>
     <string name="instrumental_track_title">インストゥルメンタルトラック</string>
     <string name="instrumental_track_desc">歌詞なしトラックとしてマークされています。行を追加または同期するにはオフにしてください。</string>
     <string name="instrumental_turn_off">代わりに歌詞を追加</string>
@@ -78,6 +77,10 @@
     <string name="sync_tap_word">タップ / 長押しで単語</string>
     <string name="sync_step_back">1つ戻る</string>
     <string name="sync_set_end">終了設定して次へ</string>
+    <string name="sync_play_to_start">再生して同期を開始</string>
+    <string name="sync_release_for_end">離して終了を設定</string>
+    <string name="sync_settings">同期コントロール</string>
+    <string name="sync_seek_line">行へ移動</string>
     <string name="sync_finished">同期が完了しました</string>
     <string name="sync_prev_line">前の行</string>
     <string name="sync_next_line">次の行</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">歌詞を保存できませんでした: %1$s</string>
     <string name="copied_to_clipboard">クリップボードにコピーしました</string>
     <string name="clipboard_empty">クリップボードは空です</string>
+    <string name="save_confirm_title">歌詞を保存しますか？</string>
+    <string name="apply_confirm_title">歌詞を適用しますか？</string>
+    <string name="save_confirm_desc">「%3$s」に %1$s の歌詞（%2$s）を保存します。</string>
+    <string name="apply_confirm_desc">「%3$s」に %1$s の歌詞（%2$s）を適用します。</string>
+    <string name="save_confirm_instrumental_desc">「%1$s」をインストゥルメンタル曲として保存します。</string>
+    <string name="apply_confirm_instrumental_desc">「%1$s」をインストゥルメンタル曲として適用します。</string>
+    <string name="save_confirm_unnamed_track">この曲</string>
+    <string name="save_confirm_change_format">形式</string>
     <string name="discard_lyrics_title">歌詞の変更を破棄しますか？</string>
     <string name="discard_lyrics_desc">保存されていない歌詞の編集内容は失われます。</string>
     <string name="problem_not_found_title">曲が見つかりません</string>

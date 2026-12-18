@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
@@ -56,17 +56,18 @@ internal fun LyricsEditorScreen(
     onPickImportFile: () -> Unit = {},
     onPickExportFile: () -> Unit = {},
 ) {
-    var overlay by
+    val overlayState =
         rememberSaveable(stateSaver = EditorOverlay.Saver) { mutableStateOf<EditorOverlay?>(null) }
-    val openOverlay = { opened: EditorOverlay -> overlay = opened }
+    val openOverlay = remember { { opened: EditorOverlay -> overlayState.value = opened } }
+    val dismissOverlay = remember { { overlayState.value = null } }
 
     val isDirty = state.isDirty
-    val leave = { if (isDirty) overlay = EditorOverlay.Discard else onClose() }
+    val leave = { if (isDirty) overlayState.value = EditorOverlay.Discard else onClose() }
 
     NavigationBackHandler(
         state = rememberNavigationEventState(currentInfo = NavigationEventInfo.None),
         isBackEnabled = isDirty,
-        onBackCompleted = { overlay = EditorOverlay.Discard },
+        onBackCompleted = { overlayState.value = EditorOverlay.Discard },
     )
 
     Scaffold(
@@ -119,11 +120,12 @@ internal fun LyricsEditorScreen(
     }
 
     LyricsEditorOverlays(
-        overlay = overlay,
+        overlayState = overlayState,
         state = state,
         positionMs = positionMs,
         onIntent = onIntent,
-        onDismiss = { overlay = null },
+        onOpenOverlay = openOverlay,
+        onDismiss = dismissOverlay,
         onDiscard = onClose,
     )
 }
@@ -157,7 +159,10 @@ private fun LyricsEditorWorkspace(
         else WindowInsets.ime
     Box(Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize().windowInsetsPadding(keyboard).blurSource(blurSource)
+            modifier =
+                Modifier.fillMaxSize()
+                    .windowInsetsPadding(keyboard)
+                    .then(if (docked) Modifier.blurSource(blurSource) else Modifier)
         ) {
             LyricsEditorHeader(state = state, oneRow = headerInOneRow, onIntent = onIntent)
             LyricsEditorTabContent(
@@ -179,32 +184,36 @@ private fun LyricsEditorWorkspace(
         if (docked) {
             BottomDock(
                 onHeightChange = { dockHeight = it },
+                blurSource = blurSource,
+                topShape = MaterialTheme.shapes.extraLarge,
+                bottomShape = FloatingActionToolbarDefaults.HaloShape,
                 modifier = Modifier.align(Alignment.BottomCenter),
-            ) {
-                PreviewPlayer(
-                    playback = state.playback,
-                    clock = clock,
-                    lines = state.document.current.lines,
-                    expanded = playerExpanded,
-                    onExpandedChange = { playerExpanded = it },
-                    onIntent = onIntent,
-                    compact = compactHeight,
-                    blurSource = blurSource,
-                )
-                LyricsEditorToolbar(
-                    dirty = state.isDirty,
-                    saving = state.saving,
-                    findingOnline = state.findingOnline,
-                    returnToEditor = state.returnToEditor,
-                    canUndo = state.document.history.canUndo,
-                    onSaveOrApply = { onIntent(LyricsEditorIntent.SaveOrApply) },
-                    onFindOnline = { onIntent(Transfer.FindOnline) },
-                    onOpenOptions = { onOpenOverlay(EditorOverlay.Options) },
-                    onUndo = { onIntent(LyricsEditorIntent.Undo) },
-                    modifier =
-                        Modifier.blurHalo(blurSource, FloatingActionToolbarDefaults.HaloShape),
-                )
-            }
+                top = {
+                    PreviewPlayer(
+                        playback = state.playback,
+                        clock = clock,
+                        lines = state.document.current.lines,
+                        expanded = playerExpanded,
+                        onExpandedChange = { playerExpanded = it },
+                        onIntent = onIntent,
+                        compact = compactHeight,
+                        floating = true,
+                    )
+                },
+                bottom = {
+                    LyricsEditorToolbar(
+                        dirty = state.isDirty,
+                        saving = state.saving,
+                        findingOnline = state.findingOnline,
+                        returnToEditor = state.returnToEditor,
+                        canUndo = state.document.history.canUndo,
+                        onSaveOrApply = { onOpenOverlay(EditorOverlay.ConfirmSave) },
+                        onFindOnline = { onIntent(Transfer.FindOnline) },
+                        onOpenOptions = { onOpenOverlay(EditorOverlay.Options) },
+                        onUndo = { onIntent(LyricsEditorIntent.Undo) },
+                    )
+                },
+            )
         }
     }
 }

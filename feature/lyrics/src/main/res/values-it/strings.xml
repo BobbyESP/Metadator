@@ -32,7 +32,6 @@
     <string name="action_add_gap">Aggiungi pausa</string>
     <string name="instrumental_mark">Segna come strumentale</string>
     <string name="instrumental_unmark">Non strumentale</string>
-    <string name="types_timings_kept">I tempi vengono mantenuti. Torna al tipo precedente per rivederli.</string>
     <string name="instrumental_track_title">Traccia strumentale</string>
     <string name="instrumental_track_desc">Contrassegnata senza testo cantato. Disattiva la modalità strumentale per aggiungere o sincronizzare righe.</string>
     <string name="instrumental_turn_off">Aggiungi testo invece</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Niente da sincronizzare</string>
     <string name="sync_no_lines_desc">Aggiungi o incolla prima delle righe in Modifica, poi torna qui per seguire la canzone a tempo.</string>
-    <string name="sync_tap_line">TOCCA / TIENI RIGA</string>
-    <string name="sync_tap_word">TOCCA / TIENI PAROLA</string>
+    <string name="sync_tap_line">Tocca o tieni premuta la riga</string>
+    <string name="sync_tap_word">Tocca o tieni premuta la parola</string>
     <string name="sync_step_back">Passo indietro</string>
     <string name="sync_set_end">Imposta fine e avanti</string>
+    <string name="sync_play_to_start">Riproduci per iniziare a sincronizzare</string>
+    <string name="sync_release_for_end">Rilascia per impostare la fine</string>
+    <string name="sync_settings">Controlli di sincronizzazione</string>
+    <string name="sync_seek_line">Vai alla riga</string>
     <string name="sync_finished">Sincronizzazione completata</string>
     <string name="sync_prev_line">Riga precedente</string>
     <string name="sync_next_line">Riga successiva</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Impossibile salvare il testo: %1$s</string>
     <string name="copied_to_clipboard">Copiato negli appunti</string>
     <string name="clipboard_empty">Gli appunti sono vuoti</string>
+    <string name="save_confirm_title">Salvare il testo?</string>
+    <string name="apply_confirm_title">Applicare il testo?</string>
+    <string name="save_confirm_desc">Il testo %1$s (%2$s) verrà salvato in «%3$s».</string>
+    <string name="apply_confirm_desc">Il testo %1$s (%2$s) verrà applicato a «%3$s».</string>
+    <string name="save_confirm_instrumental_desc">«%1$s» verrà salvato come brano strumentale.</string>
+    <string name="apply_confirm_instrumental_desc">«%1$s» verrà applicato come brano strumentale.</string>
+    <string name="save_confirm_unnamed_track">questo brano</string>
+    <string name="save_confirm_change_format">Formato</string>
     <string name="discard_lyrics_title">Scartare le modifiche al testo?</string>
     <string name="discard_lyrics_desc">Le modifiche non salvate al testo andranno perse.</string>
     <string name="problem_not_found_title">Brano non trovato</string>

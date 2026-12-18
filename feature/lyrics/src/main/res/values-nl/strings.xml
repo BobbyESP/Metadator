@@ -32,7 +32,6 @@
     <string name="action_add_gap">Pauze toevoegen</string>
     <string name="instrumental_mark">Markeren als instrumentaal</string>
     <string name="instrumental_unmark">Niet instrumentaal</string>
-    <string name="types_timings_kept">De tijden blijven bewaard. Schakel terug om ze weer te zien.</string>
     <string name="instrumental_track_title">Instrumentaal nummer</string>
     <string name="instrumental_track_desc">Gemarkeerd zonder gezongen tekst. Schakel instrumentaal uit om regels toe te voegen of te synchroniseren.</string>
     <string name="instrumental_turn_off">Toch tekst toevoegen</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nog niets om te synchroniseren</string>
     <string name="sync_no_lines_desc">Voeg eerst regels toe in Bewerken en kom terug om mee te tikken met het nummer.</string>
-    <string name="sync_tap_line">TIK / HOUD REGEL</string>
-    <string name="sync_tap_word">TIK / HOUD WOORD</string>
+    <string name="sync_tap_line">Tik of houd regel</string>
+    <string name="sync_tap_word">Tik of houd woord</string>
     <string name="sync_step_back">Stap terug</string>
     <string name="sync_set_end">Einde &amp; volgende</string>
+    <string name="sync_play_to_start">Speel af om te synchroniseren</string>
+    <string name="sync_release_for_end">Laat los voor eindtijd</string>
+    <string name="sync_settings">Sync-bediening</string>
+    <string name="sync_seek_line">Ga naar regel</string>
     <string name="sync_finished">Synchronisatie voltooid</string>
     <string name="sync_prev_line">Vorige regel</string>
     <string name="sync_next_line">Volgende regel</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Kon songtekst niet opslaan: %1$s</string>
     <string name="copied_to_clipboard">Gekopieerd naar klembord</string>
     <string name="clipboard_empty">Klembord is leeg</string>
+    <string name="save_confirm_title">Songtekst opslaan?</string>
+    <string name="apply_confirm_title">Songtekst toepassen?</string>
+    <string name="save_confirm_desc">%1$s songtekst (%2$s) wordt opgeslagen in "%3$s".</string>
+    <string name="apply_confirm_desc">%1$s songtekst (%2$s) wordt toegepast op "%3$s".</string>
+    <string name="save_confirm_instrumental_desc">"%1$s" wordt opgeslagen als instrumentaal nummer.</string>
+    <string name="apply_confirm_instrumental_desc">"%1$s" wordt toegepast als instrumentaal nummer.</string>
+    <string name="save_confirm_unnamed_track">dit nummer</string>
+    <string name="save_confirm_change_format">Formaat</string>
     <string name="discard_lyrics_title">Songtekstwijzigingen verwerpen?</string>
     <string name="discard_lyrics_desc">Je niet-opgeslagen songtekstbewerkingen gaan verloren.</string>
     <string name="problem_not_found_title">Nummer niet gevonden</string>

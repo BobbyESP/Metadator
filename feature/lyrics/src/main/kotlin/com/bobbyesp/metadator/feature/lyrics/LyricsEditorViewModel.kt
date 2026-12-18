@@ -55,6 +55,7 @@ import com.bobbyesp.metadator.lyrics.api.edit.LyricsEditHistory
 import com.bobbyesp.metadator.player.api.AudioPreviewPlayerFactory
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -101,10 +102,12 @@ class LyricsEditorViewModel(
             update = { change -> setState { copy(publish = change(publish)) } },
             show = ::showMessage,
         )
-    private var lastStamped: SyncCursor? = null
+    private var tapInFlight: Boolean = false
     private var loadJob: Job? = null
     private var rendering: Job? = null
     private var findJob: Job? = null
+    private var draftSaveJob: Job? = null
+    private var syncRenderJob: Job? = null
 
     /** The preview position, kept out of [state] so playing does not recompose the whole screen. */
     val positionMs: StateFlow<Long> = preview.positionMs
@@ -127,6 +130,7 @@ class LyricsEditorViewModel(
     }
 
     override fun onCleared() {
+        flushPendingDraft()
         preview.release()
     }
 
@@ -154,9 +158,12 @@ class LyricsEditorViewModel(
         loadJob?.cancel()
         rendering?.cancel()
         findJob?.cancel()
+        draftSaveJob?.cancel()
+        syncRenderJob?.cancel()
+        draftSaveJob = null
         loadJob =
             launch(onError = { setState { withLoadFailure(it) } }) {
-                lastStamped = null
+                tapInFlight = false
                 preview.setLoop(null)
                 setState {
                     copy(
@@ -185,22 +192,64 @@ class LyricsEditorViewModel(
             }
     }
 
-    private fun commit(history: LyricsEditHistory, refresh: Boolean = true) {
+    private fun commit(
+        history: LyricsEditHistory,
+        refresh: Boolean = true,
+        deferWork: Boolean = false,
+    ) {
         if (history === currentState.document.history) return
         setState { withHistory(history) }
-        drafts.saveDocument(history.current)
-        if (refresh) refreshOutput()
+        draftSaveJob?.cancel()
+        if (deferWork) {
+            // Keep rapid sync taps free of main-thread JSON serialization and output re-renders.
+            draftSaveJob = launch {
+                delay(SYNC_DRAFT_DEBOUNCE_MS)
+                drafts.saveDocument(document)
+                draftSaveJob = null
+            }
+            if (refresh) {
+                syncRenderJob?.cancel()
+                syncRenderJob = launch {
+                    delay(SYNC_RENDER_DEBOUNCE_MS)
+                    refreshOutput()
+                }
+            }
+        } else {
+            draftSaveJob = null
+            syncRenderJob?.cancel()
+            drafts.saveDocument(history.current)
+            if (refresh) refreshOutput()
+        }
     }
 
-    private fun edit(refresh: Boolean = true, transform: (LyricsDocument) -> LyricsDocument) =
-        commit(currentState.document.history.apply(transform), refresh = refresh)
+    private fun flushPendingDraft() {
+        val pending = draftSaveJob ?: return
+        if (pending.isActive) {
+            pending.cancel()
+            drafts.saveDocument(document)
+        }
+        draftSaveJob = null
+    }
+
+    private fun edit(
+        refresh: Boolean = true,
+        replaceHistory: Boolean = false,
+        deferWork: Boolean = false,
+        transform: (LyricsDocument) -> LyricsDocument,
+    ) {
+        val history = currentState.document.history
+        val next =
+            if (replaceHistory) history.replaceCurrent(transform) else history.apply(transform)
+        commit(next, refresh = refresh, deferWork = deferWork)
+    }
 
     private fun travel(step: (LyricsEditHistory) -> LyricsEditHistory) {
+        flushPendingDraft()
         val bulk = inBulk
         if (bulk) commitBulkText()
         val next = step(currentState.document.history)
         if (next === currentState.document.history) return
-        lastStamped = null
+        tapInFlight = false
         commit(next)
         if (bulk) setBulkText(next.current.linesText())
     }
@@ -216,6 +265,8 @@ class LyricsEditorViewModel(
     }
 
     private fun selectTab(tab: LyricsEditorTab) {
+        flushPendingDraft()
+        tapInFlight = false
         if (inBulk && tab != LyricsEditorTab.Edit) commitBulkText()
         setState { copy(activeTab = tab) }
         if (tab != LyricsEditorTab.Review) return
@@ -232,9 +283,6 @@ class LyricsEditorViewModel(
         edit(refresh = !isTypeChange) { intent.applyTo(it) }
         intent.cursorAfter(currentState.sync.cursor, document)?.let { setState { withCursor(it) } }
         if (!isTypeChange) return
-        if (LyricsDocumentEditor.hidesTimings(before, intent.type)) {
-            showMessage(feedback.typeHidesTimings())
-        }
         setState { withType(intent.type) }
         refreshOutput()
     }
@@ -276,18 +324,39 @@ class LyricsEditorViewModel(
     private fun onSync(intent: Sync) {
         val current = currentState.sync
         when (intent) {
-            is Sync.Select ->
+            is Sync.Select -> {
+                tapInFlight = false
                 moveTo(LyricsSync.select(document, intent.lineIndex, intent.segmentIndex))
+            }
             Sync.TouchDown -> {
                 val now = preview.nowMs()
+                val playing = currentState.playback.isPlaying
+                if (!playing && now == 0L) {
+                    preview.play()
+                    tapInFlight = false
+                    return
+                }
+                if (!playing) preview.play()
                 val prepared = LyricsSync.prepareTouchDown(document, current.cursor)
-                step { current.touchDown(prepared, now) }
+                val next = current.touchDown(prepared, now) ?: return
+                tapInFlight = true
+                step(next, replaceHistory = false, deferWork = true)
             }
-            is Sync.TouchUp -> step { current.touchUp(document, intent.heldMs, preview.nowMs()) }
-            Sync.SetEndAndAdvance -> step { current.setEndAndAdvance(document, preview.nowMs()) }
+            is Sync.TouchUp -> {
+                if (!tapInFlight) return
+                tapInFlight = false
+                val next = current.touchUp(document, intent.heldMs, preview.nowMs()) ?: return
+                step(next, replaceHistory = true, deferWork = true)
+            }
+            Sync.SetEndAndAdvance -> {
+                tapInFlight = false
+                val next = current.setEndAndAdvance(document, preview.nowMs()) ?: return
+                step(next, replaceHistory = false, deferWork = true)
+            }
             Sync.StepBack -> {
+                tapInFlight = false
                 preview.stepBack()
-                lastStamped?.let(::moveTo)
+                moveTo(LyricsSync.stepBack(document, current.cursor))
             }
             Sync.ToggleLoopActiveLine -> {
                 setState { copy(sync = sync.copy(loopActiveLine = !sync.loopActiveLine)) }
@@ -307,14 +376,13 @@ class LyricsEditorViewModel(
         preview.setLoop(currentState.sync.loopRange(document))
     }
 
-    private fun step(action: () -> SyncStep?) {
+    private fun step(step: SyncStep, replaceHistory: Boolean, deferWork: Boolean) {
         val from = currentState.sync.cursor
-        val step = action() ?: return
-        step.stamped?.let { lastStamped = it }
-        edit { step.document }
+        edit(replaceHistory = replaceHistory, deferWork = deferWork) { step.document }
         if (step.cursor.line != from.line) moveTo(step.cursor)
         else if (step.cursor != from) setState { withCursor(step.cursor) }
         if (!step.finished) return
+        flushPendingDraft()
         showMessage(
             feedback.syncFinished { onIntent(LyricsEditorIntent.SelectTab(LyricsEditorTab.Review)) }
         )
@@ -365,7 +433,7 @@ class LyricsEditorViewModel(
     }
 
     private fun importText(rawText: String) {
-        lastStamped = null
+        tapInFlight = false
         val imported = SongLyrics.parseToDocument(rawText, document.metadata)
         edit(refresh = false) { imported }
         setState { withImported(LyricsFormat.detect(rawText)) }
@@ -381,6 +449,7 @@ class LyricsEditorViewModel(
 
     private fun exportToUri(uri: String) =
         launch(onError = { showMessage(feedback.exported(false)) }) {
+            flushPendingDraft()
             val output = currentState.output
             val content = renderOutput.text(document, output.format, output.lrcOptions)
             showMessage(feedback.exported(textFiles.write(uri, content)))
@@ -388,6 +457,7 @@ class LyricsEditorViewModel(
 
     private fun saveOrApply() {
         if (currentState.saving) return
+        flushPendingDraft()
         if (inBulk) commitBulkText()
         val doc = document
         val output = currentState.output
@@ -428,4 +498,9 @@ class LyricsEditorViewModel(
             if (restored) load(restoreDraft = false)
             showMessage(feedback.undone(restored))
         }
+
+    private companion object {
+        const val SYNC_DRAFT_DEBOUNCE_MS = 350L
+        const val SYNC_RENDER_DEBOUNCE_MS = 450L
+    }
 }

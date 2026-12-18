@@ -262,14 +262,13 @@ Standalone and tag-editor-linked editor for plain, line-synced, and word/syllabl
   it. Sync follows it: `LyricsSync` times words in a word-synced document and lines in any other,
   and tapping a plain document makes it line-synced. On a short window the header and the tabs
   share one row.
-- **Player and bottom dock:** every tab has the same preview player (`PreviewPlayer`), docked at the
-  bottom in a `BottomDock` marked `bottomControl()`: above the floating toolbar in Edit and Review,
-  above the sync pad in Sync. Collapsed it shows play, the time and a thin progress line; tapping it
-  unfolds speed, ±2 s and ±5 s, the seek slider with line markers and, in Sync, the line loop and
-  the tap reaction compensation (persisted when the drag ends). Whether it is unfolded is kept in
-  `rememberSaveable`. On a pane at least 760 dp wide, Sync keeps it unfolded in its side column.
-  The dock reports its height so lists keep their end clear of it, and only the tab content makes
-  room for the keyboard, so the dock stays behind it.
+- **Player and bottom dock:** Edit and Review dock `PreviewPlayer` above `LyricsEditorToolbar`
+  inside `BottomDock` (`bottomControl()`). On phones, Sync replaces that pair with a unified
+  `SyncDeck` (transport, steady contextual nudge strip, and tap-and-hold pad with live hold fill)
+  plus a `SyncSettingsSheet` for seek bar, speed, loop, and tap latency, while wide panes
+  (`>= 760 dp`) show `PreviewPlayer` unfolded beside the stage. Rapid sync taps merge press+hold
+  into one undo step via `replaceCurrent` and debounce draft/output work off the tap critical path.
+  Only the tab content makes room for the keyboard (`ime.exclude`), keeping docked controls behind it.
 - **Options sheet:** the Tune button opens only the output format (`RadioItem`s saying what each
   keeps and where it fits) and the LRC options.
 - **Nothing is lost while editing:** the lyrics type (Plain, Line-synced, Word-synced) only decides

@@ -98,6 +98,7 @@ fun <T> ConnectedIconChoices(
     selected: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    labelOverflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     val motion = MaterialTheme.motionScheme
     val spatial = motion.defaultSpatialSpec<IntSize>()
@@ -111,7 +112,7 @@ fun <T> ConnectedIconChoices(
                 checked = checked,
                 onCheckedChange = { if (it) onSelect(choice.value) },
                 modifier =
-                    Modifier.semantics {
+                    (if (checked) Modifier.weight(1f, fill = false) else Modifier).semantics {
                         role = Role.RadioButton
                         contentDescription = choice.label
                     },
@@ -129,7 +130,7 @@ fun <T> ConnectedIconChoices(
                 ) {
                     Row(Modifier.clearAndSetSemantics {}) {
                         Spacer(Modifier.width(ToggleButtonDefaults.IconSpacing))
-                        Text(choice.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(choice.label, maxLines = 1, overflow = labelOverflow)
                     }
                 }
             }

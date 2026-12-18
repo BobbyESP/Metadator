@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
@@ -38,6 +39,7 @@ import com.bobbyesp.metadator.core.designsystem.component.input.RadioItem
 import com.bobbyesp.metadator.core.designsystem.component.input.SwitchItem
 import com.bobbyesp.metadator.core.designsystem.component.surface.MetadatorBottomSheet
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
+import com.bobbyesp.metadator.core.designsystem.theme.ListItemShapeSet
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
@@ -96,12 +98,10 @@ internal fun ExportOptionsSheet(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
     val motion = MaterialTheme.motionScheme
+    val shapes = GroupShapes.listItemShapeSet()
+    val colors = GroupedItemDefaults.sheetColors()
     val lrc = format == LyricsFormat.EnhancedLrc || format == LyricsFormat.StandardLrc
-    MetadatorBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        animateSize = true,
-    ) {
+    MetadatorBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             modifier =
                 Modifier.fillMaxWidth()
@@ -125,8 +125,8 @@ internal fun ExportOptionsSheet(
                         supportingText = stringResource(option.description),
                         selected = format == option.format,
                         onClick = { onFormatChange(option.format) },
-                        shapes = GroupShapes.listItemShapes(index, FormatOptions.size),
-                        colors = GroupedItemDefaults.sheetColors(),
+                        shapes = shapes.of(index, FormatOptions.size),
+                        colors = colors,
                     )
                 }
             }
@@ -142,6 +142,8 @@ internal fun ExportOptionsSheet(
                 LrcOptions(
                     enhanced = format == LyricsFormat.EnhancedLrc,
                     options = lrcOptions,
+                    shapes = shapes,
+                    colors = colors,
                     onChange = onLrcOptionsChange,
                 )
             }
@@ -153,6 +155,8 @@ internal fun ExportOptionsSheet(
 private fun LrcOptions(
     enhanced: Boolean,
     options: LrcExportOptions,
+    shapes: ListItemShapeSet,
+    colors: ListItemColors,
     onChange: (LrcExportOptions) -> Unit,
 ) {
     val motion = MaterialTheme.motionScheme
@@ -166,8 +170,8 @@ private fun LrcOptions(
                 icon = Icons.Rounded.Description,
                 checked = options.includeMetadata,
                 onCheckedChange = { onChange(options.copy(includeMetadata = it)) },
-                shapes = GroupShapes.listItemShapes(0, count),
-                colors = GroupedItemDefaults.sheetColors(),
+                shapes = shapes.of(0, count),
+                colors = colors,
             )
             SwitchItem(
                 title = stringResource(R.string.lrc_opt_millis),
@@ -183,8 +187,8 @@ private fun LrcOptions(
                         )
                     )
                 },
-                shapes = GroupShapes.listItemShapes(1, count),
-                colors = GroupedItemDefaults.sheetColors(),
+                shapes = shapes.of(1, count),
+                colors = colors,
             )
             SwitchItem(
                 title = stringResource(R.string.lrc_opt_gaps),
@@ -192,8 +196,8 @@ private fun LrcOptions(
                 icon = Icons.Rounded.Lyrics,
                 checked = options.includeGapMarkers,
                 onCheckedChange = { onChange(options.copy(includeGapMarkers = it)) },
-                shapes = GroupShapes.listItemShapes(2, count),
-                colors = GroupedItemDefaults.sheetColors(),
+                shapes = shapes.of(2, count),
+                colors = colors,
             )
             AnimatedVisibility(
                 visible = enhanced,
@@ -210,8 +214,8 @@ private fun LrcOptions(
                     icon = Icons.Rounded.Lyrics,
                     checked = options.includeWordEndTimes,
                     onCheckedChange = { onChange(options.copy(includeWordEndTimes = it)) },
-                    shapes = GroupShapes.listItemShapes(3, 4),
-                    colors = GroupedItemDefaults.sheetColors(),
+                    shapes = shapes.of(3, 4),
+                    colors = colors,
                 )
             }
         }

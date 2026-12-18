@@ -15,15 +15,27 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,33 +43,49 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
+import com.bobbyesp.metadator.core.designsystem.component.PlayingBars
 import com.bobbyesp.metadator.core.designsystem.theme.GroupShapes
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.domain.lyrics.editor.LyricsSync
 import com.bobbyesp.metadator.core.model.ItemKey
 import com.bobbyesp.metadator.feature.lyrics.R
+import com.bobbyesp.metadator.feature.lyrics.components.PreviewPlaybackClock
 import com.bobbyesp.metadator.feature.lyrics.components.Reserve
 import com.bobbyesp.metadator.feature.lyrics.components.TabularNumbers
 import com.bobbyesp.metadator.feature.lyrics.components.TimePlaceholder
+import com.bobbyesp.metadator.feature.lyrics.components.TimeReserve
 import com.bobbyesp.metadator.feature.lyrics.components.formatCentiseconds
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
+import kotlin.math.roundToInt
 
+/**
+ * Clean line-by-line sync stage with constant row heights, live audio playhead indicator, and
+ * viewport-centered auto-scroll around the active sync cursor.
+ */
 @Composable
 internal fun LineSyncStage(
     lines: List<LyricLineEntry>,
     activeLineIndex: Int,
+    clock: PreviewPlaybackClock,
+    isPlaybackRunning: Boolean,
     onSelectLine: (Int) -> Unit,
     onSeekTo: (Long) -> Unit,
-    onNudge: (lineIndex: Int, deltaMs: Long) -> Unit,
     blurSource: BlurSource?,
     bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
     val shapeSet = GroupShapes.listItemShapeSet()
+    var viewportHeightPx by remember { mutableIntStateOf(0) }
+    val playingLineIndex by
+        remember(lines, clock) {
+            derivedStateOf { LyricsSync.playingLineIndex(lines, clock.positionMs) }
+        }
 
     LaunchedEffect(activeLineIndex, lines.size) {
         if (activeLineIndex in lines.indices) {
-            listState.animateScrollToItem((activeLineIndex - 1).coerceAtLeast(0))
+            val offset = -(viewportHeightPx * ScrollFocusFraction).roundToInt()
+            listState.animateScrollToItem(activeLineIndex, scrollOffset = offset)
         }
     }
 
@@ -66,6 +94,7 @@ internal fun LineSyncStage(
             state = listState,
             modifier =
                 Modifier.fillMaxSize()
+                    .onSizeChanged { viewportHeightPx = it.height }
                     .then(if (blurSource != null) Modifier.blurSource(blurSource) else Modifier),
             contentPadding =
                 PaddingValues(
@@ -74,7 +103,7 @@ internal fun LineSyncStage(
                     top = Spacing.small,
                     bottom = bottomPadding,
                 ),
-            verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
             itemsIndexed(
                 items = lines,
@@ -82,117 +111,150 @@ internal fun LineSyncStage(
                 contentType = { _, _ -> "sync-line" },
             ) { index, line ->
                 val active = index == activeLineIndex
-                Surface(
+                val isPlayingLine = index == playingLineIndex
+                SyncLineRow(
+                    line = line,
+                    active = active,
+                    isPlayingLine = isPlayingLine,
+                    isPlaybackRunning = isPlaybackRunning,
+                    shape = shapeSet.of(index, lines.size).shape,
                     onClick = {
                         onSelectLine(index)
                         line.startMs?.let(onSeekTo)
                     },
-                    shape = shapeSet.of(index, lines.size).shape,
-                    color =
-                        if (active) MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.surfaceContainerLow,
-                    border =
-                        if (active) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                        else null,
+                    onSeek = { line.startMs?.let(onSeekTo) },
                     modifier = Modifier.fillMaxWidth().animateItem(),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(Spacing.medium),
-                        verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color =
-                                    if (active) MaterialTheme.colorScheme.primary
-                                    else if (line.isTimed)
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    else MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ) {
-                                val timeStyle =
-                                    MaterialTheme.typography.labelMedium.merge(TabularNumbers)
-                                Box(
-                                    contentAlignment = Alignment.CenterStart,
-                                    modifier =
-                                        Modifier.padding(
-                                            horizontal = Spacing.small,
-                                            vertical = 4.dp,
-                                        ),
-                                ) {
-                                    Reserve(RangeReserve, timeStyle)
-                                    Text(
-                                        buildString {
-                                            append(
-                                                line.startMs?.let(::formatCentiseconds)
-                                                    ?: TimePlaceholder
-                                            )
-                                            line.endMs?.let {
-                                                append(" → ")
-                                                append(formatCentiseconds(it))
-                                            }
-                                        },
-                                        style = timeStyle,
-                                        maxLines = 1,
-                                        color =
-                                            if (active) MaterialTheme.colorScheme.onPrimary
-                                            else if (line.isTimed)
-                                                MaterialTheme.colorScheme.onSecondaryContainer
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                            Text(
-                                line.text.ifBlank {
-                                    stringResource(R.string.instrumental_break_label)
-                                },
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                                color =
-                                    if (active) MaterialTheme.colorScheme.onPrimaryContainer
-                                    else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        if (active) {
-                            NudgeRow(
-                                enabled = line.isTimed,
-                                onNudge = { delta -> onNudge(index, delta) },
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Nudges the active time. The row is always laid out and only disabled while there is no time, so
- * it never pops in and shifts the content below it.
- */
-@Composable
-internal fun NudgeRow(enabled: Boolean, onNudge: (Long) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
-    ) {
-        NudgeSteps.forEach { delta ->
-            TextButton(onClick = { onNudge(delta) }, enabled = enabled) {
-                Text(
-                    stringResource(R.string.ms_signed, delta),
-                    style = MaterialTheme.typography.labelMedium.merge(TabularNumbers),
                 )
             }
         }
     }
 }
 
-private val NudgeSteps = listOf(-100L, -50L, 50L, 100L)
+@Composable
+private fun SyncLineRow(
+    line: LyricLineEntry,
+    active: Boolean,
+    isPlayingLine: Boolean,
+    isPlaybackRunning: Boolean,
+    shape: Shape,
+    onClick: () -> Unit,
+    onSeek: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color =
+            when {
+                active -> MaterialTheme.colorScheme.primaryContainer
+                isPlayingLine -> MaterialTheme.colorScheme.surfaceContainerHigh
+                else -> MaterialTheme.colorScheme.surfaceContainerLow
+            },
+        border =
+            when {
+                active -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                isPlayingLine ->
+                    BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.6f))
+                else -> null
+            },
+        modifier = modifier,
+    ) {
+        Row(
+            modifier =
+                Modifier.fillMaxWidth()
+                    .padding(
+                        start = Spacing.medium,
+                        end = Spacing.extraSmall,
+                        top = Spacing.small,
+                        bottom = Spacing.small,
+                    ),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.small),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            TimestampBadge(
+                startMs = line.startMs,
+                endMs = line.endMs,
+                active = active,
+                timed = line.isTimed,
+            )
+            Text(
+                line.text.ifBlank { stringResource(R.string.instrumental_break_label) },
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight =
+                    if (active || isPlayingLine) FontWeight.SemiBold else FontWeight.Normal,
+                color =
+                    if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                    else MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            when {
+                isPlayingLine ->
+                    Box(Modifier.padding(horizontal = Spacing.small)) {
+                        PlayingBars(
+                            playing = isPlaybackRunning,
+                            color =
+                                if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                line.startMs != null ->
+                    IconButton(onClick = onSeek, shapes = IconButtonDefaults.shapes()) {
+                        Icon(
+                            Icons.Rounded.PlayArrow,
+                            contentDescription = stringResource(R.string.sync_seek_line),
+                            tint =
+                                if (active) MaterialTheme.colorScheme.onPrimaryContainer
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+            }
+        }
+    }
+}
 
-private const val RangeReserve = "00:00.00 → 00:00.00"
+@Composable
+private fun TimestampBadge(startMs: Long?, endMs: Long?, active: Boolean, timed: Boolean) {
+    val startStyle = MaterialTheme.typography.labelMedium.merge(TabularNumbers)
+    val contentColor =
+        when {
+            active -> MaterialTheme.colorScheme.onPrimary
+            timed -> MaterialTheme.colorScheme.onSecondaryContainer
+            else -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color =
+            when {
+                active -> MaterialTheme.colorScheme.primary
+                timed -> MaterialTheme.colorScheme.secondaryContainer
+                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+            },
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = Spacing.small, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Reserve(TimeReserve, startStyle)
+                Text(
+                    startMs?.let(::formatCentiseconds) ?: TimePlaceholder,
+                    style = startStyle,
+                    maxLines = 1,
+                    color = contentColor,
+                )
+            }
+            if (endMs != null) {
+                Text(
+                    "→ ${formatCentiseconds(endMs)}",
+                    style = MaterialTheme.typography.labelSmall.merge(TabularNumbers),
+                    maxLines = 1,
+                    color = contentColor.copy(alpha = 0.8f),
+                )
+            }
+        }
+    }
+}
+
+private const val ScrollFocusFraction = 0.28f

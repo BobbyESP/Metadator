@@ -43,8 +43,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
-import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
-import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
@@ -72,16 +70,12 @@ internal fun PreviewPlayer(
     modifier: Modifier = Modifier,
     sync: SyncPlayerExtras? = null,
     compact: Boolean = false,
-    blurSource: BlurSource? = null,
+    floating: Boolean = false,
 ) {
     val shape = MaterialTheme.shapes.extraLarge
     val motion = MaterialTheme.motionScheme
-    val floating = blurSource != null
     Surface(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .then(if (blurSource != null) Modifier.blurHalo(blurSource, shape) else Modifier),
+        modifier = modifier.fillMaxWidth(),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shadowElevation = if (floating && !BlurDefaults.isHaloAvailable) FallbackShadow else 0.dp,
@@ -103,7 +97,7 @@ internal fun PreviewPlayer(
                     shrinkVertically(motion.defaultSpatialSpec()) +
                         fadeOut(motion.fastEffectsSpec()),
             ) {
-                ProgressLine(playback.durationMs, clock)
+                ProgressLine(playback.durationMs, clock, playback.loopRange)
             }
             AnimatedVisibility(
                 visible = expanded,
@@ -205,11 +199,18 @@ private fun PlayerHeader(
 
 /** Drawn rather than a progress indicator so the moving position never reaches semantics. */
 @Composable
-private fun ProgressLine(durationMs: Long, clock: PreviewPlaybackClock) {
+internal fun ProgressLine(
+    durationMs: Long,
+    clock: PreviewPlaybackClock,
+    loopRange: LongRange? = null,
+    modifier: Modifier = Modifier,
+) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val progress = MaterialTheme.colorScheme.primary
+    val loopColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.55f)
     Box(
-        Modifier.fillMaxWidth()
+        modifier
+            .fillMaxWidth()
             .padding(start = Spacing.large, end = Spacing.large, bottom = Spacing.small)
             .height(ProgressHeight)
             .drawBehind {
@@ -219,9 +220,25 @@ private fun ProgressLine(durationMs: Long, clock: PreviewPlaybackClock) {
                 val end = size.width - stroke / 2f
                 drawLine(track, Offset(start, y), Offset(end, y), stroke, StrokeCap.Round)
                 if (durationMs <= 0L) return@drawBehind
+                val span = (end - start).coerceAtLeast(0f)
+                loopRange?.let { range ->
+                    val loopStart =
+                        start + span * (range.first.toFloat() / durationMs).coerceIn(0f, 1f)
+                    val loopEnd =
+                        start + span * (range.last.toFloat() / durationMs).coerceIn(0f, 1f)
+                    if (loopEnd > loopStart) {
+                        drawLine(
+                            loopColor,
+                            Offset(loopStart, y),
+                            Offset(loopEnd, y),
+                            stroke,
+                            StrokeCap.Round,
+                        )
+                    }
+                }
                 val fraction = (clock.positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
                 if (fraction > 0f) {
-                    val x = start + (end - start) * fraction
+                    val x = start + span * fraction
                     drawLine(progress, Offset(start, y), Offset(x, y), stroke, StrokeCap.Round)
                 }
             }

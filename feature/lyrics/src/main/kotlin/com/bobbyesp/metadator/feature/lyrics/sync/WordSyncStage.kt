@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.feature.lyrics.sync
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,8 +26,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -34,31 +39,54 @@ import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.component.input.ActionChip
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
+import com.bobbyesp.metadator.core.domain.lyrics.editor.LyricsSync
 import com.bobbyesp.metadator.feature.lyrics.R
+import com.bobbyesp.metadator.feature.lyrics.components.PreviewPlaybackClock
 import com.bobbyesp.metadator.feature.lyrics.components.SegmentChip
 import com.bobbyesp.metadator.feature.lyrics.components.TabularNumbers
 import com.bobbyesp.metadator.lyrics.api.LyricLineEntry
+import com.bobbyesp.metadator.lyrics.api.LyricsDocument
 
+/**
+ * Word-by-word sync stage showing eager read-only word chips before the first tap and a live audio
+ * playhead highlight across words.
+ */
 @Composable
 internal fun WordSyncStage(
-    lines: List<LyricLineEntry>,
+    document: LyricsDocument,
     activeLineIndex: Int,
     activeSegmentIndex: Int,
+    clock: PreviewPlaybackClock,
     onSelect: (lineIndex: Int, segmentIndex: Int) -> Unit,
     onSeekTo: (Long) -> Unit,
-    onNudge: (lineIndex: Int, segmentIndex: Int, deltaMs: Long) -> Unit,
     onEditSyllables: (lineIndex: Int) -> Unit,
     onClearWordTimings: (lineIndex: Int) -> Unit,
     blurSource: BlurSource?,
     bottomPadding: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val lines = document.lines
     val safeLineIdx = if (lines.isEmpty()) 0 else activeLineIndex.coerceIn(lines.indices)
     val line = lines.getOrNull(safeLineIdx)
-    val segments = line?.segments.orEmpty()
+    val segments = remember(line) { line?.let(LyricsSync::previewSegments).orEmpty() }
     val safeSegIdx =
         if (segments.isEmpty()) 0 else activeSegmentIndex.coerceIn(0, segments.lastIndex)
-    val activeSegment = segments.getOrNull(safeSegIdx)
+    val lineEndBound =
+        remember(document, safeLineIdx) { LyricsSync.lineEndBound(document, safeLineIdx) }
+    val playingSegIndex by
+        remember(segments, lineEndBound, clock) {
+            derivedStateOf {
+                LyricsSync.playingSegmentIndex(segments, clock.positionMs, lineEndBound)
+            }
+        }
+    val prevLineIdx =
+        remember(document, safeLineIdx) {
+            LyricsSync.adjacentNonBlankLine(document, safeLineIdx, -1)
+        }
+    val nextLineIdx =
+        remember(document, safeLineIdx) {
+            LyricsSync.adjacentNonBlankLine(document, safeLineIdx, 1)
+        }
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -76,8 +104,8 @@ internal fun WordSyncStage(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
-                    onClick = { onSelect((safeLineIdx - 1).coerceAtLeast(0), 0) },
-                    enabled = safeLineIdx > 0,
+                    onClick = { prevLineIdx?.let { onSelect(it, 0) } },
+                    enabled = prevLineIdx != null,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.sync_prev_line))
@@ -91,20 +119,18 @@ internal fun WordSyncStage(
                     style = MaterialTheme.typography.titleSmallEmphasized.merge(TabularNumbers),
                 )
                 IconButton(
-                    onClick = {
-                        onSelect(
-                            (safeLineIdx + 1).coerceAtMost(lines.lastIndex.coerceAtLeast(0)),
-                            0,
-                        )
-                    },
-                    enabled = safeLineIdx < lines.lastIndex,
+                    onClick = { nextLineIdx?.let { onSelect(it, 0) } },
+                    enabled = nextLineIdx != null,
                     shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Rounded.ChevronRight, stringResource(R.string.sync_next_line))
                 }
             }
 
-            NeighbourLine(lines.getOrNull(safeLineIdx - 1))
+            NeighbourLine(
+                line = prevLineIdx?.let(lines::getOrNull),
+                onClick = prevLineIdx?.let { idx -> { onSelect(idx, 0) } },
+            )
 
             Surface(
                 shape = MaterialTheme.shapes.largeIncreased,
@@ -132,6 +158,8 @@ internal fun WordSyncStage(
                                     text = seg.text.trimEnd().ifEmpty { "␣" },
                                     startMs = seg.startMs,
                                     selected = idx == safeSegIdx,
+                                    playing = idx == playingSegIndex,
+                                    hasEnd = seg.endMs != null,
                                     onClick = {
                                         onSelect(safeLineIdx, idx)
                                         seg.startMs?.let(onSeekTo)
@@ -141,12 +169,8 @@ internal fun WordSyncStage(
                         }
                     }
 
-                    NudgeRow(
-                        enabled = activeSegment?.isTimed == true,
-                        onNudge = { delta -> onNudge(safeLineIdx, safeSegIdx, delta) },
-                    )
-
                     if (line != null) {
+                        val hasTimedWords = line.segments.any { it.isTimed }
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(Spacing.small),
                             verticalArrangement = Arrangement.spacedBy(Spacing.extraSmall),
@@ -156,24 +180,29 @@ internal fun WordSyncStage(
                                 label = stringResource(R.string.action_edit_syllables),
                                 icon = Icons.Rounded.AutoFixHigh,
                             )
-                            ActionChip(
-                                onClick = { onClearWordTimings(safeLineIdx) },
-                                label = stringResource(R.string.sync_clear_line_words),
-                                icon = Icons.Rounded.DeleteOutline,
-                            )
+                            if (hasTimedWords) {
+                                ActionChip(
+                                    onClick = { onClearWordTimings(safeLineIdx) },
+                                    label = stringResource(R.string.sync_clear_line_words),
+                                    icon = Icons.Rounded.DeleteOutline,
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            NeighbourLine(lines.getOrNull(safeLineIdx + 1))
+            NeighbourLine(
+                line = nextLineIdx?.let(lines::getOrNull),
+                onClick = nextLineIdx?.let { idx -> { onSelect(idx, 0) } },
+            )
         }
     }
 }
 
-/** The line before or after the active one, always one line tall so the card never shifts. */
+/** Previous or next line preview, clickable to jump directly while keeping height steady. */
 @Composable
-private fun NeighbourLine(line: LyricLineEntry?) {
+private fun NeighbourLine(line: LyricLineEntry?, onClick: (() -> Unit)?) {
     Text(
         line?.text?.ifBlank { "…" }.orEmpty(),
         style = MaterialTheme.typography.bodyMedium,
@@ -181,6 +210,10 @@ private fun NeighbourLine(line: LyricLineEntry?) {
         minLines = 1,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.small),
+        modifier =
+            Modifier.fillMaxWidth()
+                .clip(MaterialTheme.shapes.small)
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = Spacing.small, vertical = Spacing.extraSmall),
     )
 }

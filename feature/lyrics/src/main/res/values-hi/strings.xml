@@ -32,7 +32,6 @@
     <string name="action_add_gap">विराम जोड़ें</string>
     <string name="instrumental_mark">इंस्ट्रुमेंटल के रूप में चिह्नित करें</string>
     <string name="instrumental_unmark">इंस्ट्रुमेंटल नहीं</string>
-    <string name="types_timings_kept">टाइमिंग सुरक्षित हैं। उन्हें फिर देखने के लिए पिछले प्रकार पर लौटें।</string>
     <string name="instrumental_track_title">वाद्य ट्रैक</string>
     <string name="instrumental_track_desc">बिना गाये बोल के रूप में चिह्नित। पंक्तियाँ जोड़ने या सिंक करने के लिए वाद्य मोड बंद करें।</string>
     <string name="instrumental_turn_off">इसके बजाय बोल जोड़ें</string>
@@ -78,6 +77,10 @@
     <string name="sync_tap_word">टैप / होल्ड शब्द</string>
     <string name="sync_step_back">एक कदम पीछे</string>
     <string name="sync_set_end">समाप्ति सेट व अगला</string>
+    <string name="sync_play_to_start">सिंक शुरू करने के लिए चलाएं</string>
+    <string name="sync_release_for_end">समाप्ति सेट करने के लिए छोड़ें</string>
+    <string name="sync_settings">सिंक नियंत्रण</string>
+    <string name="sync_seek_line">पंक्ति पर जाएं</string>
     <string name="sync_finished">सिंक पूरा हुआ</string>
     <string name="sync_prev_line">पिछली पंक्ति</string>
     <string name="sync_next_line">अगली पंक्ति</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">बोल सहेजे नहीं जा सके: %1$s</string>
     <string name="copied_to_clipboard">क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="clipboard_empty">क्लिपबोर्ड खाली है</string>
+    <string name="save_confirm_title">बोल सहेजें?</string>
+    <string name="apply_confirm_title">बोल लागू करें?</string>
+    <string name="save_confirm_desc">"%3$s" में %1$s बोल (%2$s) सहेजे जाएंगे।</string>
+    <string name="apply_confirm_desc">"%3$s" में %1$s बोल (%2$s) लागू किए जाएंगे।</string>
+    <string name="save_confirm_instrumental_desc">"%1$s" को वाद्य ट्रैक के रूप में सहेजा जाएगा।</string>
+    <string name="apply_confirm_instrumental_desc">"%1$s" को वाद्य ट्रैक के रूप में लागू किया जाएगा।</string>
+    <string name="save_confirm_unnamed_track">यह गाना</string>
+    <string name="save_confirm_change_format">प्रारूप</string>
     <string name="discard_lyrics_title">बोल के बदलाव त्यागें?</string>
     <string name="discard_lyrics_desc">आपके असहेजे बोल संपादन खो जाएंगे।</string>
     <string name="problem_not_found_title">गाना नहीं मिला</string>

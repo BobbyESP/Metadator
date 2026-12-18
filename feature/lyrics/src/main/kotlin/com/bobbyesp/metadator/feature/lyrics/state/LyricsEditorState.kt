@@ -152,6 +152,9 @@ data class LyricsEditorState(
     val syncFinished: Boolean
         get() = LyricsSync.isFinished(document.current, sync.cursor)
 
+    val canSetEnd: Boolean
+        get() = LyricsSync.canSetEnd(document.current, sync.cursor)
+
     /**
      * The output options and tap offset come from the settings only once, when the editor opens.
      */

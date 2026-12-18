@@ -43,6 +43,8 @@ internal class PreviewSession(private val player: AudioPreviewPlayer, scope: Cor
 
     fun load(ref: ContentRef) = player.load(ref)
 
+    fun play() = player.play()
+
     fun handle(intent: Preview) =
         when (intent) {
             Preview.PlayPause -> player.togglePlayPause()

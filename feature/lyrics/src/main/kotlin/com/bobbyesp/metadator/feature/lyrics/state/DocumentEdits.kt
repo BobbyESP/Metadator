@@ -56,6 +56,8 @@ internal fun Document.cursorAfter(cursor: SyncCursor, doc: LyricsDocument): Sync
         is Document.DuplicateLine ->
             cursor.copy(line = (index + 1).coerceAtMost(doc.lines.lastIndex))
         is Document.MoveLine -> cursor.copy(line = to.coerceIn(0, lastLine))
+        is Document.ClearLineWordTimings ->
+            if (cursor.line == lineIndex) cursor.copy(segment = 0) else null
         else -> null
     }
 }

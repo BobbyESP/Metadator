@@ -17,8 +17,6 @@ import com.bobbyesp.metadator.tags.api.backup.BackupId
 /** What the lyrics editor tells the user about what it did. */
 internal class LyricsEditorMessages(private val strings: StringProvider) {
 
-    fun typeHidesTimings() = message(R.string.types_timings_kept)
-
     fun syncFinished(onReview: () -> Unit) =
         UiMessage(
             text = strings.get(R.string.sync_finished),

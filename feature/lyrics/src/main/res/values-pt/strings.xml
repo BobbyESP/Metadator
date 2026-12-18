@@ -32,7 +32,6 @@
     <string name="action_add_gap">Adicionar pausa</string>
     <string name="instrumental_mark">Marcar como instrumental</string>
     <string name="instrumental_unmark">Não é instrumental</string>
-    <string name="types_timings_kept">Os tempos são mantidos. Volte ao tipo anterior para vê-los de novo.</string>
     <string name="instrumental_track_title">Faixa instrumental</string>
     <string name="instrumental_track_desc">Marcada como sem letra cantada. Desative o modo instrumental para adicionar ou sincronizar linhas.</string>
     <string name="instrumental_turn_off">Adicionar letra</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Nada para sincronizar ainda</string>
     <string name="sync_no_lines_desc">Adicione ou cole linhas no modo Editar primeiro e volte aqui para acompanhar a música.</string>
-    <string name="sync_tap_line">TOCAR / SEGURAR LINHA</string>
-    <string name="sync_tap_word">TOCAR / SEGURAR PALAVRA</string>
+    <string name="sync_tap_line">Tocar ou segurar linha</string>
+    <string name="sync_tap_word">Tocar ou segurar palavra</string>
     <string name="sync_step_back">Voltar um passo</string>
     <string name="sync_set_end">Marcar fim e próxima</string>
+    <string name="sync_play_to_start">Reproduzir para sincronizar</string>
+    <string name="sync_release_for_end">Solte para marcar o fim</string>
+    <string name="sync_settings">Controles de sincronização</string>
+    <string name="sync_seek_line">Ir para a linha</string>
     <string name="sync_finished">Sincronização concluída</string>
     <string name="sync_prev_line">Linha anterior</string>
     <string name="sync_next_line">Próxima linha</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Não foi possível salvar a letra: %1$s</string>
     <string name="copied_to_clipboard">Copiado para a área de transferência</string>
     <string name="clipboard_empty">A área de transferência está vazia</string>
+    <string name="save_confirm_title">Salvar letra?</string>
+    <string name="apply_confirm_title">Aplicar letra?</string>
+    <string name="save_confirm_desc">A letra (%1$s, %2$s) será salva em "%3$s".</string>
+    <string name="apply_confirm_desc">A letra (%1$s, %2$s) será aplicada a "%3$s".</string>
+    <string name="save_confirm_instrumental_desc">"%1$s" será salva como faixa instrumental.</string>
+    <string name="apply_confirm_instrumental_desc">"%1$s" será aplicada como faixa instrumental.</string>
+    <string name="save_confirm_unnamed_track">esta música</string>
+    <string name="save_confirm_change_format">Formato</string>
     <string name="discard_lyrics_title">Descartar alterações na letra?</string>
     <string name="discard_lyrics_desc">Suas edições não salvas na letra serão perdidas.</string>
     <string name="problem_not_found_title">Música não encontrada</string>

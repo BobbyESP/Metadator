@@ -22,13 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextOverflow
 import com.bobbyesp.metadator.core.designsystem.component.input.Choice
 import com.bobbyesp.metadator.core.designsystem.component.input.ConnectedIconChoices
 import com.bobbyesp.metadator.core.designsystem.component.input.LabelChip
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
-import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.feature.lyrics.R
+import com.bobbyesp.metadator.feature.lyrics.components.labelRes
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Document
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorState
@@ -55,7 +56,13 @@ internal fun LyricsEditorHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             LyricsEditorTabChoices(state.activeTab, selectTab, Modifier.weight(1f))
-            LyricsTypeRow(document.type, state.syncedLinesCount, document.lines.size, selectType)
+            LyricsTypeRow(
+                document.type,
+                state.syncedLinesCount,
+                document.lines.size,
+                selectType,
+                Modifier.weight(1f, fill = false),
+            )
         }
     } else {
         Column(
@@ -95,22 +102,24 @@ private fun LyricsTypeRow(
                 listOf(
                     Choice(
                         LyricsType.Plain,
-                        stringResource(CoreUiR.string.lyrics_type_plain),
+                        stringResource(LyricsType.Plain.labelRes()),
                         Icons.Rounded.Description,
                     ),
                     Choice(
                         LyricsType.LineSynced,
-                        stringResource(CoreUiR.string.lyrics_type_line_synced),
+                        stringResource(LyricsType.LineSynced.labelRes()),
                         Icons.Rounded.Schedule,
                     ),
                     Choice(
                         LyricsType.WordSynced,
-                        stringResource(CoreUiR.string.lyrics_type_word_synced),
+                        stringResource(LyricsType.WordSynced.labelRes()),
                         Icons.Rounded.Subtitles,
                     ),
                 ),
             selected = type,
             onSelect = onSelect,
+            modifier = Modifier.weight(1f, fill = false),
+            labelOverflow = TextOverflow.StartEllipsis,
         )
         AnimatedVisibility(
             visible = type != LyricsType.Plain && totalLines > 0,

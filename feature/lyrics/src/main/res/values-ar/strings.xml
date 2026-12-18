@@ -32,7 +32,6 @@
     <string name="action_add_gap">إضافة فاصل</string>
     <string name="instrumental_mark">وضع علامة كموسيقى فقط</string>
     <string name="instrumental_unmark">ليست موسيقى فقط</string>
-    <string name="types_timings_kept">تم الاحتفاظ بالتوقيتات. ارجع إلى النوع السابق لرؤيتها مجددًا.</string>
     <string name="instrumental_track_title">مقطع موسيقي بدون غناء</string>
     <string name="instrumental_track_desc">تم تمييزه كمقطع دون كلمات مغناة. أوقف الوضع الموسيقي لإضافة أو مزامنة الأسطر.</string>
     <string name="instrumental_turn_off">إضافة كلمات بدلاً من ذلك</string>
@@ -78,6 +77,10 @@
     <string name="sync_tap_word">نقر / تثبيت للكلمة</string>
     <string name="sync_step_back">خطوة للخلف</string>
     <string name="sync_set_end">تحديد النهاية والتالي</string>
+    <string name="sync_play_to_start">شغّل لبدء المزامنة</string>
+    <string name="sync_release_for_end">ارفع إصبعك لتحديد النهاية</string>
+    <string name="sync_settings">عناصر تحكم المزامنة</string>
+    <string name="sync_seek_line">الانتقال إلى السطر</string>
     <string name="sync_finished">اكتملت المزامنة</string>
     <string name="sync_prev_line">السطر السابق</string>
     <string name="sync_next_line">السطر التالي</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">تعذر حفظ الكلمات: %1$s</string>
     <string name="copied_to_clipboard">تم النسخ إلى الحافظة</string>
     <string name="clipboard_empty">الحافظة فارغة</string>
+    <string name="save_confirm_title">حفظ الكلمات؟</string>
+    <string name="apply_confirm_title">تطبيق الكلمات؟</string>
+    <string name="save_confirm_desc">سيتم حفظ كلمات %1$s (%2$s) في «%3$s».</string>
+    <string name="apply_confirm_desc">سيتم تطبيق كلمات %1$s (%2$s) على «%3$s».</string>
+    <string name="save_confirm_instrumental_desc">سيتم حفظ «%1$s» كمقطع موسيقي بدون غناء.</string>
+    <string name="apply_confirm_instrumental_desc">سيتم تطبيق «%1$s» كمقطع موسيقي بدون غناء.</string>
+    <string name="save_confirm_unnamed_track">هذه الأغنية</string>
+    <string name="save_confirm_change_format">التنسيق</string>
     <string name="discard_lyrics_title">تجاهل تغييرات الكلمات؟</string>
     <string name="discard_lyrics_desc">ستفقد تعديلات الكلمات غير المحفوظة.</string>
     <string name="problem_not_found_title">لم يتم العثور على الأغنية</string>

@@ -32,7 +32,6 @@
     <string name="action_add_gap">添加间奏</string>
     <string name="instrumental_mark">标记为纯音乐</string>
     <string name="instrumental_unmark">不是纯音乐</string>
-    <string name="types_timings_kept">时间已保留。切换回原类型即可再次看到。</string>
     <string name="instrumental_track_title">纯音乐曲目</string>
     <string name="instrumental_track_desc">已标记为无人声歌词。关闭纯音乐模式以添加或同步歌词行。</string>
     <string name="instrumental_turn_off">改为添加歌词</string>
@@ -78,6 +77,10 @@
     <string name="sync_tap_word">点击 / 按住本词</string>
     <string name="sync_step_back">退回一步</string>
     <string name="sync_set_end">设结束并下一项</string>
+    <string name="sync_play_to_start">播放以开始同步</string>
+    <string name="sync_release_for_end">松开以设置结束时间</string>
+    <string name="sync_settings">同步控制</string>
+    <string name="sync_seek_line">跳转至此行</string>
     <string name="sync_finished">同步完成</string>
     <string name="sync_prev_line">上一行</string>
     <string name="sync_next_line">下一行</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">无法保存歌词：%1$s</string>
     <string name="copied_to_clipboard">已复制到剪贴板</string>
     <string name="clipboard_empty">剪贴板为空</string>
+    <string name="save_confirm_title">保存歌词？</string>
+    <string name="apply_confirm_title">应用歌词？</string>
+    <string name="save_confirm_desc">将把%1$s歌词（%2$s）保存到“%3$s”。</string>
+    <string name="apply_confirm_desc">将把%1$s歌词（%2$s）应用到“%3$s”。</string>
+    <string name="save_confirm_instrumental_desc">将把“%1$s”保存为纯音乐曲目。</string>
+    <string name="apply_confirm_instrumental_desc">将把“%1$s”应用为纯音乐曲目。</string>
+    <string name="save_confirm_unnamed_track">此歌曲</string>
+    <string name="save_confirm_change_format">格式</string>
     <string name="discard_lyrics_title">放弃歌词更改？</string>
     <string name="discard_lyrics_desc">未保存的歌词编辑内容将会丢失。</string>
     <string name="problem_not_found_title">未找到歌曲</string>

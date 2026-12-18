@@ -95,11 +95,9 @@ internal fun LyricsEditorTabContent(
                 SyncTab(
                     document = state.document.current,
                     sync = state.sync,
-                    finished = state.syncFinished,
+                    canSetEnd = state.canSetEnd,
                     playback = state.playback,
                     clock = clock,
-                    playerExpanded = playerExpanded,
-                    onPlayerExpandedChange = onPlayerExpandedChange,
                     onIntent = onIntent,
                     onOpenSyllables = openSyllables,
                 )

@@ -16,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -43,9 +45,13 @@ internal fun SegmentChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    playing: Boolean = false,
+    hasEnd: Boolean = false,
 ) {
     val timed = startMs != null
     val interactionSource = remember { MutableInteractionSource() }
+    val endDotColor =
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
     Surface(
         onClick = onClick,
         selected = selected,
@@ -54,35 +60,56 @@ internal fun SegmentChip(
         color =
             when {
                 selected -> MaterialTheme.colorScheme.primaryContainer
+                playing -> MaterialTheme.colorScheme.tertiaryContainer
                 timed -> MaterialTheme.colorScheme.secondaryContainer
                 else -> MaterialTheme.colorScheme.surfaceContainerHigh
             },
-        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary).takeIf { selected },
+        border =
+            when {
+                selected -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                playing -> BorderStroke(1.5.dp, MaterialTheme.colorScheme.tertiary)
+                else -> null
+            },
         modifier = modifier,
     ) {
-        Column(
-            modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
-            horizontalAlignment = Alignment.CenterHorizontally,
+        Box(
+            modifier =
+                Modifier.drawBehind {
+                    if (hasEnd) {
+                        val radius = 2.5.dp.toPx()
+                        val inset = 7.dp.toPx()
+                        drawCircle(
+                            color = endDotColor,
+                            radius = radius,
+                            center = Offset(size.width - inset, inset),
+                        )
+                    }
+                }
         ) {
-            val wordStyle = MaterialTheme.typography.titleMedium
-            Box(contentAlignment = Alignment.Center) {
-                Reserve(text, wordStyle.copy(fontWeight = FontWeight.Bold))
-                Text(
-                    text,
-                    style = wordStyle,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                    maxLines = 1,
-                )
-            }
-            val timeStyle = MaterialTheme.typography.labelSmall.merge(TabularNumbers)
-            Box(contentAlignment = Alignment.Center) {
-                Reserve(TimeReserve, timeStyle)
-                Text(
-                    startMs?.let(::formatCentiseconds) ?: TimePlaceholder,
-                    style = timeStyle,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                )
+            Column(
+                modifier = Modifier.padding(horizontal = Spacing.medium, vertical = Spacing.small),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                val wordStyle = MaterialTheme.typography.titleMedium
+                Box(contentAlignment = Alignment.Center) {
+                    Reserve(text, wordStyle.copy(fontWeight = FontWeight.Bold))
+                    Text(
+                        text,
+                        style = wordStyle,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
+                val timeStyle = MaterialTheme.typography.labelSmall.merge(TabularNumbers)
+                Box(contentAlignment = Alignment.Center) {
+                    Reserve(TimeReserve, timeStyle)
+                    Text(
+                        startMs?.let(::formatCentiseconds) ?: TimePlaceholder,
+                        style = timeStyle,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

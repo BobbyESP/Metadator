@@ -32,7 +32,6 @@
     <string name="action_add_gap">Ajouter une pause</string>
     <string name="instrumental_mark">Marquer comme instrumental</string>
     <string name="instrumental_unmark">Pas instrumental</string>
-    <string name="types_timings_kept">Les minutages sont conservés. Revenez au type précédent pour les revoir.</string>
     <string name="instrumental_track_title">Piste instrumentale</string>
     <string name="instrumental_track_desc">Marquée comme sans paroles chantées. Désactivez le mode instrumental pour ajouter ou synchroniser des lignes.</string>
     <string name="instrumental_turn_off">Ajouter des paroles</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Rien à synchroniser</string>
     <string name="sync_no_lines_desc">Ajoutez ou collez d\'abord des paroles en mode Éditer, puis revenez frapper en rythme avec la chanson.</string>
-    <string name="sync_tap_line">APPUYER / MAINTENIR LIGNE</string>
-    <string name="sync_tap_word">APPUYER / MAINTENIR MOT</string>
+    <string name="sync_tap_line">Appuyer ou maintenir la ligne</string>
+    <string name="sync_tap_word">Appuyer ou maintenir le mot</string>
     <string name="sync_step_back">Revenir d\'un pas</string>
     <string name="sync_set_end">Définir fin et suivant</string>
+    <string name="sync_play_to_start">Lire pour synchroniser</string>
+    <string name="sync_release_for_end">Relâcher pour définir la fin</string>
+    <string name="sync_settings">Contrôles de synchronisation</string>
+    <string name="sync_seek_line">Aller à la ligne</string>
     <string name="sync_finished">Synchronisation terminée</string>
     <string name="sync_prev_line">Ligne précédente</string>
     <string name="sync_next_line">Ligne suivante</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Impossible d\'enregistrer les paroles : %1$s</string>
     <string name="copied_to_clipboard">Copié dans le presse-papiers</string>
     <string name="clipboard_empty">Le presse-papiers est vide</string>
+    <string name="save_confirm_title">Enregistrer les paroles ?</string>
+    <string name="apply_confirm_title">Appliquer les paroles ?</string>
+    <string name="save_confirm_desc">Les paroles (%1$s, %2$s) seront enregistrées dans « %3$s ».</string>
+    <string name="apply_confirm_desc">Les paroles (%1$s, %2$s) seront appliquées à « %3$s ».</string>
+    <string name="save_confirm_instrumental_desc">« %1$s » sera enregistré comme piste instrumentale.</string>
+    <string name="apply_confirm_instrumental_desc">« %1$s » sera appliqué comme piste instrumentale.</string>
+    <string name="save_confirm_unnamed_track">ce morceau</string>
+    <string name="save_confirm_change_format">Format</string>
     <string name="discard_lyrics_title">Ignorer les modifications ?</string>
     <string name="discard_lyrics_desc">Vos modifications non enregistrées sur les paroles seront perdues.</string>
     <string name="problem_not_found_title">Chanson introuvable</string>

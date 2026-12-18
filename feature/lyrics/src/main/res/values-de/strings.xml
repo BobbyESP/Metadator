@@ -32,7 +32,6 @@
     <string name="action_add_gap">Pause hinzufügen</string>
     <string name="instrumental_mark">Als instrumental markieren</string>
     <string name="instrumental_unmark">Nicht instrumental</string>
-    <string name="types_timings_kept">Die Zeiten bleiben erhalten. Wechsle zurück, um sie wieder zu sehen.</string>
     <string name="instrumental_track_title">Instrumentaltitel</string>
     <string name="instrumental_track_desc">Als Titel ohne Gesangstext markiert. Deaktiviere den Instrumental-Modus, um Zeilen hinzuzufügen.</string>
     <string name="instrumental_turn_off">Stattdessen Songtext hinzufügen</string>
@@ -74,10 +73,14 @@
     <!-- Sync mode -->
     <string name="sync_no_lines_title">Noch nichts zu synchronisieren</string>
     <string name="sync_no_lines_desc">Füge zuerst Textzeilen im Modus Bearbeiten hinzu und kehre hierher zurück, um zum Lied zu tippen.</string>
-    <string name="sync_tap_line">TIPPEN / HALTEN: ZEILE</string>
-    <string name="sync_tap_word">TIPPEN / HALTEN: WORT</string>
+    <string name="sync_tap_line">Zeile tippen oder halten</string>
+    <string name="sync_tap_word">Wort tippen oder halten</string>
     <string name="sync_step_back">Schritt zurück</string>
     <string name="sync_set_end">Ende setzen &amp; weiter</string>
+    <string name="sync_play_to_start">Zum Synchronisieren abspielen</string>
+    <string name="sync_release_for_end">Loslassen für Ende</string>
+    <string name="sync_settings">Sync-Steuerung</string>
+    <string name="sync_seek_line">Zur Zeile springen</string>
     <string name="sync_finished">Synchronisierung abgeschlossen</string>
     <string name="sync_prev_line">Vorherige Zeile</string>
     <string name="sync_next_line">Nächste Zeile</string>
@@ -188,6 +191,14 @@
     <string name="lyrics_editor_save_failed">Songtext konnte nicht gespeichert werden: %1$s</string>
     <string name="copied_to_clipboard">In die Zwischenablage kopiert</string>
     <string name="clipboard_empty">Zwischenablage ist leer</string>
+    <string name="save_confirm_title">Songtext speichern?</string>
+    <string name="apply_confirm_title">Songtext übernehmen?</string>
+    <string name="save_confirm_desc">Songtext (%1$s, %2$s) wird in „%3$s“ gespeichert.</string>
+    <string name="apply_confirm_desc">Songtext (%1$s, %2$s) wird für „%3$s“ übernommen.</string>
+    <string name="save_confirm_instrumental_desc">„%1$s“ wird als Instrumentalstück gespeichert.</string>
+    <string name="apply_confirm_instrumental_desc">„%1$s“ wird als Instrumentalstück übernommen.</string>
+    <string name="save_confirm_unnamed_track">diesem Titel</string>
+    <string name="save_confirm_change_format">Format</string>
     <string name="discard_lyrics_title">Änderungen am Songtext verwerfen?</string>
     <string name="discard_lyrics_desc">Deine ungespeicherten Songtext-Änderungen gehen verloren.</string>
     <string name="problem_not_found_title">Titel nicht gefunden</string>

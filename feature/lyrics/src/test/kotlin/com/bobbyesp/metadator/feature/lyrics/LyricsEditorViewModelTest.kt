@@ -142,8 +142,10 @@ class LyricsEditorViewModelTest {
             assertEquals(1, vm.state.value.sync.cursor.segment)
 
             vm.onIntent(LyricsEditorIntent.Undo)
+            assertNull(vm.state.value.document.current.lines[0].segments[0].startMs)
             assertNull(vm.state.value.document.current.lines[0].segments[0].endMs)
             vm.onIntent(LyricsEditorIntent.Redo)
+            assertEquals(1_000L, vm.state.value.document.current.lines[0].segments[0].startMs)
             assertEquals(1_400L, vm.state.value.document.current.lines[0].segments[0].endMs)
 
             val savedNotify = async { h.bridge.savedFiles.first() }
@@ -429,6 +431,62 @@ class LyricsEditorViewModelTest {
 
             assertNull(savedState.get<String>("lyrics_draft"))
             assertEquals(0, h.tagFiles.writes)
+        }
+
+    @Test
+    fun `tapping while paused at zero starts playback without stamping and stepBack walks back`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val vm = h.createViewModel(returnToEditor = false)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("First line\nSecond line"))
+            advanceUntilIdle()
+
+            // Tapping while paused at 0:00 starts playback and leaves the first line untimed.
+            h.previewPlayer.currentMs = 0L
+            vm.onIntent(Sync.TouchDown)
+            vm.onIntent(Sync.TouchUp(heldMs = 80L))
+            advanceUntilIdle()
+            assertTrue(vm.state.value.playback.isPlaying)
+            assertNull(vm.state.value.document.current.lines[0].startMs)
+            assertEquals(0, vm.state.value.sync.cursor.line)
+
+            // Subsequent taps advance normally; StepBack walks backward and rewinds audio.
+            h.previewPlayer.currentMs = 3_500L
+            vm.onIntent(Sync.TouchDown)
+            vm.onIntent(Sync.TouchUp(heldMs = 80L))
+            assertEquals(1, vm.state.value.sync.cursor.line)
+
+            vm.onIntent(Sync.StepBack)
+            assertEquals(0, vm.state.value.sync.cursor.line)
+            assertEquals(1_500L, h.previewPlayer.currentMs)
+        }
+
+    @Test
+    fun `clearing line word timings resets segment cursor and pending draft flushes on save`() =
+        runTest(testDispatcher) {
+            val h = TestHarness(backgroundScope)
+            val savedState = SavedStateHandle()
+            val vm = h.createViewModel(returnToEditor = false, savedState = savedState)
+            advanceUntilIdle()
+            vm.onIntent(Transfer.ImportText("[00:01.00]<00:01.00>Hello <00:01.50>world"))
+            vm.onIntent(Sync.Select(0, 1))
+            assertEquals(1, vm.state.value.sync.cursor.segment)
+
+            vm.onIntent(Document.ClearLineWordTimings(0))
+            assertEquals(0, vm.state.value.sync.cursor.segment)
+
+            // Tap without advancing the debounce delay, then switch tabs to verify draft flush.
+            h.previewPlayer.currentMs = 2_000L
+            vm.onIntent(Sync.TouchDown)
+            vm.onIntent(Sync.TouchUp(heldMs = 50L))
+            vm.onIntent(
+                LyricsEditorIntent.SelectTab(
+                    com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorTab.Review
+                )
+            )
+            assertNotNull(savedState.get<String>("lyrics_draft"))
+            assertTrue(savedState.get<String>("lyrics_draft")!!.contains("2000"))
         }
 
     private inner class TestHarness(scope: kotlinx.coroutines.CoroutineScope) {
