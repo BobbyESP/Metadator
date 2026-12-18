@@ -31,8 +31,6 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +54,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.PlayingBars
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.ui.R
 import com.bobbyesp.metadator.tags.api.model.isEditable
@@ -86,6 +85,7 @@ fun TrackListItem(
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
     selecting: Boolean = false,
+    active: Boolean = false,
     isPlaying: Boolean = false,
     isPlaybackRunning: Boolean = isPlaying,
     showFileName: Boolean = false,
@@ -94,18 +94,29 @@ fun TrackListItem(
     context: Context = LocalContext.current,
 ) {
     val selectedLabel = if (selected) stringResource(R.string.selected) else null
+    val highlighted = active && !selecting
     SegmentedListItem(
         selected = selected,
         onClick = onClick,
         shapes = shapes,
         modifier =
-            modifier.semantics { if (selectedLabel != null) stateDescription = selectedLabel },
+            modifier.semantics {
+                if (selectedLabel != null) stateDescription = selectedLabel
+            },
         onLongClick = onLongClick,
         onLongClickLabel = if (onLongClick != null) stringResource(R.string.select) else null,
         verticalAlignment = Alignment.CenterVertically,
         colors =
             ListItemDefaults.segmentedColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                containerColor =
+                    if (highlighted) MaterialTheme.colorScheme.secondaryContainer
+                    else MaterialTheme.colorScheme.surfaceContainerLow,
+                contentColor =
+                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurface,
+                supportingContentColor =
+                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                    else MaterialTheme.colorScheme.onSurfaceVariant,
             ),
         leadingContent = {
             if (showTrackNumber) {
@@ -123,7 +134,8 @@ fun TrackListItem(
             if (selecting) null
             else {
                 {
-                    IconButton(onClick = onPlay, shapes = IconButtonDefaults.shapes()) {
+                    val playLabel = stringResource(R.string.play)
+                    TooltipIconButton(label = playLabel, onClick = onPlay) {
                         if (isPlaying) {
                             val nowPlaying = stringResource(R.string.now_playing)
                             PlayingBars(
@@ -134,8 +146,10 @@ fun TrackListItem(
                         } else {
                             Icon(
                                 Icons.Rounded.PlayArrow,
-                                contentDescription = stringResource(R.string.play),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                contentDescription = playLabel,
+                                tint =
+                                    if (highlighted) MaterialTheme.colorScheme.onSecondaryContainer
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
@@ -148,8 +162,11 @@ fun TrackListItem(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             color =
-                if (isPlaying) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurface,
+                when {
+                    isPlaying -> MaterialTheme.colorScheme.primary
+                    highlighted -> MaterialTheme.colorScheme.onSecondaryContainer
+                    else -> MaterialTheme.colorScheme.onSurface
+                },
         )
     }
 }

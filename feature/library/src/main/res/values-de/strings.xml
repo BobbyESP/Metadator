@@ -68,6 +68,4 @@
     <string name="collection_missing_title">Diese Seite gibt es nicht mehr</string>
     <string name="collection_missing_description">Ihre Songs wurden bearbeitet, verschoben oder gelöscht. Geh zurück, um die aktualisierte Bibliothek zu sehen.</string>
     <string name="library_load_failed">Die Bibliothek konnte nicht gelesen werden</string>
-    <string name="no_song_open_title">Wähle einen Song</string>
-    <string name="no_song_open_description">Seine Tags öffnen sich hier, neben deiner Bibliothek.</string>
 </resources>

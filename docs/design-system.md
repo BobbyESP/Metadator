@@ -116,9 +116,10 @@ screen, and desktop/resizable windows. Follow these four rules:
 ### 1. Receive shell context — never measure the window to guess navigation layout
 
 - **Pane awareness (`LocalPaneContext`, `:core:navigation`):** Destinations read
-  `LocalPaneContext.current.isSolePane` / `providesOwnBackAffordance`. Never read `Configuration`
-  or `WindowSizeClass` inside a screen to guess whether it shares the window—a single destination
-  filling a wide window is still `isSolePane = true`.
+  `LocalPaneContext.current.isSolePane`, `providesOwnBackAffordance`, and `activeDetail`. Never
+  read `Configuration` or `WindowSizeClass` inside a screen to guess whether it shares the
+  window—a single destination filling a wide window is still `isSolePane = true`. Lists use
+  `activeDetail` to highlight the song or settings page currently open in the trailing pane.
 - **Overlay awareness (`LocalOverlayContext`, `:core:navigation`):** Overlays declare
   `OverlayPreference.AlwaysSheet` or `OverlayPreference.SheetOrDialog` on their nav metadata.
   `OverlaySceneStrategy` switches between sheet and dialog at `WIDTH_DP_MEDIUM_LOWER_BOUND` and
@@ -132,7 +133,9 @@ screen, and desktop/resizable windows. Follow these four rules:
 
 | Pattern | Threshold / API | Behavior |
 |---|---|---|
-| Readable single column | `Modifier.readableWidth()` (`Common.kt`) | Full width on phones; centered and capped at `Spacing.contentMaxWidth` (`720.dp`) on wide panes (settings, forms, single-column lists). `PlaceholderCard` caps at `480.dp`. |
+| Library navigation rail | Pane `maxWidth >= 600.dp` (`LibraryScreen`) | Replaces the inline tabs and overflow menu with a `LibraryRail` holding tabs, `Open a file`, and `Settings`; hides in narrow split panes so the list keeps full width. |
+| Adaptive artist & folder grids | Pane `maxWidth >= 600.dp` (`CollectionList`) | Switches Artists and Folders from segmented single-column rows to an adaptive `300.dp` grid (`GridCells.Adaptive`). |
+| Readable single column | `Modifier.readableWidth()` (`Common.kt`) | Full width on phones; centered and capped at `Spacing.contentMaxWidth` (`720.dp`) on wide panes (settings, forms, song lists). `PlaceholderCard` caps at `480.dp`. |
 | Two-column detail / batch / collection | Pane `maxWidth >= 760.dp` (`EditorScreen`, `BatchLayout`, `CollectionScreen`) | Side column (`EditorScreen` / `BatchLayout` `0.4f`, `CollectionScreen` `0.38f`) beside main content; each column scrolls independently; on ultra-wide windows both stay centered together. |
 | Compact height (landscape phone) | Pane `maxHeight < 480.dp` (`ShortHeight`) | Collapse `LargeFlexibleTopAppBar` to single-row `TopAppBar` (`BatchAppBar`) and switch `CollectionHero` to its compact horizontal layout. |
 | Full player (`PlayerLayout.forWindow`, measured by shell) | `Stacked`, `SideBySide` (`width >= 600.dp` & landscape), `SideBySideCompact` (landscape & `height < 600.dp`) | Stacked caps column at `480.dp`; `SideBySideCompact` floats frosted controls over lyrics because height is too short to stack controls under artwork. |
@@ -175,7 +178,10 @@ screen, and desktop/resizable windows. Follow these four rules:
 
 - **Stable keys:** Build lazy-list keys with `ItemKey.of` (`:core:model`) from the item's true
   identity (never string concatenation, which crashes on duplicates).
-- **Accessibility & keyboard:** Keep touch targets `>= 48.dp`, provide content descriptions for all
-  icon actions (`GroupAction.label` serves as TalkBack label when collapsed to icon), ensure hiding
-  headers (`QuickReturnHeader`) reappear on `onFocusChanged`, and avoid hardcoding heights that clip
-  at 200% font scale.
+- **Accessibility, tooltips & keyboard:** Keep touch targets `>= 48.dp`, wrap icon-only controls
+  with `MetadatorTooltip` / `TooltipIconButton`, provide content descriptions for all icon actions
+  (`GroupAction.label` serves as TalkBack label when collapsed to icon), publish screen shortcuts via
+  `onProvideKeyboardShortcuts` (`Ctrl+F`, `Ctrl+R`/`F5`, `Ctrl+O`, `Ctrl+1..4`, `Ctrl+S`,
+  `Ctrl+Z`/`Ctrl+Shift+Z`, `Space`, `Escape` via `KeyEvent.isShortcut`), ensure hiding headers
+  (`QuickReturnHeader`) reappear on `onFocusChanged`, and avoid hardcoding heights that clip at 200%
+  font scale.

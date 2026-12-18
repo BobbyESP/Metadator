@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="edit_with_metadator">编辑标签</string>
+    <string name="shortcuts_library">音乐库</string>
+    <string name="shortcuts_editor">编辑器</string>
 </resources>

@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
-import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
-import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.computedStateOf
@@ -40,7 +35,7 @@ import com.bobbyesp.metadator.core.navigation.Library
 import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.MetadatorNavDisplay
 import com.bobbyesp.metadator.core.navigation.overlay.rememberOverlaySceneStrategy
-import com.bobbyesp.metadator.core.navigation.pane.sharingTheWindow
+import com.bobbyesp.metadator.core.navigation.pane.rememberTwoPaneDetailSceneStrategy
 import com.bobbyesp.metadator.core.navigation.rememberNavigator
 import com.bobbyesp.metadator.core.ui.snackbar.BottomControls
 import com.bobbyesp.metadator.core.ui.snackbar.LocalBottomControls
@@ -60,20 +55,19 @@ import org.koin.compose.koinInject
 
 /**
  * Root app shell hosting a single back stack and navigation display. Scene strategies choose the
- * layout, placing overlays first and then list-detail to show the editor beside the library on wide
- * windows. The shell also owns the global snackbar and the expandable player sheet.
+ * layout, placing overlays first and then two-pane detail to show the editor beside the library or
+ * collection, and setting pages beside settings, on wide windows. The shell also owns the global
+ * snackbar and the expandable player sheet.
  *
  * @param startStack the screens open at start, the last on top
  */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun MetadatorApp(onExit: () -> Unit, startStack: List<NavKey> = listOf(Library)) {
     val backStack = rememberNavBackStack(*startStack.toTypedArray())
     val navigator = rememberNavigator(backStack, onExit)
     val overlay = rememberOverlaySceneStrategy<NavKey>()
-    val listDetail = rememberListDetailSceneStrategy<NavKey>(directive = paneDirective())
-    val strategies =
-        remember(overlay, listDetail) { listOf(overlay, listDetail.sharingTheWindow()) }
+    val twoPane = rememberTwoPaneDetailSceneStrategy(activeKey = { backStack.lastOrNull() })
+    val strategies = remember(overlay, twoPane) { listOf(overlay, twoPane) }
 
     val entries =
         remember(navigator) {
@@ -165,29 +159,3 @@ fun MetadatorApp(onExit: () -> Unit, startStack: List<NavKey> = listOf(Library))
 
 /** Scale reduction applied to the screens behind the player as it expands. */
 private const val RECEDE_BEHIND_PLAYER = 0.06f
-
-/**
- * Returns the window's pane directive with automatic focus disabled. Without this, entering
- * list-detail mode (such as on rotation) moves focus to the library's search field and opens the
- * keyboard unexpectedly.
- *
- * Constructed field by field because `copy` has no parameter for
- * `shouldAutoFocusCurrentDestination` and resets it to true.
- */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
-@Composable
-private fun paneDirective(): PaneScaffoldDirective {
-    val default = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
-    return remember(default) {
-        PaneScaffoldDirective(
-            maxHorizontalPartitions = default.maxHorizontalPartitions,
-            horizontalPartitionSpacerSize = default.horizontalPartitionSpacerSize,
-            maxVerticalPartitions = default.maxVerticalPartitions,
-            verticalPartitionSpacerSize = default.verticalPartitionSpacerSize,
-            defaultPanePreferredWidth = default.defaultPanePreferredWidth,
-            defaultPanePreferredHeight = default.defaultPanePreferredHeight,
-            excludedBounds = default.excludedBounds,
-            shouldAutoFocusCurrentDestination = false,
-        )
-    }
-}

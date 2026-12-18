@@ -15,8 +15,6 @@ import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
 import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
@@ -50,20 +49,22 @@ internal fun EditorTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
+    val closeLabel = stringResource(if (showClose) CoreUiR.string.close else CoreUiR.string.back)
+    val moreLabel = stringResource(CoreUiR.string.more_options)
     TopAppBar(
         title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         navigationIcon = {
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+            TooltipIconButton(label = closeLabel, onClick = onClose) {
                 Icon(
                     if (showClose) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(CoreUiR.string.close),
+                    contentDescription = closeLabel,
                 )
             }
         },
         actions = {
             Box {
-                IconButton(onClick = { menuOpen = true }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Rounded.MoreVert, stringResource(CoreUiR.string.more_options))
+                TooltipIconButton(label = moreLabel, onClick = { menuOpen = true }) {
+                    Icon(Icons.Rounded.MoreVert, moreLabel)
                 }
                 ActionMenu(
                     expanded = menuOpen,
@@ -103,8 +104,13 @@ internal fun EditorToolbar(
     modifier: Modifier = Modifier,
 ) {
     val savingLabel = stringResource(R.string.saving)
+    val saveLabel = stringResource(R.string.save)
+    val findMetadataLabel = stringResource(R.string.lookup_find)
+    val findLyricsLabel = stringResource(CoreUiR.string.lyrics_find)
+    val revertAllLabel = stringResource(R.string.revert_all)
     FloatingActionToolbar(
         onPrimaryAction = { if (dirty && !saving) onSave() },
+        primaryTooltip = saveLabel,
         primaryAction = {
             if (saving) {
                 LoadingIndicator(
@@ -112,24 +118,23 @@ internal fun EditorToolbar(
                     color = MaterialTheme.colorScheme.onTertiaryContainer,
                 )
             } else {
-                Icon(Icons.Rounded.Save, contentDescription = stringResource(R.string.save))
+                Icon(Icons.Rounded.Save, contentDescription = saveLabel)
             }
         },
         modifier = modifier,
     ) {
-        IconButton(onClick = onFindMetadata, shapes = IconButtonDefaults.shapes()) {
-            Icon(Icons.Rounded.TravelExplore, stringResource(R.string.lookup_find))
+        TooltipIconButton(label = findMetadataLabel, onClick = onFindMetadata) {
+            Icon(Icons.Rounded.TravelExplore, findMetadataLabel)
         }
-        IconButton(
+        TooltipIconButton(
+            label = findLyricsLabel,
             onClick = onFindLyrics,
             enabled = !findingLyrics,
-            shapes = IconButtonDefaults.shapes(),
         ) {
-            if (findingLyrics) LoadingIndicator()
-            else Icon(Icons.Rounded.Lyrics, stringResource(CoreUiR.string.lyrics_find))
+            if (findingLyrics) LoadingIndicator() else Icon(Icons.Rounded.Lyrics, findLyricsLabel)
         }
-        IconButton(onClick = onRevertAll, enabled = dirty, shapes = IconButtonDefaults.shapes()) {
-            Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.revert_all))
+        TooltipIconButton(label = revertAllLabel, onClick = onRevertAll, enabled = dirty) {
+            Icon(Icons.AutoMirrored.Rounded.Undo, revertAllLabel)
         }
     }
 }

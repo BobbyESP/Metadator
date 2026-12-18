@@ -24,8 +24,6 @@ import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -37,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
 import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
@@ -87,50 +86,49 @@ internal fun LyricsEditorTopBar(
             }
         },
         navigationIcon = {
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
+            val closeLabel =
+                stringResource(if (showClose) CoreUiR.string.close else CoreUiR.string.back)
+            TooltipIconButton(label = closeLabel, onClick = onClose) {
                 Icon(
                     if (showClose) Icons.Rounded.Close else Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = stringResource(CoreUiR.string.close),
+                    contentDescription = closeLabel,
                 )
             }
         },
         actions = {
             if (state.status == LyricsEditorStatus.Ready) {
                 if (state.activeTab == LyricsEditorTab.Sync) {
-                    IconButton(
+                    val saveLabel =
+                        stringResource(
+                            if (state.returnToEditor) R.string.action_apply
+                            else R.string.action_save
+                        )
+                    TooltipIconButton(
+                        label = saveLabel,
                         onClick = { onOpenOverlay(EditorOverlay.ConfirmSave) },
                         enabled = !state.saving && (state.isDirty || state.returnToEditor),
-                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             if (state.returnToEditor) Icons.Rounded.Check else Icons.Rounded.Save,
-                            contentDescription =
-                                stringResource(
-                                    if (state.returnToEditor) R.string.action_apply
-                                    else R.string.action_save
-                                ),
+                            contentDescription = saveLabel,
                         )
                     }
                 }
-                IconButton(
+                val undoLabel = stringResource(R.string.action_undo)
+                TooltipIconButton(
+                    label = undoLabel,
                     onClick = { onIntent(LyricsEditorIntent.Undo) },
                     enabled = state.document.history.canUndo,
-                    shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Undo,
-                        contentDescription = stringResource(R.string.action_undo),
-                    )
+                    Icon(Icons.AutoMirrored.Rounded.Undo, contentDescription = undoLabel)
                 }
-                IconButton(
+                val redoLabel = stringResource(R.string.action_redo)
+                TooltipIconButton(
+                    label = redoLabel,
                     onClick = { onIntent(LyricsEditorIntent.Redo) },
                     enabled = state.document.history.canRedo,
-                    shapes = IconButtonDefaults.shapes(),
                 ) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Redo,
-                        contentDescription = stringResource(R.string.action_redo),
-                    )
+                    Icon(Icons.AutoMirrored.Rounded.Redo, contentDescription = redoLabel)
                 }
                 OverflowMenu(
                     state = state,
@@ -161,11 +159,9 @@ private fun OverflowMenu(
     val output = state.output.text
     val instrumental = state.document.current.metadata.instrumental
     Box {
-        IconButton(onClick = { menuOpen = true }, shapes = IconButtonDefaults.shapes()) {
-            Icon(
-                Icons.Rounded.MoreVert,
-                contentDescription = stringResource(CoreUiR.string.more_options),
-            )
+        val moreLabel = stringResource(CoreUiR.string.more_options)
+        TooltipIconButton(label = moreLabel, onClick = { menuOpen = true }) {
+            Icon(Icons.Rounded.MoreVert, contentDescription = moreLabel)
         }
         ActionMenu(
             expanded = menuOpen,

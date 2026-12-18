@@ -75,6 +75,8 @@ import kotlin.math.roundToInt
 internal fun LibraryContent(
     state: LibraryState,
     lists: LibraryLists,
+    showTabs: Boolean,
+    activeTrackUri: String?,
     bottomClearance: Dp,
     onIntent: (LibraryIntent) -> Unit,
     onOpenTrack: (Track) -> Unit,
@@ -194,6 +196,7 @@ internal fun LibraryContent(
                                         contentPadding = listPadding,
                                         tracks = state.tracks,
                                         selection = state.selection,
+                                        activeTrackUri = activeTrackUri,
                                         playingId = state.playingId,
                                         playbackRunning = state.playbackRunning,
                                         showFileNames = state.showFileNames,
@@ -212,8 +215,10 @@ internal fun LibraryContent(
                                     CollectionList(
                                         state.artists,
                                         lists.artists,
+                                        lists.artistsGrid,
                                         listPadding,
                                         Icons.Rounded.Person,
+                                        onWideChanged = { lists.wideCollections = it },
                                         onOpenCollection,
                                     )
 
@@ -221,8 +226,10 @@ internal fun LibraryContent(
                                     CollectionList(
                                         state.folders,
                                         lists.folders,
+                                        lists.foldersGrid,
                                         listPadding,
                                         Icons.Rounded.FolderOpen,
+                                        onWideChanged = { lists.wideCollections = it },
                                         onOpenCollection,
                                     )
                             }
@@ -276,15 +283,17 @@ internal fun LibraryContent(
                     // while hidden.
                     .onFocusChanged { if (it.hasFocus) header.show() }
             ) {
-                ConnectedChoices(
-                    choices = tabs,
-                    selected = state.tab,
-                    onSelect = { onIntent(LibraryIntent.SelectTab(it)) },
-                    modifier =
-                        Modifier.fillMaxWidth()
-                            .horizontalScroll(rememberScrollState())
-                            .padding(horizontal = Spacing.screen),
-                )
+                if (showTabs) {
+                    ConnectedChoices(
+                        choices = tabs,
+                        selected = state.tab,
+                        onSelect = { onIntent(LibraryIntent.SelectTab(it)) },
+                        modifier =
+                            Modifier.fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = Spacing.screen),
+                    )
+                }
                 FilterRow(
                     sort = state.sort,
                     needsAttention = state.filter.needsAttention,

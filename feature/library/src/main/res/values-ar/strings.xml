@@ -80,6 +80,4 @@
     <string name="collection_missing_title">لم تعد هذه الصفحة موجودة</string>
     <string name="collection_missing_description">جرى تعديل أغانيها أو نقلها أو حذفها. ارجع لرؤية المكتبة بعد التحديث.</string>
     <string name="library_load_failed">تعذّرت قراءة المكتبة</string>
-    <string name="no_song_open_title">اختر أغنية</string>
-    <string name="no_song_open_description">تُفتح وسومها هنا، بجانب مكتبتك.</string>
 </resources>

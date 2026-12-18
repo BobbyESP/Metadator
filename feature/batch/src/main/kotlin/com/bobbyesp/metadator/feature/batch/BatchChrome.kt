@@ -20,8 +20,6 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.blurBehindDialogProperties
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
 import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
@@ -80,20 +79,22 @@ internal fun BatchTopBar(
                 .joinToString(" · ")
                 .ifEmpty { null }
     var menu by rememberSaveable { mutableStateOf(false) }
+    val closeLabel = stringResource(CoreUiR.string.close)
+    val moreLabel = stringResource(R.string.batch_more)
     val navigationIcon: @Composable () -> Unit = {
-        IconButton(
+        TooltipIconButton(
+            label = closeLabel,
             onClick = onClose,
             enabled = state.progress?.isRunning != true && !state.applying && !state.undoing,
-            shapes = IconButtonDefaults.shapes(),
         ) {
-            Icon(Icons.Rounded.Close, stringResource(CoreUiR.string.close))
+            Icon(Icons.Rounded.Close, closeLabel)
         }
     }
     val actions: @Composable RowScope.() -> Unit = {
         if (!finished && !state.loading) {
             Box {
-                IconButton(onClick = { menu = true }, shapes = IconButtonDefaults.shapes()) {
-                    Icon(Icons.Rounded.MoreVert, stringResource(R.string.batch_more))
+                TooltipIconButton(label = moreLabel, onClick = { menu = true }) {
+                    Icon(Icons.Rounded.MoreVert, moreLabel)
                 }
                 ActionMenu(
                     expanded = menu,
@@ -139,21 +140,22 @@ internal fun BatchToolbar(
     onResetAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val applyLabel = stringResource(R.string.batch_apply)
+    val reviewLabel =
+        stringResource(if (reviewing) R.string.batch_back_to_edit else R.string.batch_review)
+    val resetLabel = stringResource(R.string.batch_reset_all)
     FloatingActionToolbar(
         onPrimaryAction = { if (canApply) onApply() },
-        primaryAction = { Icon(Icons.Rounded.Check, stringResource(R.string.batch_apply)) },
+        primaryTooltip = applyLabel,
+        primaryAction = { Icon(Icons.Rounded.Check, applyLabel) },
         modifier = modifier,
     ) {
-        IconButton(onClick = onToggleReview, shapes = IconButtonDefaults.shapes()) {
-            if (reviewing) Icon(Icons.Rounded.Edit, stringResource(R.string.batch_back_to_edit))
-            else Icon(Icons.AutoMirrored.Rounded.FactCheck, stringResource(R.string.batch_review))
+        TooltipIconButton(label = reviewLabel, onClick = onToggleReview) {
+            if (reviewing) Icon(Icons.Rounded.Edit, reviewLabel)
+            else Icon(Icons.AutoMirrored.Rounded.FactCheck, reviewLabel)
         }
-        IconButton(
-            onClick = onResetAll,
-            enabled = hasChanges,
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.Undo, stringResource(R.string.batch_reset_all))
+        TooltipIconButton(label = resetLabel, onClick = onResetAll, enabled = hasChanges) {
+            Icon(Icons.AutoMirrored.Rounded.Undo, resetLabel)
         }
     }
 }

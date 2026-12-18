@@ -31,8 +31,6 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -59,6 +57,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.common.formatDuration
 import com.bobbyesp.metadator.core.designsystem.component.ShapedIcon
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.component.input.ActionButtonGroup
 import com.bobbyesp.metadator.core.designsystem.component.input.GroupAction
 import com.bobbyesp.metadator.core.designsystem.component.input.LabelChip
@@ -122,24 +121,23 @@ internal fun CollectionTopBar(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
+                    val backLabel = stringResource(CoreUiR.string.back)
+                    TooltipIconButton(label = backLabel, onClick = onBack) {
                         Icon(
                             Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(CoreUiR.string.back),
+                            contentDescription = backLabel,
                         )
                     }
                 },
                 actions = {
                     Box {
-                        IconButton(
+                        val moreLabel = stringResource(CoreUiR.string.more_options)
+                        TooltipIconButton(
+                            label = moreLabel,
                             onClick = { menuOpen = true },
                             enabled = actionsEnabled,
-                            shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(
-                                Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(CoreUiR.string.more_options),
-                            )
+                            Icon(Icons.Rounded.MoreVert, contentDescription = moreLabel)
                         }
                         ActionMenu(
                             expanded = menuOpen,

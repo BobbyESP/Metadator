@@ -43,6 +43,11 @@ object GroupedItemDefaults {
         ListItemDefaults.segmentedColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedLeadingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedSupportingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTrailingContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
 
     /**
@@ -83,13 +88,18 @@ fun NavigationItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shapes: ListItemShapes = GroupShapes.listItemShapes(0, 1),
+    selected: Boolean = false,
     showChevron: Boolean = true,
     colors: ListItemColors = GroupedItemDefaults.colors(),
 ) {
     SegmentedListItem(
+        selected = selected,
         onClick = onClick,
         shapes = shapes,
-        modifier = modifier,
+        modifier =
+            modifier.semantics {
+                if (selected) this.selected = true
+            },
         verticalAlignment = Alignment.CenterVertically,
         leadingContent = { ItemIcon(icon) },
         trailingContent =

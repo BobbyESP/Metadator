@@ -128,13 +128,22 @@ by user exclusions so the empty state links to `LibrarySettings`.
 - **System prompts:** ViewModels never hold a `Context`. Permissions and MediaStore write requests
   go through `ActivityResultHost`: each activity registers its launchers in `onCreate`, the
   foreground activity displays the prompt, and the calling use case suspends for the answer.
-- **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys in
-  `core:navigation/Keys.kt`. Overlays resolve before list-detail (`LocalPaneContext`).
-  `Collection` also carries a `CollectionPreview` (cover URI, subtitle, song count, accent) that
-  stays out of its identity, so a page can draw its header before its songs load. It is a few short
-  values, never a model.
-  `paneDirective` disables automatic focus transfer on pane show so rotating to a wide window does
-  not focus the search field and pop open the keyboard.
+- **Navigation 3 shell:** One back stack and one `MetadatorNavDisplay`, with all keys and
+  `SceneKeys` in `core:navigation/Keys.kt`. Overlays resolve before `TwoPaneDetailSceneStrategy`
+  (`LocalPaneContext`), which pairs matching `listPane` and `detailPane` scene keys and handles
+  foldable hinges when present:
+  - **Expand-on-select (`SceneKeys.Library`):** `Library` and `Collection` fill the window alone on
+    wide screens and split into two panes with a subtle `VerticalDivider` as soon as `Editor` opens
+    beside them.
+  - **Persistent two-pane (`SceneKeys.Settings`):** `Settings` keeps `AppearanceSettings` in the
+    trailing pane as a default placeholder and swaps settings detail pages in place.
+  - **Detail replacement & leave guard (`BackStackNavigator`):** Opening another `Editor` or
+    non-lyrics destination from an active `Editor` replaces the trailing `Editor` (consulting
+    `NavLeaveGuard` first if unsaved changes exist) instead of piling editors onto the stack;
+    `popFrom` closes `Collection` along with any trailing `Editor` above it.
+  - `Collection` also carries a `CollectionPreview` (cover URI, subtitle, song count, accent) that
+    stays out of its identity, so a page can draw its header before its songs load. It is a few
+    short values, never a model.
 - **Binder 1 MB limit:** Batch keys can hold thousands of songs, so they store `FileList` (shared
   prefixes stored once + 8 bytes per file) with a digest `toString()` (Navigation 3 names entry
   saved state after `key.toString()`). Any future list-bearing key must follow the same pattern.
@@ -146,8 +155,9 @@ by user exclusions so the empty state links to `LibrarySettings`.
 - **`androidx.navigationevent >= 1.2.0`:** Pinned explicitly in `:core:navigation`. Closing a popup
   removes its back input while the system can still report one trailing gesture frame; older
   versions threw (`RemovedBackInputTest`).
-- **External entry:** "Open with Metadator" launches `ExternalEditorActivity` in its own task with
-  only the editor, so closing it returns to the calling app.
+- **External entry:** "Open with Metadator" launches `ExternalEditorActivity` in its own task
+  hosting `MetadatorNavDisplay` with `Editor` and `LyricsEditor` so closing it returns to the
+  calling app.
 
 ## Snackbars
 

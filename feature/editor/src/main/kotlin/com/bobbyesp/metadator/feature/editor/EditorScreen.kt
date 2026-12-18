@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,8 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
+import com.bobbyesp.metadator.core.designsystem.component.input.isShortcut
+import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
@@ -115,8 +120,11 @@ internal fun EditorScreen(
     onClose: () -> Unit,
     showClose: Boolean,
     modifier: Modifier = Modifier,
+    pendingLeave: (() -> Unit)? = null,
+    onClearPendingLeave: () -> Unit = {},
 ) {
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    val askDiscard = confirmDiscard || pendingLeave != null
     val isDirty = state.isDirty
     val title =
         if (state.status == EditorStatus.Ready) state.title
@@ -143,7 +151,14 @@ internal fun EditorScreen(
     val source = rememberBlurSource()
 
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier =
+            modifier.nestedScroll(scrollBehavior.nestedScrollConnection).onPreviewKeyEvent { event
+                ->
+                if (event.isShortcut(Key.S, ctrl = true) && isDirty && !state.saving) {
+                    onIntent(EditorIntent.Save)
+                    true
+                } else false
+            },
         topBar = {
             EditorTopBar(
                 title = title,
@@ -218,23 +233,39 @@ internal fun EditorScreen(
                             .then(if (haloAvailable) Modifier.blurSource(source) else Modifier)
                     ) {
                         if (maxWidth >= TwoColumnWidth) {
-                            Row(Modifier.fillMaxSize().padding(horizontal = Spacing.extraLarge)) {
-                                Column(
-                                    Modifier.width(320.dp)
-                                        .verticalScroll(rememberScrollState())
-                                        .padding(vertical = Spacing.large),
-                                    verticalArrangement = Arrangement.spacedBy(Spacing.extraLarge),
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                                Row(
+                                    Modifier.fillMaxSize()
+                                        .widthIn(
+                                            max =
+                                                320.dp +
+                                                    Spacing.extraLarge +
+                                                    Spacing.contentMaxWidth +
+                                                    Spacing.extraLarge * 2
+                                        )
+                                        .padding(horizontal = Spacing.extraLarge)
                                 ) {
-                                    cover(Modifier)
-                                    FileInfoCard(loaded)
-                                }
-                                LazyColumn(
-                                    modifier =
-                                        Modifier.weight(1f).padding(start = Spacing.extraLarge),
-                                    contentPadding =
-                                        PaddingValues(bottom = Spacing.floatingClearance),
-                                ) {
-                                    fields(state, draft, otherKeys, lyricsSummary, onIntent)
+                                    Column(
+                                        Modifier.width(320.dp)
+                                            .verticalScroll(rememberScrollState())
+                                            .padding(
+                                                top = Spacing.large,
+                                                bottom = Spacing.floatingClearance,
+                                            ),
+                                        verticalArrangement =
+                                            Arrangement.spacedBy(Spacing.extraLarge),
+                                    ) {
+                                        cover(Modifier)
+                                        FileInfoCard(loaded)
+                                    }
+                                    LazyColumn(
+                                        modifier =
+                                            Modifier.weight(1f).padding(start = Spacing.extraLarge),
+                                        contentPadding =
+                                            PaddingValues(bottom = Spacing.floatingClearance),
+                                    ) {
+                                        fields(state, draft, otherKeys, lyricsSummary, onIntent)
+                                    }
                                 }
                             }
                         } else {
@@ -246,15 +277,23 @@ internal fun EditorScreen(
                                         end = Spacing.screen,
                                         bottom = Spacing.floatingClearance,
                                     ),
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 item(key = "cover", contentType = "cover") {
-                                    cover(Modifier.padding(vertical = Spacing.large))
+                                    cover(
+                                        Modifier.readableWidth().padding(vertical = Spacing.large)
+                                    )
                                 }
                                 fields(state, draft, otherKeys, lyricsSummary, onIntent)
                                 item(key = "file-header", contentType = FieldsContent.Header) {
-                                    SectionHeader(stringResource(R.string.section_file))
+                                    SectionHeader(
+                                        stringResource(R.string.section_file),
+                                        Modifier.readableWidth(),
+                                    )
                                 }
-                                item(key = "file", contentType = "file") { FileInfoCard(loaded) }
+                                item(key = "file", contentType = "file") {
+                                    FileInfoCard(loaded, Modifier.readableWidth())
+                                }
                             }
                         }
                     }
@@ -278,9 +317,13 @@ internal fun EditorScreen(
         }
     }
 
-    if (confirmDiscard) {
+    if (askDiscard) {
+        val dismissDiscard = {
+            confirmDiscard = false
+            onClearPendingLeave()
+        }
         AlertDialog(
-            onDismissRequest = { confirmDiscard = false },
+            onDismissRequest = dismissDiscard,
             properties = blurBehindDialogProperties(),
             icon = { Icon(Icons.Rounded.Warning, null) },
             title = { Text(stringResource(R.string.unsaved_title)) },
@@ -288,16 +331,18 @@ internal fun EditorScreen(
             confirmButton = {
                 TextButton(
                     onClick = {
+                        val after = pendingLeave
                         confirmDiscard = false
+                        onClearPendingLeave()
                         onIntent(EditorIntent.Discard)
-                        onClose()
+                        if (after != null) after() else onClose()
                     }
                 ) {
                     Text(stringResource(R.string.unsaved_discard))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDiscard = false }) {
+                TextButton(onClick = dismissDiscard) {
                     Text(stringResource(R.string.unsaved_keep))
                 }
             },

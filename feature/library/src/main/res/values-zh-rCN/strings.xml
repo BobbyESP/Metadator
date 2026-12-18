@@ -65,6 +65,4 @@
     <string name="collection_missing_title">此页面已不存在</string>
     <string name="collection_missing_description">其中的歌曲已被编辑、移动或删除。返回即可查看更新后的音乐库。</string>
     <string name="library_load_failed">无法读取音乐库</string>
-    <string name="no_song_open_title">选择一首歌曲</string>
-    <string name="no_song_open_description">它的标签会在这里打开，就在音乐库旁边。</string>
 </resources>

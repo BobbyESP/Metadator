@@ -4,8 +4,6 @@
 package com.bobbyesp.metadator.feature.editor
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,8 +19,11 @@ import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.LyricsEditor
+import com.bobbyesp.metadator.core.navigation.NavLeaveGuard
 import com.bobbyesp.metadator.core.navigation.Navigator
+import com.bobbyesp.metadator.core.navigation.SceneKeys
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
+import com.bobbyesp.metadator.core.navigation.pane.TwoPaneDetailSceneStrategy
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import com.bobbyesp.metadator.feature.editor.history.HistorySheet
@@ -34,9 +35,8 @@ import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Registers the editor destination as a detail pane beside the library on wide screens. */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
-    entry<Editor>(metadata = ListDetailSceneStrategy.detailPane()) { key ->
+    entry<Editor>(metadata = TwoPaneDetailSceneStrategy.detailPane(SceneKeys.Library)) { key ->
         EditorDestination(
             uri = key.uri,
             source = key.source,
@@ -44,6 +44,8 @@ fun EntryProviderScope<NavKey>.editorSection(navigator: Navigator) {
             onOpenLyricsEditor = {
                 navigator.goTo(LyricsEditor(key.uri, Source.Editor, returnToEditor = true))
             },
+            navigator = navigator,
+            navKey = key,
         )
     }
 }
@@ -59,6 +61,8 @@ fun EditorDestination(
     source: Source,
     onClose: () -> Unit,
     onOpenLyricsEditor: () -> Unit = {},
+    navigator: Navigator? = null,
+    navKey: NavKey? = null,
 ) {
     val viewModel: EditorViewModel =
         koinViewModel(key = uri) { parametersOf(ContentRef(uri), source) }
@@ -68,6 +72,21 @@ fun EditorDestination(
     var showLookup by rememberSaveable(uri) { mutableStateOf(false) }
     var showHistory by rememberSaveable(uri) { mutableStateOf(false) }
     val historySheet = rememberHistorySheetState()
+    var pendingProceed by
+        androidx.compose.runtime.remember {
+            mutableStateOf<(() -> Unit)?>(null)
+        }
+
+    if (navigator != null && navKey != null) {
+        NavLeaveGuard(navigator, navKey) { proceed ->
+            if (state.isDirty) {
+                pendingProceed = proceed
+                true
+            } else {
+                false
+            }
+        }
+    }
 
     // Load edit history when opened, and reload it once track loading finishes after process death.
     val canLoadHistory = state.loaded != null
@@ -144,6 +163,8 @@ fun EditorDestination(
             onOpenHistory = { showHistory = true },
             onClose = onClose,
             showClose = showClose,
+            pendingLeave = pendingProceed,
+            onClearPendingLeave = { pendingProceed = null },
         )
 
         if (showHistory) {

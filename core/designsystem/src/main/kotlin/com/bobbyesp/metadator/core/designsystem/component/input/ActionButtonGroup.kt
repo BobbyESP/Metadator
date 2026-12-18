@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorTooltip
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
 import com.bobbyesp.metadator.core.designsystem.component.surface.MenuAction
 
@@ -200,22 +201,24 @@ private fun IconAction(
     interactions: MutableInteractionSource,
     modifier: Modifier = Modifier,
 ) {
-    FilledTonalIconButton(
-        onClick = action.onClick,
-        enabled = action.enabled,
-        shapes =
-            IconButtonDefaults.shapes(
-                shape = IconButtonDefaults.mediumSquareShape,
-                pressedShape = IconButtonDefaults.mediumPressedShape,
-            ),
-        modifier = modifier.size(IconButtonDefaults.mediumContainerSize()),
-        interactionSource = interactions,
-    ) {
-        Icon(
-            action.icon,
-            contentDescription = action.label,
-            modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-        )
+    MetadatorTooltip(label = action.label, modifier = modifier) {
+        FilledTonalIconButton(
+            onClick = action.onClick,
+            enabled = action.enabled,
+            shapes =
+                IconButtonDefaults.shapes(
+                    shape = IconButtonDefaults.mediumSquareShape,
+                    pressedShape = IconButtonDefaults.mediumPressedShape,
+                ),
+            modifier = Modifier.size(IconButtonDefaults.mediumContainerSize()),
+            interactionSource = interactions,
+        ) {
+            Icon(
+                action.icon,
+                contentDescription = action.label,
+                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+            )
+        }
     }
 }
 

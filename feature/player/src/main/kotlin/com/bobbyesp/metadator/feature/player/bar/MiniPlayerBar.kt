@@ -12,8 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.dissolved
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.feature.player.R
@@ -106,13 +105,14 @@ internal fun MiniPlayerBar(
                     // while expanding.
                     modifier = playButtonModifier.size(PlayPauseButtonDefaults.CompactSize),
                 )
-                IconButton(
+                val nextLabel = stringResource(R.string.next)
+                TooltipIconButton(
+                    label = nextLabel,
                     onClick = player::skipToNext,
                     enabled = playback.hasNext,
-                    shapes = IconButtonDefaults.shapes(),
                     modifier = Modifier.dissolved(ownContentPresence),
                 ) {
-                    Icon(Icons.Rounded.SkipNext, stringResource(R.string.next))
+                    Icon(Icons.Rounded.SkipNext, nextLabel)
                 }
             }
             val isPlaying = playback.isPlaying

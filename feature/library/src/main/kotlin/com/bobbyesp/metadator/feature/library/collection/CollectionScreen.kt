@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -66,6 +68,7 @@ import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
+import com.bobbyesp.metadator.core.designsystem.component.input.isShortcut
 import com.bobbyesp.metadator.core.designsystem.component.readableWidth
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
@@ -93,6 +96,7 @@ import kotlinx.coroutines.delay
 internal fun CollectionScreen(
     header: CollectionHeaderData,
     state: CollectionState,
+    activeTrackUri: String?,
     onIntent: (CollectionIntent) -> Unit,
     onBack: () -> Unit,
     onOpenTrack: (Track) -> Unit,
@@ -140,10 +144,17 @@ internal fun CollectionScreen(
         listBottomClearance(selecting = state.selecting, playerActive = state.playerActive)
 
     Scaffold(
+        modifier =
+            Modifier.onPreviewKeyEvent { event ->
+                if (state.selecting && event.isShortcut(Key.Escape)) {
+                    onIntent(CollectionIntent.ClearSelection)
+                    true
+                } else false
+            },
         contentWindowInsets =
             ScaffoldDefaults.contentWindowInsets.only(
                 WindowInsetsSides.Horizontal + WindowInsetsSides.Top
-            )
+            ),
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().sidesOf(padding)) {
             val availableWidth = maxWidth
@@ -206,6 +217,7 @@ internal fun CollectionScreen(
                             bottomClearance = bottomClearance,
                             header = header,
                             state = state,
+                            activeTrackUri = activeTrackUri,
                             listState = listState,
                             actionsEnabled = actionsEnabled,
                             onIntent = onIntent,
@@ -221,6 +233,7 @@ internal fun CollectionScreen(
                             compact = isCompactHeight,
                             header = header,
                             state = state,
+                            activeTrackUri = activeTrackUri,
                             listState = listState,
                             actionsEnabled = actionsEnabled,
                             onHeroMeasured = { heroHeightPx = it },
@@ -281,6 +294,7 @@ private fun SingleColumnCollectionBody(
     compact: Boolean,
     header: CollectionHeaderData,
     state: CollectionState,
+    activeTrackUri: String?,
     listState: LazyListState,
     actionsEnabled: Boolean,
     onHeroMeasured: (Int) -> Unit,
@@ -317,6 +331,7 @@ private fun SingleColumnCollectionBody(
         collectionBodyItems(
             header = header,
             state = state,
+            activeTrackUri = activeTrackUri,
             shapes = shapes,
             context = context,
             rowModifier = rowModifier,
@@ -334,6 +349,7 @@ private fun TwoColumnCollectionBody(
     bottomClearance: Dp,
     header: CollectionHeaderData,
     state: CollectionState,
+    activeTrackUri: String?,
     listState: LazyListState,
     actionsEnabled: Boolean,
     onIntent: (CollectionIntent) -> Unit,
@@ -391,6 +407,7 @@ private fun TwoColumnCollectionBody(
                 collectionBodyItems(
                     header = header,
                     state = state,
+                    activeTrackUri = activeTrackUri,
                     shapes = shapes,
                     context = context,
                     rowModifier = rowModifier,
@@ -406,6 +423,7 @@ private fun TwoColumnCollectionBody(
 private fun LazyListScope.collectionBodyItems(
     header: CollectionHeaderData,
     state: CollectionState,
+    activeTrackUri: String?,
     shapes: com.bobbyesp.metadator.core.designsystem.theme.ListItemShapeSet,
     context: android.content.Context,
     rowModifier: Modifier,
@@ -474,6 +492,7 @@ private fun LazyListScope.collectionBodyItems(
         albumArtist = if (isAlbum) header.subtitle else null,
         shapes = shapes,
         selection = state.selection,
+        activeTrackUri = activeTrackUri,
         playingId = state.playingId,
         playbackRunning = state.playbackRunning,
         showFileNames = state.showFileNames,

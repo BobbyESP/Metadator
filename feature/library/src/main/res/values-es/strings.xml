@@ -71,6 +71,4 @@
     <string name="collection_missing_title">Esta página ya no existe</string>
     <string name="collection_missing_description">Sus canciones se editaron, se movieron o se borraron. Vuelve atrás para ver la biblioteca actualizada.</string>
     <string name="library_load_failed">No se pudo leer la biblioteca</string>
-    <string name="no_song_open_title">Elige una canción</string>
-    <string name="no_song_open_description">Sus etiquetas se abren aquí, junto a tu biblioteca.</string>
 </resources>

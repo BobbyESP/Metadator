@@ -8,6 +8,12 @@ import com.bobbyesp.metadator.analytics.api.Source
 import com.bobbyesp.metadator.core.model.CollectionType
 import kotlinx.serialization.Serializable
 
+/** Shared scene keys linking list and detail entries in two-pane navigation. */
+object SceneKeys {
+    const val Library = "library"
+    const val Settings = "settings"
+}
+
 /*
  * All navigation destinations live here so feature modules never depend on each other and navigate
  * only through keys. Keys carry IDs rather than models so a back stack restored after process death

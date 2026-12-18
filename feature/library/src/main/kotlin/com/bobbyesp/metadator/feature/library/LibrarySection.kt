@@ -8,29 +8,17 @@ import android.net.Uri
 import android.util.LruCache
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.EditNote
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.bobbyesp.metadator.analytics.api.Source
-import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.MetadatorAccentTheme
-import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.model.CollectionType
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.navigation.BatchEditor
@@ -41,7 +29,10 @@ import com.bobbyesp.metadator.core.navigation.Library
 import com.bobbyesp.metadator.core.navigation.LibrarySettings
 import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.Navigator
+import com.bobbyesp.metadator.core.navigation.SceneKeys
 import com.bobbyesp.metadator.core.navigation.Settings
+import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
+import com.bobbyesp.metadator.core.navigation.pane.TwoPaneDetailSceneStrategy
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import com.bobbyesp.metadator.feature.library.collection.CollectionScreen
@@ -54,20 +45,19 @@ import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
 /** Registers the library root and collection detail destinations. */
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
-    entry<Library>(
-        metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoSongOpen() })
-    ) {
+    entry<Library>(metadata = TwoPaneDetailSceneStrategy.listPane(SceneKeys.Library)) {
         val viewModel: LibraryViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         ShowMessages(viewModel.messages)
         val openFile = rememberOpenFileLauncher { uri ->
             navigator.goTo(Editor(uri.toString(), Source.FilePicker))
         }
+        val activeTrackUri = (LocalPaneContext.current.activeDetail as? Editor)?.uri
 
         LibraryScreen(
             state = state,
+            activeTrackUri = activeTrackUri,
             onIntent = viewModel::onIntent,
             onOpenTrack = { navigator.goTo(Editor(it.ref.uri, Source.Library)) },
             onOpenCollection = { collection ->
@@ -100,9 +90,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         )
     }
 
-    entry<Collection>(
-        metadata = ListDetailSceneStrategy.listPane(detailPlaceholder = { NoSongOpen() })
-    ) { key ->
+    entry<Collection>(metadata = TwoPaneDetailSceneStrategy.listPane(SceneKeys.Library)) { key ->
         val viewModel: CollectionViewModel =
             koinViewModel(key = "collection:${key.type}:${key.key}") {
                 parametersOf(key.type, key.key)
@@ -128,13 +116,15 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
                 null -> key.preview.accent?.let(::Color)
                 true -> extractedAccent
             }
+        val activeTrackUri = (LocalPaneContext.current.activeDetail as? Editor)?.uri
 
         MetadatorAccentTheme(accent = accent) {
             CollectionScreen(
                 header = header,
                 state = state,
+                activeTrackUri = activeTrackUri,
                 onIntent = viewModel::onIntent,
-                onBack = navigator::goBack,
+                onBack = { navigator.popFrom(key) },
                 onOpenTrack = { navigator.goTo(Editor(it.ref.uri, source)) },
                 onOpenAlbum = { album ->
                     val albumAccent =
@@ -219,18 +209,3 @@ private fun rememberOpenFileLauncher(onPicked: (Uri) -> Unit) =
             onPicked(uri)
         }
     }
-
-/** Placeholder shown in the detail pane on wide screens when no song is open. */
-@Composable
-private fun NoSongOpen() {
-    Box(
-        Modifier.fillMaxSize().padding(Spacing.extraLarge),
-        contentAlignment = Alignment.Center,
-    ) {
-        PlaceholderCard(
-            title = stringResource(R.string.no_song_open_title),
-            description = stringResource(R.string.no_song_open_description),
-            icon = Icons.Rounded.EditNote,
-        )
-    }
-}

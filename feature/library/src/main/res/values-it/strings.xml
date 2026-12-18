@@ -71,6 +71,4 @@
     <string name="collection_missing_title">Questa pagina non esiste più</string>
     <string name="collection_missing_description">I suoi brani sono stati modificati, spostati o eliminati. Torna indietro per vedere la libreria aggiornata.</string>
     <string name="library_load_failed">Impossibile leggere la libreria</string>
-    <string name="no_song_open_title">Scegli un brano</string>
-    <string name="no_song_open_description">I suoi tag si aprono qui, accanto alla tua libreria.</string>
 </resources>

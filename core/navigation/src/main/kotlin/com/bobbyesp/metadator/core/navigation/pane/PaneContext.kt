@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
@@ -18,13 +19,15 @@ import kotlin.reflect.KClass
  *
  * A destination cannot see whether anything is beside it, only how wide the window is, and the two
  * stop agreeing the moment it fills a wide window alone. The strategy put it there, so the strategy
- * answers — see [sharingTheWindow].
+ * answers — see [sharingTheWindow] and [TwoPaneDetailSceneStrategy].
  */
 @Immutable
 class PaneContext
 internal constructor(
     /** Whether this destination has the window to itself. */
-    val isSolePane: Boolean
+    val isSolePane: Boolean,
+    /** The active detail destination shown beside the list pane, when sharing the window. */
+    val activeDetail: NavKey? = null,
 ) {
 
     /**
@@ -36,11 +39,15 @@ internal constructor(
         get() = isSolePane
 
     override fun equals(other: Any?): Boolean =
-        this === other || (other is PaneContext && isSolePane == other.isSolePane)
+        this === other ||
+            (other is PaneContext &&
+                isSolePane == other.isSolePane &&
+                activeDetail == other.activeDetail)
 
-    override fun hashCode(): Int = isSolePane.hashCode()
+    override fun hashCode(): Int = 31 * isSolePane.hashCode() + (activeDetail?.hashCode() ?: 0)
 
-    override fun toString(): String = "PaneContext(isSolePane=$isSolePane)"
+    override fun toString(): String =
+        "PaneContext(isSolePane=$isSolePane, activeDetail=$activeDetail)"
 }
 
 /** Defaults to a sole pane for single-pane fallbacks, `ExternalEditorActivity`, and previews. */
@@ -50,13 +57,6 @@ val LocalPaneContext = staticCompositionLocalOf { PaneContext(isSolePane = true)
  * Wraps [this] so every scene it produces informs its destinations that they share the window.
  *
  * Apply only to strategies that claim the stack exclusively when laying panes side by side.
- * `ListDetailSceneStrategy` qualifies when `shouldHandleSinglePaneLayout` is `false`, returning
- * `null` unless `paneCount > 1` so single-pane layouts fall through to the default
- * [LocalPaneContext].
- *
- * Counting entries on the scene would fail because a list shown alone on a wide window still
- * occupies one entry alongside a placeholder pane, and the adaptive scene types that know the true
- * pane count are `internal`.
  */
 fun <T : Any> SceneStrategy<T>.sharingTheWindow(): SceneStrategy<T> =
     SharedWindowSceneStrategy(this)

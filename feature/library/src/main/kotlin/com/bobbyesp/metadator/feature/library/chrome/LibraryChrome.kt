@@ -12,9 +12,11 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -37,8 +39,6 @@ import androidx.compose.material.icons.rounded.SelectAll
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -52,6 +52,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
@@ -61,6 +63,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurSource
 import com.bobbyesp.metadator.core.designsystem.blur.blurHalo
+import com.bobbyesp.metadator.core.designsystem.component.TooltipIconButton
 import com.bobbyesp.metadator.core.designsystem.component.input.keepFocusOnTap
 import com.bobbyesp.metadator.core.designsystem.component.surface.ActionMenu
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbar
@@ -71,13 +74,12 @@ import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.library.R
-import com.bobbyesp.metadator.feature.library.list.icon
 import com.bobbyesp.metadator.feature.library.list.selectionToolbarLift
 
 /**
- * Search bar with the overflow menu embedded inside the pill so the input gets the full pane width
- * in list-detail layouts. Width is capped to Material's maximum search bar width on large screens
- * and aligned with the tabs and filters below.
+ * Search bar with the overflow menu embedded inside the pill on compact layouts, or a direct rescan
+ * button when the navigation rail hosts Settings and Open file. Width is capped to Material's
+ * maximum search bar width on large screens.
  */
 @Composable
 internal fun SearchTopBar(
@@ -87,20 +89,39 @@ internal fun SearchTopBar(
     onOpenSettings: () -> Unit,
     onOpenFile: () -> Unit,
     onRescan: () -> Unit,
+    showMenu: Boolean = true,
+    centerOnWide: Boolean = false,
+    excludeStartInset: Boolean = false,
+    searchFocusRequester: FocusRequester? = null,
 ) {
     val focusManager = LocalFocusManager.current
     var menuOpen by remember { mutableStateOf(false) }
+    val insets =
+        if (excludeStartInset) {
+            TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top + WindowInsetsSides.End)
+        } else {
+            TopAppBarDefaults.windowInsets
+        }
     Box(
         modifier =
             Modifier.fillMaxWidth()
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .padding(horizontal = Spacing.screen, vertical = Spacing.small)
+                .windowInsetsPadding(insets)
+                .padding(horizontal = Spacing.screen, vertical = Spacing.small),
+        contentAlignment = if (centerOnWide) Alignment.Center else Alignment.CenterStart,
     ) {
         TextField(
             value = query,
             onValueChange = onQueryChange,
             enabled = enabled,
-            modifier = Modifier.widthIn(max = SearchBarMaxWidth).fillMaxWidth().keepFocusOnTap(),
+            modifier =
+                Modifier.widthIn(max = SearchBarMaxWidth)
+                    .fillMaxWidth()
+                    .then(
+                        if (searchFocusRequester != null) {
+                            Modifier.focusRequester(searchFocusRequester)
+                        } else Modifier
+                    )
+                    .keepFocusOnTap(),
             placeholder = {
                 Text(
                     stringResource(R.string.search_library),
@@ -116,52 +137,52 @@ internal fun SearchTopBar(
                         enter = fadeIn() + scaleIn(),
                         exit = fadeOut() + scaleOut(),
                     ) {
-                        IconButton(
+                        val clearLabel = stringResource(R.string.clear_search)
+                        TooltipIconButton(
+                            label = clearLabel,
                             onClick = {
                                 onQueryChange("")
                                 focusManager.clearFocus()
                             },
-                            shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(
-                                Icons.Rounded.Clear,
-                                contentDescription = stringResource(R.string.clear_search),
-                            )
+                            Icon(Icons.Rounded.Clear, contentDescription = clearLabel)
                         }
                     }
-                    Box {
-                        IconButton(
-                            onClick = { menuOpen = true },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(
-                                Icons.Rounded.MoreVert,
-                                contentDescription = stringResource(CoreUiR.string.more_options),
+                    if (showMenu) {
+                        Box {
+                            val moreLabel = stringResource(CoreUiR.string.more_options)
+                            TooltipIconButton(label = moreLabel, onClick = { menuOpen = true }) {
+                                Icon(Icons.Rounded.MoreVert, contentDescription = moreLabel)
+                            }
+                            ActionMenu(
+                                expanded = menuOpen,
+                                onDismissRequest = { menuOpen = false },
+                                actions =
+                                    listOfNotNull(
+                                        MenuAction(
+                                            stringResource(R.string.open_file),
+                                            Icons.Rounded.AudioFile,
+                                            onClick = onOpenFile,
+                                        ),
+                                        MenuAction(
+                                                stringResource(R.string.rescan_library),
+                                                Icons.Rounded.Refresh,
+                                                onClick = onRescan,
+                                            )
+                                            .takeIf { enabled },
+                                        MenuAction(
+                                            stringResource(CoreUiR.string.settings),
+                                            Icons.Rounded.Settings,
+                                            onClick = onOpenSettings,
+                                        ),
+                                    ),
                             )
                         }
-                        ActionMenu(
-                            expanded = menuOpen,
-                            onDismissRequest = { menuOpen = false },
-                            actions =
-                                listOfNotNull(
-                                    MenuAction(
-                                        stringResource(R.string.open_file),
-                                        Icons.Rounded.AudioFile,
-                                        onClick = onOpenFile,
-                                    ),
-                                    MenuAction(
-                                            stringResource(R.string.rescan_library),
-                                            Icons.Rounded.Refresh,
-                                            onClick = onRescan,
-                                        )
-                                        .takeIf { enabled },
-                                    MenuAction(
-                                        stringResource(CoreUiR.string.settings),
-                                        Icons.Rounded.Settings,
-                                        onClick = onOpenSettings,
-                                    ),
-                                ),
-                        )
+                    } else if (enabled) {
+                        val rescanLabel = stringResource(R.string.rescan_library)
+                        TooltipIconButton(label = rescanLabel, onClick = onRescan) {
+                            Icon(Icons.Rounded.Refresh, contentDescription = rescanLabel)
+                        }
                     }
                 }
             },
@@ -189,23 +210,31 @@ internal fun SearchTopBar(
 private val SearchBarMaxWidth = 720.dp
 
 @Composable
-internal fun SelectionTopBar(count: Int, onClose: () -> Unit, onSelectAll: () -> Unit) {
+internal fun SelectionTopBar(
+    count: Int,
+    onClose: () -> Unit,
+    onSelectAll: () -> Unit,
+    excludeStartInset: Boolean = false,
+) {
+    val closeLabel = stringResource(R.string.close_selection)
+    val selectAllLabel = stringResource(CoreUiR.string.select_all)
+    val insets =
+        if (excludeStartInset) {
+            TopAppBarDefaults.windowInsets.only(WindowInsetsSides.Top + WindowInsetsSides.End)
+        } else {
+            TopAppBarDefaults.windowInsets
+        }
     TopAppBar(
         title = { Text(pluralStringResource(R.plurals.selected_count, count, count)) },
+        windowInsets = insets,
         navigationIcon = {
-            IconButton(onClick = onClose, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.close_selection),
-                )
+            TooltipIconButton(label = closeLabel, onClick = onClose) {
+                Icon(Icons.Rounded.Close, contentDescription = closeLabel)
             }
         },
         actions = {
-            IconButton(onClick = onSelectAll, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    Icons.Rounded.SelectAll,
-                    contentDescription = stringResource(CoreUiR.string.select_all),
-                )
+            TooltipIconButton(label = selectAllLabel, onClick = onSelectAll) {
+                Icon(Icons.Rounded.SelectAll, contentDescription = selectAllLabel)
             }
         },
     )
@@ -226,6 +255,10 @@ internal fun SelectionToolbar(
     onPlay: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val editLabel = stringResource(R.string.edit_together)
+    val playLabel = stringResource(CoreUiR.string.play)
+    val findLyricsLabel = stringResource(CoreUiR.string.lyrics_find)
+    val editLyricsLabel = stringResource(CoreUiR.string.edit_lyrics)
     AnimatedVisibility(
         visible = selecting,
         enter = slideInVertically { it } + fadeIn(),
@@ -246,32 +279,19 @@ internal fun SelectionToolbar(
     ) {
         FloatingActionToolbar(
             onPrimaryAction = onEdit,
+            primaryTooltip = editLabel,
             modifier = Modifier.bottomControl(),
-            primaryAction = {
-                Icon(
-                    Icons.Rounded.Edit,
-                    contentDescription = stringResource(R.string.edit_together),
-                )
-            },
+            primaryAction = { Icon(Icons.Rounded.Edit, contentDescription = editLabel) },
         ) {
-            IconButton(onClick = onPlay, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    Icons.Rounded.PlayArrow,
-                    contentDescription = stringResource(CoreUiR.string.play),
-                )
+            TooltipIconButton(label = playLabel, onClick = onPlay) {
+                Icon(Icons.Rounded.PlayArrow, contentDescription = playLabel)
             }
-            IconButton(onClick = onFindLyrics, shapes = IconButtonDefaults.shapes()) {
-                Icon(
-                    Icons.Rounded.Lyrics,
-                    contentDescription = stringResource(CoreUiR.string.lyrics_find),
-                )
+            TooltipIconButton(label = findLyricsLabel, onClick = onFindLyrics) {
+                Icon(Icons.Rounded.Lyrics, contentDescription = findLyricsLabel)
             }
             if (selectedCount == 1) {
-                IconButton(onClick = onEditLyrics, shapes = IconButtonDefaults.shapes()) {
-                    Icon(
-                        Icons.Rounded.EditNote,
-                        contentDescription = stringResource(CoreUiR.string.edit_lyrics),
-                    )
+                TooltipIconButton(label = editLyricsLabel, onClick = onEditLyrics) {
+                    Icon(Icons.Rounded.EditNote, contentDescription = editLyricsLabel)
                 }
             }
         }

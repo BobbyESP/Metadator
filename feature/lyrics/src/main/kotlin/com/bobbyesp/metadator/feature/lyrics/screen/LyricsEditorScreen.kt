@@ -23,6 +23,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
@@ -31,6 +33,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import com.bobbyesp.metadator.core.designsystem.blur.blurSource
 import com.bobbyesp.metadator.core.designsystem.blur.rememberBlurSource
 import com.bobbyesp.metadator.core.designsystem.component.LoadingScreen
+import com.bobbyesp.metadator.core.designsystem.component.input.isShortcut
 import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
@@ -38,6 +41,7 @@ import com.bobbyesp.metadator.feature.lyrics.components.BottomDock
 import com.bobbyesp.metadator.feature.lyrics.components.PreviewPlayer
 import com.bobbyesp.metadator.feature.lyrics.components.rememberPreviewPlaybackClock
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent
+import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Preview
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorIntent.Transfer
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorState
 import com.bobbyesp.metadator.feature.lyrics.state.LyricsEditorStatus
@@ -70,8 +74,41 @@ internal fun LyricsEditorScreen(
         onBackCompleted = { overlayState.value = EditorOverlay.Discard },
     )
 
+    val screenModifier =
+        (if (state.playback.isPlaying) modifier.keepScreenOn() else modifier).onPreviewKeyEvent {
+            event ->
+            if (state.status != LyricsEditorStatus.Ready) return@onPreviewKeyEvent false
+            when {
+                event.isShortcut(Key.S, ctrl = true) &&
+                    !state.saving &&
+                    (state.isDirty || state.returnToEditor) -> {
+                    openOverlay(EditorOverlay.ConfirmSave)
+                    true
+                }
+                state.activeTab != LyricsEditorTab.Edit &&
+                    event.isShortcut(Key.Z, ctrl = true) &&
+                    state.document.history.canUndo -> {
+                    onIntent(LyricsEditorIntent.Undo)
+                    true
+                }
+                state.activeTab != LyricsEditorTab.Edit &&
+                    event.isShortcut(Key.Z, ctrl = true, shift = true) &&
+                    state.document.history.canRedo -> {
+                    onIntent(LyricsEditorIntent.Redo)
+                    true
+                }
+                state.activeTab != LyricsEditorTab.Edit &&
+                    event.isShortcut(Key.Spacebar) &&
+                    state.playback.isLoaded -> {
+                    onIntent(Preview.PlayPause)
+                    true
+                }
+                else -> false
+            }
+        }
+
     Scaffold(
-        modifier = if (state.playback.isPlaying) modifier.keepScreenOn() else modifier,
+        modifier = screenModifier,
         topBar = {
             LyricsEditorTopBar(
                 state = state,

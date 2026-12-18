@@ -32,28 +32,14 @@ internal class LibraryLists(
     val songs: LazyListState,
     val albums: LazyGridState,
     val artists: LazyListState,
+    val artistsGrid: LazyGridState,
     val folders: LazyListState,
+    val foldersGrid: LazyGridState,
+    var wideCollections: Boolean = false,
 ) {
     /** Returns whether [tab]'s list has scrolled past [px] pixels. */
     fun scrolledPast(tab: LibraryTab, px: Int): Boolean {
-        val index: Int
-        val offset: Int
-        when (tab) {
-            LibraryTab.Albums -> {
-                index = albums.firstVisibleItemIndex
-                offset = albums.firstVisibleItemScrollOffset
-            }
-            else -> {
-                val list =
-                    when (tab) {
-                        LibraryTab.Artists -> artists
-                        LibraryTab.Folders -> folders
-                        else -> songs
-                    }
-                index = list.firstVisibleItemIndex
-                offset = list.firstVisibleItemScrollOffset
-            }
-        }
+        val (index, offset) = scrollPosition(tab)
         return index > 0 || offset >= px
     }
 
@@ -62,13 +48,7 @@ internal class LibraryLists(
      * to 1.
      */
     fun fromTop(tab: LibraryTab, px: Float): Float {
-        val (index, offset) =
-            when (tab) {
-                LibraryTab.Albums ->
-                    albums.firstVisibleItemIndex to albums.firstVisibleItemScrollOffset
-                else ->
-                    list(tab).let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
-            }
+        val (index, offset) = scrollPosition(tab)
         return if (index > 0) 1f else (offset / px).coerceIn(0f, 1f)
     }
 
@@ -78,8 +58,9 @@ internal class LibraryLists(
      */
     fun fromEnd(tab: LibraryTab, px: Float): Float {
         val hidden: Int
-        if (tab == LibraryTab.Albums) {
-            val info = albums.layoutInfo
+        val grid = gridOrNull(tab)
+        if (grid != null) {
+            val info = grid.layoutInfo
             val last = info.visibleItemsInfo.lastOrNull() ?: return 0f
             if (last.index < info.totalItemsCount - 1) return 1f
             val bottom = info.visibleItemsInfo.maxOf { it.offset.y + it.size.height }
@@ -92,6 +73,18 @@ internal class LibraryLists(
         }
         return (hidden / px).coerceIn(0f, 1f)
     }
+
+    private fun scrollPosition(tab: LibraryTab): Pair<Int, Int> =
+        gridOrNull(tab)?.let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
+            ?: list(tab).let { it.firstVisibleItemIndex to it.firstVisibleItemScrollOffset }
+
+    private fun gridOrNull(tab: LibraryTab): LazyGridState? =
+        when (tab) {
+            LibraryTab.Albums -> albums
+            LibraryTab.Artists if wideCollections -> artistsGrid
+            LibraryTab.Folders if wideCollections -> foldersGrid
+            else -> null
+        }
 
     private fun list(tab: LibraryTab): LazyListState =
         when (tab) {
@@ -106,9 +99,11 @@ internal fun rememberLibraryLists(): LibraryLists {
     val songs = rememberLazyListState()
     val albums = rememberLazyGridState()
     val artists = rememberLazyListState()
+    val artistsGrid = rememberLazyGridState()
     val folders = rememberLazyListState()
-    return remember(songs, albums, artists, folders) {
-        LibraryLists(songs, albums, artists, folders)
+    val foldersGrid = rememberLazyGridState()
+    return remember(songs, albums, artists, artistsGrid, folders, foldersGrid) {
+        LibraryLists(songs, albums, artists, artistsGrid, folders, foldersGrid)
     }
 }
 

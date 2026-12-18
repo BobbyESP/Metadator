@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.blur.BlurDefaults
+import com.bobbyesp.metadator.core.designsystem.component.MetadatorTooltip
 
 /**
  * Material vibrant floating toolbar paired with a primary action button, floating over scrolling
@@ -32,6 +33,7 @@ fun FloatingActionToolbar(
     onPrimaryAction: () -> Unit,
     primaryAction: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    primaryTooltip: String? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
     val flat = BlurDefaults.isHaloAvailable
@@ -43,20 +45,27 @@ fun FloatingActionToolbar(
         expandedShadowElevation =
             if (flat) 0.dp else FloatingToolbarDefaults.ContainerExpandedElevationWithFab,
         floatingActionButton = {
-            if (flat) {
-                FloatingActionButton(
-                    onClick = onPrimaryAction,
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = colors.fabContainerColor,
-                    contentColor = colors.fabContentColor,
-                    elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
-                    content = primaryAction,
-                )
+            val fab: @Composable () -> Unit = {
+                if (flat) {
+                    FloatingActionButton(
+                        onClick = onPrimaryAction,
+                        modifier = Modifier.fillMaxSize(),
+                        containerColor = colors.fabContainerColor,
+                        contentColor = colors.fabContentColor,
+                        elevation = FloatingActionButtonDefaults.elevation(0.dp, 0.dp, 0.dp, 0.dp),
+                        content = primaryAction,
+                    )
+                } else {
+                    FloatingToolbarDefaults.VibrantFloatingActionButton(
+                        onClick = onPrimaryAction,
+                        content = primaryAction,
+                    )
+                }
+            }
+            if (primaryTooltip != null) {
+                MetadatorTooltip(label = primaryTooltip, content = fab)
             } else {
-                FloatingToolbarDefaults.VibrantFloatingActionButton(
-                    onClick = onPrimaryAction,
-                    content = primaryAction,
-                )
+                fab()
             }
         },
         content = actions,

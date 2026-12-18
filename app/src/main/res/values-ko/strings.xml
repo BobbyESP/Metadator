@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="edit_with_metadator">태그 편집</string>
+    <string name="shortcuts_library">라이브러리</string>
+    <string name="shortcuts_editor">편집기</string>
 </resources>
