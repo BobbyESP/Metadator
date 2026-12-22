@@ -114,6 +114,7 @@ class AnalyticsContractTest {
     private val crashKeys: List<CrashKey> =
         listOf(
             CrashKey.Library(LibrarySize.UpTo1000),
+            CrashKey.DeviceLibrary(200_199),
             CrashKey.HeapUsed(ShareRange.UpTo50),
             CrashKey.HeapLimit(256),
             CrashKey.LowRamDevice(false),

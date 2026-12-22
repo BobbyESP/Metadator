@@ -37,7 +37,8 @@ SharedAudioLibrary(ScopedAudioLibrary(TagCompletedAudioLibrary(MediaStoreAudioLi
 1. **`MediaStoreAudioLibrary` (`:library:mediastore`):** Observes MediaStore as a flow keyed by
    `AudioQuery` (`:library:api`: music always, plus optional `includeNonMusic` and
    `includeSystemSounds`). The SQL `WHERE` clause is built by a pure, JVM-tested function
-   (`audioSelection`).
+   (`audioSelection`). Songs that did not change keep their `Track` instance from one list to the
+   next, and a query that finds nothing new emits nothing (`TrackListBuilder`).
 2. **`TagCompletedAudioLibrary` (`:core:domain`):** Fills gaps MediaStore misses (e.g. FLAC `DATE`,
    or album artist and genre before Android 11) by reading each file once and caching the result in
    Room (`track_tags`) against modification time and file size.
@@ -206,6 +207,8 @@ Tokens, component selection, surface-context colors, and adaptive layout breakpo
   `onPlaybackResumption` is not implemented. If a paused notification or headset restarts the
   service with an empty queue, it refuses a session so Media3 shuts down cleanly instead of crashing
   for missing `startForeground`.
+- **Bounded queue (`QueueWindow`):** At most 5,000 songs are queued. A longer list plays the part
+  around the tapped song, or a random draw from all of it when shuffled.
 - **Shuffle (`QueueShuffler`):** Reorders the actual `PlayQueue` items around the current track (and
   restores original order when turned off) instead of using ExoPlayer's opaque internal shuffle
   order, so UI and external controllers see the same queue. Notification shuffle/repeat buttons are
