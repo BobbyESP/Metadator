@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: محرر وسوم الموسيقى</string>
-    <string name="store_short_description">محرر بيانات وصفية للموسيقى: وسوم MP3 وFLAC والأغلفة والكلمات. مجاني بلا إعلانات.</string>
+    <string name="store_short_description">محرر بيانات وصفية للموسيقى: وسوم MP3 وFLAC وأغلفة وكلمات متزامنة. بلا إعلانات.</string>
     <string name="store_full_description">"Metadator محرر وسوم موسيقى مجاني ومفتوح المصدر وبلا إعلانات لهاتفك أو جهازك اللوحي. استخدمه محررًا للبيانات الوصفية (metadata) لملفات MP3 وFLAC وM4A: أصلح وسومها، وأضف أغلفة الألبومات والكلمات المتزامنة، ورتّب ألبومات كاملة دون أن تفقد شيئًا مما تحتويه ملفاتك.
 
 عدّل كل الوسوم
@@ -14,8 +14,8 @@
 أغلفة الألبومات
 أضف غلاف الأغنية أو غيّره أو احذفه من هاتفك أو من البحث على الإنترنت. تبقى الصور الأخرى في الملف كما هي.
 
-الكلمات
-ابحث عن كلمات عادية أو متزامنة في LRCLIB واحفظها داخل الملف، لأغنية واحدة أو لألبوم كامل، بعد مراجعة ما وُجد. تظهر في أي مشغّل يقرأ الكلمات المضمّنة.
+محرر الكلمات
+اكتب الكلمات وزامنها سطرًا بسطر أو كلمة بكلمة، ثم عاينها مع الموسيقى. استورد ملفات LRC وTTML وصدّرها. ابحث عن كلمات عادية أو متزامنة في LRCLIB، لأغنية واحدة أو لألبوم كامل، واحفظها داخل الملف، وانشر كلماتك على LRCLIB.
 
 التعديل الجماعي
 عدّل البيانات الوصفية لأغانٍ كثيرة دفعة واحدة: اضبط الألبوم أو فنان الألبوم أو غلاف ألبوم كامل، ورقّم المقاطع، أو اقرأ الوسوم من أسماء الملفات. محرر وسوم لألبومات كاملة، لا لأغانٍ منفردة فقط.
@@ -36,7 +36,7 @@ Material 3 Expressive، وألوان من خلفيتك أو من الغلاف، 
 MP3 وFLAC وM4A وOgg وOpus وWAV وAIFF وWMA وAPE.
 
 الخصوصية
-ملفاتك لا تغادر جهازك أبدًا. لا يُرسل عنوان الأغنية وفنانها وألبومها ومدتها إلا عند بحثك عن بيانات وصفية أو كلمات. بلا حساب ولا إعلانات ولا عمليات شراء داخل التطبيق.
+ملفاتك لا تغادر جهازك أبدًا. لا يُرسل عنوان الأغنية وفنانها وألبومها ومدتها إلا عند بحثك عن بيانات وصفية أو كلمات، أو عند نشرك للكلمات. بلا حساب ولا إعلانات ولا عمليات شراء داخل التطبيق.
 يرسل هذا الإصدار أيضًا تقارير الأعطال وبيانات الاستخدام: الميزات المستخدمة، وما يتعطل، وحجم مكتبتك وصيغها ضمن نطاقات تقريبية. ولا تشمل أبدًا أغانيك أو وسومها أو أسماء ملفاتك. يمكنك إيقاف بيانات الاستخدام من الإعدادات ← مشاركة بيانات الاستخدام."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">اعثر على الأغاني\nبلا وسوم</string>
@@ -52,14 +52,20 @@ MP3 وFLAC وM4A وOgg وOpus وWAV وAIFF وWMA وAPE.
     <string name="store_line_03">MusicBrainz × Deezer · حقلًا بحقل</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">المكتبة\nوالمحرر\nجنبًا إلى جنب.</string>
-    <string name="store_tablet_title_02">اعثر على البيانات\nالصحيحة.</string>
-    <string name="store_tablet_title_03">عدّل ألبومًا\nكاملًا.</string>
-    <string name="store_tablet_title_04">الكلمات\nبتزامن.</string>
+    <string name="store_tablet_title_02">افتح ألبومًا\nوعدّل أغنية.</string>
+    <string name="store_tablet_title_03">أغلفتك\nبنظرة واحدة.</string>
+    <string name="store_tablet_title_04">زامن الكلمات\nسطرًا بسطر.</string>
+    <string name="store_tablet_title_05">اعثر على البيانات\nالصحيحة.</string>
+    <string name="store_tablet_title_06">عدّل ألبومًا\nكاملًا.</string>
+    <string name="store_tablet_title_07">الكلمات\nبتزامن.</string>
     <string name="store_tablet_subtitle_01">تصفّح وعدّل في لوحتين.</string>
-    <string name="store_tablet_subtitle_02">اختر ما تحتفظ به، حقلًا بحقل.</string>
-    <string name="store_tablet_subtitle_03">حدّث عدة أغانٍ دفعة واحدة.</string>
-    <string name="store_tablet_subtitle_04">تابع الكلمات أثناء تشغيل الأغنية.</string>
-    <string name="store_tablet_counter">"الجهاز اللوحي   /   %1$s من 04"</string>
+    <string name="store_tablet_subtitle_02">يبقى الألبوم بجانب المحرر.</string>
+    <string name="store_tablet_subtitle_03">تصفّح مكتبتك حسب الألبومات.</string>
+    <string name="store_tablet_subtitle_04">محرر كلمات مع أزرار التشغيل.</string>
+    <string name="store_tablet_subtitle_05">اختر ما تحتفظ به، حقلًا بحقل.</string>
+    <string name="store_tablet_subtitle_06">حدّث عدة أغانٍ دفعة واحدة.</string>
+    <string name="store_tablet_subtitle_07">تابع الكلمات أثناء تشغيل الأغنية.</string>
+    <string name="store_tablet_counter">"الجهاز اللوحي   /   %1$s من 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">موسيقاك.\nمرتّبة.</string>
     <string name="store_feature_subtitle">الوسوم والأغلفة والكلمات.</string>

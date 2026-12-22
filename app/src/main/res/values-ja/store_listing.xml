@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: 音楽タグエディター</string>
-    <string name="store_short_description">音楽のメタデータ編集アプリ。MP3・FLACのタグ、アルバムアート、歌詞を編集。無料・広告なし。</string>
+    <string name="store_short_description">音楽のメタデータ編集アプリ。MP3・FLACのタグ、アルバムアート、同期歌詞を編集。無料・広告なし。</string>
     <string name="store_full_description">"Metadatorは、スマートフォンやタブレットで使える無料・オープンソース・広告なしの音楽タグエディターです。MP3、FLAC、M4Aファイルのメタデータ編集に使えます。タグを直し、アルバムアートや同期歌詞を追加して、アルバムをまるごと整理できます。ファイルにもともとある情報は失われません。
 
 すべてのタグを編集
@@ -14,8 +14,8 @@ MusicBrainzとDeezerを同時に検索し、各項目を曲の今の情報と比
 アルバムアート
 曲のカバー画像を、端末から、またはオンライン検索から追加・変更・削除できます。ファイル内のほかの画像はそのまま残ります。
 
-歌詞
-LRCLIBで通常の歌詞や同期歌詞を探し、内容を確認してからファイルに保存できます。1曲でもアルバム全体でも対応。埋め込み歌詞を読めるプレーヤーならどれでも表示されます。
+歌詞エディター
+歌詞を書き、行または単語ごとに同期して、音楽に合わせて確認できます。LRCやTTMLファイルの読み込みと書き出しに対応。LRCLIBで通常の歌詞や同期歌詞を1曲でもアルバム全体でも探してファイルに保存でき、自分の歌詞をLRCLIBに公開することもできます。
 
 一括編集
 たくさんの曲のメタデータをまとめて編集。アルバム全体のアルバム名、アルバムアーティスト、カバー画像の設定、トラック番号の振り直し、ファイル名からのタグ読み取りができます。1曲ずつではなく、アルバム単位で使えるタグエディターです。
@@ -36,7 +36,7 @@ Material 3 Expressive、壁紙やカバー画像から取った色、タブレ�
 MP3、FLAC、M4A、Ogg、Opus、WAV、AIFF、WMA、APE。
 
 プライバシー
-ファイルが端末の外に出ることはありません。曲のタイトル、アーティスト、アルバム、長さは、メタデータや歌詞を検索するときにだけ送信されます。アカウントも広告もアプリ内課金もありません。
+ファイルが端末の外に出ることはありません。曲のタイトル、アーティスト、アルバム、長さは、メタデータや歌詞を検索するときと、歌詞を公開するときにだけ送信されます。アカウントも広告もアプリ内課金もありません。
 このバージョンは、クラッシュレポートと使用状況データも送信します。使われた機能、失敗した操作、ライブラリの大きさと形式（おおまかな区分）です。曲、タグ、ファイル名が含まれることはありません。使用状況データは「設定」→「使用状況データを共有」でオフにできます。"</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">タグのない曲を\n見つける</string>
@@ -52,14 +52,20 @@ MP3、FLAC、M4A、Ogg、Opus、WAV、AIFF、WMA、APE。
     <string name="store_line_03">MusicBrainz × Deezer・項目ごとに比較</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">ライブラリと\nエディターを\n並べて。</string>
-    <string name="store_tablet_title_02">正しい\nメタデータを。</string>
-    <string name="store_tablet_title_03">アルバムを\nまるごと編集。</string>
-    <string name="store_tablet_title_04">歌詞を、\n曲に合わせて。</string>
+    <string name="store_tablet_title_02">アルバムを開いて\n曲を編集。</string>
+    <string name="store_tablet_title_03">カバーが\nひと目で。</string>
+    <string name="store_tablet_title_04">歌詞を\n1行ずつ同期。</string>
+    <string name="store_tablet_title_05">正しい\nメタデータを。</string>
+    <string name="store_tablet_title_06">アルバムを\nまるごと編集。</string>
+    <string name="store_tablet_title_07">歌詞を、\n曲に合わせて。</string>
     <string name="store_tablet_subtitle_01">2つの画面で閲覧と編集。</string>
-    <string name="store_tablet_subtitle_02">残す内容を項目ごとに選べます。</string>
-    <string name="store_tablet_subtitle_03">複数の曲をまとめて更新。</string>
-    <string name="store_tablet_subtitle_04">再生に合わせて歌詞を追えます。</string>
-    <string name="store_tablet_counter">"タブレット   /   %1$s / 04"</string>
+    <string name="store_tablet_subtitle_02">エディターの横にアルバムを表示。</string>
+    <string name="store_tablet_subtitle_03">アルバムごとにライブラリを閲覧。</string>
+    <string name="store_tablet_subtitle_04">再生コントロール付きの歌詞エディター。</string>
+    <string name="store_tablet_subtitle_05">残す内容を項目ごとに選べます。</string>
+    <string name="store_tablet_subtitle_06">複数の曲をまとめて更新。</string>
+    <string name="store_tablet_subtitle_07">再生に合わせて歌詞を追えます。</string>
+    <string name="store_tablet_counter">"タブレット   /   %1$s / 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">あなたの音楽を、\nきれいに。</string>
     <string name="store_feature_subtitle">タグ、カバー、歌詞。</string>

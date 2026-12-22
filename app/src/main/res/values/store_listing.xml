@@ -3,7 +3,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: Music Tag Editor</string>
-    <string name="store_short_description">Music metadata editor for MP3 &amp; FLAC tags, album art and lyrics. Free, no ads.</string>
+    <string name="store_short_description">Music metadata editor: MP3 &amp; FLAC tags, album art, synced lyrics. Free, no ads.</string>
     <string name="store_full_description">"Metadator is a free, open-source music tag editor for your phone or tablet, with no ads. Use it as a metadata editor for your MP3, FLAC and M4A files: fix their tags, add album art and synced lyrics, and put whole albums in order, without losing anything your files already hold.
 
 EDIT EVERY TAG
@@ -15,8 +15,8 @@ Search MusicBrainz and Deezer at once, compare each field with what the song has
 ALBUM ART
 Add, change or remove a song\'s cover from your phone or from online search. Other pictures in the file are kept.
 
-LYRICS
-Find plain or synced lyrics on LRCLIB and save them inside the file, for one song or a whole album, after checking what was found. They show up in any player that reads embedded lyrics.
+LYRICS EDITOR
+Write and sync lyrics line by line or word by word, then preview them with the music. Import and export LRC and TTML files. Find plain or synced lyrics on LRCLIB, for one song or a whole album, save them inside the file, and publish your own to LRCLIB.
 
 BATCH EDITING
 Edit the metadata of many songs at once: set the album, album artist or album art of a whole album, number the tracks, or read tags from file names. A tag editor for whole albums, not only single songs.
@@ -37,7 +37,7 @@ SUPPORTED FORMATS
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA and APE.
 
 PRIVACY
-Your files never leave your device. A song\'s title, artist, album and length are sent only when you search for metadata or lyrics. No account, no ads, no in-app purchases.
+Your files never leave your device. A song\'s title, artist, album and length are sent only when you search for metadata or lyrics, or publish lyrics. No account, no ads, no in-app purchases.
 This version also sends crash reports and usage data: which features are used, what fails, and your library\'s size and formats in broad ranges. It never includes your songs, their tags or file names. You can turn usage data off in Settings → Share usage data."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">Find untagged\ntracks</string>
@@ -53,14 +53,20 @@ This version also sends crash reports and usage data: which features are used, w
     <string name="store_line_03">MusicBrainz × Deezer · Field by field</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">Library and\neditor, side\nby side.</string>
-    <string name="store_tablet_title_02">Find the right\nmetadata.</string>
-    <string name="store_tablet_title_03">Edit a whole\nalbum.</string>
-    <string name="store_tablet_title_04">Lyrics,\nin sync.</string>
+    <string name="store_tablet_title_02">Open an album,\nedit a song.</string>
+    <string name="store_tablet_title_03">Your covers,\nat a glance.</string>
+    <string name="store_tablet_title_04">Sync lyrics\nline by line.</string>
+    <string name="store_tablet_title_05">Find the right\nmetadata.</string>
+    <string name="store_tablet_title_06">Edit a whole\nalbum.</string>
+    <string name="store_tablet_title_07">Lyrics,\nin sync.</string>
     <string name="store_tablet_subtitle_01">Browse and edit in two panels.</string>
-    <string name="store_tablet_subtitle_02">Choose what to keep, field by field.</string>
-    <string name="store_tablet_subtitle_03">Update multiple tracks at once.</string>
-    <string name="store_tablet_subtitle_04">Follow the lyrics as the track plays.</string>
-    <string name="store_tablet_counter">"Tablet   /   %1$s of 04"</string>
+    <string name="store_tablet_subtitle_02">The album stays beside the editor.</string>
+    <string name="store_tablet_subtitle_03">Browse your library by album.</string>
+    <string name="store_tablet_subtitle_04">A lyrics editor with playback controls.</string>
+    <string name="store_tablet_subtitle_05">Choose what to keep, field by field.</string>
+    <string name="store_tablet_subtitle_06">Update multiple tracks at once.</string>
+    <string name="store_tablet_subtitle_07">Follow the lyrics as the track plays.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s of 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">Your music.\nIn order.</string>
     <string name="store_feature_subtitle">Tags, covers &amp; lyrics.</string>

@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator : éditeur tags MP3</string>
-    <string name="store_short_description">Éditeur de métadonnées : tags MP3/FLAC, pochettes, paroles. Gratuit, sans pub</string>
+    <string name="store_short_description">Éditeur de tags MP3/FLAC, pochettes et paroles synchronisées. Gratuit, sans pub</string>
     <string name="store_full_description">"Metadator est un éditeur de tags musicaux gratuit, open source et sans publicité pour votre téléphone ou tablette. Utilisez-le comme éditeur de métadonnées pour vos fichiers MP3, FLAC et M4A : corrigez leurs tags, ajoutez pochettes et paroles synchronisées et remettez des albums entiers en ordre, sans rien perdre de ce que vos fichiers contiennent déjà.
 
 MODIFIEZ TOUS LES TAGS
@@ -14,8 +14,8 @@ Cherchez sur MusicBrainz et Deezer en même temps, comparez chaque champ avec ce
 POCHETTES
 Ajoutez, changez ou supprimez la pochette d’un morceau depuis votre téléphone ou depuis la recherche en ligne. Les autres images du fichier sont conservées.
 
-PAROLES
-Trouvez des paroles simples ou synchronisées sur LRCLIB et enregistrez-les dans le fichier, pour un morceau ou un album entier, après avoir vérifié ce qui a été trouvé. Elles s’affichent dans tout lecteur qui lit les paroles intégrées.
+ÉDITEUR DE PAROLES
+Écrivez des paroles, synchronisez-les ligne par ligne ou mot à mot et vérifiez-les avec la musique. Importez et exportez des fichiers LRC et TTML. Trouvez des paroles simples ou synchronisées sur LRCLIB, pour un morceau ou un album entier, enregistrez-les dans le fichier et publiez les vôtres sur LRCLIB.
 
 ÉDITION PAR LOTS
 Modifiez les métadonnées de nombreux morceaux à la fois : définissez l’album, l’artiste de l’album ou la pochette d’un album entier, numérotez les pistes ou lisez les tags depuis les noms de fichiers. Un éditeur de tags pour des albums entiers, pas seulement des morceaux isolés.
@@ -36,7 +36,7 @@ FORMATS PRIS EN CHARGE
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA et APE.
 
 CONFIDENTIALITÉ
-Vos fichiers ne quittent jamais votre appareil. Le titre, l’artiste, l’album et la durée d’un morceau ne sont envoyés que lorsque vous cherchez des métadonnées ou des paroles. Sans compte, sans publicité, sans achats intégrés.
+Vos fichiers ne quittent jamais votre appareil. Le titre, l’artiste, l’album et la durée d’un morceau ne sont envoyés que lorsque vous cherchez des métadonnées ou des paroles, ou que vous publiez des paroles. Sans compte, sans publicité, sans achats intégrés.
 Cette version envoie aussi des rapports de plantage et des données d’utilisation : les fonctions utilisées, ce qui échoue, ainsi que la taille et les formats de votre bibliothèque par grandes tranches. Jamais vos morceaux, leurs tags ni les noms de fichiers. Vous pouvez désactiver les données d’utilisation dans Paramètres → Partager les données d’utilisation."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">Trouvez les morceaux\nsans tags</string>
@@ -52,14 +52,20 @@ Cette version envoie aussi des rapports de plantage et des données d’utilisat
     <string name="store_line_03">MusicBrainz × Deezer · Champ par champ</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">Bibliothèque et\néditeur, côte\nà côte.</string>
-    <string name="store_tablet_title_02">Trouvez les\nbonnes\nmétadonnées.</string>
-    <string name="store_tablet_title_03">Modifiez tout\nun album.</string>
-    <string name="store_tablet_title_04">Les paroles,\nen rythme.</string>
+    <string name="store_tablet_title_02">Ouvrez un\nalbum, modifiez\nun morceau.</string>
+    <string name="store_tablet_title_03">Vos pochettes\nen un coup\nd’œil.</string>
+    <string name="store_tablet_title_04">Synchronisez\nles paroles\nligne par ligne.</string>
+    <string name="store_tablet_title_05">Trouvez les\nbonnes\nmétadonnées.</string>
+    <string name="store_tablet_title_06">Modifiez tout\nun album.</string>
+    <string name="store_tablet_title_07">Les paroles,\nen rythme.</string>
     <string name="store_tablet_subtitle_01">Parcourez et modifiez sur deux volets.</string>
-    <string name="store_tablet_subtitle_02">Choisissez quoi garder, champ par champ.</string>
-    <string name="store_tablet_subtitle_03">Mettez à jour plusieurs morceaux à la fois.</string>
-    <string name="store_tablet_subtitle_04">Suivez les paroles au fil du morceau.</string>
-    <string name="store_tablet_counter">"Tablette   /   %1$s sur 04"</string>
+    <string name="store_tablet_subtitle_02">L’album reste à côté de l’éditeur.</string>
+    <string name="store_tablet_subtitle_03">Parcourez votre bibliothèque par album.</string>
+    <string name="store_tablet_subtitle_04">Un éditeur de paroles avec les commandes de lecture.</string>
+    <string name="store_tablet_subtitle_05">Choisissez quoi garder, champ par champ.</string>
+    <string name="store_tablet_subtitle_06">Mettez à jour plusieurs morceaux à la fois.</string>
+    <string name="store_tablet_subtitle_07">Suivez les paroles au fil du morceau.</string>
+    <string name="store_tablet_counter">"Tablette   /   %1$s sur 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">Votre musique.\nEn ordre.</string>
     <string name="store_feature_subtitle">Tags, pochettes et paroles.</string>

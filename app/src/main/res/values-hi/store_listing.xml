@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: म्यूज़िक टैग एडिटर</string>
-    <string name="store_short_description">मेटाडेटा एडिटर: MP3 और FLAC टैग, एल्बम आर्ट और बोल। मुफ़्त, बिना विज्ञापन।</string>
+    <string name="store_short_description">मेटाडेटा एडिटर: MP3, FLAC टैग, एल्बम आर्ट, सिंक बोल। मुफ़्त, बिना विज्ञापन।</string>
     <string name="store_full_description">"Metadator आपके फ़ोन या टैबलेट के लिए मुफ़्त, ओपन-सोर्स और बिना विज्ञापन वाला म्यूज़िक टैग एडिटर है। इसे अपनी MP3, FLAC और M4A फ़ाइलों के लिए मेटाडेटा एडिटर की तरह इस्तेमाल करें: टैग सुधारें, एल्बम आर्ट और सिंक किए गए बोल (लिरिक्स) जोड़ें और पूरे एल्बम व्यवस्थित करें, वह कुछ खोए बिना जो आपकी फ़ाइलों में पहले से है।
 
 हर टैग बदलें
@@ -14,8 +14,8 @@ MusicBrainz और Deezer में एक साथ खोजें, हर फ
 एल्बम आर्ट
 अपने फ़ोन से या ऑनलाइन खोज से गाने का कवर जोड़ें, बदलें या हटाएँ। फ़ाइल की बाकी तस्वीरें बनी रहती हैं।
 
-बोल
-LRCLIB पर सादे या सिंक किए गए बोल खोजें और जाँचने के बाद उन्हें फ़ाइल के अंदर सेव करें, एक गाने के लिए या पूरे एल्बम के लिए। ये फ़ाइल में जुड़े बोल पढ़ने वाले किसी भी प्लेयर में दिखते हैं।
+बोल संपादक
+बोल (लिरिक्स) लिखें, उन्हें पंक्ति या शब्द के अनुसार सिंक करें और संगीत के साथ जाँचें। LRC और TTML फ़ाइलें इंपोर्ट और एक्सपोर्ट करें। LRCLIB पर सादे या सिंक किए गए बोल खोजें, एक गाने या पूरे एल्बम के लिए, उन्हें फ़ाइल के अंदर सेव करें और अपने बोल LRCLIB पर प्रकाशित करें।
 
 एक साथ कई गाने एडिट करें
 कई गानों का मेटाडेटा एक साथ बदलें: पूरे एल्बम का एल्बम, एल्बम कलाकार या कवर सेट करें, ट्रैक नंबर डालें या फ़ाइल के नाम से टैग पढ़ें। सिर्फ़ अलग-अलग गानों के लिए नहीं, पूरे एल्बम के लिए टैग एडिटर।
@@ -36,7 +36,7 @@ Material 3 Expressive, आपके वॉलपेपर या कवर स�
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA और APE।
 
 निजता
-आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं। गाने का शीर्षक, कलाकार, एल्बम और अवधि सिर्फ़ तब भेजी जाती है जब आप मेटाडेटा या बोल खोजते हैं। न खाता, न विज्ञापन, न इन-ऐप ख़रीदारी।
+आपकी फ़ाइलें कभी आपके डिवाइस से बाहर नहीं जातीं। गाने का शीर्षक, कलाकार, एल्बम और अवधि सिर्फ़ तब भेजी जाती है जब आप मेटाडेटा या बोल खोजते हैं, या बोल प्रकाशित करते हैं। न खाता, न विज्ञापन, न इन-ऐप ख़रीदारी।
 यह वर्शन क्रैश रिपोर्ट और इस्तेमाल का डेटा भी भेजता है: कौन-सी सुविधाएँ इस्तेमाल होती हैं, क्या काम नहीं करता, और आपकी लाइब्रेरी का आकार और फ़ॉर्मैट मोटी श्रेणियों में। इसमें आपके गाने, उनके टैग या फ़ाइल के नाम कभी शामिल नहीं होते। इस्तेमाल का डेटा सेटिंग → इस्तेमाल का डेटा शेयर करें में बंद किया जा सकता है।"</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">बिना टैग वाले\nगाने खोजें</string>
@@ -52,14 +52,20 @@ MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA और APE।
     <string name="store_line_03">MusicBrainz × Deezer · हर फ़ील्ड अलग से</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">लाइब्रेरी और\nएडिटर,\nसाथ-साथ।</string>
-    <string name="store_tablet_title_02">सही मेटाडेटा\nखोजें।</string>
-    <string name="store_tablet_title_03">पूरा एल्बम\nबदलें।</string>
-    <string name="store_tablet_title_04">बोल,\nताल के साथ।</string>
+    <string name="store_tablet_title_02">एल्बम खोलें,\nगाना बदलें।</string>
+    <string name="store_tablet_title_03">आपके कवर,\nएक नज़र में।</string>
+    <string name="store_tablet_title_04">बोल सिंक करें,\nपंक्ति दर पंक्ति।</string>
+    <string name="store_tablet_title_05">सही मेटाडेटा\nखोजें।</string>
+    <string name="store_tablet_title_06">पूरा एल्बम\nबदलें।</string>
+    <string name="store_tablet_title_07">बोल,\nताल के साथ।</string>
     <string name="store_tablet_subtitle_01">दो पैनल में देखें और बदलें।</string>
-    <string name="store_tablet_subtitle_02">हर फ़ील्ड के लिए चुनें कि क्या रखना है।</string>
-    <string name="store_tablet_subtitle_03">कई गाने एक साथ अपडेट करें।</string>
-    <string name="store_tablet_subtitle_04">गाना बजते हुए बोल साथ-साथ पढ़ें।</string>
-    <string name="store_tablet_counter">"टैबलेट   /   04 में से %1$s"</string>
+    <string name="store_tablet_subtitle_02">एल्बम एडिटर के साथ बना रहता है।</string>
+    <string name="store_tablet_subtitle_03">एल्बम के हिसाब से लाइब्रेरी देखें।</string>
+    <string name="store_tablet_subtitle_04">प्लेबैक कंट्रोल वाला बोल संपादक।</string>
+    <string name="store_tablet_subtitle_05">हर फ़ील्ड के लिए चुनें कि क्या रखना है।</string>
+    <string name="store_tablet_subtitle_06">कई गाने एक साथ अपडेट करें।</string>
+    <string name="store_tablet_subtitle_07">गाना बजते हुए बोल साथ-साथ पढ़ें।</string>
+    <string name="store_tablet_counter">"टैबलेट   /   07 में से %1$s"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">आपका संगीत।\nसही क्रम में।</string>
     <string name="store_feature_subtitle">टैग, कवर और बोल।</string>
