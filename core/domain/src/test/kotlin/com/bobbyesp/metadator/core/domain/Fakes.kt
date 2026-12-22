@@ -26,6 +26,7 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.PictureSummary
 import com.bobbyesp.metadator.tags.api.backup.TagBackup
 import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
@@ -97,10 +98,30 @@ class FakeBackupStore : TagBackupStore {
         ref: ContentRef,
         snapshot: TagSnapshot,
         createdAtMillis: Long,
+        batch: BatchId?,
     ): BackupId {
         val id = BackupId(nextId++)
         backups[id] = TagBackup(id, ref, snapshot, createdAtMillis)
+        if (batch != null) {
+            val kept = batches.getOrPut(batch, ::mutableSetOf)
+            kept += id
+            if (kept.size > keptPerBatch) kept.first().let { if (kept.remove(it)) delete(it) }
+        }
         return id
+    }
+
+    /** The batches released, in order. */
+    val released = mutableListOf<BatchId>()
+    private val batches = mutableMapOf<BatchId, MutableSet<BackupId>>()
+
+    /** What a store short of space does with the oldest backups of a batch. */
+    var keptPerBatch = Int.MAX_VALUE
+
+    override suspend fun kept(batch: BatchId) = batches[batch].orEmpty().toSet()
+
+    override suspend fun release(batch: BatchId) {
+        batches.remove(batch)
+        released += batch
     }
 
     override suspend fun load(id: BackupId) = backups[id]

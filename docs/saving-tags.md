@@ -28,7 +28,8 @@ keys (an empty list removes a key) plus `ArtworkChange` (`Unchanged`, `Replace`,
 1. Re-reads the file as it is now, preserving external edits made since the editor opened.
 2. Merges only changed keys into that map; untouched keys stay byte-for-byte intact.
 3. Writes pictures only when `ArtworkChange != Unchanged`, touching only the front cover.
-4. Backs up current tags and pictures to `TagBackupStore` (Room + picture files; newest 100 kept).
+4. Backs up current tags and pictures to `TagBackupStore` (Room + picture files; see
+   [Backup retention](#backup-retention)).
 5. Writes to the file. In **Safe mode** (default, `WriteMode.Safe`), `TagLibTagFiles` first copies
    the audio file to `cacheDir/write-backup/` (respecting the user's configured cache size limit
    `UserSettings.writeCacheLimitMb`), verifies `AudioProperties` after writing, and restores the
@@ -65,7 +66,9 @@ keys (an empty list removes a key) plus `ArtworkChange` (`Unchanged`, `Replace`,
 requested first, the current file is backed up so the restore itself can be undone, and the restored
 backup is dropped.
 
-- **Snackbar *Undo*:** Restores after a single save or an entire batch.
+- **Snackbar *Undo*:** Restores after a single save.
+- **Batch *Undo all*:** Offered on the batch's result screen for both kinds of batch. If some songs
+  could not be restored, the closing message says how many.
 - **Editor *Edit history*:** `LoadEditHistoryUseCase` lists a song's backups newest-first and diffs
   each backup against the next version (or current file). Restoring an older backup undoes all later
   saves as well (confirmed via dialog).
@@ -75,13 +78,33 @@ backup is dropped.
     transparent); thumbnail failures simply omit the preview. Full pictures are read only on restore.
 - **Settings:** Only clears history (*Clear edit history*).
 
+### Backup retention
+
+`RoomTagBackupStore` keeps the newest 100 backups (`maxBackups`), plus every backup of a batch that
+can still be undone:
+
+- `BatchRunner` gives each run a `BatchId` and saves its backups under it. They do not count toward
+  the 100, so neither the batch, later saves nor the backups *Undo all* itself makes push them out.
+- `BatchRunner.clear()` releases them when the undo is no longer offered (the result was dismissed,
+  the undo finished, or the screen is gone; a batch still running releases them when it ends). The
+  store then goes back to its newest 100. Batches are tracked in memory only, because no undo
+  survives process death; what a dead process left is pruned at the store's next save.
+- Identical pictures are stored once, in `files/backups/pictures/<digest>`, and deleted with the
+  last backup that uses them. Older backups have their own copies in `files/backups/<id>/`.
+- While a batch runs, its tags and all the shared pictures may take at most 512 MB, and never more
+  than the space left free. Past that the batch drops its oldest backups, though never below its
+  newest 100.
+- Dropped backups end up in `BatchProgress.droppedBackups`. The result screen then offers to undo
+  only the songs that still have one and says how many cannot be undone.
+
 ## Batches & format rules
 
 - `BatchRunner` runs in the application scope (survives leaving the screen) and saves files
   sequentially through `SaveTagChangesUseCase`—either one shared edit (batch editor) or per-file
   changes (batch lyrics).
 - Cancelling waits for the in-flight file to finish (backed up and recorded normally) and leaves all
-  remaining files untouched, so *Undo all* restores the exact saved set.
+  remaining files untouched, so *Undo all* restores the exact saved set (as long as its backups
+  fit, see [Backup retention](#backup-retention)).
 - Batch diffs are computed against each file as it is at write time, not when the screen opened.
   Text transforms apply per value in multi-value fields and drop values that become empty.
 - Track/disc totals follow format conventions (`TrackPositions`): `3/12` in one field for ID3 and

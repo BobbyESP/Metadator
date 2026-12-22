@@ -436,18 +436,18 @@ class BatchViewModel(
         setState { copy(undoing = true) }
         var restored = 0
         undoJob =
-            launch(onError = { finishUndo(backups.size, restored) }) {
+            launch(onError = { finishUndo(progress.saved.size, restored) }) {
                 for (backup in backups) {
                     if (restore(backup) is RestoreOutcome.Restored) restored++
                 }
-                finishUndo(backups.size, restored)
+                finishUndo(progress.saved.size, restored)
             }
     }
 
     private fun finishUndo(total: Int, restored: Int) {
         setState { copy(undoing = false) }
         reporter.undone(SaveKind.BatchTags, songs = total, restored = restored)
-        showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
+        showMessage(undoneMessage(strings, total, restored))
         if (ownsRun) {
             ownsRun = false
             runner.clear()

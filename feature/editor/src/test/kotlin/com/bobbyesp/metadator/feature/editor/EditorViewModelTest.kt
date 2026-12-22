@@ -47,6 +47,7 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.PictureSummary
 import com.bobbyesp.metadator.tags.api.backup.TagBackup
 import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
@@ -658,11 +659,16 @@ class EditorViewModelTest {
                     ref: ContentRef,
                     snapshot: TagSnapshot,
                     createdAtMillis: Long,
+                    batch: BatchId?,
                 ): BackupId {
                     val id = BackupId(nextId++)
                     stored[id.value] = TagBackup(id, ref, snapshot, createdAtMillis)
                     return id
                 }
+
+                override suspend fun kept(batch: BatchId) = emptySet<BackupId>()
+
+                override suspend fun release(batch: BatchId) = Unit
 
                 override suspend fun load(id: BackupId): TagBackup? {
                     if (throwOnBackupLoad) error("db error")

@@ -257,15 +257,9 @@ class SaveReportsTest {
         whileRunning: (BatchRunner) -> Unit = {},
     ): BatchRunner {
         val edit = BatchEdit(fields = mapOf("ALBUM" to listOf("Live")))
-        val save =
-            SaveTagChangesUseCase(
-                files,
-                files,
-                FakeBackupStore(),
-                FakeIndexer(),
-                FakeWriteAccess(),
-            )
-        val runner = BatchRunner(this, save)
+        val backups = FakeBackupStore()
+        val save = SaveTagChangesUseCase(files, files, backups, FakeIndexer(), FakeWriteAccess())
+        val runner = BatchRunner(this, save, backups)
         val run =
             BatchReporter(analytics, saves, time = time)
                 .start(ReportedBatch.tags(edit, Source.Selection, refs.size))

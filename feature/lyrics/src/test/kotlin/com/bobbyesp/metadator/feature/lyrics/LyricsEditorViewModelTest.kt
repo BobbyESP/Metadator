@@ -66,6 +66,7 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.TagBackup
 import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.api.model.AudioProperties
@@ -740,11 +741,16 @@ private class FakeBackupStore : TagBackupStore {
         ref: ContentRef,
         snapshot: TagSnapshot,
         createdAtMillis: Long,
+        batch: BatchId?,
     ): BackupId {
         val id = BackupId(nextId++)
         items[id] = TagBackup(id, ref, snapshot, createdAtMillis)
         return id
     }
+
+    override suspend fun kept(batch: BatchId) = emptySet<BackupId>()
+
+    override suspend fun release(batch: BatchId) = Unit
 
     override suspend fun load(id: BackupId): TagBackup? = items[id]
 

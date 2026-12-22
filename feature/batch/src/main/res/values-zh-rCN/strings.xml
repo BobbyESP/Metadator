@@ -188,8 +188,17 @@
     <plurals name="batch_undone">
         <item quantity="other">已恢复 %1$d 首歌曲</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="other">%1$d 首歌曲未能恢复</item>
+    </plurals>
     <string name="batch_cancelled">已停止。目前已保存的歌曲会保留其更改。</string>
     <string name="batch_undo_all">全部撤销</string>
+    <plurals name="batch_undo_some">
+        <item quantity="other">撤销 %1$d 首歌曲</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="other">%1$d 首歌曲无法撤销。空间不足，未能保留其原始标签。</item>
+    </plurals>
     <string name="batch_finish">完成</string>
         <plurals name="batch_partially_stored">
         <item quantity="other">%1$d 首歌曲未能保存全部字段</item>

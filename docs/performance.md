@@ -19,7 +19,8 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   - `rememberArtworkWash` caches at most 4 washes (`<= 128 px`, ~64 KB each).
   - `RoomTagBackupStore` / `LoadEditHistoryUseCase` read `BackupSummary` only (SHA-256 digests +
     cached JPEG/PNG thumbnails via `PicturePreviews`); full backup images are never loaded into RAM
-    until restore. Backup retention is capped at 100 (`maxBackups`).
+    until restore. Backup retention is capped at 100 (`maxBackups`) plus the batch that can still be
+    undone, within a disk budget (see [saving-tags.md](saving-tags.md#backup-retention)).
   - `CoverStack` renders at most 3 covers.
 
 ### Never hold full-library copies or bulky tags in memory

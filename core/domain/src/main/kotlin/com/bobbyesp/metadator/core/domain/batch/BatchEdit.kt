@@ -9,6 +9,8 @@ import com.bobbyesp.metadator.core.domain.save.SaveOutcome
 import com.bobbyesp.metadator.core.domain.save.SaveTagChangesUseCase
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BatchId
+import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.api.model.ArtworkChange
 import com.bobbyesp.metadator.tags.api.model.TagChanges
 import com.bobbyesp.metadator.tags.api.model.TagField
@@ -172,6 +174,8 @@ data class BatchProgress(
     val results: List<BatchItemResult> = emptyList(),
     val isRunning: Boolean = true,
     val wasCancelled: Boolean = false,
+    /** Backups dropped for lack of space while the batch ran, whose songs cannot be undone. */
+    val droppedBackups: Set<BackupId> = emptySet(),
 ) {
     val done: Int
         get() = results.size
@@ -194,7 +198,11 @@ data class BatchProgress(
             it.outcome !is SaveOutcome.Saved && it.outcome != SaveOutcome.NothingToSave
         }
 
+    /** What undoing the batch restores. */
     val backups: List<BackupId>
+        get() = savedBackups.filterNot { it in droppedBackups }
+
+    internal val savedBackups: List<BackupId>
         get() = results.mapNotNull { (it.outcome as? SaveOutcome.Saved)?.backupId }
 }
 
@@ -205,11 +213,16 @@ data class BatchProgress(
 class BatchRunner(
     private val scope: CoroutineScope,
     private val save: SaveTagChangesUseCase,
+    private val backups: TagBackupStore,
 ) {
     private val _progress = MutableStateFlow<BatchProgress?>(null)
     val progress: StateFlow<BatchProgress?> = _progress.asStateFlow()
 
     private var job: Job? = null
+    private var batch = BatchId(0)
+
+    /** True once nobody can undo the batch, which may happen while it is still running. */
+    @Volatile private var isDismissed = true
 
     /** Still true after [cancel] until the file being written is done. */
     val isRunning: Boolean
@@ -255,27 +268,38 @@ class BatchRunner(
         changesFor: (prepared: T, snapshot: TagSnapshot) -> TagChanges,
     ): Boolean {
         if (isRunning) return false
+        releaseBackups(batch)
+        val batch = BatchId(batch.value + 1).also { batch = it }
+        isDismissed = false
         _progress.value = BatchProgress(total = items.size)
         job =
             scope
                 .launch {
-                    items.forEachIndexed { index, item ->
-                        if (!isActive) return@forEachIndexed
-                        val prepared = prepare(index, item)
-                        // Let the current file finish writing and backing up even if cancelled so
-                        // its result and backup are recorded for undo.
-                        withContext(NonCancellable) {
-                            val outcome =
-                                save(item.ref) { snapshot -> changesFor(prepared, snapshot) }
-                            _progress.update {
-                                it?.copy(results = it.results + BatchItemResult(item, outcome))
+                    try {
+                        items.forEachIndexed { index, item ->
+                            if (!isActive) return@forEachIndexed
+                            val prepared = prepare(index, item)
+                            // Let the current file finish writing and backing up even if cancelled
+                            // so
+                            // its result and backup are recorded for undo.
+                            withContext(NonCancellable) {
+                                val outcome =
+                                    save(item.ref, batch) { snapshot ->
+                                        changesFor(prepared, snapshot)
+                                    }
+                                _progress.update {
+                                    it?.copy(results = it.results + BatchItemResult(item, outcome))
+                                }
                             }
                         }
+                    } finally {
+                        withContext(NonCancellable) { noteDroppedBackups(batch) }
                     }
                 }
                 .also { launched ->
                     launched.invokeOnCompletion {
                         _progress.updateAndGet { it?.copy(isRunning = false) }?.let(onFinished)
+                        if (isDismissed) releaseBackups(batch)
                     }
                 }
         return true
@@ -287,7 +311,31 @@ class BatchRunner(
         job?.cancel()
     }
 
+    /** Call when the batch's undo is no longer offered. Its backups are released once it ends. */
     fun clear() {
-        if (!isRunning) _progress.value = null
+        isDismissed = true
+        if (isRunning) return
+        _progress.value = null
+        releaseBackups(batch)
+    }
+
+    private suspend fun noteDroppedBackups(batch: BatchId) {
+        val kept =
+            try {
+                backups.kept(batch)
+            } catch (_: Exception) {
+                return
+            }
+        _progress.update { it?.copy(droppedBackups = it.savedBackups.toSet() - kept) }
+    }
+
+    private fun releaseBackups(batch: BatchId) {
+        scope.launch {
+            try {
+                backups.release(batch)
+            } catch (_: Exception) {
+                // The next save prunes what this one could not.
+            }
+        }
     }
 }

@@ -11,6 +11,7 @@ import com.bobbyesp.metadator.tags.api.TagReader
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.backup.BackupId
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.PictureDigest
 import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.api.model.ArtworkChange
@@ -44,6 +45,7 @@ class SaveTagChangesUseCase(
     /** For changes that depend on the file's current tags, as batch numbering does. */
     suspend operator fun invoke(
         ref: ContentRef,
+        batch: BatchId? = null,
         changesFor: (TagSnapshot) -> TagChanges,
     ): SaveOutcome =
         access.retryingRefused(
@@ -51,15 +53,16 @@ class SaveTagChangesUseCase(
             needsAccess = SaveOutcome.NeedsAccess,
             refused = SaveOutcome.Refused,
         ) {
-            save(ref, changesFor)
+            save(ref, batch, changesFor)
         }
 
     private suspend fun save(
         ref: ContentRef,
+        batch: BatchId?,
         changesFor: (TagSnapshot) -> TagChanges,
     ): SaveOutcome {
         val written =
-            when (val phase = backupAndWrite(ref, changesFor)) {
+            when (val phase = backupAndWrite(ref, batch, changesFor)) {
                 is WritePhase.Done -> return phase.outcome
                 is WritePhase.Written -> phase
             }
@@ -92,6 +95,7 @@ class SaveTagChangesUseCase(
      */
     private suspend fun backupAndWrite(
         ref: ContentRef,
+        batch: BatchId?,
         changesFor: (TagSnapshot) -> TagChanges,
     ): WritePhase {
         val current =
@@ -114,7 +118,7 @@ class SaveTagChangesUseCase(
             return WritePhase.Done(SaveOutcome.NothingToSave)
         }
 
-        val backupId = backups.save(ref, current, clock())
+        val backupId = backups.save(ref, current, clock(), batch)
 
         when (val write = writer.write(ref, target.tags, target.pictures)) {
             TagWriteResult.Written -> Unit
