@@ -18,7 +18,7 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
 | `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML/Lyricsfile 1.0 YAML parsing & serialization, safe `YamlReader`, tokenizer/editor ops (`LyricsDocumentEditor`, `LyricsTimingEditor`, `LyricsSegmentEditor`, `LyricsEditHistory`), validator diagnostics, LRCLIB SHA-256 PoW solver & publisher |
 | `:analytics:api` | Contract enforcement: GA4 name/parameter limits and zero free-form `String` fields (`AnalyticsContractTest`) |
 | `:core:common`, `:core:model`, `:core:data` | Text normalization, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
-| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor, `Collection` & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks |
+| `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor, `Collection` & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks, a missing system picker |
 | `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, `BatchPendingState`, batch state reducers, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `LibraryViewModel`, `CollectionViewModel`, `CollectionPage`, `CollectionHeader`, `EditorDraftStore`, `EditorViewModel`, `PendingFields`, `EditorHistorySession`, `EditorMessages`, `RawCodeHighlight` |
 
 ## Conventions
@@ -33,6 +33,12 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
 `StoreCaptureTest`, in `app/src/androidTest`, takes the screens of the Play listing on managed
 devices. It checks nothing about the app and is skipped unless a `store…` Gradle task runs it (see
 [scripts/store](../scripts/store/README.md)).
+
+## Device tests
+
+`TextSelectionTest` and `MissingPickerTest`, in `app/src/androidTest`, cover crashes that need a real
+Android. CI does not run them. Run them on a connected device with
+`./gradlew :app:connectedFossDebugAndroidTest`, which uninstalls the debug app when it finishes.
 
 ## Device verification checklist
 

@@ -23,6 +23,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.navigation.Navigator
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
+import com.bobbyesp.metadator.core.ui.picker.rememberPickerLaunch
 import com.bobbyesp.metadator.core.ui.viewmodel.CollectEffects
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
@@ -82,6 +83,9 @@ fun LyricsEditorDestination(
             }
         }
 
+    val pickImport = rememberPickerLaunch(importLauncher)
+    val pickExport = rememberPickerLaunch(exportLauncher)
+
     ShowMessages(viewModel.messages)
     viewModel.effects.CollectEffects { effect ->
         when (effect) {
@@ -135,14 +139,12 @@ fun LyricsEditorDestination(
                 }
             },
             onPickImportFile = {
-                importLauncher.launch(
-                    arrayOf("text/*", "application/x-yaml", "application/yaml", "*/*")
-                )
+                pickImport(arrayOf("text/*", "application/x-yaml", "application/yaml", "*/*"))
             },
             onPickExportFile = {
                 val baseName =
                     state.title.ifBlank { "lyrics" }.replace(Regex("""[\\/:*?"<>|]"""), "_")
-                exportLauncher.launch("$baseName.${state.output.format.fileExtension}")
+                pickExport("$baseName.${state.output.format.fileExtension}")
             },
         )
     }

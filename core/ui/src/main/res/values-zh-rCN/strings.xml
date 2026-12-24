@@ -9,6 +9,7 @@
     <string name="select">选择</string>
     <string name="selected">已选择</string>
     <string name="select_all">全选</string>
+    <string name="file_picker_missing">此设备上没有可以浏览文件的应用</string>
 
     <!-- Playback -->
     <string name="play">播放</string>

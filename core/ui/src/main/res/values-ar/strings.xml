@@ -9,6 +9,7 @@
     <string name="select">تحديد</string>
     <string name="selected">محدَّدة</string>
     <string name="select_all">تحديد الكل</string>
+    <string name="file_picker_missing">لا يوجد تطبيق على هذا الجهاز يمكنه تصفح الملفات</string>
 
     <!-- Playback -->
     <string name="play">تشغيل</string>

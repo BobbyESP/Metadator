@@ -9,6 +9,7 @@
     <string name="select">선택</string>
     <string name="selected">선택됨</string>
     <string name="select_all">모두 선택</string>
+    <string name="file_picker_missing">이 기기에 파일을 탐색할 수 있는 앱이 없습니다</string>
 
     <!-- Playback -->
     <string name="play">재생</string>

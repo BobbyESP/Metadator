@@ -56,6 +56,7 @@ import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingAction
 import com.bobbyesp.metadator.core.designsystem.component.surface.PlaceholderCard
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.core.ui.picker.rememberPickerLaunch
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.batch.edit.BatchEditContent
 import com.bobbyesp.metadator.feature.batch.edit.BatchWriteModeGuideSheet
@@ -97,9 +98,11 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
     )
 
     val pickCover =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) onIntent(BatchIntent.SetCoverFromUri(uri.toString()))
-        }
+        rememberPickerLaunch(
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) onIntent(BatchIntent.SetCoverFromUri(uri.toString()))
+            }
+        )
     val source = rememberBlurSource()
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -164,7 +167,7 @@ internal fun BatchScreen(state: BatchState, onIntent: (BatchIntent) -> Unit, onC
                                 state = state,
                                 layout = layout,
                                 onPickCover = {
-                                    pickCover.launch(
+                                    pickCover(
                                         PickVisualMediaRequest(
                                             ActivityResultContracts.PickVisualMedia.ImageOnly
                                         )
