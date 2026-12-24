@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: editor tag musicali</string>
-    <string name="store_short_description">Editor di metadati: tag MP3 e FLAC, copertine e testi. Gratis, senza pubblicità.</string>
+    <string name="store_short_description">Editor di tag MP3 e FLAC, copertine e testi sincronizzati. Gratis, senza spot.</string>
     <string name="store_full_description">"Metadator è un editor di tag musicali gratuito, open source e senza pubblicità per il tuo telefono o tablet. Usalo come editor di metadati per i tuoi file MP3, FLAC e M4A: correggi i tag, aggiungi copertine e testi sincronizzati e metti in ordine interi album, senza perdere nulla di ciò che i file già contengono.
 
 MODIFICA OGNI TAG
@@ -14,8 +14,8 @@ Cerca su MusicBrainz e Deezer insieme, confronta ogni campo con ciò che il bran
 COPERTINE
 Aggiungi, cambia o rimuovi la copertina di un brano dal telefono o dalla ricerca online. Le altre immagini del file vengono conservate.
 
-TESTI
-Trova testi semplici o sincronizzati su LRCLIB e salvali nel file, per un brano o un intero album, dopo aver controllato cosa è stato trovato. Compaiono in qualsiasi lettore che legge i testi incorporati.
+EDITOR TESTI
+Scrivi i testi, sincronizzali riga per riga o parola per parola e controllali con la musica. Importa ed esporta file LRC e TTML. Trova testi semplici o sincronizzati su LRCLIB, per un brano o un intero album, salvali nel file e pubblica i tuoi su LRCLIB.
 
 MODIFICA IN BLOCCO
 Modifica i metadati di molti brani insieme: imposta album, artista dell’album o copertina di un intero album, numera le tracce o leggi i tag dai nomi dei file. Un editor di tag per album interi, non solo per singoli brani.
@@ -36,7 +36,7 @@ FORMATI SUPPORTATI
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA e APE.
 
 PRIVACY
-I tuoi file non lasciano mai il dispositivo. Titolo, artista, album e durata di un brano vengono inviati solo quando cerchi metadati o testi. Nessun account, nessuna pubblicità, nessun acquisto in-app.
+I tuoi file non lasciano mai il dispositivo. Titolo, artista, album e durata di un brano vengono inviati solo quando cerchi metadati o testi, o quando pubblichi un testo. Nessun account, nessuna pubblicità, nessun acquisto in-app.
 Questa versione invia anche rapporti sugli arresti anomali e dati di utilizzo: quali funzioni usi, cosa non funziona e dimensioni e formati della libreria in fasce ampie. Mai i tuoi brani, i loro tag o i nomi dei file. Puoi disattivare i dati di utilizzo in Impostazioni → Condividi i dati di utilizzo."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">Trova i brani\nsenza tag</string>
@@ -52,14 +52,20 @@ Questa versione invia anche rapporti sugli arresti anomali e dati di utilizzo: q
     <string name="store_line_03">MusicBrainz × Deezer · Campo per campo</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">Libreria ed\neditor, fianco\na fianco.</string>
-    <string name="store_tablet_title_02">Trova i\nmetadati giusti.</string>
-    <string name="store_tablet_title_03">Modifica un\nalbum intero.</string>
-    <string name="store_tablet_title_04">Testi,\na tempo.</string>
+    <string name="store_tablet_title_02">Apri un album,\nmodifica un\nbrano.</string>
+    <string name="store_tablet_title_03">Le copertine\na colpo\nd’occhio.</string>
+    <string name="store_tablet_title_04">Sincronizza\ni testi riga\nper riga.</string>
+    <string name="store_tablet_title_05">Trova i\nmetadati giusti.</string>
+    <string name="store_tablet_title_06">Modifica un\nalbum intero.</string>
+    <string name="store_tablet_title_07">Testi,\na tempo.</string>
     <string name="store_tablet_subtitle_01">Sfoglia e modifica in due riquadri.</string>
-    <string name="store_tablet_subtitle_02">Scegli cosa tenere, campo per campo.</string>
-    <string name="store_tablet_subtitle_03">Aggiorna più brani in una volta.</string>
-    <string name="store_tablet_subtitle_04">Segui il testo mentre il brano suona.</string>
-    <string name="store_tablet_counter">"Tablet   /   %1$s di 04"</string>
+    <string name="store_tablet_subtitle_02">L’album resta accanto all’editor.</string>
+    <string name="store_tablet_subtitle_03">Sfoglia la libreria per album.</string>
+    <string name="store_tablet_subtitle_04">Un editor di testi con i controlli di riproduzione.</string>
+    <string name="store_tablet_subtitle_05">Scegli cosa tenere, campo per campo.</string>
+    <string name="store_tablet_subtitle_06">Aggiorna più brani in una volta.</string>
+    <string name="store_tablet_subtitle_07">Segui il testo mentre il brano suona.</string>
+    <string name="store_tablet_counter">"Tablet   /   %1$s di 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">La tua musica.\nIn ordine.</string>
     <string name="store_feature_subtitle">Tag, copertine e testi.</string>

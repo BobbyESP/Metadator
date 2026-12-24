@@ -37,8 +37,8 @@ and synced lyrics, and fix whole albums at once.
 
 Most tag editors either lose data or send your library somewhere else. Metadator does neither.
 
-- **Your files stay yours.** They are read and edited on your device. Only a song's title, artist,
-  album and length are sent anywhere, and only when you search for metadata or lyrics.
+- **Your files stay yours.** They are read and edited on your device. A song's title, artist,
+  album and length are sent only when you search online or publish its lyrics to LRCLIB.
 - **Nothing gets lost.** Metadator writes only the fields you changed, keeps every other tag and
   picture, backs the file up first, and lets you undo any save.
 - **Fast on a whole library.** Fix one song or a hundred: set an album artist or a cover for a whole
@@ -83,8 +83,10 @@ Metadator needs Android 8.0 or newer.
 
 ## Privacy
 
-Your files never leave your device. Of your music, only a song's title, artist, album and length
-are sent, to the source you search, when you search for metadata or lyrics. No accounts and no ads.
+Your files never leave your device. Searching for metadata or lyrics sends a song's title, artist,
+album and length to the source you search. Publishing lyrics to LRCLIB, which you confirm first, sends
+those four and the lyrics, and makes them public. Nothing else of your music is sent. No accounts and
+no ads.
 
 - **The FOSS build** sends nothing else.
 - **The Google Play build** also sends crash reports (Firebase Crashlytics) and usage data (Google

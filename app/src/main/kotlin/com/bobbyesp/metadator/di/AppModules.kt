@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.Preferences
 import coil3.imageLoader
 import com.bobbyesp.metadator.BuildConfig
 import com.bobbyesp.metadator.ScreenReporter
+import com.bobbyesp.metadator.analytics.api.CrashContext
+import com.bobbyesp.metadator.analytics.api.CrashKey
 import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.common.AppInfo
 import com.bobbyesp.metadator.core.common.StringProvider
@@ -153,12 +155,14 @@ private val engineModule = module {
     single<AudioFileOpener> { ContentResolverFileOpener(androidContext(), get()) }
     single<TrackTagCache> { RoomTrackTagCache(get<MetadatorDatabase>().trackTags()) }
     single<AudioLibrary> {
+        val crashContext = get<CrashContext>()
         deviceLibrary(
             source =
                 MediaStoreAudioLibrary(
                     androidContext(),
                     get(),
                     get<SettingsRepository>().audioQuery(),
+                    onCounted = { crashContext.set(CrashKey.DeviceLibrary(it.toLong())) },
                 ),
             settings = get(),
             reader = get(),

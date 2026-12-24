@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator：音乐标签编辑器</string>
-    <string name="store_short_description">音乐元数据编辑器：编辑 MP3、FLAC 标签、专辑封面和歌词。免费开源，无广告。</string>
+    <string name="store_short_description">音乐元数据编辑器：编辑 MP3、FLAC 标签、专辑封面和同步歌词。免费开源，无广告。</string>
     <string name="store_full_description">"Metadator 是一款免费、开源、无广告的音乐标签编辑器，适用于手机和平板。你可以把它当作 MP3、FLAC、M4A 文件的元数据编辑器：修改标签、添加专辑封面和同步歌词、整理整张专辑，而文件原有的信息不会丢失。
 
 编辑所有标签
@@ -14,8 +14,8 @@
 专辑封面
 从手机或在线搜索中为歌曲添加、更换或删除封面。文件中的其他图片会被保留。
 
-歌词
-在 LRCLIB 上查找普通歌词或同步歌词，确认后保存到文件中，单首歌或整张专辑都可以。任何能读取内嵌歌词的播放器都能显示。
+歌词编辑器
+编写歌词，逐行或逐字同步，并配合音乐预览。支持导入和导出 LRC 与 TTML 文件。在 LRCLIB 上查找普通歌词或同步歌词（单首歌或整张专辑均可），保存到文件中，还可以将自己的歌词发布到 LRCLIB。
 
 批量编辑
 一次编辑多首歌曲的元数据：为整张专辑设置专辑名、专辑艺术家或封面，编排音轨号，或从文件名读取标签。不只是单曲，也是整张专辑的标签编辑器。
@@ -36,7 +36,7 @@ Material 3 Expressive、取自壁纸或封面的配色，平板和折叠屏上�
 MP3、FLAC、M4A、Ogg、Opus、WAV、AIFF、WMA 和 APE。
 
 隐私
-你的文件不会离开设备。只有在查找元数据或歌词时，才会发送歌曲的标题、艺术家、专辑和时长。无需账号，没有广告，也没有应用内购买。
+你的文件不会离开设备。只有在查找元数据或歌词、或发布歌词时，才会发送歌曲的标题、艺术家、专辑和时长。无需账号，没有广告，也没有应用内购买。
 此版本还会发送崩溃报告和使用数据：使用了哪些功能、哪里出错，以及按大致范围统计的音乐库大小和格式。绝不包含你的歌曲、标签或文件名。可在“设置 → 共享使用数据”中关闭使用数据。"</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">找出缺少标签\n的歌曲</string>
@@ -52,14 +52,20 @@ MP3、FLAC、M4A、Ogg、Opus、WAV、AIFF、WMA 和 APE。
     <string name="store_line_03">MusicBrainz × Deezer · 逐项对比</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">音乐库与编辑器\n并排显示。</string>
-    <string name="store_tablet_title_02">查找正确的\n元数据。</string>
-    <string name="store_tablet_title_03">整张专辑\n一起编辑。</string>
-    <string name="store_tablet_title_04">歌词\n同步滚动。</string>
+    <string name="store_tablet_title_02">打开专辑，\n编辑歌曲。</string>
+    <string name="store_tablet_title_03">封面\n一目了然。</string>
+    <string name="store_tablet_title_04">逐行\n同步歌词。</string>
+    <string name="store_tablet_title_05">查找正确的\n元数据。</string>
+    <string name="store_tablet_title_06">整张专辑\n一起编辑。</string>
+    <string name="store_tablet_title_07">歌词\n同步滚动。</string>
     <string name="store_tablet_subtitle_01">在两个窗格中浏览和编辑。</string>
-    <string name="store_tablet_subtitle_02">逐项选择要保留的内容。</string>
-    <string name="store_tablet_subtitle_03">一次更新多首歌曲。</string>
-    <string name="store_tablet_subtitle_04">歌词随播放进度滚动。</string>
-    <string name="store_tablet_counter">"平板   /   %1$s / 04"</string>
+    <string name="store_tablet_subtitle_02">专辑与编辑器并排显示。</string>
+    <string name="store_tablet_subtitle_03">按专辑浏览音乐库。</string>
+    <string name="store_tablet_subtitle_04">带播放控制的歌词编辑器。</string>
+    <string name="store_tablet_subtitle_05">逐项选择要保留的内容。</string>
+    <string name="store_tablet_subtitle_06">一次更新多首歌曲。</string>
+    <string name="store_tablet_subtitle_07">歌词随播放进度滚动。</string>
+    <string name="store_tablet_counter">"平板   /   %1$s / 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">你的音乐，\n井然有序。</string>
     <string name="store_feature_subtitle">标签、封面和歌词。</string>

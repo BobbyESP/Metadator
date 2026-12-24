@@ -2,7 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedResources">
     <!-- Store listing -->
     <string name="store_title">Metadator: редактор тегов MP3</string>
-    <string name="store_short_description">Редактор метаданных: теги MP3 и FLAC, обложки и тексты. Бесплатно, без рекламы.</string>
+    <string name="store_short_description">Редактор тегов MP3 и FLAC, обложки, синхронные тексты. Бесплатно, без рекламы.</string>
     <string name="store_full_description">"Metadator — бесплатный редактор тегов музыки с открытым кодом и без рекламы для телефона или планшета. Используйте его как редактор метаданных для файлов MP3, FLAC и M4A: исправляйте теги, добавляйте обложки и синхронизированные тексты песен и приводите в порядок целые альбомы, не теряя того, что уже есть в файлах.
 
 ВСЕ ТЕГИ
@@ -14,8 +14,8 @@
 ОБЛОЖКИ
 Добавляйте, меняйте или удаляйте обложку песни с телефона или из поиска в интернете. Остальные изображения в файле сохраняются.
 
-ТЕКСТЫ ПЕСЕН
-Находите обычные или синхронизированные тексты на LRCLIB и сохраняйте их в файл — для одной песни или целого альбома, после проверки найденного. Они видны в любом плеере, который читает встроенные тексты.
+РЕДАКТОР ТЕКСТА
+Пишите тексты песен, синхронизируйте по строкам или словам и проверяйте под музыку. Импортируйте и экспортируйте файлы LRC и TTML. Находите обычные или синхронизированные тексты на LRCLIB для одной песни или целого альбома, сохраняйте их в файл и публикуйте свои на LRCLIB.
 
 ПАКЕТНОЕ РЕДАКТИРОВАНИЕ
 Редактируйте метаданные многих песен сразу: задайте альбом, исполнителя альбома или обложку для всего альбома, пронумеруйте треки или прочитайте теги из имён файлов. Редактор тегов для целых альбомов, а не только отдельных песен.
@@ -36,7 +36,7 @@ Material 3 Expressive, цвета обоев или обложки и две п�
 MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA и APE.
 
 КОНФИДЕНЦИАЛЬНОСТЬ
-Файлы не покидают устройство. Название, исполнитель, альбом и длительность песни отправляются, только когда вы ищете метаданные или текст. Без аккаунта, рекламы и встроенных покупок.
+Файлы не покидают устройство. Название, исполнитель, альбом и длительность песни отправляются, только когда вы ищете метаданные или текст либо публикуете текст. Без аккаунта, рекламы и встроенных покупок.
 Эта версия также отправляет отчёты о сбоях и данные об использовании: какие функции используются, что не работает, а также размер и форматы медиатеки в широких диапазонах. Ваши песни, их теги и имена файлов не передаются. Отправку данных об использовании можно отключить: «Настройки» → «Отправлять данные об использовании»."</string>
     <!-- Phone screenshots -->
     <string name="store_headline_01">Найдите треки\nбез тегов</string>
@@ -52,14 +52,20 @@ MP3, FLAC, M4A, Ogg, Opus, WAV, AIFF, WMA и APE.
     <string name="store_line_03">MusicBrainz × Deezer · Поле за полем</string>
     <!-- Tablet screenshots -->
     <string name="store_tablet_title_01">Библиотека\nи редактор\nрядом.</string>
-    <string name="store_tablet_title_02">Найдите точные\nметаданные.</string>
-    <string name="store_tablet_title_03">Измените весь\nальбом.</string>
-    <string name="store_tablet_title_04">Текст\nв такт.</string>
+    <string name="store_tablet_title_02">Откройте альбом,\nизмените песню.</string>
+    <string name="store_tablet_title_03">Все обложки\nна виду.</string>
+    <string name="store_tablet_title_04">Синхронизация\nтекста по\nстрокам.</string>
+    <string name="store_tablet_title_05">Найдите точные\nметаданные.</string>
+    <string name="store_tablet_title_06">Измените весь\nальбом.</string>
+    <string name="store_tablet_title_07">Текст\nв такт.</string>
     <string name="store_tablet_subtitle_01">Просмотр и правка в двух панелях.</string>
-    <string name="store_tablet_subtitle_02">Выбирайте, что оставить, поле за полем.</string>
-    <string name="store_tablet_subtitle_03">Обновляйте несколько треков сразу.</string>
-    <string name="store_tablet_subtitle_04">Следите за текстом во время проигрывания.</string>
-    <string name="store_tablet_counter">"Планшет   /   %1$s из 04"</string>
+    <string name="store_tablet_subtitle_02">Альбом остаётся рядом с редактором.</string>
+    <string name="store_tablet_subtitle_03">Просматривайте медиатеку по альбомам.</string>
+    <string name="store_tablet_subtitle_04">Редактор текста с управлением воспроизведением.</string>
+    <string name="store_tablet_subtitle_05">Выбирайте, что оставить, поле за полем.</string>
+    <string name="store_tablet_subtitle_06">Обновляйте несколько треков сразу.</string>
+    <string name="store_tablet_subtitle_07">Следите за текстом во время проигрывания.</string>
+    <string name="store_tablet_counter">"Планшет   /   %1$s из 07"</string>
     <!-- Feature graphic -->
     <string name="store_feature_title">Ваша музыка.\nВ порядке.</string>
     <string name="store_feature_subtitle">Теги, обложки и тексты.</string>

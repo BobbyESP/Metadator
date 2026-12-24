@@ -6,7 +6,6 @@ package com.bobbyesp.metadator.core.domain.library
 import com.bobbyesp.metadator.core.model.SortOrder
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackCollection
-import com.bobbyesp.metadator.core.model.TrackId
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.ensureActive
 
@@ -16,12 +15,20 @@ import kotlinx.coroutines.ensureActive
  * the library changes rarely.
  */
 class LibrarySearchIndex(tracks: List<Track>) {
-    private val texts: Map<TrackId, String> =
-        HashMap<TrackId, String>(tracks.size * 2).apply {
-            for (track in tracks) put(track.id, track.searchText())
-        }
+    // Sorted arrays instead of a map, whose entry for each song would weigh as much as its text.
+    private val ids: LongArray
+    private val texts: Array<String>
 
-    fun textOf(track: Track): String = texts[track.id] ?: track.searchText()
+    init {
+        val ordered = tracks.sortedBy { it.id.value }
+        ids = LongArray(ordered.size) { ordered[it].id.value }
+        texts = Array(ordered.size) { ordered[it].searchText() }
+    }
+
+    fun textOf(track: Track): String {
+        val index = ids.binarySearch(track.id.value)
+        return if (index >= 0) texts[index] else track.searchText()
+    }
 }
 
 /**

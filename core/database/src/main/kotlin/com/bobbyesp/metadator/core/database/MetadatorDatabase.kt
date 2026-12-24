@@ -83,7 +83,8 @@ data class TrackTagsEntity(
 
 @Dao
 interface TrackTagsDao {
-    @Query("SELECT * FROM track_tags") suspend fun all(): List<TrackTagsEntity>
+    @Query("SELECT * FROM track_tags WHERE track_id > :id ORDER BY track_id LIMIT :limit")
+    suspend fun after(id: Long, limit: Int): List<TrackTagsEntity>
 
     @Upsert suspend fun upsert(rows: List<TrackTagsEntity>)
 

@@ -34,11 +34,13 @@ import com.bobbyesp.metadator.core.navigation.BatchEditor
 import com.bobbyesp.metadator.core.navigation.BatchLyrics
 import com.bobbyesp.metadator.core.navigation.Editor
 import com.bobbyesp.metadator.core.navigation.Library
+import com.bobbyesp.metadator.core.navigation.LyricsEditor
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
 import com.bobbyesp.metadator.core.ui.viewmodel.LocalSnackbarHostState
 import com.bobbyesp.metadator.feature.batch.R as BatchR
 import com.bobbyesp.metadator.feature.editor.R as EditorR
 import com.bobbyesp.metadator.feature.library.R as LibraryR
+import com.bobbyesp.metadator.feature.lyrics.R as LyricsR
 import com.bobbyesp.metadator.feature.player.R as PlayerR
 import com.bobbyesp.metadator.lyrics.api.SongLyrics
 import com.bobbyesp.metadator.player.api.PlayerController
@@ -126,14 +128,29 @@ class StoreCaptureTest {
         }
 
         private fun captureTablet() {
-            onlineSearch("02")
+            val albumName = checkNotNull(library.album.first().album)
+            onlineSearch("05")
             frame("01", Library, editor) {
                 waitForEditor()
                 device.waitFor(library.untaggedTitle)
             }
-            frame("03", Library, BatchEditor(album), dark = false) { waitForAlbum() }
+            frame("02", Library) {
+                device.tap(string(LibraryR.string.tab_albums))
+                device.tap(albumName)
+                device.tap(library.album.last().title)
+                waitForEditor()
+            }
+            frame("03", Library, dark = false) {
+                device.tap(string(LibraryR.string.tab_albums))
+                device.waitFor(albumName)
+            }
+            frame("04", Library, LyricsEditor(library.featured.ref.uri)) {
+                device.tap(string(LyricsR.string.mode_sync))
+                device.waitFor(string(LyricsR.string.sync_play_to_start))
+            }
+            frame("06", Library, BatchEditor(album), dark = false) { waitForAlbum() }
             // A wide window shows the lyrics beside the song as soon as the player opens.
-            playing { frame("04", Library) { openPlayer() } }
+            playing { frame("07", Library) { openPlayer() } }
         }
 
         private fun onlineSearch(number: String) {
@@ -177,19 +194,32 @@ class StoreCaptureTest {
             val lines = (lyrics as SongLyrics.Synced).lines
             val at = lines[minOf(LYRICS_LINE, lines.lastIndex)].startMs + INTO_LINE_MS
 
-            // Paused before any screen shows it, so that the backdrop has not drifted yet.
-            onMain { player.play(tracks) }
-            // A seek can be lost on a song that is still getting ready.
-            device.waitUntil("the song plays") { player.state.value.positionMs > 0 }
-            onMain { player.togglePlayPause() }
-            device.waitUntil("the song is paused") { !player.state.value.isPlaying }
-            onMain { player.seekTo(at) }
-            device.waitUntil("the song is on its line") { player.state.value.positionMs == at }
+            inForeground {
+                // Paused before any screen shows it, so that the backdrop has not drifted yet.
+                onMain { player.play(tracks) }
+                // A seek can be lost on a song that is still getting ready.
+                device.waitUntil("the song plays") { player.state.value.positionMs > 0 }
+                onMain { player.togglePlayPause() }
+                device.waitUntil("the song is paused") { !player.state.value.isPlaying }
+                onMain { player.seekTo(at) }
+                device.waitUntil("the song is on its line") { player.state.value.positionMs == at }
+            }
             try {
                 captures()
             } finally {
-                onMain { player.stop() }
-                device.waitUntil("the player is empty") { !player.state.value.isActive }
+                inForeground {
+                    onMain { player.stop() }
+                    device.waitUntil("the player is empty") { !player.state.value.isActive }
+                }
+            }
+        }
+
+        // In the background the player lets go of its connection as soon as it has passed on a
+        // command, and stops reporting what became of it.
+        private fun inForeground(block: () -> Unit) {
+            ActivityScenario.launch(MainActivity::class.java).use {
+                device.waitFor(string(LibraryR.string.tab_songs))
+                block()
             }
         }
 
