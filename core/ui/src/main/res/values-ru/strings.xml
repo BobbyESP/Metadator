@@ -9,6 +9,7 @@
     <string name="select">Выбрать</string>
     <string name="selected">Выбрано</string>
     <string name="select_all">Выбрать все</string>
+    <string name="file_picker_missing">На этом устройстве нет приложения для просмотра файлов</string>
 
     <!-- Playback -->
     <string name="play">Воспроизвести</string>

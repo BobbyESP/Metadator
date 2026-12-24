@@ -34,6 +34,7 @@ import com.bobbyesp.metadator.core.navigation.Settings
 import com.bobbyesp.metadator.core.navigation.pane.LocalPaneContext
 import com.bobbyesp.metadator.core.navigation.pane.TwoPaneDetailSceneStrategy
 import com.bobbyesp.metadator.core.ui.artwork.ArtworkAccentSource
+import com.bobbyesp.metadator.core.ui.picker.rememberPickerLaunch
 import com.bobbyesp.metadator.core.ui.viewmodel.ShowMessages
 import com.bobbyesp.metadator.feature.library.collection.CollectionScreen
 import com.bobbyesp.metadator.feature.library.collection.CollectionViewModel
@@ -50,9 +51,12 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
         val viewModel: LibraryViewModel = koinViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         ShowMessages(viewModel.messages)
-        val openFile = rememberOpenFileLauncher { uri ->
-            navigator.goTo(Editor(uri.toString(), Source.FilePicker))
-        }
+        val openFile =
+            rememberPickerLaunch(
+                rememberOpenFileLauncher { uri ->
+                    navigator.goTo(Editor(uri.toString(), Source.FilePicker))
+                }
+            )
         val activeTrackUri = (LocalPaneContext.current.activeDetail as? Editor)?.uri
 
         LibraryScreen(
@@ -86,7 +90,7 @@ fun EntryProviderScope<NavKey>.librarySection(navigator: Navigator) {
             },
             onOpenSettings = { navigator.goTo(Settings) },
             onOpenLibrarySettings = { navigator.goTo(LibrarySettings) },
-            onOpenFile = { openFile.launch(arrayOf("audio/*")) },
+            onOpenFile = { openFile(arrayOf("audio/*")) },
         )
     }
 

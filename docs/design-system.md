@@ -59,6 +59,7 @@ Use the exact Metadator component for each UI pattern. Do not substitute stock M
 | UI need | Use | Never use |
 |---|---|---|
 | Text input | `TonalTextField` (`:core:designsystem`), `TagTextField` / `TagChipsField` (`:core:ui`) | `OutlinedTextField`, underlined filled `TextField` |
+| Opening the system file or photo picker | `rememberPickerLaunch(launcher)` (`:core:ui`), which shows a message when the device has no picker | `launcher.launch(...)`, which crashes there |
 | On / off setting | `SwitchItem` (dependent options unfold beneath it with theme motion) | Chips, bare `Switch` rows |
 | Few short exclusive choices (1 word each) | `ConnectedChoices` (e.g. library tabs, theme mode) | `TabRow`, filter chips |
 | Few exclusive choices in a header row with little room | `ConnectedIconChoices`: the selected option shows icon and label, the others only their icon, labelled for TalkBack (e.g. the lyrics editor's type) | Icon-only choices without labels, a second row of tabs |
@@ -170,6 +171,11 @@ screen, and desktop/resizable windows. Follow these four rules:
   surface. Dialogs and sheets are separate windows, so a dialog that holds a text input passes it as
   its own `modifier`. The pointer nodes never share input with their siblings: a modal sheet draws
   its scrim beside the sheet, and sharing would hand every tap on the sheet to the scrim, closing it.
+- **Text selection:** `App` turns off Compose's smart selection
+  (`ComposeFoundationFlags.isSmartSelectionEnabled`), which crashes when the text becomes shorter
+  during a long press. Long press still selects a word and shows cut, copy and paste, but the menu
+  has no actions from other apps, such as Translate. `TextSelectionTest` fails if the flag is on
+  while Compose still has the bug, so run it before turning the flag back on.
 - **State continuity:** Survive rotation, fold/unfold, resize, and process death by hoisting scroll
   states above tab transitions and storing unsaved user inputs (editor diffs, search/tab, batch
   setup) in `SavedStateHandle`.

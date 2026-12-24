@@ -9,6 +9,7 @@
     <string name="select">Auswählen</string>
     <string name="selected">Ausgewählt</string>
     <string name="select_all">Alle auswählen</string>
+    <string name="file_picker_missing">Keine App auf diesem Gerät kann Dateien durchsuchen</string>
 
     <!-- Playback -->
     <string name="play">Wiedergeben</string>

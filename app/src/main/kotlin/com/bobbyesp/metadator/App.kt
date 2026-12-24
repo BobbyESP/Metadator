@@ -5,6 +5,8 @@ package com.bobbyesp.metadator
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.foundation.ComposeFoundationFlags
+import androidx.compose.foundation.ExperimentalFoundationApi
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import coil3.memory.MemoryCache
@@ -25,6 +27,7 @@ import org.koin.core.logger.Level
 class App : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
+        disableSmartSelection()
         startKoin {
             androidLogger(if (BuildConfig.DEBUG) Level.INFO else Level.NONE)
             androidContext(this@App)
@@ -47,6 +50,15 @@ class App : Application(), SingletonImageLoader.Factory {
                 add(TrackArtworkFetcher.Factory())
             }
             .build()
+
+    /**
+     * Compose asks the system to extend a long-press selection using the offsets from when the
+     * press began. It crashes when the text has become shorter by the time the finger lifts.
+     */
+    @OptIn(ExperimentalFoundationApi::class)
+    private fun disableSmartSelection() {
+        ComposeFoundationFlags.isSmartSelectionEnabled = false
+    }
 
     private companion object {
         const val MEMORY_CACHE_PERCENT = 0.12

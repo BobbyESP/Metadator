@@ -61,6 +61,7 @@ import com.bobbyesp.metadator.core.designsystem.component.sidesOf
 import com.bobbyesp.metadator.core.designsystem.component.surface.FloatingActionToolbarDefaults
 import com.bobbyesp.metadator.core.designsystem.theme.Spacing
 import com.bobbyesp.metadator.core.ui.R as CoreUiR
+import com.bobbyesp.metadator.core.ui.picker.rememberPickerLaunch
 import com.bobbyesp.metadator.core.ui.snackbar.bottomControl
 import com.bobbyesp.metadator.feature.editor.components.CoverCard
 import com.bobbyesp.metadator.feature.editor.components.FileInfoCard
@@ -144,9 +145,11 @@ internal fun EditorScreen(
     )
 
     val pickCover =
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            if (uri != null) onIntent(EditorIntent.SetCoverFromUri(uri.toString()))
-        }
+        rememberPickerLaunch(
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null) onIntent(EditorIntent.SetCoverFromUri(uri.toString()))
+            }
+        )
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val source = rememberBlurSource()
 
@@ -203,7 +206,7 @@ internal fun EditorScreen(
                                 warnSmall = state.settings.warnSmallArtwork,
                                 isPlaying = state.isPlayingThis,
                                 onChangeCover = {
-                                    pickCover.launch(
+                                    pickCover(
                                         PickVisualMediaRequest(
                                             ActivityResultContracts.PickVisualMedia.ImageOnly
                                         )

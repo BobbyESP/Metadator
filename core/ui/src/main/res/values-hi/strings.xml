@@ -9,6 +9,7 @@
     <string name="select">चुनें</string>
     <string name="selected">चुना गया</string>
     <string name="select_all">सभी चुनें</string>
+    <string name="file_picker_missing">इस डिवाइस पर कोई ऐप फ़ाइलें ब्राउज़ नहीं कर सकता</string>
 
     <!-- Playback -->
     <string name="play">चलाएं</string>
