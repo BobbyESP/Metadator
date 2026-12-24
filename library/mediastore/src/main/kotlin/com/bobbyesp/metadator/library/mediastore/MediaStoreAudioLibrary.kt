@@ -20,6 +20,7 @@ import android.os.Process
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import com.bobbyesp.metadator.core.common.AppDispatchers
+import com.bobbyesp.metadator.core.common.StringPool
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
@@ -36,9 +37,12 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.runningFold
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -46,11 +50,14 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Queries and observes the device's audio library through MediaStore. Changes to [query] re-emit
  * immediately without waiting for a MediaStore update.
+ *
+ * @param onCounted receives how many songs a list is about to hold, before any of them is read.
  */
 class MediaStoreAudioLibrary(
     private val context: Context,
     private val dispatchers: AppDispatchers,
     private val query: Flow<AudioQuery> = flowOf(AudioQuery()),
+    private val onCounted: (Int) -> Unit = {},
 ) : AudioLibrary {
 
     private val resolver: ContentResolver
@@ -58,7 +65,11 @@ class MediaStoreAudioLibrary(
 
     override fun observeTracks(): Flow<List<Track>> =
         whenChanged()
-            .map { query -> queryTracks(selection = audioSelection(query), args = null) }
+            .runningFold(null as List<Track>?) { previous, query ->
+                queryAllTracks(audioSelection(query), previous.orEmpty())
+            }
+            .filterNotNull()
+            .distinctUntilChanged { old, new -> old === new }
             .flowOn(dispatchers.io)
             .conflate()
 
@@ -93,8 +104,11 @@ class MediaStoreAudioLibrary(
 
     override suspend fun track(id: TrackId): Track? =
         withContext(dispatchers.io) {
-            queryTracks("${MediaStore.Audio.Media._ID} = ?", arrayOf(id.value.toString()))
-                .firstOrNull()
+            queryTracks("${MediaStore.Audio.Media._ID} = ?", arrayOf(id.value.toString())) {
+                cursor,
+                readTrack ->
+                if (cursor.moveToFirst()) readTrack() else null
+            }
         }
 
     override suspend fun findByRef(ref: ContentRef): Track? =
@@ -152,7 +166,21 @@ class MediaStoreAudioLibrary(
         return all.map { (path, count) -> AudioFolder(path, count, editable[path] ?: 0) }
     }
 
-    private fun queryTracks(selection: String, args: Array<String>?): List<Track> {
+    private fun queryAllTracks(selection: String, previous: List<Track>): List<Track> =
+        queryTracks(selection, args = null) { cursor, readTrack ->
+                onCounted(cursor.count)
+                val tracks = TrackListBuilder(previous, expectedSize = cursor.count)
+                while (cursor.moveToNext()) tracks.add(readTrack())
+                tracks.build()
+            }
+            .orEmpty()
+
+    /** Runs [read] on the matching rows in id order, with a function that reads the current one. */
+    private inline fun <T> queryTracks(
+        selection: String,
+        args: Array<String>?,
+        read: (cursor: Cursor, readTrack: () -> Track) -> T?,
+    ): T? {
         val projection = buildList {
             add(MediaStore.Audio.Media._ID)
             add(MediaStore.Audio.Media.TITLE)
@@ -180,17 +208,25 @@ class MediaStoreAudioLibrary(
         }
         val rootPrefix = legacyStorageRootPrefix()
         return resolver
-            .query(AudioCollection, projection.toTypedArray(), selection, args, null)
+            .query(
+                AudioCollection,
+                projection.toTypedArray(),
+                selection,
+                args,
+                "${MediaStore.Audio.Media._ID} ASC",
+            )
             ?.use { cursor ->
                 val columns = TrackColumns(cursor)
-                val tracks = ArrayList<Track>(cursor.count.coerceAtLeast(0))
-                while (cursor.moveToNext()) tracks.add(cursor.toTrack(columns, rootPrefix))
-                tracks
+                val pool = StringPool()
+                read(cursor) { cursor.toTrack(columns, rootPrefix, pool) }
             }
-            .orEmpty()
     }
 
-    private fun Cursor.toTrack(columns: TrackColumns, rootPrefix: String?): Track {
+    private fun Cursor.toTrack(
+        columns: TrackColumns,
+        rootPrefix: String?,
+        pool: StringPool,
+    ): Track {
         val id = longAt(columns.id)!!
         val albumId = longAt(columns.albumId) ?: 0
         // MediaStore packs the disc number in the thousands place (for example, 2005 is disc 2,
@@ -203,22 +239,22 @@ class MediaStoreAudioLibrary(
             ref = ContentRef("$AudioCollectionPrefix$id"),
             title =
                 stringAt(columns.title)?.ifBlank { null } ?: displayName.substringBeforeLast('.'),
-            artist = stringAt(columns.artist).known(),
-            album = stringAt(columns.album).known(),
-            albumArtist = stringAt(columns.albumArtist).known(),
+            artist = pool.of(stringAt(columns.artist).known()),
+            album = pool.of(stringAt(columns.album).known()),
+            albumArtist = pool.of(stringAt(columns.albumArtist).known()),
             albumId = albumId,
             durationMs = longAt(columns.duration) ?: 0,
             trackNumber = packedTrack?.rem(1000)?.takeIf { it > 0 },
             discNumber = discColumn ?: packedTrack?.div(1000)?.takeIf { it > 0 },
             year = intAt(columns.year)?.takeIf { it > 0 },
-            genre = stringAt(columns.genre).known(),
-            mimeType = stringAt(columns.mimeType),
+            genre = pool.of(stringAt(columns.genre).known()),
+            mimeType = pool.of(stringAt(columns.mimeType)),
             sizeBytes = longAt(columns.size) ?: 0,
             displayName = displayName,
-            folder = folder(columns.relativePath, columns.data, rootPrefix),
+            folder = pool.of(folder(columns.relativePath, columns.data, rootPrefix)),
             dateAddedEpochSeconds = longAt(columns.dateAdded) ?: 0,
             dateModifiedEpochSeconds = longAt(columns.dateModified) ?: 0,
-            artworkRef = ContentRef("$ALBUM_ART_COLLECTION_PREFIX$albumId"),
+            artworkRef = pool.of("$ALBUM_ART_COLLECTION_PREFIX$albumId")?.let(::ContentRef),
         )
     }
 

@@ -112,7 +112,8 @@ not follow the usage-data switch.
 
 | Key | Value | Updated |
 |---|---|---|
-| `library_size` | Same ranges as `library_size` user property | Each library presentation |
+| `library_size` | Same ranges as `library_size` user property; songs in hidden folders are left out | Each library presentation |
+| `device_library_size` | Number of songs read from the device, hidden folders included | Each MediaStore query, before its rows are read |
 | `heap_used` | Heap fill % (`0`…`100`, `ShareRange`); includes uncollected garbage, so only diagnostic alongside an unrelated OOM stack | Each library presentation |
 | `heap_limit_mb` | Max heap size in MB | Launch |
 | `low_ram_device` | `true` / `false` | Launch |
