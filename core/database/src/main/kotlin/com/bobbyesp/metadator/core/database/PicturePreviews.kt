@@ -41,6 +41,8 @@ internal object PicturePreviews {
             null
         }
 
+    fun delete(source: File) = Format.entries.forEach { previewFile(source, it).delete() }
+
     private fun previewFile(source: File, format: Format) = File(source.path + format.suffix)
 
     private fun write(source: File): Pair<File, Format>? {

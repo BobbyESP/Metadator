@@ -18,7 +18,14 @@ object NoCrashContext : CrashContext {
 
 /** A crash report's key. Each one keeps its latest value until the process ends. */
 sealed class CrashKey(val param: Param) {
+    /** The songs the library shows, without those in folders the user hid. */
     data class Library(val size: LibrarySize) : CrashKey(Param.Text("library_size", size.wire))
+
+    /**
+     * Every song read from the device. Songs in hidden folders are held in memory too, so this and
+     * not [Library] says how much of the heap a library takes.
+     */
+    data class DeviceLibrary(val songs: Long) : CrashKey(Param.Number("device_library_size", songs))
 
     /**
      * How full the heap was when the library was last presented. Because uncollected garbage and

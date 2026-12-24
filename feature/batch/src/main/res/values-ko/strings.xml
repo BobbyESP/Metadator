@@ -188,8 +188,17 @@
     <plurals name="batch_undone">
         <item quantity="other">%1$d곡 복원됨</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="other">%1$d곡을 복원하지 못했습니다</item>
+    </plurals>
     <string name="batch_cancelled">중지되었습니다. 지금까지 저장된 곡의 변경사항은 유지됩니다.</string>
     <string name="batch_undo_all">모두 실행취소</string>
+    <plurals name="batch_undo_some">
+        <item quantity="other">%1$d곡 실행취소</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="other">%1$d곡은 실행취소할 수 없습니다. 원래 태그를 보관할 저장공간이 부족했습니다.</item>
+    </plurals>
     <string name="batch_finish">마침</string>
         <plurals name="batch_partially_stored">
         <item quantity="other">%1$d곡에서 일부 항목을 저장하지 못했습니다</item>

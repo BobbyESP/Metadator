@@ -3,6 +3,7 @@
  */
 package com.bobbyesp.metadator.core.domain.library
 
+import com.bobbyesp.metadator.core.common.StringPool
 import com.bobbyesp.metadator.core.domain.editor.TrackPositions
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
@@ -46,19 +47,17 @@ class TagCompletedAudioLibrary(
     private val emitInterval: Duration = 1.seconds,
 ) : AudioLibrary {
 
-    private val known = ConcurrentHashMap<TrackId, CachedTrackTags>()
+    private val known = ConcurrentHashMap<TrackId, KnownTags>()
 
-    /**
-     * Reuses completed [Track] instances across emissions so unchanged songs do not duplicate
-     * memory while the previous list is still displayed.
-     */
-    private val completions = ConcurrentHashMap<TrackId, Completion>()
+    private class KnownTags(val cached: CachedTrackTags) {
+        /**
+         * Reuses the completed [Track] across emissions so unchanged songs do not duplicate memory
+         * while the previous list is still displayed.
+         */
+        @Volatile var completion: Completion? = null
+    }
 
-    private class Completion(
-        @Volatile var source: Track,
-        val tags: CachedTrackTags,
-        val completed: Track,
-    )
+    private class Completion(@Volatile var source: Track, val completed: Track)
 
     private val restoring = Mutex()
     private var restored = false
@@ -108,7 +107,7 @@ class TagCompletedAudioLibrary(
 
     private suspend fun restore() = restoring.withLock {
         if (!restored) {
-            cache.all().forEach { known.putIfAbsent(it.id, it) }
+            cache.all().forEach { known.putIfAbsent(it.id, KnownTags(it)) }
             restored = true
         }
     }
@@ -125,30 +124,26 @@ class TagCompletedAudioLibrary(
         track.isEditable && track.missingFields.isNotEmpty() && tagsOf(track) == null
 
     private fun tagsOf(track: Track): FileTrackTags? =
-        known[track.id]?.takeIf { it.matches(track) }?.tags
+        known[track.id]?.cached?.takeIf { it.matches(track) }?.tags
 
     private fun CachedTrackTags.matches(track: Track): Boolean =
         dateModifiedEpochSeconds == track.dateModifiedEpochSeconds && sizeBytes == track.sizeBytes
 
     private fun completed(track: Track): Track {
-        val entry = known[track.id]?.takeIf { it.matches(track) }
-        if (entry == null) {
-            completions.remove(track.id)
+        val entry = known[track.id] ?: return track
+        if (!entry.cached.matches(track)) {
+            entry.completion = null
             return track
         }
-        val reused = completions[track.id]
-        if (reused != null && reused.tags === entry && reused.source == track) {
+        val reused = entry.completion
+        if (reused != null && reused.source == track) {
             // Update the reference to the latest source Track so older query lists can be
             // garbage-collected.
             reused.source = track
             return reused.completed
         }
-        val filled = fill(track, entry.tags)
-        if (filled === track) {
-            completions.remove(track.id)
-            return track
-        }
-        completions[track.id] = Completion(track, entry, filled)
+        val filled = fill(track, entry.cached.tags)
+        entry.completion = if (filled === track) null else Completion(track, filled)
         return filled
     }
 
@@ -184,9 +179,10 @@ class TagCompletedAudioLibrary(
 
     private suspend fun read(tracks: List<Track>) {
         val settled = mutableListOf<CachedTrackTags>()
+        val pool = StringPool()
         for (track in tracks) {
             val result = reader.read(track.ref, includePictures = false)
-            val tags = (result as? TagReadResult.Success)?.snapshot?.tags?.toFileTrackTags()
+            val tags = (result as? TagReadResult.Success)?.snapshot?.tags?.toFileTrackTags(pool)
             val entry =
                 CachedTrackTags(
                     id = track.id,
@@ -194,7 +190,7 @@ class TagCompletedAudioLibrary(
                     sizeBytes = track.sizeBytes,
                     tags = tags ?: FileTrackTags(),
                 )
-            known[track.id] = entry
+            known[track.id] = KnownTags(entry)
             // A file that could not be opened is only remembered until the app restarts.
             if (tags != null || result == TagReadResult.Unsupported) settled += entry
         }
@@ -203,10 +199,7 @@ class TagCompletedAudioLibrary(
 
     private suspend fun forget(ids: Collection<TrackId>) {
         if (ids.isEmpty()) return
-        ids.forEach {
-            known.remove(it)
-            completions.remove(it)
-        }
+        ids.forEach { known.remove(it) }
         cache.remove(ids)
     }
 
@@ -215,18 +208,18 @@ class TagCompletedAudioLibrary(
     }
 }
 
-internal fun TagMap.toFileTrackTags(): FileTrackTags =
+internal fun TagMap.toFileTrackTags(pool: StringPool = StringPool()): FileTrackTags =
     FileTrackTags(
-        artist = joined(TagField.Artist),
-        album = first(TagField.Album.key)?.trim()?.ifEmpty { null },
-        albumArtist = joined(TagField.AlbumArtist),
+        artist = pool.of(joined(TagField.Artist)),
+        album = pool.of(first(TagField.Album.key)?.trim()?.ifEmpty { null }),
+        albumArtist = pool.of(joined(TagField.AlbumArtist)),
         year =
             (get(TagField.Date.key) + get(YEAR_KEY)).firstNotNullOfOrNull { date ->
                 YearPattern.find(date)?.value?.toIntOrNull()?.takeIf { it > 0 }
             },
         trackNumber = position(TagField.TrackNumber),
         discNumber = position(TagField.DiscNumber),
-        genre = joined(TagField.Genre),
+        genre = pool.of(joined(TagField.Genre)),
     )
 
 /** One line for a list row, the way MediaStore reports several values. */

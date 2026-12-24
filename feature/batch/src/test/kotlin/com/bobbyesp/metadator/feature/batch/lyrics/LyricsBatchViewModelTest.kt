@@ -27,6 +27,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.model.Track
 import com.bobbyesp.metadator.core.model.TrackId
 import com.bobbyesp.metadator.core.model.UserSettings
+import com.bobbyesp.metadator.feature.batch.R
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.AudioFileInfo
 import com.bobbyesp.metadator.library.api.AudioFolder
@@ -44,6 +45,7 @@ import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.TagBackup
 import com.bobbyesp.metadator.tags.api.backup.TagBackupStore
 import com.bobbyesp.metadator.tags.api.model.AudioProperties
@@ -361,6 +363,66 @@ class LyricsBatchViewModelTest {
         }
 
     @Test
+    fun `undoAll restores every song of a batch larger than the history`() =
+        runTest(testDispatcher) {
+            val originals =
+                (1..250).associate {
+                    ContentRef("content://media/$it") to
+                        TagSnapshot(
+                            TagMap.of("TITLE" to listOf("Song $it"), "ARTIST" to listOf("Artist")),
+                            emptyList(),
+                        )
+                }
+            val h = TestHarness(this, extraFiles = originals)
+            val vm = h.createViewModel(refs = originals.keys.map { it.uri })
+            advanceUntilIdle()
+            vm.onIntent(LyricsBatchIntent.Start)
+            advanceUntilIdle()
+            vm.onIntent(LyricsBatchIntent.Save)
+            advanceUntilIdle()
+            assertEquals(250, vm.state.value.saving?.saved?.size)
+
+            vm.messages.test {
+                vm.onIntent(LyricsBatchIntent.UndoAll)
+                advanceUntilIdle()
+                assertEquals("plural:${R.plurals.batch_undone}:250", awaitItem().text)
+            }
+
+            assertEquals(originals, h.tagFiles.files.filterKeys { it in originals })
+        }
+
+    @Test
+    fun `undoAll says how many songs were not restored when their backups did not fit`() =
+        runTest(testDispatcher) {
+            val originals =
+                (1..250).associate {
+                    ContentRef("content://media/$it") to
+                        TagSnapshot(
+                            TagMap.of("TITLE" to listOf("Song $it"), "ARTIST" to listOf("Artist")),
+                            emptyList(),
+                        )
+                }
+            val h = TestHarness(this, extraFiles = originals)
+            h.backups.keptPerBatch = 150
+            val vm = h.createViewModel(refs = originals.keys.map { it.uri })
+            advanceUntilIdle()
+            vm.onIntent(LyricsBatchIntent.Start)
+            advanceUntilIdle()
+            vm.onIntent(LyricsBatchIntent.Save)
+            advanceUntilIdle()
+
+            vm.messages.test {
+                vm.onIntent(LyricsBatchIntent.UndoAll)
+                advanceUntilIdle()
+                assertEquals(
+                    "plural:${R.plurals.batch_undone}:150 · " +
+                        "plural:${R.plurals.batch_not_undone}:100",
+                    awaitItem().text,
+                )
+            }
+        }
+
+    @Test
     fun `undoAll ignores calls before Done and deduplicates concurrent undo clicks`() =
         runTest(testDispatcher) {
             val h = TestHarness(this)
@@ -497,7 +559,7 @@ class LyricsBatchViewModelTest {
             }
         private val saveChanges =
             SaveTagChangesUseCase(tagFiles, tagFiles, backups, indexer, writeAccess)
-        val runner = BatchRunner(scope, saveChanges)
+        val runner = BatchRunner(scope, saveChanges, backups)
 
         private val library =
             object : AudioLibrary {
@@ -640,7 +702,11 @@ private class FakeTagFiles(initial: Map<ContentRef, TagSnapshot>) : TagReader, T
 
 private class FakeBackupStore : TagBackupStore {
     private var nextId = 1L
-    private val items = mutableMapOf<BackupId, TagBackup>()
+    private val items = linkedMapOf<BackupId, TagBackup>()
+    private val held = linkedMapOf<BackupId, BatchId>()
+
+    /** How many backups of a batch fit, dropping the oldest. */
+    var keptPerBatch = Int.MAX_VALUE
     var throwOnLoad: Throwable? = null
     var loadGate: CompletableDeferred<Unit>? = null
     var loadCount = 0
@@ -650,10 +716,27 @@ private class FakeBackupStore : TagBackupStore {
         ref: ContentRef,
         snapshot: TagSnapshot,
         createdAtMillis: Long,
+        batch: BatchId?,
     ): BackupId {
         val id = BackupId(nextId++)
         items[id] = TagBackup(id, ref, snapshot, createdAtMillis)
+        if (batch != null) {
+            held[id] = batch
+            if (held.size > keptPerBatch) delete(held.keys.first())
+        }
+        prune()
         return id
+    }
+
+    override suspend fun kept(batch: BatchId) = held.filterValues { it == batch }.keys.toSet()
+
+    override suspend fun release(batch: BatchId) {
+        held.values.removeAll { it == batch }
+        prune()
+    }
+
+    private fun prune() {
+        items.keys.filter { it !in held }.dropLast(MAX_BACKUPS).forEach(items::remove)
     }
 
     override suspend fun load(id: BackupId): TagBackup? {
@@ -666,9 +749,14 @@ private class FakeBackupStore : TagBackupStore {
     override suspend fun delete(id: BackupId) {
         deleteCount++
         items.remove(id)
+        held.remove(id)
     }
 
     override suspend fun history(ref: ContentRef): List<BackupSummary> = emptyList()
 
     override suspend fun clear() = items.clear()
+
+    private companion object {
+        const val MAX_BACKUPS = 100
+    }
 }

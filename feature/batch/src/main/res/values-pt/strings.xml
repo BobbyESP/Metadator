@@ -216,8 +216,23 @@
         <item quantity="many">%1$d músicas restauradas</item>
         <item quantity="other">%1$d músicas restauradas</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">Não foi possível restaurar %1$d música</item>
+        <item quantity="many">Não foi possível restaurar %1$d músicas</item>
+        <item quantity="other">Não foi possível restaurar %1$d músicas</item>
+    </plurals>
     <string name="batch_cancelled">Interrompido. As músicas salvas até agora mantêm as alterações.</string>
     <string name="batch_undo_all">Desfazer tudo</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">Desfazer %1$d música</item>
+        <item quantity="many">Desfazer %1$d músicas</item>
+        <item quantity="other">Desfazer %1$d músicas</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">%1$d música não pode ser desfeita. Não havia espaço suficiente para guardar as tags originais.</item>
+        <item quantity="many">%1$d músicas não podem ser desfeitas. Não havia espaço suficiente para guardar as tags originais.</item>
+        <item quantity="other">%1$d músicas não podem ser desfeitas. Não havia espaço suficiente para guardar as tags originais.</item>
+    </plurals>
     <string name="batch_finish">Concluir</string>
         <plurals name="batch_partially_stored">
         <item quantity="one">%1$d música não pôde salvar todos os campos</item>

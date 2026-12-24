@@ -216,8 +216,23 @@
         <item quantity="many">%1$d canciones restauradas</item>
         <item quantity="other">%1$d canciones restauradas</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">No se pudo restaurar %1$d canción</item>
+        <item quantity="many">No se pudieron restaurar %1$d canciones</item>
+        <item quantity="other">No se pudieron restaurar %1$d canciones</item>
+    </plurals>
     <string name="batch_cancelled">Detenido. Las canciones guardadas hasta ahora mantienen sus cambios.</string>
     <string name="batch_undo_all">Deshacer todo</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">Deshacer %1$d canción</item>
+        <item quantity="many">Deshacer %1$d canciones</item>
+        <item quantity="other">Deshacer %1$d canciones</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">%1$d canción no se puede deshacer. No había espacio suficiente para guardar sus etiquetas originales.</item>
+        <item quantity="many">%1$d canciones no se pueden deshacer. No había espacio suficiente para guardar sus etiquetas originales.</item>
+        <item quantity="other">%1$d canciones no se pueden deshacer. No había espacio suficiente para guardar sus etiquetas originales.</item>
+    </plurals>
     <string name="batch_finish">Terminar</string>
         <plurals name="batch_partially_stored">
         <item quantity="one">%1$d canción no pudo guardar todos los campos</item>

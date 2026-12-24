@@ -32,6 +32,11 @@ data class TagBackupEntity(
     @ColumnInfo(name = "pictures_json") val picturesJson: String,
 )
 
+data class TagBackupPictures(
+    val id: Long,
+    @ColumnInfo(name = "pictures_json") val picturesJson: String,
+)
+
 @Dao
 interface TagBackupDao {
     @Insert suspend fun insert(backup: TagBackupEntity): Long
@@ -41,15 +46,19 @@ interface TagBackupDao {
     @Query("SELECT * FROM tag_backups WHERE uri = :uri ORDER BY created_at DESC, id DESC")
     suspend fun forUri(uri: String): List<TagBackupEntity>
 
-    @Query("DELETE FROM tag_backups WHERE id = :id") suspend fun delete(id: Long)
+    @Query("DELETE FROM tag_backups WHERE id IN (:ids)") suspend fun delete(ids: List<Long>)
 
     @Query("UPDATE tag_backups SET pictures_json = :picturesJson WHERE id = :id")
     suspend fun setPictures(id: Long, picturesJson: String)
 
-    @Query("SELECT id FROM tag_backups ORDER BY created_at DESC, id DESC LIMIT -1 OFFSET :keep")
-    suspend fun idsBeyond(keep: Int): List<Long>
+    @Query("SELECT id FROM tag_backups ORDER BY created_at DESC, id DESC")
+    suspend fun idsNewestFirst(): List<Long>
 
-    @Query("SELECT id FROM tag_backups") suspend fun allIds(): List<Long>
+    @Query("SELECT id, pictures_json FROM tag_backups")
+    suspend fun allPictures(): List<TagBackupPictures>
+
+    @Query("SELECT id, pictures_json FROM tag_backups WHERE id IN (:ids)")
+    suspend fun picturesOf(ids: List<Long>): List<TagBackupPictures>
 
     @Query("DELETE FROM tag_backups") suspend fun clear()
 }
@@ -74,7 +83,8 @@ data class TrackTagsEntity(
 
 @Dao
 interface TrackTagsDao {
-    @Query("SELECT * FROM track_tags") suspend fun all(): List<TrackTagsEntity>
+    @Query("SELECT * FROM track_tags WHERE track_id > :id ORDER BY track_id LIMIT :limit")
+    suspend fun after(id: Long, limit: Int): List<TrackTagsEntity>
 
     @Upsert suspend fun upsert(rows: List<TrackTagsEntity>)
 

@@ -27,6 +27,7 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.core.ui.viewmodel.BaseViewModel
 import com.bobbyesp.metadator.core.ui.viewmodel.UiMessage
 import com.bobbyesp.metadator.feature.batch.R
+import com.bobbyesp.metadator.feature.batch.undoneMessage
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.library.api.WriteAccess
 import java.util.UUID
@@ -383,23 +384,24 @@ class LyricsBatchViewModel(
     private fun undoAll() {
         val state = currentState
         if (state.undoing || undoJob?.isActive == true || state.stage != LyricsStage.Done) return
-        val backups = state.saving?.backups.orEmpty()
+        val progress = state.saving ?: return
+        val backups = progress.backups
         if (backups.isEmpty()) return
         setState { copy(undoing = true) }
         var restored = 0
         undoJob =
-            launch(onError = { finishUndo(backups.size, restored) }) {
+            launch(onError = { finishUndo(progress.saved.size, restored) }) {
                 for (backup in backups) {
                     if (restore(backup) is RestoreOutcome.Restored) restored++
                 }
-                finishUndo(backups.size, restored)
+                finishUndo(progress.saved.size, restored)
             }
     }
 
     private fun finishUndo(total: Int, restored: Int) {
         setState { copy(undoing = false) }
         reporter.undone(SaveKind.BatchLyrics, songs = total, restored = restored)
-        showMessage(UiMessage(strings.plural(R.plurals.batch_undone, restored, restored)))
+        showMessage(undoneMessage(strings, total, restored))
         if (ownsRun) {
             ownsRun = false
             runner.clear()

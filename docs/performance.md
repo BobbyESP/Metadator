@@ -19,11 +19,20 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   - `rememberArtworkWash` caches at most 4 washes (`<= 128 px`, ~64 KB each).
   - `RoomTagBackupStore` / `LoadEditHistoryUseCase` read `BackupSummary` only (SHA-256 digests +
     cached JPEG/PNG thumbnails via `PicturePreviews`); full backup images are never loaded into RAM
-    until restore. Backup retention is capped at 100 (`maxBackups`).
+    until restore. Backup retention is capped at 100 (`maxBackups`) plus the batch that can still be
+    undone, within a disk budget (see [saving-tags.md](saving-tags.md#backup-retention)).
   - `CoverStack` renders at most 3 covers.
 
 ### Never hold full-library copies or bulky tags in memory
 
+- **One copy of each song:** MediaStore is read again after every save, while the previous list is
+  still on screen. `TrackListBuilder` keeps the `Track` instance of every row that did not change
+  (which is why the query is ordered by id) and returns the previous list itself when nothing did,
+  so the library is not presented again. `StringPool` keeps one instance of each repeated text
+  (artist, album, genre, folder, cover URI), and `RoomTrackTagCache` reads `track_tags` in pages.
+  With 200,000 songs and a 256 MB heap, the library takes about 145 MB after a garbage collection, and
+  a search while songs change peaks close to 240 MB. Do not add a per-song object or map without
+  measuring it at that size.
 - **Single live library presentation:** `SharedAudioLibrary` shares one active `observeTracks()`
   stream across concurrent destinations, and collection detail pages use a lightweight
   `CollectionViewModel` (`List<Track>.collection`) instead of duplicating `LibraryViewModel` and
@@ -41,7 +50,11 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   - `BatchFile` drops `LYRICS` and long tag values (actual writes re-read the full file from disk).
   - `BatchLyrics` stores only `lyricsDigest` in RAM and writes fetched lyrics directly to disk
     (`FileLyricsDrafts`).
-- **Compute lazily for large lists:** `LibrarySearchIndex` builds only on first search; batch
+- **Bound the playback queue:** Media3 keeps several copies of every queued item, so
+  `Media3PlayerController` hands over at most 5,000 songs (`QueueWindow`): the ones around the
+  tapped song, or a random draw from the whole list when shuffling.
+- **Compute lazily for large lists:** `LibrarySearchIndex` builds only on first search and keeps its
+  texts in sorted arrays; batch
   review computes per-row diffs lazily as items scroll into view; hoist
   `GroupShapes.listItemShapeSet()` once per `LazyColumn`.
 
@@ -51,9 +64,12 @@ before touching lists, artwork, caching, background work, blur/animations, or `S
   `LibraryViewModel`) must rethrow `OutOfMemoryError` so a full heap fails fast instead of leaving
   the UI stuck. Catch it only around single-file oversized allocations (`TagLibTagFiles`) where
   failing that one file safely protects the rest of the app.
-- `CrashContext` (`:analytics:api`) records `library_size`, `heap_used`, `heap_limit_mb`,
-  `low_ram_device`, and `batch_size` to separate large-library pressure from real leaks (see
-  [analytics.md](analytics.md)).
+- `CrashContext` (`:analytics:api`) records `library_size`, `device_library_size`, `heap_used`,
+  `heap_limit_mb`, `low_ram_device`, and `batch_size` to separate large-library pressure from real
+  leaks (see [analytics.md](analytics.md)). Read `device_library_size` first: songs in hidden folders are in
+  memory too, and `library_size` leaves them out.
+- **No `android:largeHeap`.** It would hide a per-song cost instead of removing it, makes garbage
+  collections longer, and devices are free to grant no more memory for it.
 
 ## Battery, CPU, GPU & thermals
 

@@ -16,4 +16,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
+    testImplementation(project(":core:domain"))
+    testImplementation(project(":core:model"))
+    testImplementation(project(":lyrics:api"))
 }

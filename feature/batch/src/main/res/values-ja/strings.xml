@@ -188,8 +188,17 @@
     <plurals name="batch_undone">
         <item quantity="other">%1$d 曲を復元しました</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="other">%1$d 曲を復元できませんでした</item>
+    </plurals>
     <string name="batch_cancelled">停止しました。これまでに保存した曲の変更は保持されます。</string>
     <string name="batch_undo_all">すべて元に戻す</string>
+    <plurals name="batch_undo_some">
+        <item quantity="other">%1$d 曲を元に戻す</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="other">%1$d 曲は元に戻せません。元のタグを保存する空き容量が足りませんでした。</item>
+    </plurals>
     <string name="batch_finish">終了</string>
         <plurals name="batch_partially_stored">
         <item quantity="other">%1$d 曲で一部の項目を保存できませんでした</item>

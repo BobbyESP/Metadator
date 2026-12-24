@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bobbyesp.metadator.core.designsystem.component.SectionHeader
@@ -63,6 +64,8 @@ internal fun ResultContent(
 ) {
     val failed = progress.failed
     val partial = progress.partiallyStored
+    val undoable = progress.backups.size
+    val dropped = progress.droppedBackups.size
     val hasDetails = failed.isNotEmpty() || partial.isNotEmpty()
     val reasons =
         remember(failed) {
@@ -119,6 +122,14 @@ internal fun ResultContent(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                    if (dropped > 0) {
+                        Text(
+                            pluralStringResource(R.plurals.batch_undo_dropped, dropped, dropped),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                     if (failed.isNotEmpty()) {
                         Text(
                             pluralStringResource(R.plurals.batch_failed, failed.size, failed.size),
@@ -151,12 +162,20 @@ internal fun ResultContent(
                             secondary =
                                 listOfNotNull(
                                     GroupAction(
-                                            stringResource(R.string.batch_undo_all),
+                                            if (dropped == 0) {
+                                                stringResource(R.string.batch_undo_all)
+                                            } else {
+                                                pluralStringResource(
+                                                    R.plurals.batch_undo_some,
+                                                    undoable,
+                                                    undoable,
+                                                )
+                                            },
                                             Icons.AutoMirrored.Rounded.Undo,
                                         ) {
                                             onUndoAll()
                                         }
-                                        .takeIf { progress.backups.isNotEmpty() }
+                                        .takeIf { undoable > 0 }
                                 ),
                             modifier = Modifier.widthIn(max = 520.dp).padding(top = Spacing.small),
                         )

@@ -7,6 +7,7 @@ import com.bobbyesp.metadator.core.common.AppDispatchers
 import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.tags.api.backup.BackupId
 import com.bobbyesp.metadator.tags.api.backup.BackupSummary
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.backup.PictureDigest
 import com.bobbyesp.metadator.tags.api.backup.PictureSummary
 import com.bobbyesp.metadator.tags.api.backup.TagBackup
@@ -15,79 +16,94 @@ import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.model.PictureType
 import com.bobbyesp.metadator.tags.api.model.TagMap
 import com.bobbyesp.metadator.tags.api.model.TagSnapshot
-import java.io.File
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
-
-/** Picture bytes of each backup, in `files/backups/<id>/`. */
-class TagBackupFiles(private val root: File) {
-    fun directory(id: Long): File = File(root, id.toString())
-
-    /** A small copy of the picture in [file], or null when none can be made or read. */
-    fun preview(id: Long, file: String): EmbeddedPicture? =
-        PicturePreviews.of(File(directory(id), file))
-
-    fun delete(id: Long) {
-        directory(id).deleteRecursively()
-    }
-
-    fun deleteAll() {
-        root.deleteRecursively()
-    }
-}
 
 class RoomTagBackupStore(
     private val dao: TagBackupDao,
     private val files: TagBackupFiles,
     private val dispatchers: AppDispatchers,
-    /** The newest backups kept; older ones are dropped as new ones come in. */
+    /** The newest backups kept, not counting those of a batch that can still be undone. */
     private val maxBackups: Int = 100,
+    /** What the backups may take up before a batch larger than [maxBackups] drops its oldest. */
+    private val maxBytes: Long = 512L * 1024 * 1024,
+    private val freeSpace: () -> Long = files::freeSpace,
 ) : TagBackupStore {
 
+    private class BatchBackups {
+        /** The size of each backup's tags by its id, oldest first. */
+        val tagBytes = LinkedHashMap<Long, Int>()
+        var totalBytes = 0L
+
+        fun add(id: Long, bytes: Int) {
+            tagBytes[id] = bytes
+            totalBytes += bytes
+        }
+
+        fun remove(id: Long) {
+            totalBytes -= tagBytes.remove(id) ?: 0
+        }
+    }
+
     private val json = Json { ignoreUnknownKeys = true }
+    private val mutex = Mutex()
+    private val shared = SharedPictures(files)
+    private var isLoaded = false
+
+    /** Only in memory because a batch cannot be undone once the process is gone. */
+    private val batches = HashMap<BatchId, BatchBackups>()
 
     override suspend fun save(
         ref: ContentRef,
         snapshot: TagSnapshot,
         createdAtMillis: Long,
-    ): BackupId =
-        withContext(dispatchers.io) {
-            val pictures =
-                snapshot.pictures.mapIndexed { index, picture ->
-                    StoredPicture(
-                        file = "$index",
-                        mimeType = picture.mimeType,
-                        description = picture.description,
-                        type = picture.type.name,
-                        sizeBytes = picture.data.size.toLong(),
-                        digest = PictureDigest.of(picture.data),
-                    )
+        batch: BatchId?,
+    ): BackupId = changing {
+        val pictures =
+            snapshot.pictures.map { picture ->
+                val digest = PictureDigest.of(picture.data)
+                StoredPicture(
+                    file = digest,
+                    mimeType = picture.mimeType,
+                    description = picture.description,
+                    type = picture.type.name,
+                    sizeBytes = picture.data.size.toLong(),
+                    digest = digest,
+                    shared = true,
+                )
+            }
+        val tagsJson = json.encodeToString(snapshot.tags.toMap())
+        val added = mutableListOf<String>()
+        val id =
+            try {
+                snapshot.pictures.forEachIndexed { index, picture ->
+                    shared.add(pictures[index].file, picture.data)
+                    added += pictures[index].file
                 }
-            val id =
                 dao.insert(
                     TagBackupEntity(
                         uri = ref.uri,
                         createdAt = createdAtMillis,
-                        tagsJson = json.encodeToString(snapshot.tags.toMap()),
+                        tagsJson = tagsJson,
                         picturesJson = json.encodeToString(pictures),
                     )
                 )
-            try {
-                val directory = files.directory(id).apply { mkdirs() }
-                snapshot.pictures.forEachIndexed { index, picture ->
-                    File(directory, pictures[index].file).writeBytes(picture.data)
-                }
             } catch (error: Exception) {
-                // Roll back the row if picture files fail to write so restoring never drops
-                // artwork.
-                dao.delete(id)
-                files.delete(id)
+                added.forEach(shared::remove)
                 throw error
             }
+        if (batch == null) {
             prune()
-            BackupId(id)
+        } else {
+            val backups = batches.getOrPut(batch, ::BatchBackups)
+            backups.add(id, tagsJson.length)
+            trim(backups)
         }
+        BackupId(id)
+    }
 
     override suspend fun load(id: BackupId): TagBackup? =
         withContext(dispatchers.io) { dao.get(id.value)?.toBackup() }
@@ -97,24 +113,70 @@ class RoomTagBackupStore(
             dao.forUri(ref.uri).mapNotNull { it.withDigests()?.toSummary() }
         }
 
-    override suspend fun delete(id: BackupId) =
-        withContext(dispatchers.io) {
-            dao.delete(id.value)
-            files.delete(id.value)
-        }
+    override suspend fun kept(batch: BatchId): Set<BackupId> = mutex.withLock {
+        batches[batch]?.tagBytes?.keys.orEmpty().mapTo(mutableSetOf(), ::BackupId)
+    }
 
-    override suspend fun clear() =
+    override suspend fun release(batch: BatchId) = changing {
+        if (batches.remove(batch) != null) prune()
+    }
+
+    override suspend fun delete(id: BackupId) = changing { remove(listOf(id.value)) }
+
+    override suspend fun clear() = changing {
+        dao.clear()
+        files.deleteAll()
+        shared.clear()
+        batches.clear()
+    }
+
+    private suspend fun <T> changing(change: suspend () -> T): T =
         withContext(dispatchers.io) {
-            dao.clear()
-            files.deleteAll()
+            mutex.withLock {
+                if (!isLoaded) {
+                    shared.load(dao.allPictures().flatMap { it.decoded() })
+                    isLoaded = true
+                    // A process that died before its batch was released leaves more than the limit.
+                    prune()
+                }
+                change()
+            }
         }
 
     private suspend fun prune() {
-        dao.idsBeyond(maxBackups).forEach { id ->
-            dao.delete(id)
-            files.delete(id)
+        val held = batches.values.flatMapTo(HashSet()) { it.tagBytes.keys }
+        remove(dao.idsNewestFirst().filterNot { it in held }.drop(maxBackups))
+    }
+
+    private suspend fun trim(backups: BatchBackups) {
+        while (
+            backups.tagBytes.size > maxBackups &&
+                shared.bytes + backups.totalBytes > minOf(maxBytes, freeSpace())
+        ) {
+            remove(listOf(backups.tagBytes.keys.first()))
         }
     }
+
+    private suspend fun remove(ids: List<Long>) {
+        // SQLite on older Android versions takes at most 999 arguments.
+        ids.chunked(500).forEach { chunk ->
+            val pictures = dao.picturesOf(chunk).flatMap { it.decoded() }
+            dao.delete(chunk)
+            pictures.filter { it.shared }.forEach { shared.remove(it.file) }
+            chunk.forEach { id ->
+                files.delete(id)
+                batches.values.forEach { it.remove(id) }
+            }
+        }
+    }
+
+    /** An unreadable row counts as having no pictures so it never blocks a save. */
+    private fun TagBackupPictures.decoded(): List<StoredPicture> =
+        try {
+            json.decodeFromString(picturesJson)
+        } catch (_: SerializationException) {
+            emptyList()
+        }
 
     /**
      * Lazily computes and persists missing picture digests for backups created before 2.2.2 so
@@ -124,9 +186,8 @@ class RoomTagBackupStore(
     private suspend fun TagBackupEntity.withDigests(): TagBackupEntity? {
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
         if (stored.all { it.digest != null && it.sizeBytes != null }) return this
-        val directory = files.directory(id)
         val completed = stored.map { picture ->
-            val file = File(directory, picture.file)
+            val file = files.of(id, picture)
             if (!file.exists()) return null
             picture.copy(
                 sizeBytes = picture.sizeBytes ?: file.length(),
@@ -142,9 +203,8 @@ class RoomTagBackupStore(
     private fun TagBackupEntity.toSummary(): BackupSummary? {
         val tags = json.decodeFromString<Map<String, List<String>>>(tagsJson)
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
-        val directory = files.directory(id)
         val pictures = stored.map { picture ->
-            val file = File(directory, picture.file)
+            val file = files.of(id, picture)
             if (!file.exists()) return null
             PictureSummary(
                 mimeType = picture.mimeType,
@@ -163,7 +223,7 @@ class RoomTagBackupStore(
             tags = TagMap.of(tags),
             pictures = pictures,
             createdAtMillis = createdAt,
-            coverPreview = front?.let { files.preview(id, stored[it].file) },
+            coverPreview = front?.let { PicturePreviews.of(files.of(id, stored[it])) },
         )
     }
 
@@ -171,9 +231,8 @@ class RoomTagBackupStore(
     private fun TagBackupEntity.toBackup(): TagBackup? {
         val tags = json.decodeFromString<Map<String, List<String>>>(tagsJson)
         val stored = json.decodeFromString<List<StoredPicture>>(picturesJson)
-        val directory = files.directory(id)
         val pictures = stored.map { picture ->
-            val file = File(directory, picture.file)
+            val file = files.of(id, picture)
             if (!file.exists()) return null
             EmbeddedPicture(
                 data = file.readBytes(),
@@ -191,15 +250,5 @@ class RoomTagBackupStore(
     }
 }
 
-@Serializable
-private data class StoredPicture(
-    val file: String,
-    val mimeType: String,
-    val description: String,
-    val type: String,
-    val sizeBytes: Long? = null,
-    val digest: String? = null,
-) {
-    val pictureType: PictureType
-        get() = runCatching { PictureType.valueOf(type) }.getOrDefault(PictureType.Other)
-}
+private val StoredPicture.pictureType: PictureType
+    get() = runCatching { PictureType.valueOf(type) }.getOrDefault(PictureType.Other)

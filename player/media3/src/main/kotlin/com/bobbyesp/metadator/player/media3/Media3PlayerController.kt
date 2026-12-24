@@ -27,7 +27,6 @@ import com.bobbyesp.metadator.player.api.PlaybackState
 import com.bobbyesp.metadator.player.api.PlayerController
 import com.bobbyesp.metadator.player.api.RepeatMode
 import com.google.common.util.concurrent.ListenableFuture
-import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -236,14 +235,14 @@ class Media3PlayerController(
         if (tracks.isEmpty()) return
         cancelResolve()
         unresolvedIds.clear()
-        this.tracks = tracks.associateBy { it.id.value.toString() }
+        val window =
+            if (shuffle) QueueWindow.shuffled(tracks) else QueueWindow.of(tracks, startIndex)
+        this.tracks = window.items.associateBy { it.id.value.toString() }
         if (controller == null) pending.clear()
-        val first =
-            if (shuffle) Random.nextInt(tracks.size) else startIndex.coerceIn(tracks.indices)
         withController { player ->
             // Reset shuffle first so enabling it below triggers the service to reshuffle the queue.
             player.shuffleModeEnabled = false
-            player.setMediaItems(tracks.map { it.toMediaItem() }, first, 0L)
+            player.setMediaItems(window.items.map { it.toMediaItem() }, window.startIndex, 0L)
             player.shuffleModeEnabled = shuffle
             player.prepare()
             player.play()

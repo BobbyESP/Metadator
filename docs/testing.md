@@ -17,9 +17,10 @@ CI runs `./gradlew test --continue` on every pull request and push to `master` a
 | `:core:domain` | Save/verify/restore/rollback use cases, edit history diffs, track positions, drafts, library wrapper order (`deviceLibrary`, `SharedAudioLibrary`), search/sort/grouping/presentation, folder exclusions, unsupported formats, batch transforms & numbering, batch lyrics orchestration, lyrics editor sync, output format, open/save use cases (`LyricsSync`, `LyricsOutputFormat`, `OpenLyricsEditorUseCase`, `SaveEditedLyricsUseCase`), lookup merging, analytics reporting (including `LyricsEditorReporter`) |
 | `:lookup:*`, `:lyrics:*` | Provider response parsing & error mapping via Ktor `MockEngine`, candidate ranking, LRC/enhanced-LRC/TTML/Lyricsfile 1.0 YAML parsing & serialization, safe `YamlReader`, tokenizer/editor ops (`LyricsDocumentEditor`, `LyricsTimingEditor`, `LyricsSegmentEditor`, `LyricsEditHistory`), validator diagnostics, LRCLIB SHA-256 PoW solver & publisher |
 | `:analytics:api` | Contract enforcement: GA4 name/parameter limits and zero free-form `String` fields (`AnalyticsContractTest`) |
-| `:core:common`, `:core:model`, `:core:data` | Text normalization, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
+| `:core:database` | Backup retention, shared pictures and disk budget (`RoomTagBackupStore` over a fake DAO), undoing batches larger than the history, `RoomTrackTagCache` paging |
+| `:core:common`, `:core:model`, `:core:data` | Text normalization, `StringPool`, stream helpers, `ItemKey`, `FileLyricsDrafts` journal/replay |
 | `:core:navigation`, `:core:ui`, `:core:designsystem` | Editor, `Collection` & `LyricsEditor` key identity, `FileList` compaction, removed back-input guard, `BottomControls` registry, `BlurLevel` fallbacks, a missing system picker |
-| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `BatchToolsCodec`, `BatchPendingState`, batch state reducers, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `LibraryViewModel`, `CollectionViewModel`, `CollectionPage`, `CollectionHeader`, `EditorDraftStore`, `EditorViewModel`, `PendingFields`, `EditorHistorySession`, `EditorMessages`, `RawCodeHighlight` |
+| `:library:mediastore`, `:player:media3`, `:feature:*` | Pure SQL `audioSelection`, `WriteAccessPolicy`, `PlayQueue` shuffling, `QueueWindow` bounds, `TrackListBuilder` reuse, `BatchToolsCodec`, `BatchPendingState`, batch state reducers, lyrics motion/following math, `WideGeometry`, `LyricsEditorViewModel`, `LibraryViewModel`, `CollectionViewModel`, `CollectionPage`, `CollectionHeader`, `EditorDraftStore`, `EditorViewModel`, `PendingFields`, `EditorHistorySession`, `EditorMessages`, `RawCodeHighlight` |
 
 ## Conventions
 
@@ -53,8 +54,8 @@ and latest Android) before cutting a release:
 - **Scoped storage & write access:** library save on API 29 and 30+; 20-track batch (single prompt
   on 30+, per-file on 29); files opened from a file manager, *Audio* picker, read-only share, and
   SD card on API ≤ 28.
-- **Undo & edit history:** snackbar *Undo* for single saves and batches; restoring an older entry
-  from *Edit history* and undoing that restore.
+- **Undo & edit history:** snackbar *Undo* for single saves; *Undo all* for a batch of more than
+  100 songs; restoring an older entry from *Edit history* and undoing that restore.
 - **Batch lyrics:** run against live LRCLIB (stop mid-search, untick songs, save, *Undo all*, test
   existing-lyrics options) across phone portrait, landscape, and tablet.
 - **Process death:** verify editor unsaved text, batch edits/tools/cover, and batch lyrics replay

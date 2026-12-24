@@ -216,8 +216,23 @@
         <item quantity="many">%1$d brani ripristinati</item>
         <item quantity="other">%1$d brani ripristinati</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">Impossibile ripristinare %1$d brano</item>
+        <item quantity="many">Impossibile ripristinare %1$d brani</item>
+        <item quantity="other">Impossibile ripristinare %1$d brani</item>
+    </plurals>
     <string name="batch_cancelled">Interrotto. I brani salvati finora mantengono le modifiche.</string>
     <string name="batch_undo_all">Annulla tutto</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">Annulla %1$d brano</item>
+        <item quantity="many">Annulla %1$d brani</item>
+        <item quantity="other">Annulla %1$d brani</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">%1$d brano non può essere annullato. Non c\'era spazio sufficiente per conservare i tag originali.</item>
+        <item quantity="many">%1$d brani non possono essere annullati. Non c\'era spazio sufficiente per conservare i tag originali.</item>
+        <item quantity="other">%1$d brani non possono essere annullati. Non c\'era spazio sufficiente per conservare i tag originali.</item>
+    </plurals>
     <string name="batch_finish">Fine</string>
         <plurals name="batch_partially_stored">
         <item quantity="one">%1$d brano non ha potuto salvare tutti i campi</item>
