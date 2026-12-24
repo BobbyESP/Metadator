@@ -14,11 +14,13 @@ import com.bobbyesp.metadator.core.model.ContentRef
 import com.bobbyesp.metadator.library.api.AccessResult
 import com.bobbyesp.metadator.tags.api.TagWriteResult
 import com.bobbyesp.metadator.tags.api.TagWriter
+import com.bobbyesp.metadator.tags.api.backup.BatchId
 import com.bobbyesp.metadator.tags.api.model.EmbeddedPicture
 import com.bobbyesp.metadator.tags.api.model.TagMap
 import com.bobbyesp.metadator.tags.api.model.TagSnapshot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -90,6 +92,7 @@ class BatchTest {
             BatchRunner(
                 this,
                 SaveTagChangesUseCase(files, slowWriter, backups, FakeIndexer(), FakeWriteAccess()),
+                backups,
             )
 
         runner.start(
@@ -121,16 +124,12 @@ class BatchTest {
                     )
                 }
             )
+        val backups = FakeBackupStore()
         val runner =
             BatchRunner(
                 this,
-                SaveTagChangesUseCase(
-                    files,
-                    files,
-                    FakeBackupStore(),
-                    FakeIndexer(),
-                    FakeWriteAccess(),
-                ),
+                SaveTagChangesUseCase(files, files, backups, FakeIndexer(), FakeWriteAccess()),
+                backups,
             )
 
         runner.start(
@@ -162,8 +161,9 @@ class BatchTest {
             files.refused -= granted.toSet()
             if (access.requests.size == 2) access.answer = AccessResult.Denied
         }
-        val save = SaveTagChangesUseCase(files, files, FakeBackupStore(), FakeIndexer(), access)
-        val runner = BatchRunner(this, save)
+        val backups = FakeBackupStore()
+        val save = SaveTagChangesUseCase(files, files, backups, FakeIndexer(), access)
+        val runner = BatchRunner(this, save, backups)
 
         runner.start(
             refs.mapIndexed { index, ref -> BatchItem(ref, "song$index.mp3") },
@@ -175,6 +175,60 @@ class BatchTest {
         assertEquals(refs, access.requests.flatten())
         assertEquals(refs.take(2), progress.saved.map { it.item.ref })
         assertEquals(SaveOutcome.NeedsAccess, progress.results.last().outcome)
+    }
+
+    @Test
+    fun `backups are released once the finished batch is dismissed`() = runTest {
+        val backups = FakeBackupStore()
+        val (runner, items) = runnerOfThree(backups)
+
+        runner.start(items, BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))))
+        advanceUntilIdle()
+        val progress = runner.progress.value!!
+        assertEquals(backups.backups.keys.toList(), progress.backups)
+        val released = backups.released.size
+
+        runner.clear()
+        advanceUntilIdle()
+        assertEquals(released + 1, backups.released.size)
+    }
+
+    @Test
+    fun `backups of a batch dismissed while running are released when it ends`() = runTest {
+        val backups = FakeBackupStore()
+        val (runner, items) = runnerOfThree(backups)
+
+        runner.start(items, BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))))
+        val released = backups.released.size
+        runner.clear()
+        assertEquals(released, backups.released.size)
+        advanceUntilIdle()
+
+        assertEquals(3, runner.progress.value!!.saved.size)
+        assertEquals(BatchId(1), backups.released.last())
+    }
+
+    @Test
+    fun `songs whose backup was dropped do not count as undoable`() = runTest {
+        val backups = FakeBackupStore().apply { keptPerBatch = 2 }
+        val (runner, items) = runnerOfThree(backups)
+
+        runner.start(items, BatchEdit(fields = mapOf("ALBUM" to listOf("Live"))))
+        advanceUntilIdle()
+
+        val progress = runner.progress.value!!
+        assertEquals(3, progress.saved.size)
+        assertEquals(2, progress.backups.size)
+        assertEquals(1, progress.droppedBackups.size)
+    }
+
+    private fun TestScope.runnerOfThree(
+        backups: FakeBackupStore
+    ): Pair<BatchRunner, List<BatchItem>> {
+        val refs = (1..3).map { ContentRef("content://$it") }
+        val files = FakeTagFiles(refs.associateWith { TagSnapshot(TagMap.of(), emptyList()) })
+        val save = SaveTagChangesUseCase(files, files, backups, FakeIndexer(), FakeWriteAccess())
+        return BatchRunner(this, save, backups) to refs.map { BatchItem(it, "song.mp3") }
     }
 
     private fun item(name: String = "song.mp3") = BatchItem(ContentRef("content://$name"), name)

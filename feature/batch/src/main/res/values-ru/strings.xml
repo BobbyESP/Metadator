@@ -230,8 +230,26 @@
         <item quantity="many">Восстановлено %1$d песен</item>
         <item quantity="other">Восстановлено %1$d песни</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">Не удалось восстановить %1$d песню</item>
+        <item quantity="few">Не удалось восстановить %1$d песни</item>
+        <item quantity="many">Не удалось восстановить %1$d песен</item>
+        <item quantity="other">Не удалось восстановить %1$d песни</item>
+    </plurals>
     <string name="batch_cancelled">Остановлено. Уже сохранённые песни остаются с изменениями.</string>
     <string name="batch_undo_all">Отменить все</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">Отменить для %1$d песни</item>
+        <item quantity="few">Отменить для %1$d песен</item>
+        <item quantity="many">Отменить для %1$d песен</item>
+        <item quantity="other">Отменить для %1$d песни</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">Для %1$d песни отмена невозможна. Не хватило места, чтобы сохранить исходные теги.</item>
+        <item quantity="few">Для %1$d песен отмена невозможна. Не хватило места, чтобы сохранить исходные теги.</item>
+        <item quantity="many">Для %1$d песен отмена невозможна. Не хватило места, чтобы сохранить исходные теги.</item>
+        <item quantity="other">Для %1$d песни отмена невозможна. Не хватило места, чтобы сохранить исходные теги.</item>
+    </plurals>
     <string name="batch_finish">Завершить</string>
         <plurals name="batch_partially_stored">
         <item quantity="one">Для %1$d трека не удалось сохранить все поля</item>

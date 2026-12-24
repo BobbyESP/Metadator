@@ -216,8 +216,23 @@
         <item quantity="many">%1$d morceaux restaurés</item>
         <item quantity="other">%1$d morceaux restaurés</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">%1$d morceau n\'a pas pu être restauré</item>
+        <item quantity="many">%1$d morceaux n\'ont pas pu être restaurés</item>
+        <item quantity="other">%1$d morceaux n\'ont pas pu être restaurés</item>
+    </plurals>
     <string name="batch_cancelled">Arrêté. Les morceaux déjà enregistrés gardent leurs modifications.</string>
     <string name="batch_undo_all">Tout annuler</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">Annuler pour %1$d morceau</item>
+        <item quantity="many">Annuler pour %1$d morceaux</item>
+        <item quantity="other">Annuler pour %1$d morceaux</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">%1$d morceau ne peut pas être rétabli. L\'espace était insuffisant pour conserver ses tags d\'origine.</item>
+        <item quantity="many">%1$d morceaux ne peuvent pas être rétablis. L\'espace était insuffisant pour conserver leurs tags d\'origine.</item>
+        <item quantity="other">%1$d morceaux ne peuvent pas être rétablis. L\'espace était insuffisant pour conserver leurs tags d\'origine.</item>
+    </plurals>
     <string name="batch_finish">Terminer</string>
     <plurals name="batch_partially_stored">
         <item quantity="one">%1$d morceau n\'a pas pu enregistrer tous les champs</item>

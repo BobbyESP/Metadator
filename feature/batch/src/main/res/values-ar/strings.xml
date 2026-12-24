@@ -258,8 +258,32 @@
         <item quantity="many">تمت استعادة %1$d أغنية</item>
         <item quantity="other">تمت استعادة %1$d أغنية</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="zero">تعذرت استعادة %1$d أغنية</item>
+        <item quantity="one">تعذرت استعادة أغنية واحدة</item>
+        <item quantity="two">تعذرت استعادة أغنيتين</item>
+        <item quantity="few">تعذرت استعادة %1$d أغانٍ</item>
+        <item quantity="many">تعذرت استعادة %1$d أغنية</item>
+        <item quantity="other">تعذرت استعادة %1$d أغنية</item>
+    </plurals>
     <string name="batch_cancelled">تم الإيقاف. الأغاني المحفوظة حتى الآن تحتفظ بتغييراتها.</string>
     <string name="batch_undo_all">التراجع عن الكل</string>
+    <plurals name="batch_undo_some">
+        <item quantity="zero">التراجع عن %1$d أغنية</item>
+        <item quantity="one">التراجع عن أغنية واحدة</item>
+        <item quantity="two">التراجع عن أغنيتين</item>
+        <item quantity="few">التراجع عن %1$d أغانٍ</item>
+        <item quantity="many">التراجع عن %1$d أغنية</item>
+        <item quantity="other">التراجع عن %1$d أغنية</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="zero">لا يمكن التراجع عن %1$d أغنية. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+        <item quantity="one">لا يمكن التراجع عن أغنية واحدة. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+        <item quantity="two">لا يمكن التراجع عن أغنيتين. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+        <item quantity="few">لا يمكن التراجع عن %1$d أغانٍ. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+        <item quantity="many">لا يمكن التراجع عن %1$d أغنية. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+        <item quantity="other">لا يمكن التراجع عن %1$d أغنية. لم تكن هناك مساحة كافية للاحتفاظ بالوسوم الأصلية.</item>
+    </plurals>
     <string name="batch_finish">إنهاء</string>
         <plurals name="batch_partially_stored">
         <item quantity="zero">لم تتمكن %1$d أغنية من حفظ جميع الحقول</item>

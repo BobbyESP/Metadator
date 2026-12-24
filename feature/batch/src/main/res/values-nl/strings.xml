@@ -202,8 +202,20 @@
         <item quantity="one">%1$d nummer hersteld</item>
         <item quantity="other">%1$d nummers hersteld</item>
     </plurals>
+    <plurals name="batch_not_undone">
+        <item quantity="one">%1$d nummer kon niet worden hersteld</item>
+        <item quantity="other">%1$d nummers konden niet worden hersteld</item>
+    </plurals>
     <string name="batch_cancelled">Gestopt. De nummers die al zijn opgeslagen, behouden hun wijzigingen.</string>
     <string name="batch_undo_all">Alles ongedaan maken</string>
+    <plurals name="batch_undo_some">
+        <item quantity="one">%1$d nummer ongedaan maken</item>
+        <item quantity="other">%1$d nummers ongedaan maken</item>
+    </plurals>
+    <plurals name="batch_undo_dropped">
+        <item quantity="one">%1$d nummer kan niet ongedaan worden gemaakt. Er was niet genoeg ruimte om de oorspronkelijke tags te bewaren.</item>
+        <item quantity="other">%1$d nummers kunnen niet ongedaan worden gemaakt. Er was niet genoeg ruimte om de oorspronkelijke tags te bewaren.</item>
+    </plurals>
     <string name="batch_finish">Voltooien</string>
         <plurals name="batch_partially_stored">
         <item quantity="one">%1$d nummer kon niet alle velden opslaan</item>

@@ -421,6 +421,7 @@ class BatchLyricsTest {
             BatchRunner(
                 this,
                 SaveTagChangesUseCase(files, files, backups, indexer, FakeWriteAccess()),
+                backups,
             )
         val entries =
             listOf(

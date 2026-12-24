@@ -239,7 +239,7 @@ private val domainModule = module {
     factory { FindBatchLyricsUseCase(get(), settingsRepository = get()) }
     single { LyricsEditorBridge() }
     single { LookupService(listOf(get<MusicBrainzProvider>(), get<DeezerProvider>()), get()) }
-    single { BatchRunner(get(AppScope), get()) }
+    single { BatchRunner(get(AppScope), get(), get()) }
 
     single { SaveRecorder(get(), get(), get(), get(AppScope)) }
     single { EditReporter(get(), get()) }
